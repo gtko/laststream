@@ -1,6 +1,4 @@
 // @vitest-environment node
-// Transfert de plateforme du gestionnaire (ODY-200) : l'espace occupé suit l'avancement, la limite restante est transmise,
-// un dépassement met en pause pour quota.
 import { describe, expect, it, vi } from 'vitest';
 import { DownloadManager, type TransferFn } from '../../src/downloads/manager';
 import { MemoryDownloadIndex } from '../../src/downloads/index';
@@ -10,7 +8,6 @@ const SOURCE = { copies: [{ infoHash: 'a'.repeat(40) }] };
 const REQ = { metaId: 'tt0001', title: 'Film' };
 const until = (fn: () => void | Promise<void>) => vi.waitFor(fn, { timeout: 5000, interval: 5 });
 
-/** Magasin qui ne garde que des tailles : le transfert de plateforme « écrit » en les modifiant. */
 function sizeStore() {
   const sizes = new Map<string, number>();
   const finalized: string[] = [];
@@ -115,11 +112,10 @@ describe('DownloadManager : transfert de plateforme', () => {
     };
     st = setup(transfer, 1000);
     st.sizes.set('autre', 300);
-    st.sizes.set('tt0001', 200); // déjà 200 octets de ce fichier
+    st.sizes.set('tt0001', 200);
     await st.manager.init();
     const item = await st.manager.enqueue({ ...REQ, source: SOURCE });
     await until(() => expect(st.manager.get(item.id)?.state).toBe('done'));
-    // Limite 1000, occupé 500 (300 + 200) : ce fichier peut atteindre 200 + 500 = 700.
     expect(maxes).toEqual([700]);
   });
 

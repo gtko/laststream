@@ -1,6 +1,3 @@
-// Page invité du test de maillage : rejoint le vrai salon avec un jeton d'invitation, lit le clip par le relais de l'hôte et
-// par les autres invités (DataChannel « mesh »), le décode via GuestPlayer sur un canvas. Compte les octets par DataChannel,
-// vus au niveau du navigateur (indépendamment des compteurs de l'application).
 import { GuestPlayer } from '../../../src/relay/player/index.ts';
 import { GuestRelaySession } from '../../../src/relay/session';
 import type { PlayerCallbacks } from '../../../src/relay/player/types';
@@ -69,7 +66,6 @@ const session = new GuestRelaySession({
   channels: () => channelBytes,
   play: () => session.play(),
   pause: () => session.pause(),
-  /** Diagnostic : identité, participants, état du maillage. */
   debug: () => {
     const x = session as unknown as { client?: { you?: unknown; participants?: unknown }; mesh?: { stats(): unknown; id: string | null } | null };
     return { you: x.client?.you, participants: x.client?.participants, mesh: x.mesh ? { id: x.mesh.id, stats: x.mesh.stats() } : null };

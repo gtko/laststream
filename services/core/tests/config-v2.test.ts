@@ -15,7 +15,6 @@ import {
   parseConfig,
 } from '../src/config/schema.js';
 
-/** Renvoie les messages de validation, ou une liste vide si la configuration est acceptée. */
 function issuesOf(input: unknown): string[] {
   try {
     parseConfig(input);
@@ -26,7 +25,6 @@ function issuesOf(input: unknown): string[] {
   }
 }
 
-/** Ancienne configuration (avant la v2) : doit rester valide et inchangée. */
 const LEGACY = {
   sources: [{ type: 'torznab', name: 'Indexeur', baseUrl: 'https://indexer.example.com/api', apiKey: 'API-KEY-XYZ' }],
   maxResults: 12,

@@ -1,74 +1,35 @@
-/*
- * « Qui est à l'écran ? » (LAST-1692) : calque posé sur la vidéo en pause. Il prend l'image affichée, cherche les visages
- * et les compare au casting du titre (voir ../faces/identify.ts). Chaque visage est entouré ; un panneau à gauche montre
- * le visage choisi : l'acteur reconnu (photo, personnage, filmographie), ou, s'il n'est pas sûr (maquillage, profil,
- * pénombre), les acteurs qui lui ressemblent le plus, à choisir. Tout se pilote aussi au clavier et à la télécommande :
- * gauche / droite changent de visage, haut / bas parcourent le panneau, OK valide, Retour ferme.
- * Chargé à la demande avec le lecteur ; le moteur de visages (../faces/recognize.ts et sface.ts, ~25 Mo) seulement au premier usage.
- */
 import '../styles/player-who.css';
 import { boxOnScreen, likeness, overlapRatio, type Candidate, type CastPerson, type FaceMatch, type FaceSpot } from '../faces/match';
 import { t as tr, tn } from '../i18n';
 import { worksSideways } from './whoKeys';
 
 export interface WhoHandlers {
-  /** Ouverture automatique (pause tenue) : sans visage ou sans image lisible, le calque se retire sans rien dire. */
   auto?: boolean;
-  /** Acteur choisi par la personne pour un visage : ses empreintes servent de référence pour la suite de la lecture. */
   learn?(person: CastPerson, prints: Float32Array[]): void;
-  /** Autres photos d'un acteur, pour départager les visages incertains. */
   morePhotos?(person: CastPerson): Promise<{ photos: string[]; stills?: string[] }>;
-  /** Ouvrir la page complète de l'acteur (le lecteur passe en vignette). */
   person(id: string): void;
-  /** Filmographie de l'acteur, montrée dans le panneau sans quitter le film. Absente : « Filmographie » ouvre sa page. */
   works?(person: CastPerson): Promise<Work[]>;
-  /** « À regarder plus tard » : le titre y est-il, et bascule (renvoie l'état final). */
   later?: { has(key: string): boolean; toggle(work: Work): boolean };
-  /** Ouvrir la fiche complète d'un titre (le lecteur passe en vignette, la lecture reprend où elle en était). */
   title?(key: string): void;
-  /** Résumé d'un titre de la filmographie, montré dans une fenêtre par-dessus le film en pause (LAST-1718). */
   preview?(work: Work): Promise<TitlePreview>;
-  /** Ouvrir le casting complet (panneau Infos). */
   cast(): void;
-  /**
-   * « Demander à l'IA » (LAST-1733) : l'image en pause part, à la demande seulement, chez un modèle de vision, avec le
-   * casting et ce que la reconnaissance locale a vu. Absent : pas de bouton.
-   */
   askAi?(q: AskAi): Promise<AiAnswer>;
-  /**
-   * Titre d'animation (LAST-1719) : les visages dessinés ne ressemblent pas aux photos des comédiens de doublage, la
-   * reconnaissance ne servirait qu'à afficher des scores absurdes. Le panneau montre alors les personnages avec leur voix,
-   * et « Demander à l'IA ».
-   */
   animated?: boolean;
-  /**
-   * Personnages dessinés ou numériques (LAST-1719, ../faces/characters.ts) : têtes de l'image comparées à des images des
-   * personnages. Dessin animé : remplace les visages ; sinon, complète les visages humains (la Chose, un robot…).
-   */
   characters?(frame: HTMLCanvasElement, opts: { signal?: AbortSignal; skip?: FaceMatch['box'][]; progress?(done: number, total: number): void }): Promise<{ matches: FaceMatch[]; ranking: CastPerson[] }>;
-  /** Le calque s'est fermé ; `byUser` : fermé à la main (bouton, Retour), pas par la reprise de la lecture. */
   closed(byUser: boolean): void;
 }
 
-/**
- * Analyse arrêtée au-delà de ce temps (LAST-1709) : avec les empreintes du casting calculées pendant la lecture, une
- * pause répond en quelques secondes ; sinon (appareil lent, premier usage), on ne laisse pas la personne attendre.
- */
 const ANALYSIS_TIMEOUT_MS = 45000;
-/** Ouverture automatique : pastille « je cherche » si aucun visage n'est encore trouvé après ce délai. */
 const PENDING_HINT_MS = 1500;
 
-/** Résumé d'un titre pour la fenêtre posée sur le film : textes déjà traduits, images en adresses complètes. */
 interface TitlePreview { name: string; year: string; tagline: string; overview: string; genres: string[]; minutes: number; seasons: number; vote: number; cert: string; poster: string; backdrop: string }
 
-/** Question « Demander à l'IA » : image réduite (JPEG en data URL) et visages vus par l'app, en fractions de l'image. */
 interface AskAi {
   image: string;
   local: { x: number; y: number; w: number; h: number; name: string; pct: number }[];
   face: { x: number; y: number; w: number; h: number } | null;
 }
 
-/** Réponse du serveur (lt/who-ai.ts). `photo` : portrait TMDB en adresse complète, ajouté par la session. */
 interface AiAnswer {
   ok: boolean;
   intro: string;
@@ -79,7 +40,6 @@ interface AiAnswer {
   model: string;
 }
 
-/** Image envoyée à l'IA : 640 pixels de large au plus, JPEG assez léger pour passer sous la limite du serveur (60 000 caractères). */
 const AI_IMAGE_WIDTH = 640;
 const AI_IMAGE_CHARS = 58000;
 function aiImage(frame: HTMLCanvasElement): string {
@@ -96,16 +56,13 @@ function aiImage(frame: HTMLCanvasElement): string {
   return url;
 }
 
-/** Nom lisible d'un modèle OpenRouter : « google/gemini-4-hydrogen » devient « Gemini 4 Hydrogen ». */
 function modelName(id: string): string {
   const base = id.split('/').pop() || id;
   return base.split(/[-_:]/).filter(Boolean).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 }
 
-/** Année d'une date TMDB (AAAA-MM-JJ), ou vide. */
 const yearOf = (d: string | null) => (d && /^\d{4}/.test(d) ? d.slice(0, 4) : '');
 
-/** Titre de la filmographie d'un acteur. */
 export interface Work { key: string; id: number; type: 'movie' | 'tv'; title: string; year: string; poster: string; posterPath: string; role: string; current: boolean }
 
 const ICON_LATER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
@@ -114,21 +71,15 @@ const ICON_DONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 export interface WhoView {
   close(): void;
   readonly open: boolean;
-  /** Touche reçue pendant que le calque est ouvert ; vrai si le calque l'a prise. */
   key(e: KeyboardEvent): boolean;
 }
 
-/** D'où vient l'image et où elle s'affiche : vidéo de la page, ou mpv sous la page (coque Windows). */
 export interface WhoSource {
-  /** Copie de l'image affichée, prise tout de suite. Peut lever FrameProtectedError (vidéo d'une autre origine sans CORS). */
   grab(): Promise<HTMLCanvasElement>;
-  /** Zone où l'image est affichée (pixels CSS de la page) et son ajustement (`object-fit`). */
   surface(): { left: number; top: number; width: number; height: number; fit: string };
-  /** Appelle `close` à la reprise ou à un saut ; renvoie de quoi se désabonner. */
   watch(close: () => void): () => void;
 }
 
-/** Source « vidéo de la page » : lecteur web. */
 export function videoSource(video: HTMLVideoElement): WhoSource {
   return {
     grab: () => import('../faces/recognize').then((rec) => rec.grabFrame(video)),
@@ -142,11 +93,9 @@ export function videoSource(video: HTMLVideoElement): WhoSource {
 }
 
 let engineLoaded = false;
-/** Durée de la montée du score à la révélation. */
 const COUNT_MS = 1400;
 const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Score qui monte en direct jusqu'à sa valeur, à la révélation. */
 function countUp(node: HTMLElement, to: number, text: (v: number) => string) {
   if (reduceMotion() || typeof requestAnimationFrame !== 'function') return;
   const t0 = performance.now();
@@ -160,7 +109,6 @@ function countUp(node: HTMLElement, to: number, text: (v: number) => string) {
   requestAnimationFrame(step);
 }
 
-/** Durée lisible d'un film : « 1 h 52 », « 48 min ». */
 function duration(min: number): string {
   const hh = Math.floor(min / 60), mm = min % 60;
   return hh ? tr('{h} h {m}', { h: hh, m: String(mm).padStart(2, '0') }) : tr('{m} min', { m: mm });
@@ -189,15 +137,12 @@ function photo(person: CastPerson, cls: string): HTMLElement {
   return img;
 }
 
-/** « Aang (voice) », « Aang (voix) » : le personnage seul, sans la mention de doublage. */
 export function characterName(role: string): string {
   return role.replace(/\s*[([](?:voice|voix|voz|voce|stimme|uncredited|non crédité)[^)\]]*[)\]]/gi, '').trim();
 }
 
-/** Un visage affiché : l'acteur retenu (reconnu, ou choisi parmi les ressemblants) et ses ressemblants. */
 interface Face { match: FaceMatch; person: CastPerson | null; chosen: boolean }
 
-/** Score du nom affiché quand il est probable sans être sûr (null sinon) : montré à côté du nom. */
 function likelyPct(f: Face): number | null {
   if (f.chosen || !f.person || !f.match.likely || f.person !== f.match.person) return null;
   const c = f.match.candidates.find((x) => x.person === f.person);
@@ -215,13 +160,10 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
   const body = el('div', 'lp-who-body');
   const foot = el('div', 'lp-who-foot');
   side.append(status, body, foot);
-  // Filmographie de l'acteur survolé dans la liste du casting, à côté du panneau.
   const fly = el('aside', 'lp-who-fly');
   fly.hidden = true;
   layer.append(faces, side, fly);
   root.append(layer);
-  // Ouverture automatique : rien ne s'affiche tant qu'aucun visage n'est trouvé (sinon le panneau apparaît puis disparaît
-  // sur une image sans visage). Ouverture à la main : le calque s'affiche tout de suite.
   let shown = false;
   let pending: ReturnType<typeof setTimeout> | undefined;
   const show = () => {
@@ -236,8 +178,6 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
   };
   if (h.auto) layer.style.display = 'none';
   else show();
-  // Ouverture automatique qui dure (appareil lent, casting pas encore préparé) : une simple pastille « je cherche » apparaît,
-  // sans masquer l'écran de pause ; le panneau ne s'ouvre qu'avec un visage trouvé (LAST-1721).
   if (h.auto) pending = setTimeout(() => {
     if (!open || shown) return;
     layer.classList.add('is-pending');
@@ -248,18 +188,14 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
   let list: Face[] = [];
   let sel = 0;
   let frameSize = { width: 0, height: 0 };
-  /** Image analysée, gardée le temps du calque pour « Demander à l'IA » (jamais envoyée sans le bouton). */
   let shot: HTMLCanvasElement | null = null;
   let boxes: HTMLButtonElement[] = [];
-  /** Filmographies chargées pendant que le calque est ouvert (par acteur). */
   const filmos = new Map<string, { works: Work[] | null; failed: boolean; wait: Promise<void> }>();
-  /** Liste du casting dans le panneau (« Voir tout le casting »), au lieu des visages. */
   let castMode = false;
   let castList: CastPerson[] | null = null;
   let castFailed = false;
   let flyPerson: CastPerson | null = null;
 
-  /** Analyse en cours : arrêtée à la fermeture du calque (Fermer, reprise, saut) ou au délai maximal. */
   const stop = new AbortController();
   let deadline: ReturnType<typeof setTimeout> | undefined;
   const finish = (byUser: boolean) => {
@@ -300,7 +236,6 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     if (note) foot.append(el('p', 'lp-who-note', tr('Analyse faite sur ton appareil : l’image n’est ni envoyée ni gardée.')));
   }
 
-  /** « Voir tout le casting » : la liste remplace les visages dans le panneau, le film reste en pause derrière. */
   function openCast() {
     castMode = true;
     flyPerson = null;
@@ -332,7 +267,6 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     (boxes[sel] ?? focusables()[0])?.focus({ preventScroll: true });
   }
 
-  /** Filmographie de l'acteur survolé (ou choisi à la télécommande) dans la liste du casting. */
   function showFly(p: CastPerson) {
     if (flyPerson === p && !fly.hidden) return;
     flyPerson = p;
@@ -419,13 +353,8 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     return b;
   }
 
-  /** Fenêtre ouverte sur un titre de la filmographie, et l'élément qui reprend le focus à sa fermeture. */
   let sheet: { node: HTMLElement; back: HTMLElement | null } | null = null;
 
-  /**
-   * Fiche d'un titre de la filmographie, en fenêtre par-dessus le film en pause (LAST-1718) : on la lit sans quitter le
-   * film ; « Voir la fiche complète » ouvre la page du titre (lecteur en vignette), Fermer revient au panneau.
-   */
   function openSheet(w: Work, back: HTMLElement | null) {
     closeSheet(false);
     const scrim = el('div', 'lp-who-sheet-scrim');
@@ -459,7 +388,6 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
         if (!h.later) return;
         const on = h.later.toggle(w);
         paint(on);
-        // La ligne de la filmographie suit.
         const rowBtn = back?.parentElement?.querySelector<HTMLButtonElement>('.lp-who-later');
         if (rowBtn) laterPaint(rowBtn, w, on);
       });
@@ -507,7 +435,7 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     b.setAttribute('aria-pressed', String(on));
     b.setAttribute('aria-label', on ? tr('Retirer {title} de « À regarder plus tard »', { title: w.title }) : tr('Ajouter {title} à « À regarder plus tard »', { title: w.title }));
     b.title = on ? tr('Dans « À regarder plus tard »') : tr('Regarder plus tard');
-    // eslint-disable-next-line laststream/no-html-sink -- icône SVG constante
+    // eslint-disable-next-line laststream/no-html-sink
     b.innerHTML = on ? ICON_DONE : ICON_LATER;
   }
 
@@ -543,10 +471,6 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     return row;
   }
 
-  /**
-   * Filmographie de l'acteur, affichée d'emblée sous sa carte : le film reste en pause derrière. Chaque titre ouvre sa fiche
-   * (lecteur en vignette), le bouton horloge l'ajoute à « À regarder plus tard » sans rien quitter.
-   */
   function worksSection(p: CastPerson): HTMLElement {
     const sec = el('section', 'lp-who-filmo');
     sec.append(el('p', 'lp-who-sub lp-who-filmo-title', tr('Filmographie')));
@@ -559,7 +483,6 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       st = mine;
     }
     if (!st.works && !st.failed) {
-      // Chargée : la section prend sa place, si elle est toujours affichée (le focus la suit).
       void st.wait.then(() => {
         if (!open || !sec.isConnected) return;
         const had = sec.contains(document.activeElement);
@@ -585,11 +508,6 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     return sec;
   }
 
-  /**
-   * Recherche en cours (LAST-1715) : les portraits du casting défilent à toute vitesse dans une fenêtre, façon machine à
-   * sous, avec le nom de l'acteur comparé et une barre d'avancement. Le défilement est une animation CSS (transform),
-   * jouée par le compositeur : elle ne coûte rien au calcul et continue même pendant ses étapes les plus lourdes.
-   */
   let scan: { name: HTMLElement; bar: HTMLElement } | null = null;
   function showScanner(people: CastPerson[]) {
     const pics = people.filter((p) => p.photo).slice(0, 24);
@@ -597,7 +515,6 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     const box = el('div', 'lp-who-scan');
     const reel = el('div', 'lp-who-reel');
     const strip = el('div', 'lp-who-reel-strip');
-    // Deux fois la liste : la boucle repart sans saut visible.
     for (const p of [...pics, ...pics]) {
       const img = el('img', 'lp-who-reel-img');
       img.src = p.photo as string;
@@ -621,15 +538,12 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     scan.bar.style.transform = 'scaleX(' + Math.min(1, done / Math.max(1, total)) + ')';
   }
 
-  /** Visages repérés dès la pause : rien n'est dessiné dessus (plus de masque en pointillés, qui se posait aussi sur
-   *  les faux visages des scènes sombres) ; ils sont seulement retenus pour ne pas recevoir de cadre de visée. */
   let traced: FaceMatch['box'][] = [];
   function traceFaces(spots: FaceSpot[]) {
     if (list.length) return;
     traced = spots.map((f) => f.box);
   }
 
-  /** Visages trouvés, pendant la comparaison : cadres de visée sur ceux qui n'ont pas déjà leur tracé (petits visages des tuiles). */
   function scanFaces(found: { box: FaceMatch['box'] }[]) {
     if (list.length) return;
     faces.replaceChildren();
@@ -647,16 +561,13 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     });
   }
 
-  /** Premier affichage des résultats : les cadres se verrouillent sur les visages reconnus et le portrait apparaît. */
   let reveal = false;
 
-  /** Panneau du visage choisi, puis « Demander à l'IA ». */
   function renderSide() {
     renderFace();
     if (!castMode && list[sel] && h.askAi && shot) body.append(askRow());
   }
 
-  /** Bouton « Demander à l'IA » et ce qu'il envoie, dit en clair. */
   function askRow(): HTMLElement {
     const row = el('div', 'lp-who-ask');
     const b = button('lp-who-btn lp-who-ask-btn', tr('Demander à l’IA'), () => openAi(b));
@@ -664,7 +575,6 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     return row;
   }
 
-  /** Fenêtre de la réponse de l'IA, posée sur le film en pause comme la fiche d'un titre. */
   function openAi(back: HTMLElement) {
     if (!h.askAi || !shot) return;
     closeSheet(false);
@@ -710,7 +620,6 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     });
   }
 
-  /** Réponse de l'IA : grande photo de l'acteur, tuiles (personnage, autre rôle, dates), puis l'anecdote. */
   function aiAnswer(a: AiAnswer): HTMLElement[] {
     const out: HTMLElement[] = [];
     if (a.intro) out.push(el('p', 'lp-who-ai-intro', a.intro));
@@ -769,7 +678,6 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       const score = c ? c.likeness : likeness(f.match.distance);
       const conf = el('p', 'lp-who-conf', f.chosen ? tr('Choisi par toi') : tr('Ressemblance {pct} %', { pct: score }));
       card.append(conf);
-      // Morphing (LAST-1727) : le score monte en direct pendant que le portrait se fond dans le visage.
       if (reveal && !f.chosen) countUp(conf, score, (v) => tr('Ressemblance {pct} %', { pct: v }));
       if (!h.works) card.append(button('lp-who-btn is-accent', tr('Filmographie'), () => { close(); h.person(String(p.id)); }));
       body.append(card);
@@ -780,7 +688,6 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
         for (const o of others) ul.append(candidateButton(f, o));
         body.append(ul);
       };
-      // Nom seulement probable : les autres ressemblants d'abord, pour corriger vite ; sinon la filmographie d'abord.
       const doubt = f.match.likely && !f.chosen;
       if (doubt) fix();
       if (h.works) body.append(worksSection(p));
@@ -808,7 +715,6 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     }
   }
 
-  /** Cadres sur la vidéo, à la taille et à la place de l'image affichée. */
   function place() {
     faces.replaceChildren();
     boxes = [];
@@ -823,7 +729,6 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       box.style.top = area.top + b.y + 'px';
       box.style.width = b.width + 'px';
       box.style.height = b.height + 'px';
-      // Visage bas dans l'image : l'encart passe au-dessus du cadre pour rester visible.
       if (b.y + b.height > rect.height * 0.72) box.classList.add('is-above');
       const tag = el('span', 'lp-who-tag');
       const pct = likelyPct(f);
@@ -837,14 +742,12 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       box.setAttribute('aria-label', f.person ? (pct !== null ? tr('{name} probablement ({pct} %), voir le détail', { name: f.person.name, pct }) : tr('{name}, voir le détail', { name: f.person.name })) : (f.match.profile ? tr('Visage de profil, impossible de reconnaître') : tr('Visage non identifié, voir qui lui ressemble')));
       box.setAttribute('aria-pressed', String(i === sel));
       box.addEventListener('click', () => select(i));
-      // Survol à la souris : le panneau montre ce visage (détail et filmographie) sans clic.
       box.addEventListener('mouseenter', () => { if (i !== sel) hoverSelect(i); });
       faces.append(box);
       boxes.push(box);
     });
   }
 
-  /** Le panneau va à gauche, sauf si le visage choisi serait caché dessous : il passe alors à droite. */
   function placeSide() {
     const box = boxes[sel];
     if (!box || castMode) { side.classList.remove('is-right'); return; }
@@ -859,7 +762,6 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     placeSide();
   }
 
-  /** Survol : change le visage montré sans redessiner les cadres (celui sous la souris reste en place). */
   function hoverSelect(i: number) {
     if (castMode) return;
     sel = i;
@@ -877,8 +779,6 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
   }
 
   function focusables(): HTMLElement[] {
-    // Les flèches gauche / droite changent déjà de visage : haut / bas parcourent les actions, sans les boutons ‹ ›.
-    // Dans la filmographie à côté du casting, haut / bas restent dans celle-ci.
     const scope = !fly.hidden && fly.contains(document.activeElement) ? fly : side;
     return [...scope.querySelectorAll<HTMLElement>('button:not(.lp-who-step):not(.lp-who-fly-back)')];
   }
@@ -905,7 +805,6 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     const inWorks = document.activeElement instanceof HTMLElement && !!document.activeElement.closest('.lp-who-work-row');
     if (inWorks && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && worksSideways(e.key)) return true;
     if (castMode && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
-      // Casting : droite entre dans la filmographie de l'acteur, gauche revient à la liste.
       const a = document.activeElement as HTMLElement | null;
       if (e.key === 'ArrowLeft' && a && fly.contains(a)) hideFly();
       else if (e.key === 'ArrowRight' && a && a.classList.contains('lp-who-castrow')) fly.querySelector<HTMLElement>('.lp-who-work, .lp-who-btn:not(.lp-who-fly-back)')?.focus({ preventScroll: true });
@@ -917,7 +816,6 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       return true;
     }
     if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-      // Les boutons « plus tard » sont une colonne à part (droite / gauche) : haut / bas restent dans la même colonne.
       const a = document.activeElement as HTMLElement | null;
       const onLater = !!a && a.classList.contains('lp-who-later');
       const items = focusables().filter((x) => !x.classList.contains('lp-who-later'));
@@ -937,14 +835,12 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     return true;
   }
 
-  /** Retour depuis le panneau (entré par OK sur un visage) : le visage reprend la sélection, un second Retour referme. */
   function backToFace(): boolean {
     const face = side.contains(document.activeElement) ? boxes[sel] : undefined;
     face?.focus({ preventScroll: true });
     return !!face;
   }
 
-  /** OK (télécommande) : sur un visage, on entre dans son panneau ; sur un bouton du calque, il est cliqué (pas de reprise du film). */
   function okInLayer(): boolean {
     const a = document.activeElement;
     if (!(a instanceof HTMLButtonElement) || !layer.contains(a)) return false;
@@ -953,7 +849,6 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     return true;
   }
 
-  /** Fenêtre d'un titre ouverte : Retour la ferme, les flèches passent d'un bouton à l'autre, rien ne fuit vers le film. */
   function sheetKey(e: KeyboardEvent): boolean {
     const node = sheet!.node;
     if (e.key === 'Backspace' || e.key === 'BrowserBack' || e.key === 'GoBack' || e.key === 'Escape') {
@@ -971,12 +866,10 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       btns[0]?.focus({ preventScroll: true });
       return true;
     }
-    // Tab, Entrée sur un bouton : comportement normal du navigateur ; le reste (Espace, raccourcis du lecteur) est retenu.
     return e.key !== 'Tab' && e.key !== 'Enter';
   }
 
 
-  /** Visages (et têtes de personnages) de gauche à droite ; le premier reconnu est choisi d'emblée. */
   function showMatches(matches: FaceMatch[]) {
     list = matches.map((m) => ({ match: m, person: m.person, chosen: false }));
     sel = Math.max(0, list.findIndex((f) => f.person));
@@ -991,18 +884,14 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     reveal = true;
     render();
     reveal = false;
-    // Ouvert à la main (bouton, télécommande) : le visage choisi prend le focus. Ouverture automatique : on ne le vole pas.
     if (!h.auto || (document.activeElement && root.contains(document.activeElement))) boxes[sel]?.focus({ preventScroll: true });
   }
 
   setFoot(false);
   let tooLong = false;
-  // Délai maximal : au-delà, on arrête et on propose le casting (ce qui est déjà calculé sert à la pause suivante).
   deadline = setTimeout(() => { tooLong = true; stop.abort(); }, ANALYSIS_TIMEOUT_MS);
   void (async () => {
     if (h.animated) {
-      // Dessin animé : aucune comparaison aux photos des doubleurs. Les têtes sont comparées aux personnages eux-mêmes ;
-      // sans personnage reconnu, la liste des personnages (rangée par ressemblance si possible) et « Demander à l'IA ».
       try {
         shot = await source.grab();
         frameSize = { width: shot.width, height: shot.height };
@@ -1035,7 +924,6 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     setStatus(engineLoaded ? tr('Je regarde qui est à l’écran…') : tr('Préparation de la reconnaissance (environ 25 Mo, la première fois seulement)…'), true);
     try {
       const rec = await import('../faces/recognize');
-      // Image prise tout de suite : c'est celle que la personne regarde, même si l'analyse prend un moment.
       let frame: HTMLCanvasElement;
       try {
         frame = await source.grab();
@@ -1078,15 +966,12 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       });
       scan = null;
       let matches = faceMatches;
-      // Personnages numériques (la Chose…) : têtes sans visage humain reconnu, comparées aux images des personnages du wiki.
-      // Seuls les personnages reconnus sont gardés : une tête de dos ou un figurant ne s'affiche pas en « non identifié ».
       if (h.characters && !stop.signal.aborted) {
         const extra = await h.characters(frame, { signal: stop.signal, skip: found.map((f) => f.box) }).catch(() => null);
         if (extra) matches = [...matches, ...extra.matches.filter((m) => m.person)].sort((a, b) => a.box.x - b.box.x);
       }
       clearTimeout(deadline);
       if (!open) return;
-      // Plus aucun visage après le tri (détections hésitantes que personne n'explique, LAST-1732) : comme sans visage.
       if (!matches.length) {
         if (h.auto) { close(); return; }
         body.replaceChildren();
@@ -1098,7 +983,6 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       showMatches(matches);
     } catch (_) {
       clearTimeout(deadline);
-      // Modèles injoignables, WebGL refusé… : on ne laisse pas la personne sans réponse (sauf ouverture automatique).
       if (!open) return;
       scan = null;
       body.replaceChildren();

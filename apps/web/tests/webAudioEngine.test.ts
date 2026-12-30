@@ -2,9 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WebAudioFallback, type VideoLike } from '../src/player/webaudio/engine';
 import type { AudioSource, PcmChunk } from '../src/player/webaudio/source';
 
-/* Moteur audio de repli : horloge, attente du tampon, seek, vitesse, volume, dérive. Vidéo, contexte audio et source de
- * segments sont des mocks ; le temps (vidéo et contexte) avance pas à pas avec les minuteries simulées. */
-
 class FakeVideo extends EventTarget implements VideoLike {
   currentTime = 0;
   paused = true;
@@ -52,7 +49,6 @@ class FakeCtx {
     };
     return node;
   }
-  /** Les nœuds dont la fin est passée appellent onended, comme un vrai AudioBufferSourceNode. */
   settle() {
     for (const r of this.starts) {
       if (r.stopped || !r.node?.onended) continue;
@@ -68,7 +64,6 @@ class FakeSource implements AudioSource {
   closed = false;
   failures = 0;
   stalled: Promise<void> | null = null;
-  /** Temps réseau simulé par segment (ms) : 20 ms pour 0,1 s de son = 5 fois le temps réel. */
   delayMs = 0;
   bytesPerSecond = 100_000;
   constructor(readonly total = 120, readonly step = 0.1) {}
@@ -94,7 +89,6 @@ let engine: WebAudioFallback;
 const changes = vi.fn();
 const errors = vi.fn();
 
-/** Fait avancer le temps : vidéo (si elle joue) et contexte audio, par pas de 50 ms. */
 async function run(seconds: number, opts: { videoSpeed?: number; ctxSpeed?: number } = {}): Promise<void> {
   const steps = Math.round(seconds / 0.05);
   for (let i = 0; i < steps; i++) {
@@ -131,7 +125,7 @@ describe('moteur audio de repli : démarrage et attente du tampon', () => {
   });
 
   it('attend 3 s de son décodé avant de lancer la vidéo, puis la relance', async () => {
-    video.paused = false; // l'utilisateur lit déjà quand le moteur s'attache
+    video.paused = false;
     source.delayMs = 20;
     make();
     engine.start();
@@ -140,7 +134,7 @@ describe('moteur audio de repli : démarrage et attente du tampon', () => {
     expect(video.paused).toBe(true);
     expect(changes).toHaveBeenCalled();
     await run(0.3);
-    expect(engine.holding).toBe(true); // 1,5 s décodées seulement
+    expect(engine.holding).toBe(true);
     await run(0.5);
     expect(engine.holding).toBe(false);
     expect(video.paused).toBe(false);
@@ -159,7 +153,6 @@ describe('moteur audio de repli : démarrage et attente du tampon', () => {
     await run(20);
     const s = engine.stats();
     expect(s.aheadSec).toBeLessThanOrEqual(8.2);
-    // 8 s de segments de 0,1 s à 1000 octets, plus un quart de seconde de passé : file courte.
     expect(s.queuedBytes).toBeLessThanOrEqual(1000 * 90);
     expect(s.prefetchedSec).toBeCloseTo(35, 0);
   });
@@ -186,7 +179,6 @@ describe('moteur audio de repli : démarrage et attente du tampon', () => {
     engine.start();
     await run(4);
     const first = ctx.starts.find((s) => !s.stopped)!;
-    // Ancre prise quand l'horloge vidéo tourne : position média 10,05 au plus tôt, instant du contexte égal à cet instant.
     expect(first.chunk.timestamp).toBeGreaterThanOrEqual(10);
     expect(source.opened[0]).toBeCloseTo(9.9, 1);
   });
@@ -240,7 +232,7 @@ describe('moteur audio de repli : pause, lecture, seek, vitesse', () => {
     expect(source.opened.at(-1)).toBeCloseTo(60, 0);
     expect(engine.stats().seeks).toBe(1);
     await run(0.1);
-    expect(engine.holding).toBe(true); // moins de 3 s décodées
+    expect(engine.holding).toBe(true);
     await run(1);
     expect(engine.holding).toBe(false);
     expect(video.paused).toBe(false);
@@ -269,7 +261,6 @@ describe('moteur audio de repli : pause, lecture, seek, vitesse', () => {
     await run(1);
     const fast = ctx.starts.filter((s) => !s.stopped && s.rate === 2);
     expect(fast.length).toBeGreaterThan(3);
-    // Un segment de 0,1 s à vitesse 2 occupe 0,05 s de contexte.
     const sorted = [...fast].sort((a, b) => a.chunk.timestamp - b.chunk.timestamp);
     expect(sorted[2]!.when - sorted[1]!.when).toBeCloseTo(0.05, 6);
     expect(engine.stats().gaps).toBe(0);
@@ -313,7 +304,7 @@ describe('moteur audio de repli : dérive et panne', () => {
 
   it('dérive faible (< 80 ms) : aucun recalage', async () => {
     await playing();
-    await run(5, { ctxSpeed: 1.004 }); // 4 ms de plus toutes les secondes
+    await run(5, { ctxSpeed: 1.004 });
     const s = engine.stats();
     expect(s.resyncs).toBe(0);
     expect(Math.abs(s.driftMs)).toBeLessThan(80);
@@ -321,7 +312,7 @@ describe('moteur audio de repli : dérive et panne', () => {
 
   it('dérive lente cumulée au-delà de 80 ms : recalage, puis retour sous le seuil', async () => {
     await playing();
-    await run(30, { ctxSpeed: 1.004 }); // 120 ms d'écart cumulé en 30 s
+    await run(30, { ctxSpeed: 1.004 });
     const s = engine.stats();
     expect(s.resyncs).toBeGreaterThanOrEqual(1);
     expect(s.maxDriftMs).toBeLessThan(150);
@@ -357,7 +348,6 @@ describe('moteur audio de repli : dérive et panne', () => {
     await playing();
     let release: () => void = () => undefined;
     source.stalled = new Promise((r) => { release = r; });
-    // On vide la file : un seek vers une zone que la source ne livre plus.
     video.seeking = true;
     video.currentTime = 80;
     video.dispatchEvent(new Event('seeking'));
@@ -388,7 +378,7 @@ describe('moteur audio de repli : dérive et panne', () => {
 
   it('aucun son décodé en 10 s : attente abandonnée, erreur remontée, la vidéo reprend sans le son', async () => {
     video.paused = false;
-    source.stalled = new Promise(() => undefined); // la source ne livre rien (Range lent, index MKV introuvable…)
+    source.stalled = new Promise(() => undefined);
     make();
     engine.start();
     await run(0.3);

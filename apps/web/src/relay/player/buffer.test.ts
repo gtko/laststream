@@ -27,10 +27,9 @@ describe('constantes du tampon', () => {
 
 describe('placeSegment (ordonnancement sans trou)', () => {
   const RATE = 48000;
-  const FRAMES = 1536; // une trame AC-3 : 32 ms à 48 kHz
+  const FRAMES = 1536;
 
   it('place un segment futur à sa place sur le calage média ↔ horloge', () => {
-    // Ancre : média 10 s == horloge 50 s. Segment à 10,5 s -> 50,5 s.
     const p = placeSegment({ media: 10, clock: 50 }, RATE, Math.round(10.5 * RATE), FRAMES, 50.2);
     expect(p.skipped).toBe(false);
     expect(p.offset).toBe(0);
@@ -42,7 +41,6 @@ describe('placeSegment (ordonnancement sans trou)', () => {
     let previousEnd: number | null = null;
     let maxGap = 0;
     for (let n = 0; n < 10_000; n++) {
-      // Horodatage tel que le fournit AudioData : entier en µs, arrondi.
       const startFrame = n * FRAMES;
       const tsUs = Math.round((startFrame / RATE) * 1e6);
       const startFromTs = Math.round((tsUs / 1e6) * RATE);
@@ -50,13 +48,10 @@ describe('placeSegment (ordonnancement sans trou)', () => {
       if (previousEnd !== null) maxGap = Math.max(maxGap, Math.abs(p.when - previousEnd));
       previousEnd = p.when + FRAMES / RATE;
     }
-    // Aucune dérive accumulée : l'écart reste au niveau de l'arithmétique flottante (sous la microseconde).
     expect(maxGap).toBeLessThan(1e-9);
   });
 
   it('démarre un segment en retard maintenant, décalé dans le segment', () => {
-    // Segment à 9,99 s (ancre 10 s == horloge 50 s) : il devait commencer à 49,99 s ; on est à 50,005 s.
-    // Il reste 1 536 − 720 images à jouer : il démarre à 50,005 s, avec un décalage de 720 images (0,015 s).
     const p = placeSegment({ media: 10, clock: 50 }, RATE, Math.round(9.99 * RATE), FRAMES, 50.005);
     expect(p.skipped).toBe(false);
     expect(p.when).toBe(50.005);
@@ -69,7 +64,6 @@ describe('placeSegment (ordonnancement sans trou)', () => {
   });
 });
 
-/** Source en mémoire : chaque lecture renvoie `end - start` octets, et on compte les appels. */
 function fakeSource(size: number): RangeReader & { calls: number[][] } {
   const calls: number[][] = [];
   return {
@@ -86,7 +80,6 @@ function fakeSource(size: number): RangeReader & { calls: number[][] } {
 
 describe('ReadAheadReader (tampon compressé)', () => {
   it('précharge au-delà de la position jusqu’à la cible au débit moyen', async () => {
-    // 100 s pour 100 Mio : 1 Mio/s. Cible 30 s.
     const source = fakeSource(100 * MIB);
     const reader = new ReadAheadReader(source, { targetSec: 30, maxBytes: 256 * MIB });
     reader.setTimeline(100, 100 * MIB);
@@ -113,7 +106,6 @@ describe('ReadAheadReader (tampon compressé)', () => {
     const hit = await reader.read(10, 20);
     expect(source.calls.length).toBe(callsBefore);
     expect(Array.from(hit)).toEqual(Array.from({ length: 10 }, (_, i) => (10 + i) % 251));
-    // Plage hors du tampon (au-delà du préchargement) : passe à la source.
     await reader.read(90 * MIB, 90 * MIB + 16);
     expect(source.calls.length).toBe(callsBefore + 1);
   });
@@ -126,7 +118,6 @@ describe('ReadAheadReader (tampon compressé)', () => {
     const before = reader.bufferedBytes;
     reader.setPosition(4);
     expect(reader.bufferedBytes).toBeLessThan(before);
-    // Saut à 60 s : le tampon repart de là et précharge autour.
     reader.setPosition(60);
     await vi.waitFor(() => expect(reader.aheadSec(60)).toBeGreaterThanOrEqual(5));
     expect(reader.aheadSec(60)).toBeLessThan(10);

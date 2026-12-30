@@ -1,9 +1,3 @@
-// Concept 6 — CQRS & monolithe modulaire : une lecture n'écrit jamais.
-// - méthodes nommées comme des requêtes (get*, list*, find*, count*, has*, load*, read*, search*, is*) : ni SQL d'écriture
-//   ni appel d'une commande (this.create*, this.update*, this.delete*, this.save*, this.set*…) ;
-// - routes GET : aucun SQL d'écriture ni appel de commande (create*, update*, delete*, save*, record*, mark*…).
-// Une lecture qui doit écrire (compteur, cache) se renomme en commande (ex. recordView) et passe par POST.
-// Le monolithe modulaire est vérifié par le concept 1 (carte des domaines) et la garde 3b (aucun cycle).
 import test from 'node:test';
 
 import { findQueriesThatWrite } from './helpers.mjs';

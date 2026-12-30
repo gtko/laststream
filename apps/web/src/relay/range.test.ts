@@ -1,5 +1,3 @@
-// Hôte (RangeServer) et invité (RangeClient) reliés par un canal en mémoire : plages exactes, découpage, contrôle de flux,
-// annulation, occupation, erreurs propagées sans URL, reprises, délais, cache, limites et statistiques.
 import { describe, expect, it, vi } from 'vitest';
 import { RangeClient, type DownloadStats } from './guest';
 import { RangeServer, type RangeSource, type UploadStats } from './host';
@@ -8,7 +6,6 @@ import { CHUNK_BYTES, MAX_RANGE_BYTES, RelayError, decodeFrame, encodeReq, toByt
 
 const MIB = 1024 * 1024;
 
-/** Octets pseudo-aléatoires déterministes (xorshift32). */
 function seededBytes(n: number, seed = 0x9e3779b9): Uint8Array {
   const out = new Uint8Array(n);
   let x = seed >>> 0;

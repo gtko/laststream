@@ -1,4 +1,3 @@
-// Repli de langue au lancement : clé retenue, pas de mémorisation pour la relance, passage proposé quand la langue du profil arrive.
 import { describe, expect, it } from 'vitest';
 import { fallbackKeyOf, isFallbackLaunch, langLabel, langUpgradeOf } from '../src/player/langUpgrade';
 import type { Recommendation } from '../src/sources/rank';

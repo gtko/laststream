@@ -1,4 +1,3 @@
-// « Ce soir ? » avec l'IA : phrase envoyée à /lt/describe, titres aimés du profil, pile IA puis TMDB (récents d'abord).
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const store = vi.hoisted(() => ({

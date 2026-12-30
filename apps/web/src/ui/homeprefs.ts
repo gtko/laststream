@@ -1,5 +1,3 @@
-/* « Ne plus proposer » (fiche, menu contextuel) et réglages de l'accueil par profil : titres masqués (une ligne, « Gérer »
- * ouvre #/hidden) et genres bannis. Le profil enfant n'a ni le bouton ni le panneau : son accueil est déjà filtré par l'âge et les rubriques. */
 import {
   GENRE_OPTIONS, bannedGenreIds, currentFilters, hideTitle, isHiddenKey, setGenreBanned, unhideTitle, type GenreKey,
 } from '../data/homeFilters';
@@ -12,7 +10,6 @@ import { sourceMode } from '../mediaServers/presence';
 import { t as tr, tn } from '../i18n';
 import '../styles/homeprefs.css';
 
-/** Retire un titre de l'accueil, avec annulation dans le message. */
 function hideFromHome(key: string, title?: string, poster?: string) {
   if (isKidProfile()) return;
   if (!hideTitle({ key, title: title || key, poster: poster || '' })) {
@@ -23,7 +20,6 @@ function hideFromHome(key: string, title?: string, poster?: string) {
   toast(tr('Plus jamais proposé'), { ms: 5000, action: { label: tr('Annuler'), run: () => { unhideTitle(key); toast(tr('Proposé à nouveau')); } } });
 }
 
-/** Bascule « Ne plus proposer » / « Réafficher » (menu contextuel). */
 export function toggleHidden(key: string, title?: string, poster?: string) {
   if (isKidProfile()) return;
   if (isHiddenKey(key)) {
@@ -34,10 +30,8 @@ export function toggleHidden(key: string, title?: string, poster?: string) {
   }
 }
 
-/** Clé d'un genre depuis l'attribut `data-ban-genre` : identifiant TMDB (nombre) ou clé d'une catégorie dérivée (« anime »). */
 const genreKeyOf = (s: string) => (/^\d+$/.test(s) ? Number(s) : s) as GenreKey;
 
-/** Titres masqués : une seule ligne compacte avec « Gérer » (vue dédiée #/hidden), ou l'état vide sans bouton. */
 function hiddenLineHTML(n: number) {
   if (!n) return '<div class="hm-line is-empty" data-home-hidden><p class="hm-line-t">' + tr('Aucun titre masqué') + '</p></div>';
   return '<div class="hm-line" data-home-hidden><p class="hm-line-t">' + tr('Titres masqués —') + ' <span data-hidden-count>' + tn(n, '{n} titre', '{n} titres') + '</span></p>' +
@@ -47,7 +41,6 @@ function hiddenLineHTML(n: number) {
 const genreCount = () => { const b = bannedGenreIds(); return GENRE_OPTIONS.filter((g) => g.ids.some((id) => b.has(id))).length; };
 const genreCountText = (n: number) => (n ? tn(n, '{n} genre exclu', '{n} genres exclus') : tr('Aucun genre exclu'));
 
-/** Contenu du panneau « Accueil et recommandations » (sans l'en-tête de panneau). Vide pour un profil enfant. */
 export function homePanelHTML() {
   if (isKidProfile()) return '';
   const f = currentFilters();
@@ -65,7 +58,6 @@ export function homePanelHTML() {
   return info + ownedCardHTML() + hidden + genres;
 }
 
-/** « Seulement ce que je possède » : utile quand les seules sources sont Plex, Jellyfin, un disque… Avec une extension Stremio, tout reste affiché. */
 function ownedCardHTML() {
   const open = sourceMode() === 'open';
   return card('', switchRow(tr('Seulement ce que je possède'),
@@ -75,7 +67,6 @@ function ownedCardHTML() {
     getOwnedOnly(), 'data-set-pref="owned-only"' + (open ? ' disabled' : '')));
 }
 
-/** Remet à jour le compteur de genres, le bouton de réinitialisation et la ligne des titres masqués. */
 function refreshHome(root: Element | null) {
   const scope = root || document;
   const n = genreCount();
@@ -84,7 +75,7 @@ function refreshHome(root: Element | null) {
   const reset = scope.querySelector<HTMLButtonElement>('[data-genres-reset]');
   if (reset) reset.disabled = n === 0;
   const line = scope.querySelector('[data-home-hidden]');
-  if (line) line.outerHTML = hiddenLineHTML(currentFilters().hidden.length); // eslint-disable-line laststream/no-html-sink -- gabarit fixe, compte numérique
+  if (line) line.outerHTML = hiddenLineHTML(currentFilters().hidden.length); // eslint-disable-line laststream/no-html-sink
 }
 
 document.addEventListener('click', (e) => {

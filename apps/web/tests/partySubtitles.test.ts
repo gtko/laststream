@@ -1,5 +1,3 @@
-// Sous-titres texte de l'hôte : VTT normalisé (SRT d'exemple), bornes de taille, aller-retour du message SUBS, rejet des
-// entrées malformées (dont tout champ d'adresse).
 import { describe, expect, it } from 'vitest';
 import { parseSubtitles } from '../src/player/subs';
 import {
@@ -120,7 +118,7 @@ describe('bornes des pistes', () => {
   it('une piste de plus de 512 Kio est écartée ; le total ne dépasse pas 2 Mio', () => {
     const big = track('big', MAX_VTT_BYTES + 1);
     expect(boundTracks([big])).toEqual([]);
-    const chunk = MAX_VTT_BYTES; // 512 Kio, quatre pistes = 2 Mio pile, la cinquième ne tient pas
+    const chunk = MAX_VTT_BYTES;
     const five = Array.from({ length: 5 }, (_, i) => track('f' + i, chunk));
     const kept = boundTracks(five);
     expect(kept).toHaveLength(4);
@@ -170,8 +168,8 @@ describe('message SUBS : aller-retour et rejet', () => {
   it('un message qui dépasse la borne de réception est abandonné sans affecter le suivant', () => {
     const asm = new SubsAssembler(10);
     expect(asm.push({ fin: false, payload: new Uint8Array(8) })).toBeNull();
-    expect(asm.push({ fin: false, payload: new Uint8Array(8) })).toBeNull(); // dépassement
-    expect(asm.push({ fin: true, payload: new Uint8Array(8) })).toBeNull(); // fin du message abandonné
+    expect(asm.push({ fin: false, payload: new Uint8Array(8) })).toBeNull();
+    expect(asm.push({ fin: true, payload: new Uint8Array(8) })).toBeNull();
     const next = asm.push({ fin: true, payload: Uint8Array.from([1, 2]) });
     expect(Array.from(next!)).toEqual([1, 2]);
   });

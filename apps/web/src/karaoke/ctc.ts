@@ -1,12 +1,3 @@
-/*
- * Alignement forcé d'un texte connu sur la sortie d'un modèle CTC : on cherche, trame par trame, le chemin le plus probable qui
- * énonce exactement les jetons du texte (algorithme de Viterbi), et on lit l'instant où chaque mot commence et finit.
- * Le texte vient du sous-titre : rien n'est « reconnu », d'où la robustesse dans le bruit et la musique.
- * Le modèle est anglais, mais ses jetons (morceaux de mots en lettres latines) calent aussi le français, l'espagnol,
- * l'allemand… une fois les accents retirés (banc d'essai LAST-1729). Calcul pur, testé.
- */
-
-/** Forme comparable d'un mot : minuscules, sans accents ni ponctuation (apostrophe gardée). */
 export function plainWord(w: string): string {
   return w
     .normalize('NFD')
@@ -23,7 +14,6 @@ import { val as v } from './num';
 
 const DIGITS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 
-/** Table des jetons du modèle (fichier tokens.txt : « jeton numéro » par ligne). */
 export function parseTokens(text: string): Map<string, number> {
   const map = new Map<string, number>();
   for (const line of text.split('\n')) {
@@ -33,7 +23,6 @@ export function parseTokens(text: string): Map<string, number> {
   return map;
 }
 
-/** Jetons d'un mot (plus long morceau connu d'abord), « ▁ » marquant le début du mot. Les chiffres sont épelés en anglais. */
 export function tokenize(word: string, tokens: Map<string, number>): number[] {
   const plain = plainWord(word).replace(/[0-9]/g, (d) => DIGITS[Number(d)] ?? '');
   if (!plain) return [];
@@ -51,10 +40,6 @@ export function tokenize(word: string, tokens: Map<string, number>): number[] {
   return out;
 }
 
-/**
- * Viterbi CTC. `logp` : log-probabilités [trames × classes] ligne par ligne ; `seq` : jetons à énoncer, dans l'ordre ;
- * `blank` : numéro du jeton vide. Renvoie, pour chaque jeton de `seq`, sa première et sa dernière trame (-1 si absent).
- */
 export function ctcAlign(logp: Float32Array, frames: number, classes: number, seq: readonly number[], blank: number): { first: Int32Array; last: Int32Array } {
   const L = seq.length;
   const S = 2 * L + 1;
@@ -68,12 +53,11 @@ export function ctcAlign(logp: Float32Array, frames: number, classes: number, se
   const NEG = -1e30;
   let prev = new Float64Array(S).fill(NEG);
   let cur = new Float64Array(S);
-  const back = new Uint8Array(frames * S); // 0 : même état, 1 : état précédent, 2 : saut du vide
+  const back = new Uint8Array(frames * S);
   prev[0] = v(logp, v(ext, 0));
   if (S > 1) prev[1] = v(logp, v(ext, 1));
   for (let t = 1; t < frames; t++) {
     const row = t * classes;
-    // Les états trop loin du début ou de la fin ne peuvent pas être atteints : bornes pour gagner du temps.
     const lo = Math.max(0, S - 2 * (frames - t));
     const hi = Math.min(S - 1, 2 * t + 1);
     cur.fill(NEG);
@@ -90,7 +74,7 @@ export function ctcAlign(logp: Float32Array, frames: number, classes: number, se
     [prev, cur] = [cur, prev];
   }
   let s = S === 1 || v(prev, S - 1, NEG) >= v(prev, S - 2, NEG) ? S - 1 : S - 2;
-  if (v(prev, s, NEG) <= NEG / 2) return { first, last }; // texte trop long pour l'extrait
+  if (v(prev, s, NEG) <= NEG / 2) return { first, last };
   for (let t = frames - 1; t >= 0; t--) {
     if (s % 2 === 1) {
       const k = (s - 1) >> 1;
@@ -103,15 +87,10 @@ export function ctcAlign(logp: Float32Array, frames: number, classes: number, se
 }
 
 export interface WordTime {
-  /** Début et fin (secondes, relatives au début de l'extrait) ; NaN si le mot n'a pas pu être placé. */
   start: number;
   end: number;
 }
 
-/**
- * Instants des mots `words` dans un extrait dont la sortie du modèle est `logp`. `frameSec` : durée d'une trame de sortie.
- * Les mots sans jeton (« ... », « ♪ ») sont placés entre leurs voisins.
- */
 export function alignWords(
   logp: Float32Array, frames: number, classes: number, words: readonly string[], tokens: Map<string, number>, frameSec: number,
 ): WordTime[] {
@@ -124,8 +103,6 @@ export function alignWords(
     seq.push(...ids);
   }
   const { first, last } = ctcAlign(logp, frames, classes, seq, blank);
-  // Début d'un mot : la trame la plus sûre de son premier jeton. Un jeton peut « s'étirer » sur des trames de bruit avant
-  // le mot (chemin aussi probable) ; son pic, lui, tombe sur le mot.
   const peak = (k: number): number => {
     const token = v(seq, k);
     const score = (t: number): number => v(logp, t * classes + token, -Infinity);
@@ -140,7 +117,6 @@ export function alignWords(
   return fillGaps(out, 0, frames * frameSec);
 }
 
-/** Place les mots sans instant entre leurs voisins connus, à parts égales. */
 export function fillGaps(times: WordTime[], t0: number, t1: number): WordTime[] {
   const out = times.map((t) => ({ ...t }));
   const placed = (k: number): boolean => Number.isFinite(out[k]?.start);

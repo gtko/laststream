@@ -1,5 +1,3 @@
-// Animation d'ouverture et de fermeture du lecteur plein écran (LAST-173) : lp-covered attend la fin du fondu, hide() est asynchrone,
-// une réouverture pendant la fermeture reprend la main, et mpv ne rend la page transparente qu'une fois le lecteur opaque.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { initBackdrop } from '../src/player/backdrop';
 import { MpvEngine } from '../src/player/engines';
@@ -18,7 +16,6 @@ function mount() {
   return createPlayerUI({ miniState, action: () => undefined, miniLayout: () => undefined, panelOpened: () => undefined, panelClosed: () => undefined, thumb: () => undefined, thumbCancel: () => undefined } as never);
 }
 
-/** Ouverture comme session.ts : show() puis état plein écran. */
 function open() {
   ui.show();
   ps.set({ open: true, mini: false });
@@ -119,7 +116,7 @@ describe('fermeture', () => {
   });
 
   it('prefers-reduced-motion : masqué tout de suite', async () => {
-    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), addEventListener() { /* sans effet */ }, removeEventListener() { /* sans effet */ } }));
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), addEventListener() {}, removeEventListener() {} }));
     await expect(ui.hide()).resolves.toBe(true);
     expect(ui.root.hidden).toBe(true);
   });
@@ -145,7 +142,7 @@ describe('mpv : première image', () => {
     e.showVideo();
     expect(e.transparent).toBe(false);
     expect(document.body.style.background).toBe('');
-    vi.advanceTimersByTime(400); // fin du fondu : lp-covered
+    vi.advanceTimersByTime(400);
     expect(e.transparent).toBe(true);
     expect(document.body.style.background).toBe('transparent');
     e.destroy();

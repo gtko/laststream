@@ -1,7 +1,3 @@
-/* Sous-titres texte de l'hôte, partagés aux invités par le canal relais (trames SUBS, voir src/relay/protocol.ts).
- * Seul le TEXTE des cues transite : pas d'URL, ni dans les pistes ni dans les journaux. Les id et libellés sont générés
- * à partir de la langue ; l'adresse de la source n'entre jamais ici. Côté invité, chaque message est validé à la lettre. */
-
 import type { Cue } from '../player/subs';
 import { langName, normalizeLang } from '../player/tracks';
 import { MAX_SUBS_WIRE_BYTES } from '../relay/protocol';
@@ -14,14 +10,12 @@ export interface PartySubtitleTrack {
   vtt: string;
 }
 
-/** Sous-titre chargé par l'hôte : langue et cues en mémoire (aucune adresse). */
 export interface LoadedSubtitle {
   lang: string;
   cues: readonly Cue[];
 }
 
 export const MAX_PARTY_TRACKS = 8;
-/** VTT par piste, et total des pistes d'un message. */
 export const MAX_VTT_BYTES = 512 * 1024;
 export const MAX_PARTY_BYTES = 2 * 1024 * 1024;
 
@@ -32,7 +26,6 @@ const strictDecoder = new TextDecoder('utf-8', { fatal: true });
 
 const pad = (n: number, width: number): string => String(n).padStart(width, '0');
 
-/** Horodatage VTT « hh:mm:ss.mmm », jamais négatif. */
 function stamp(sec: number): string {
   const ms = Math.round(Math.max(0, sec) * 1000);
   const h = Math.floor(ms / 3_600_000);
@@ -41,7 +34,6 @@ function stamp(sec: number): string {
   return `${pad(h, 2)}:${pad(m, 2)}:${pad(s, 2)}.${pad(ms % 1000, 3)}`;
 }
 
-/** Échappement du texte VTT : & < > et caractères de contrôle retirés, tabulations remplacées par une espace. */
 function escapeText(s: string): string {
   return s
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
@@ -51,10 +43,6 @@ function escapeText(s: string): string {
     .replace(/>/g, '&gt;');
 }
 
-/**
- * Une ligne de cue : seules <i>, <b>, <u> sont gardées (équilibrées : une balise fermante sans ouvrante est retirée, une
- * ouvrante restée ouverte est fermée en fin de ligne). Les autres balises sont retirées ; le reste est échappé.
- */
 function cleanLine(line: string): string {
   const open: string[] = [];
   let out = '';
@@ -80,7 +68,6 @@ function cleanLine(line: string): string {
   return out.trim();
 }
 
-/** Texte d'une cue nettoyé, lignes vides retirées ; chaîne vide si rien ne reste. */
 function cleanText(raw: string): string {
   return raw
     .replace(/\{\\[^}\n]*\}/g, '')
@@ -90,7 +77,6 @@ function cleanText(raw: string): string {
     .join('\n');
 }
 
-/** Bloc VTT d'une cue, ou null si elle est vide ou sans minutage fini et croissant. */
 function cueBlock(cue: Cue): string | null {
   if (!Number.isFinite(cue.start) || !Number.isFinite(cue.end) || cue.end <= cue.start) return null;
   const text = cleanText(cue.text);
@@ -98,10 +84,6 @@ function cueBlock(cue: Cue): string | null {
   return `${stamp(cue.start)} --> ${stamp(cue.end)}\n${text}\n\n`;
 }
 
-/**
- * VTT normalisé d'une liste de cues. Les cues vides ou invalides sont ignorées. Au-delà de `maxBytes` (UTF-8), la sortie
- * s'arrête avant la première cue qui ne tient plus : la piste est tronquée par cues entières, jamais au milieu d'une cue.
- */
 export function cuesToVtt(cues: readonly Cue[], maxBytes = MAX_VTT_BYTES): string {
   let out = HEADER;
   let size = encoder.encode(HEADER).byteLength;
@@ -121,10 +103,6 @@ const safeLang = (raw: string): string => {
   return /^[a-z]{2,3}$/.test(code) ? code : '';
 };
 
-/**
- * Pistes à partager pour un ensemble donné : au plus MAX_PARTY_TRACKS, total de VTT borné par MAX_PARTY_BYTES (une piste qui
- * ne tient pas arrête la liste). Une piste dont le VTT dépasse MAX_VTT_BYTES est écartée.
- */
 export function boundTracks(tracks: readonly PartySubtitleTrack[]): PartySubtitleTrack[] {
   const out: PartySubtitleTrack[] = [];
   let total = 0;
@@ -138,10 +116,6 @@ export function boundTracks(tracks: readonly PartySubtitleTrack[]): PartySubtitl
   return out;
 }
 
-/**
- * Pistes partagées pour le sous-titre texte chargé par l'hôte : une piste (id « s1 »), langue normalisée, libellé dérivé de
- * la langue. Rien si aucun cue n'est rendable ou si l'hôte n'a pas de sous-titre texte chargé (mpv, rien à partager).
- */
 export function buildPartySubtitles(loaded: LoadedSubtitle | null): PartySubtitleTrack[] {
   if (!loaded || loaded.cues.length === 0) return [];
   const vtt = cuesToVtt(loaded.cues, MAX_VTT_BYTES);
@@ -150,7 +124,6 @@ export function buildPartySubtitles(loaded: LoadedSubtitle | null): PartySubtitl
   return boundTracks([{ id: 's1', lang, label: lang ? langName(lang) : tr('Sous-titres'), vtt }]);
 }
 
-/** Charge JSON du message SUBS : les pistes, sans autre champ que celui de PartySubtitleTrack. */
 export function encodePartySubtitles(tracks: readonly PartySubtitleTrack[]): Uint8Array {
   const clean = boundTracks(tracks).map(({ id, lang, label, vtt }) => ({ id, lang, label, vtt }));
   return encoder.encode(JSON.stringify(clean));
@@ -171,7 +144,6 @@ function validLabel(v: unknown): v is string {
   return typeof v === 'string' && v.length >= 1 && v.length <= 80 && !hasControl(v) && !looksLikeUrl(v);
 }
 
-/** VTT reçu : en-tête WEBVTT, pas de caractère de contrôle, et « < » seulement pour <i>, <b>, <u> (texte seulement). */
 function validVtt(v: unknown): v is string {
   if (typeof v !== 'string' || !v.startsWith('WEBVTT')) return false;
   if (encoder.encode(v).byteLength > MAX_VTT_BYTES) return false;
@@ -187,10 +159,6 @@ function parseTrack(item: unknown): PartySubtitleTrack | null {
   return { id: o.id, lang: o.lang, label: o.label, vtt: o.vtt };
 }
 
-/**
- * Décodage d'un message SUBS reçu. Rend null (tout le message rejeté) dès qu'une entrée est malformée : JSON invalide, pas un
- * tableau, plus de 8 pistes, champ inconnu (dont tout champ d'adresse), type ou taille hors bornes, total au-delà de 2 Mio.
- */
 export function parsePartySubtitles(bytes: Uint8Array): PartySubtitleTrack[] | null {
   if (bytes.byteLength === 0 || bytes.byteLength > MAX_SUBS_WIRE_BYTES) return null;
   let raw: unknown;

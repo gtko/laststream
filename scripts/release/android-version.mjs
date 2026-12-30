@@ -1,9 +1,5 @@
-// Code de version Android (versionCode) : AAAAMMJJ * 100 + suffixe, avec suffixe = min(99, 50 + tags du jour).
-// Croissant d'un jour à l'autre et d'une release à la suivante le même jour ; plafonné à 99.
-//   node scripts/release/android-version.mjs --date 2026-11-07 --tags-today 0
 import { fileURLToPath } from 'node:url';
 
-/** Jour UTC sous forme [année, mois, jour] ; accepte une Date ou une chaîne AAAA-MM-JJ, lève une erreur sinon. */
 function utcDateParts(dateUTC) {
   if (dateUTC instanceof Date) {
     if (Number.isNaN(dateUTC.getTime())) throw new Error('Date invalide (Date non valide)');
@@ -19,7 +15,6 @@ function utcDateParts(dateUTC) {
   return [y, mo, da];
 }
 
-/** versionCode Android pour le jour UTC donné et le nombre de tags déjà posés ce jour-là. */
 export function androidVersionCode(dateUTC, tagsToday) {
   const [y, mo, da] = utcDateParts(dateUTC);
   if (!Number.isInteger(tagsToday) || tagsToday < 0) {

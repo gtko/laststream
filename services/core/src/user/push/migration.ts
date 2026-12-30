@@ -1,6 +1,5 @@
 import type { Migration } from '../migrations.js';
 
-/** Notifications push (LAST-1701) : tables des abonnements et des envois, ajoutée à MIGRATIONS (migrations.ts). */
 export const PUSH_MIGRATION: Migration = {
   version: 46,
   name: 'notifications push : abonnements des appareils par profil, envois déjà faits',

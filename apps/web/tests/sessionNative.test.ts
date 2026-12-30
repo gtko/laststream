@@ -1,4 +1,3 @@
-/* Lecteur natif Android : choix faits dans son panneau, options d'ouverture et sources arrivées après le démarrage. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const playView = vi.hoisted(() => vi.fn());

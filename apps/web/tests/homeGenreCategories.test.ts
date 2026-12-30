@@ -8,7 +8,6 @@ import {
 const DEFAULT_KEY = HOME_FILTERS_KEY_PREFIX + 'default';
 const stored = (): HomeFilters => JSON.parse(localStorage.getItem(DEFAULT_KEY) ?? 'null');
 
-/** Nombre de puces cochées, comme le compteur « N genres exclus » des réglages. */
 const bannedChips = (): number => {
   const b = bannedGenreIds();
   return GENRE_OPTIONS.filter((g) => g.ids.some((id) => b.has(id))).length;
@@ -20,7 +19,6 @@ beforeEach(() => {
 });
 
 describe('catégorie Anime (Animation et origine japonaise)', () => {
-  // Un dessin animé américain, un anime japonais (série, film), une série japonaise en prise de vue réelle, des cas incomplets.
   const items: HomeItemLike[] = [
     { type: 'tv', id: 1, genreIds: [16], originalLanguage: 'en', originCountry: ['US'] },
     { type: 'tv', id: 2, genreIds: [16], originalLanguage: 'ja', originCountry: ['JP'] },
@@ -146,7 +144,7 @@ describe('stockage des nouvelles clés', () => {
 
   it('compteur « genres exclus » et réinitialisation couvrent les catégories dérivées', () => {
     setGenreBanned(['anime', 'kdrama', 16], true);
-    expect(bannedChips()).toBe(3); // Anime, K-drama et Animation : trois puces
+    expect(bannedChips()).toBe(3);
     setGenreBanned([...bannedGenreIds()], false);
     expect(bannedGenreIds().size).toBe(0);
     expect(bannedChips()).toBe(0);

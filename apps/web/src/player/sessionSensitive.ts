@@ -1,14 +1,3 @@
-/*
- * Floutage des scènes sensibles (LAST-1736), branché sur le lecteur. Option par profil, désactivée par défaut (réglages) :
- * nudité, scènes suggestives, sang, monstres. Tout se passe sur l'appareil : l'image affichée est réduite à 224 × 224 et
- * analysée 3 fois par seconde par sensitive/engine.ts (chargé à la demande, rien au démarrage de l'app), sans rien envoyer.
- *
- * - web (<video>) : flou CSS posé sur la vidéo ;
- * - Windows (mpv, sous la page) : calque opaque qui dessine l'image analysée, agrandie et floutée ;
- * - Android (libVLC natif) : le natif envoie ses images (`sensitiveFrame`), la page répond (`sensitiveResult`), le calque est natif.
- *
- * Un profil adulte peut afficher la scène (bouton « Afficher ») ; un profil enfant, non.
- */
 import { getSensitive } from '../data/sensitivePrefs';
 import { isKidProfile } from '../data/auth';
 import { escapeHtml } from '../data/format';
@@ -19,18 +8,11 @@ import './sensitive.css';
 import type { PlayerSession, PlayerUI } from './sessionTypes';
 
 type EngineModule = typeof import('../sensitive/engine');
-/* Types de sensitive/ redits ici : un import de type créerait une dépendance player → sensitive (le module reste chargé à la demande). */
-/** Décision d'analyse : image à masquer, catégories en cause. */
 interface Decision { hidden: boolean; reasons: string[] }
-/** Analyse périodique de l'image (web, Windows). */
 interface Scanner { seeked(): void; stop(): void }
-/** Filtre de scène (Android) : lisse les décisions image par image. */
 interface SceneGate { reset(): void; state(now: number): Decision; push(flags: string[], now: number): Decision }
-/** Image lue par l'analyse (vidéo, surface d'AVPlayer, image décodée). */
 type FrameSource = CanvasImageSource & { videoWidth?: number; width?: number };
-/** Image envoyée par le lecteur natif. */
 interface NativeFrame { jpeg?: unknown }
-/** Ce que l'analyse lit du moteur en cours, selon son type (html, mpv, av, native). */
 interface SensitiveEngine {
   kind: string;
   state(): { paused: boolean; seeking?: boolean };
@@ -39,7 +21,6 @@ interface SensitiveEngine {
   surface(): FrameSource | null;
   box: HTMLElement;
 }
-/** Lecture en cours analysée. */
 interface SensitiveRun {
   p: PlayerSession;
   engine: SensitiveEngine;
@@ -57,10 +38,8 @@ interface SensitiveRun {
 }
 
 const SIZE = 224;
-/** Saut détecté par l'écart entre la position attendue et la position lue (relevé lent, 1 s). */
 const SEEK_JUMP_S = 3;
 
-/** { p, engine, kind, scanner, mod, layer, revealed, lastTime, failed } de la lecture en cours. */
 let cur: SensitiveRun | null = null;
 let starting = false;
 
@@ -79,13 +58,11 @@ function sensitiveLabel(reasons: readonly string[]): string {
 const wanted = () => getSensitive().categories;
 const sensitiveActive = () => wanted().length > 0;
 
-// ---------- Calque (web et Windows) ----------
-
 function makeLayer(root: HTMLElement): HTMLDivElement {
   const el = document.createElement('div');
   el.className = 'lp-sensitive';
   el.hidden = true;
-  // eslint-disable-next-line laststream/no-html-sink -- balisage fixe, seul le libellé traduit est inséré, échappé
+  // eslint-disable-next-line laststream/no-html-sink
   el.innerHTML = '<canvas class="lp-sensitive-img" width="' + SIZE + '" height="' + SIZE + '" aria-hidden="true"></canvas>' +
     '<div class="lp-sensitive-tag" role="status"><span class="lp-sensitive-t"></span>' +
     (isKidProfile() ? '' : '<button type="button" class="lp-sensitive-show">' + escapeHtml(tr('Afficher')) + '</button>') + '</div>';
@@ -102,14 +79,12 @@ function reveal() {
   paint({ hidden: false, reasons: [] }, undefined);
 }
 
-/** Pose ou retire le masque. `preview` : image analysée (Windows), redessinée floutée dans le calque. */
 function paint(d: Decision, preview: CanvasImageSource | undefined): void {
   const c = cur;
   if (!c || !c.layer) return;
   const hide = d.hidden && !c.revealed;
-  if (!d.hidden) c.revealed = false; // scène terminée : la suivante sera de nouveau masquée
+  if (!d.hidden) c.revealed = false;
   const mode = getSensitive().mode;
-  // Image dans la page (<video>, surface d'AVPlayer) : floutée en CSS ; mpv sous la page : calque opaque qui redessine l'image.
   const surface = c.kind === 'html' ? S.ui && S.ui.video : c.kind === 'av' ? c.engine.box : null;
   if (surface) surface.classList.toggle('is-sensitive', hide && mode === 'blur');
   c.layer.hidden = !hide;
@@ -124,8 +99,6 @@ function paint(d: Decision, preview: CanvasImageSource | undefined): void {
   }
 }
 
-// ---------- Images ----------
-
 let scratch: HTMLCanvasElement | null = null;
 function canvas224(): HTMLCanvasElement {
   if (!scratch) { scratch = document.createElement('canvas'); scratch.width = SIZE; scratch.height = SIZE; }
@@ -139,7 +112,6 @@ function rgbaOf(source: CanvasImageSource): Uint8ClampedArray {
   return g.getImageData(0, 0, SIZE, SIZE).data;
 }
 
-/** Image de la balise <video> ; une source sans CORS est illisible (SecurityError) : échec définitif annoncé une fois. */
 function grabVideo() {
   const v = S.ui && S.ui.video;
   if (!v || v.readyState < 2 || !v.videoWidth) return null;
@@ -150,7 +122,6 @@ function grabVideo() {
   }
 }
 
-/** AVPlayer : sa surface (canvas ou <video>) se lit comme la balise <video>. */
 async function grabAv(engine: SensitiveEngine) {
   const s = engine.surface();
   if (!s || !(s.videoWidth || s.width)) return null;
@@ -179,8 +150,6 @@ async function rgbaFromJpeg(b64: string): Promise<Uint8ClampedArray> {
   try { return new Uint8ClampedArray(rgbaOf(bmp)); } finally { bmp.close(); }
 }
 
-// ---------- Cycle de vie ----------
-
 function failed(reason: string): void {
   if (!cur || cur.failed) return;
   cur.failed = true;
@@ -191,7 +160,6 @@ function failed(reason: string): void {
   announce(msg);
 }
 
-/** Annonce d’échec, la même sur toutes les plateformes. */
 function announce(msg: string): void {
   if (S.ui) S.ui.toast(msg, 6000);
 }
@@ -207,9 +175,7 @@ async function start(p: PlayerSession): Promise<void> {
     const c: SensitiveRun = { p, engine, kind, mod, scanner: null, layer: null, revealed: false, lastTime: null, failed: false, hasPreview: false, gate: null, listener: null };
     cur = c;
     if (kind === 'native') {
-      // Le natif capture et masque ; la page n'analyse que les images qu'il envoie.
       c.gate = new (await import('../sensitive/decide')).SceneGate();
-      // Écouteur posé ici plutôt que dans engines.ts (chargé au démarrage) ; retiré à l'arrêt.
       c.listener = engine.plugin.addListener('sensitiveFrame', (d) => { void onNativeSensitiveFrame(engine, d || {}); });
       engine.optional('setSensitive', { enabled: true, mode: getSensitive().mode, fps: mod.SCANS_PER_SECOND, reveal: !isKidProfile() });
       return;
@@ -229,7 +195,6 @@ async function start(p: PlayerSession): Promise<void> {
   }
 }
 
-/** Relevé lent (1 s) : démarre ou arrête l'analyse selon le réglage du profil, repère les sauts dans la vidéo. */
 export function sensitiveTick(p: PlayerSession, st: { time: number; rate?: number }): void {
   if (!sensitiveActive()) { if (cur) stopSensitive(); return; }
   const engine = p.engine as unknown as SensitiveEngine;
@@ -253,7 +218,6 @@ function reply(c: SensitiveRun, d: Decision): void {
   c.engine.optional('sensitiveResult', { hidden: d.hidden, label: d.hidden ? sensitiveLabel(d.reasons) : '' });
 }
 
-/** Image envoyée par le lecteur natif (`{ jpeg }`, 224 × 224 au plus) : analysée, puis décision renvoyée au natif. */
 async function onNativeSensitiveFrame(engine: SensitiveEngine, d: NativeFrame): Promise<void> {
   const c = cur;
   if (!c || c.engine !== engine || !c.gate || !d || typeof d.jpeg !== 'string' || c.busy) return;
@@ -268,7 +232,6 @@ async function onNativeSensitiveFrame(engine: SensitiveEngine, d: NativeFrame): 
     if (cur === c && reason !== 'sensitive_disposed') {
       c.failed = true;
       engine.optional('setSensitive', { enabled: false });
-      // Même annonce que sur le web et Windows : sans elle, un modèle introuvable passait inaperçu sur Android.
       announce(tr('Le floutage des scènes sensibles n’a pas pu démarrer.'));
     }
   } finally {
@@ -276,7 +239,6 @@ async function onNativeSensitiveFrame(engine: SensitiveEngine, d: NativeFrame): 
   }
 }
 
-/** Fin de la lecture ou changement de moteur : masque retiré, analyse arrêtée, modèle libéré (il reste en cache). */
 export function stopSensitive() {
   const c = cur;
   cur = null;

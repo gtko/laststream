@@ -1,4 +1,3 @@
-// « Prévenir quand la VF sort » côté interface : menu « … », bandeau du Calendrier, annonce d'une VF trouvée.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const toast = vi.fn();

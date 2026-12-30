@@ -1,9 +1,3 @@
-/*
- * « En vedette » de l'accueil : huit collections tirées chaque jour depuis TMDB (acteurs et actrices, réalisateurs,
- * thèmes, classiques, décennies). Module sans DOM : seules les routes de la liste blanche du Worker sont appelées
- * (trending, person, movie, tv, discover ; paramètres de TMDB_PUBLIC_PARAMS dans services/core/src/lt/providers.ts).
- * Le rendu est dans src/ui/collections.js ; generatedFolder donne le dossier du moteur (./collections/engine) d'une tuile.
- */
 import { tmdb } from './lt';
 import { getRegion } from './prefs';
 import { bannedGenreIds, type GenreKey } from './homeFilters';
@@ -15,35 +9,24 @@ import { t as tr } from '../i18n';
 
 type GenKind = 'cast' | 'crew' | 'keyword' | 'classic' | 'decade';
 
-/** Tuile de « En vedette » : une collection générée depuis TMDB. */
 export interface GenTile {
-  /** `gen-cast-500`, `gen-crew-525`, `gen-kw-10051`, `gen-classic-37`, `gen-decade-1980`. */
   id: string;
   kind: GenKind;
   title: string;
   kicker: string;
-  /** Personnes seulement : portrait TMDB (h632). */
   portrait?: string;
-  /** Un à trois fonds TMDB (w780). */
   backdrops: string[];
-  /** Deux ou trois titres connus, séparés par « · ». */
   subtitle?: string;
 }
 
 export interface FeaturedCollectionsOptions {
   now?: Date;
   profileId?: string;
-  /** Région TMDB (par défaut la région des réglages, FR sinon). */
   region?: string;
-  /** Requête TMDB (par défaut `tmdb()` de lt.ts). */
   fetch?: (path: string, params: Record<string, string>) => Promise<unknown>;
-  /** Tuiles déjà mises en tête (par défaut : historique stocké du profil). */
   history?: readonly { key: string; at: string }[];
-  /** Titres vus (par défaut : `userStore.watchedTitles()`). */
   watched?: readonly WatchedTitle[];
-  /** Genres bannis (par défaut ceux des réglages du profil). */
   banned?: ReadonlySet<GenreKey>;
-  /** Cache du jour par profil (défaut true). */
   cache?: boolean;
 }
 
@@ -64,7 +47,6 @@ interface Film {
 
 interface HistoryEntry {
   key: string;
-  /** Jour local de la mise en tête (AAAA-MM-JJ). */
   at: string;
 }
 
@@ -73,32 +55,22 @@ interface Visuals {
   subtitle?: string;
 }
 
-/** Tuiles affichées dans « En vedette ». */
 const TILE_COUNT = 8;
-/** En dessous de ce nombre de tuiles, rien n'est proposé et l'appelant replie. */
 const MIN_TILES = 4;
-/** Tirages de personnes et de thèmes : le quota plus une réserve, au cas où un appel échoue. */
 const ACTOR_FETCH = 3;
 const DIRECTOR_FETCH = 2;
 const THEME_FETCH = 3;
-/** Repli réalisateur : trois films tirés parmi la page de movie/top_rated (pages 1 à 3). */
 const TOP_RATED_PAGES = 3;
 const TOP_RATED_SAMPLE = 3;
-/** Poids de base d'une personne, plus le nombre de titres vus où elle apparaît et son poids dans les listes TMDB. */
 const PERSON_BASE = 0.2;
-/** Un thème, un classique ou une décennie mis en tête depuis moins de 14 jours perd presque toute sa chance. */
 const HISTORY_DAYS = 14;
 const RECENT_PENALTY = 0.5;
 const MIN_WEIGHT = 0.05;
-/** Entrées gardées par profil (14 jours à 8 tuiles par jour, avec marge). */
 const HISTORY_MAX = 160;
 const HISTORY_PREFIX = 'laststream.featured.';
 const CACHE_PREFIX = 'laststream.featured.cols.';
-/** Derniers titres vus interrogés pour trouver des acteurs et réalisateurs. */
 const WATCHED_SAMPLE = 4;
-/** Rang maximal (exclu) d'un acteur dans un crédit : les six premiers. */
 const CAST_ORDER_MAX = 6;
-/** Fonds et titres par tuile. */
 const BACKDROPS = 3;
 const MIN_VOTES_PERSON = 50;
 const IMG = 'https://image.tmdb.org/t/p/';
@@ -107,7 +79,6 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const GEN_ID = /^gen-(cast|crew|kw|classic|decade)-(\d+)$/;
 const PERSON_PARAMS: Record<string, string> = { append_to_response: 'movie_credits' };
 
-/** Mots-clés TMDB (identifiant, libellé), chacun vérifié sur themoviedb.org/keyword/<id>. */
 const THEMES: ReadonlyArray<readonly [number, string]> = [
   [10051, tr('Braquages')],
   [4379, tr('Voyage dans le temps')],
@@ -125,7 +96,6 @@ const THEMES: ReadonlyArray<readonly [number, string]> = [
   [33722, tr('Affaires criminelles')],
 ];
 
-/** Genres de films TMDB (identifiant, libellé des classiques). */
 const CLASSIC_GENRES: ReadonlyArray<readonly [number, string]> = [
   [28, tr('Classiques de l’action')],
   [12, tr('Classiques de l’aventure')],
@@ -143,13 +113,11 @@ const CLASSIC_GENRES: ReadonlyArray<readonly [number, string]> = [
   [37, tr('Classiques du western')],
 ];
 
-/** Débuts de décennie proposés chaque jour. */
 const DECADES: readonly number[] = [1950, 1960, 1970, 1980, 1990];
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
-/** Liste contenue dans un objet TMDB (`results`, `cast`…) ; vide si absente. */
 const listOf = (v: unknown, key: string): unknown[] => (isRecord(v) && Array.isArray(v[key]) ? (v[key] as unknown[]) : []);
 const bump = (m: Map<number, number>, id: number, n: number): void => {
   m.set(id, (m.get(id) ?? 0) + n);
@@ -164,17 +132,14 @@ const isGenTile = (v: unknown): v is GenTile =>
   Array.isArray(v.backdrops) &&
   v.backdrops.length > 0;
 
-/** Date locale AAAA-MM-JJ. */
 function localIso(d: Date): string {
   return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 }
 
-/** Nombre de jours de `from` à `to` (deux dates AAAA-MM-JJ). */
 function daysBetween(from: string, to: string): number {
   return (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS;
 }
 
-/** Entier 32 bits (FNV-1a) pour une chaîne. */
 function hash32(s: string): number {
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) {
@@ -184,7 +149,6 @@ function hash32(s: string): number {
   return h >>> 0;
 }
 
-/** Générateur déterministe (mulberry32) : même graine, même suite. */
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
@@ -196,10 +160,8 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-/** Graine du tirage : jour local (yyyymmdd) et profil. Stable dans la journée, différente d'un jour à l'autre. */
 const drawSeed = (today: string, profileId: string): number => (hash32(profileId) ^ Math.imul(Number(today.replaceAll('-', '')), 0x9e3779b1)) >>> 0;
 
-/** Tirage pondéré sans remise : `n` éléments (ou moins si le pool est plus petit). */
 function drawWeighted<T extends { w: number }>(pool: readonly T[], n: number, rnd: () => number): T[] {
   const left = [...pool];
   const out: T[] = [];
@@ -219,7 +181,6 @@ function drawWeighted<T extends { w: number }>(pool: readonly T[], n: number, rn
   return out;
 }
 
-/** Attend toutes les requêtes ; une requête en échec donne null. */
 const settleAll = (ps: Promise<unknown>[]): Promise<unknown[]> =>
   Promise.allSettled(ps).then((rs) => rs.map((r) => (r.status === 'fulfilled' ? r.value : null)));
 
@@ -247,7 +208,6 @@ function safeWatched(): readonly WatchedTitle[] {
   }
 }
 
-/** Tuiles mises en tête pour ce profil (localStorage) ; liste vide si le stockage est indisponible ou corrompu. */
 function readFeaturedHistory(profileId: string): HistoryEntry[] {
   try {
     const raw: unknown = JSON.parse(localStorage.getItem(HISTORY_PREFIX + profileId) ?? 'null');
@@ -258,7 +218,6 @@ function readFeaturedHistory(profileId: string): HistoryEntry[] {
   }
 }
 
-/** Identifiants mis en tête dans les 14 derniers jours, hors aujourd'hui : la sélection d'un jour ne dépend pas de ce qui a été affiché ce jour-là. */
 function recentKeys(history: readonly HistoryEntry[], today: string): Set<string> {
   const out = new Set<string>();
   for (const h of history) {
@@ -269,7 +228,6 @@ function recentKeys(history: readonly HistoryEntry[], today: string): Set<string
   return out;
 }
 
-/** Enregistre les tuiles mises en tête aujourd'hui (remplace celles de la même journée). Sans effet si le stockage est indisponible. */
 export function rememberFeaturedCollections(tiles: readonly GenTile[], now: Date = new Date(), profileId: string = currentProfileId()): void {
   try {
     const today = localIso(now);
@@ -277,11 +235,9 @@ export function rememberFeaturedCollections(tiles: readonly GenTile[], now: Date
     const entries = [...kept, ...tiles.map((t) => ({ key: t.id, at: today }))].slice(-HISTORY_MAX);
     localStorage.setItem(HISTORY_PREFIX + profileId, JSON.stringify({ v: 1, entries }));
   } catch {
-    /* stockage indisponible : pas de pénalité d'historique, la sélection reste valable */
   }
 }
 
-/** Tuiles du jour pour ce profil (cache localStorage par jour, région et genres bannis : `stamp`), ou null. */
 function readCache(profileId: string, stamp: string): GenTile[] | null {
   try {
     const raw: unknown = JSON.parse(localStorage.getItem(CACHE_PREFIX + profileId) ?? 'null');
@@ -297,11 +253,9 @@ function writeCache(profileId: string, stamp: string, tiles: readonly GenTile[])
   try {
     localStorage.setItem(CACHE_PREFIX + profileId, JSON.stringify({ day: stamp, tiles }));
   } catch {
-    /* stockage indisponible : pas de cache, la sélection est refaite au prochain appel */
   }
 }
 
-/** Film utilisable : fond, titre, sorti, non adulte, sans genre banni. */
 function toFilm(raw: unknown, today: string, banned: ReadonlySet<GenreKey>): Film | null {
   if (!isRecord(raw) || raw.adult === true) return null;
   const id = raw.id;
@@ -315,14 +269,12 @@ function toFilm(raw: unknown, today: string, banned: ReadonlySet<GenreKey>): Fil
   return { id, title, backdrop, popularity: num(raw.popularity), votes: num(raw.vote_count) };
 }
 
-/** Films d'une réponse de liste (`results`), dans l'ordre de TMDB. */
 const filmsIn = (json: unknown, today: string, banned: ReadonlySet<GenreKey>): Film[] =>
   listOf(json, 'results').flatMap((r) => {
     const f = toFilm(r, today, banned);
     return f ? [f] : [];
   });
 
-/** Filmographie d'une personne : films joués (cast) ou réalisés (crew, job Director), la plus populaire d'abord. */
 function personFilms(json: unknown, role: 'cast' | 'crew', today: string, banned: ReadonlySet<GenreKey>): Film[] {
   const credits = isRecord(json) ? json.movie_credits : null;
   const rows = role === 'cast' ? listOf(credits, 'cast') : listOf(credits, 'crew').filter((c) => isRecord(c) && c.job === 'Director');
@@ -334,7 +286,6 @@ function personFilms(json: unknown, role: 'cast' | 'crew', today: string, banned
     .sort((a, b) => b.popularity - a.popularity);
 }
 
-/** Fonds (w780) et sous-titre (deux ou trois titres) d'une tuile ; null sans fond. */
 function visualsOf(films: readonly Film[]): Visuals | null {
   const top = films.slice(0, BACKDROPS);
   if (top.length === 0) return null;
@@ -343,7 +294,6 @@ function visualsOf(films: readonly Film[]): Visuals | null {
   return out;
 }
 
-/** Acteurs (rang inférieur à six) et réalisateurs ou créateurs d'un crédit, comptés par titre. */
 function addCredits(json: unknown, actors: Map<number, number>, directors: Map<number, number>): void {
   for (const c of listOf(json, 'cast')) {
     if (isRecord(c) && typeof c.id === 'number' && typeof c.order === 'number' && c.order < CAST_ORDER_MAX) bump(actors, c.id, 1);
@@ -355,7 +305,6 @@ function addCredits(json: unknown, actors: Map<number, number>, directors: Map<n
   }
 }
 
-/** Personnes des listes de popularité TMDB, selon leur département. */
 function addPopular(json: unknown, actors: Map<number, number>, directors: Map<number, number>): void {
   for (const p of listOf(json, 'results')) {
     if (!isRecord(p) || typeof p.id !== 'number' || p.adult === true) continue;
@@ -417,7 +366,6 @@ const decadeQuery = (year: number): Record<string, string> => ({
   include_adult: 'false',
 });
 
-/** Crée les tuiles du jour pour ce profil, dans l'ordre d'affichage. Liste vide si moins de 4 tuiles ou si toutes les sources échouent. Ne lève jamais d'exception. */
 export async function featuredCollections(opts: FeaturedCollectionsOptions = {}): Promise<GenTile[]> {
   try {
     const now = opts.now ?? new Date();
@@ -425,7 +373,6 @@ export async function featuredCollections(opts: FeaturedCollectionsOptions = {})
     const profileId = opts.profileId ?? currentProfileId();
     const region = opts.region ?? defaultRegion();
     const banned: ReadonlySet<GenreKey> = opts.banned ?? bannedGenreIds();
-    // Le cache du jour dépend aussi de la région et des genres bannis : un réglage changé en cours de journée refait la sélection.
     const stamp = `${today}|${region}|${[...banned].map(String).sort().join(',')}`;
     if (opts.cache !== false) {
       const cached = readCache(profileId, stamp);
@@ -435,13 +382,11 @@ export async function featuredCollections(opts: FeaturedCollectionsOptions = {})
     const watched: readonly WatchedTitle[] = opts.watched ?? safeWatched();
     const recent = recentKeys(opts.history ?? readFeaturedHistory(profileId), today);
     const weigh = (base: number, id: string): number => Math.max(MIN_WEIGHT, recent.has(id) ? base - RECENT_PENALTY : base);
-    /** Requête TMDB ; une erreur donne null, jamais une exception. */
     const get = (path: string, params: Record<string, string> = {}): Promise<unknown> =>
       Promise.resolve()
         .then(() => fetchFn(path, { region, ...params }))
         .catch(() => null);
 
-    // Tirages synchrones, dans un ordre fixe : même jour, même profil, même historique, même tirage.
     const rnd = mulberry32(drawSeed(today, profileId));
     const themeDraw = drawWeighted(
       THEMES.map(([id, label]) => ({ id, label, w: weigh(1, `gen-kw-${id}`) })),
@@ -459,7 +404,6 @@ export async function featuredCollections(opts: FeaturedCollectionsOptions = {})
       rnd,
     );
 
-    // Étape 1 : crédits des derniers titres vus, listes de popularité, thèmes, classique, décennie.
     const recentWatched = [...watched].sort((a, b) => a.lastWatchedAt - b.lastWatchedAt).slice(-WATCHED_SAMPLE);
     const [credits, lists, themes, classics, decades] = await Promise.all([
       settleAll(recentWatched.map((t) => get(t.type === 'movie' ? `movie/${t.id}/credits` : `tv/${t.id}/aggregate_credits`))),
@@ -474,7 +418,6 @@ export async function featuredCollections(opts: FeaturedCollectionsOptions = {})
     credits.forEach((j) => addCredits(j, actors, directors));
     lists.forEach((j) => addPopular(j, actors, directors));
 
-    // Repli : sans aucun réalisateur, on prend les réalisateurs de trois films tirés parmi les mieux notés.
     if (directors.size === 0) {
       const page = 1 + Math.floor(rnd() * TOP_RATED_PAGES);
       const top = await get('movie/top_rated', { page: String(page) });
@@ -486,7 +429,6 @@ export async function featuredCollections(opts: FeaturedCollectionsOptions = {})
       (await settleAll(ids.map((x) => get(`movie/${x.id}/credits`)))).forEach((j) => addCredits(j, new Map(), directors));
     }
 
-    // Étape 2 : tirage des personnes, puis leur fiche et leur filmographie.
     const actorDraw = drawWeighted(
       [...actors].map(([id, s]) => ({ id, w: weigh(PERSON_BASE + s, `gen-cast-${id}`) })),
       ACTOR_FETCH,
@@ -503,7 +445,6 @@ export async function featuredCollections(opts: FeaturedCollectionsOptions = {})
       settleAll(directorDraw.map((d) => get(`person/${d.id}`, PERSON_PARAMS))),
     ]);
 
-    // Étape 3 : tuiles de chaque catégorie, puis composition.
     const pool: Candidate[] = [];
     actorDraw.forEach((a, i) => {
       const tile = personTile('cast', actorJson[i], today, banned);
@@ -526,7 +467,6 @@ export async function featuredCollections(opts: FeaturedCollectionsOptions = {})
       if (tile) pool.push({ tile, w: d.w });
     });
 
-    // Deux acteurs, un réalisateur, un classique, deux thèmes, une décennie ; le reste (une tuile) tiré parmi les réserves.
     const quotas: ReadonlyArray<readonly [GenKind, number]> = [
       ['cast', 2],
       ['crew', 1],
@@ -539,7 +479,6 @@ export async function featuredCollections(opts: FeaturedCollectionsOptions = {})
     if (picked.length < TILE_COUNT) picked.push(...drawWeighted(spare, TILE_COUNT - picked.length, rnd));
     if (picked.length < MIN_TILES) return [];
 
-    // Ordre d'affichage : tirage, pour que les catégories ne soient pas toujours dans le même ordre.
     const tiles = drawWeighted(
       picked.map((c) => ({ w: 1, tile: c.tile })),
       picked.length,
@@ -552,7 +491,6 @@ export async function featuredCollections(opts: FeaturedCollectionsOptions = {})
   }
 }
 
-/** Dossier de moteur d'une tuile (`gen-cast-500`…) ; null si l'identifiant est invalide ou hors liste. */
 const folderOf = (id: string, title: string, sources: Source[], backdrop: string | undefined): Folder => ({
   id,
   title,

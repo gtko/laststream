@@ -1,11 +1,7 @@
-/* Sous-titres : lecture de SRT / WebVTT / ASS en cues, recherche de la cue active avec décalage, réglages d'affichage. */
-
 import type { Cue } from '@laststream/protocol/dialog';
 
-// Lecture SRT / WebVTT / ASS : partagée avec le serveur (recherche dans les dialogues, LAST-1723).
 export { parseAss, parseCues, parseSubtitles, type Cue } from '@laststream/protocol/dialog';
 
-/** Cue visible à l'instant `time` avec un décalage `offset` (secondes : positif = sous-titres plus tard) et un rapport de vitesse. */
 export function activeCue(cues: readonly Cue[], time: number, offset = 0, rate = 1): Cue | null {
   const t = (time - offset) / (rate > 0 ? rate : 1);
   let lo = 0;
@@ -15,36 +11,27 @@ export function activeCue(cues: readonly Cue[], time: number, offset = 0, rate =
     const mid = (lo + hi) >> 1;
     if ((cues[mid]?.start ?? Infinity) <= t) { best = mid; lo = mid + 1; } else hi = mid - 1;
   }
-  // Les cues peuvent se chevaucher : on remonte de quelques positions.
   for (let i = best; i >= 0 && i > best - 4; i--) { const c = cues[i]; if (c && t < c.end) return c; }
   return null;
 }
 
-/** HTML sûr d'une cue : tout est échappé, seules <i>, <b>, <u> sont conservées. */
 export function cueHtml(text: string): string {
   const esc = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   return esc.replace(/&lt;(\/?)(i|b|u)&gt;/gi, '<$1$2>').replace(/&lt;\/?[^&]*?&gt;/g, '').replace(/\n/g, '<br>');
 }
 
-// ---------- Réglages ----------
-
 type KaraokeStyle = 'sweep' | 'glow' | 'pill' | 'off';
 type SubBackground = 'none' | 'shadow' | 'box';
 
 export interface SubtitleStyle {
-  /** Taille en % de la taille de base (50 à 200). */
   size: number;
-  /** Distance au bord bas en % de la hauteur (2 à 40). */
   position: number;
   background: SubBackground;
   color: 'white' | 'yellow';
   mode: 'auto' | 'always' | 'off';
   font: 'sans' | 'serif' | 'mono';
-  /** Bord de l'écran dont `position` mesure la distance. */
   edge: 'bottom' | 'top';
-  /** Karaoké : chaque mot se remplit de couleur quand il est prononcé (balayage, avec lueur, ou pastille), LAST-1729. */
   karaoke: KaraokeStyle;
-  /** Karaoké : une couleur par personnage (noms et tirets de dialogue du fichier). */
   speakers: 'on' | 'off';
 }
 
@@ -64,7 +51,6 @@ export function normalizeSubStyle(x: Partial<SubtitleStyle> | null | undefined):
     mode: o.mode === 'always' || o.mode === 'off' ? o.mode : 'auto',
     font: o.font === 'serif' || o.font === 'mono' ? o.font : 'sans',
     edge: o.edge === 'top' ? 'top' : 'bottom',
-    // « on » : réglage d'avant les styles, devenu le balayage.
     karaoke: o.karaoke === 'off' || o.karaoke === 'glow' || o.karaoke === 'pill' ? o.karaoke : 'sweep',
     speakers: o.speakers === 'off' ? 'off' : 'on',
   };
@@ -80,10 +66,9 @@ export function readSubStyle(): SubtitleStyle {
 }
 
 export function writeSubStyle(s: SubtitleStyle): void {
-  try { globalThis.localStorage?.setItem(SUB_STYLE_KEY, JSON.stringify(s)); } catch { /* ignoré */ }
+  try { globalThis.localStorage?.setItem(SUB_STYLE_KEY, JSON.stringify(s)); } catch {}
 }
 
-/** Décalage de synchronisation par pas de 0,1 s, borné à ±60 s. */
 export function stepOffset(current: number, deltaSec: number): number {
   return clamp(Math.round((current + deltaSec) * 10) / 10, -60, 60);
 }

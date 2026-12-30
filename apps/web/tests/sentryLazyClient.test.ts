@@ -1,4 +1,3 @@
-// Client Sentry chargé après le démarrage : démarrage, rejeu des erreurs d'avant, échec silencieux ; moment du chargement.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const sdk = vi.hoisted(() => ({ init: vi.fn(), captureException: vi.fn(), captureMessage: vi.fn(), captureFeedback: vi.fn() }));

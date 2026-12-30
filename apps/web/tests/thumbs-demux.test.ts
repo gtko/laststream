@@ -9,7 +9,6 @@ import { thumbSource } from '../src/player/thumbs';
 
 const fixture = (name: string): Uint8Array => new Uint8Array(readFileSync(new URL(`./fixtures/${name}`, import.meta.url)));
 
-/** Fichier servi par plages ; journalise les plages demandées (début, fin incluse). */
 function served(file: Uint8Array): { fetchRange: FetchRange; log: [number, number][] } {
   const log: [number, number][] = [];
   const fetchRange: FetchRange = async (start, end) => {
@@ -20,7 +19,6 @@ function served(file: Uint8Array): { fetchRange: FetchRange; log: [number, numbe
   return { fetchRange, log };
 }
 
-/** Les NAL d'un échantillon à longueurs de 4 octets doivent couvrir exactement l'échantillon ; renvoie leurs types. */
 function nalTypes(sample: Uint8Array, codec: 'h264' | 'hevc'): number[] {
   const types: number[] = [];
   let p = 0;
@@ -82,7 +80,7 @@ describe('MP4 H.264 : index des images clés', () => {
 
   it('sélection : la plus proche, égalité vers l\'arrière, bornes', async () => {
     const { index } = await open('h264.mp4');
-    expect((await index.keyframeAt(5))!.timestamp).toBeCloseTo(4, 3); // à égale distance de 4 et 6
+    expect((await index.keyframeAt(5))!.timestamp).toBeCloseTo(4, 3);
     expect((await index.keyframeAt(5.1))!.timestamp).toBeCloseTo(6, 3);
     expect((await index.keyframeAt(-10))!.timestamp).toBeCloseTo(0, 3);
     expect((await index.keyframeAt(9999))!.timestamp).toBeCloseTo(8, 3);
@@ -93,7 +91,7 @@ describe('MP4 H.264 : index des images clés', () => {
     const { index, source, log } = await open('h264.mp4', file, { headBytes: 8 * 1024 });
     const afterIndex = log.length;
     expect(source.size).toBe(file.length);
-    expect(source.bytes).toBeLessThan(file.length / 4); // en-têtes + moov seulement
+    expect(source.bytes).toBeLessThan(file.length / 4);
     expect(log.every(([s, e]) => e - s + 1 <= 4 * 1024 * 1024)).toBe(true);
     const ref = (await index.keyframeAt(4))!;
     await index.readSample(ref);
@@ -124,7 +122,7 @@ describe('MKV : index des images clés', () => {
     expect(index.keyframeCount).toBe(5);
     for (const t of KEY_TIMES) {
       const ref = (await index.keyframeAt(t + 0.4))!;
-      expect(Math.abs(ref.timestamp - t)).toBeLessThan(0.06); // MKV : instants du conteneur (décalage B-frames, ~46 ms)
+      expect(Math.abs(ref.timestamp - t)).toBeLessThan(0.06);
       const sample = (await index.readSample(ref))!;
       expect(isIdr(nalTypes(sample, 'h264'), 'h264')).toBe(true);
     }
@@ -143,7 +141,6 @@ describe('MKV : index des images clés', () => {
 
   it('sans Cues : dichotomie de Clusters, bloc clé valide', async () => {
     const file = fixture('h264.mkv').slice();
-    // Remplace l'élément Cues par un Void de même taille (l'entrée du SeekHead pointe alors sur autre chose).
     const at = findBytes(file, [0x1c, 0x53, 0xbb, 0x6b]);
     expect(at).toBeGreaterThan(0);
     const sz = readSize(file, at + 4)!;
@@ -163,7 +160,6 @@ describe('MKV : index des images clés', () => {
     expect(ref.timestamp).toBeLessThanOrEqual(5);
     const sample = (await r.index.readSample(ref))!;
     expect(isIdr(nalTypes(sample, 'h264'), 'h264')).toBe(true);
-    // Le bloc lu fait partie des images clés réelles du fichier.
     const withCues = (await open('h264.mkv')).index;
     const known = await Promise.all(KEY_TIMES.map(async (t) => (await withCues.readSample((await withCues.keyframeAt(t))!))!));
     expect(known.some((k) => Buffer.from(k).equals(Buffer.from(sample)))).toBe(true);
@@ -174,7 +170,7 @@ describe('MKV : index des images clés', () => {
     expect(readId(new Uint8Array([0xa3]), 0)).toEqual({ id: 0xa3, len: 1 });
     expect(readSize(new Uint8Array([0x81]), 0)).toEqual({ value: 1, len: 1 });
     expect(readSize(new Uint8Array([0x40, 0x02]), 0)).toEqual({ value: 2, len: 2 });
-    expect(readSize(new Uint8Array([0xff]), 0)).toEqual({ value: -1, len: 1 }); // taille inconnue
+    expect(readSize(new Uint8Array([0xff]), 0)).toEqual({ value: -1, len: 1 });
   });
 });
 
@@ -194,7 +190,6 @@ describe('HEVC', () => {
   });
 
   it('hvcC et av1C construits à la main', () => {
-    // profil 1 (Main), compat 0x60000000, niveau 93, contraintes B0 00… → hvc1.1.6.L93.B0
     const hvcC = new Uint8Array([1, 0x01, 0x60, 0, 0, 0, 0xb0, 0, 0, 0, 0, 0, 93, 0xf0, 0]);
     expect(hevcCodecString(hvcC)).toBe('hvc1.1.6.L93.B0');
     expect(hevcCodecString(hvcC, 'hev1')).toBe('hev1.1.6.L93.B0');
@@ -221,7 +216,7 @@ describe('WebCodecs simulé', () => {
         this.init.output({ displayWidth: 320, displayHeight: 180, close: () => { spy.closed += 1; } });
         return Promise.resolve();
       }
-      close(): void { /* rien */ }
+      close(): void {}
     }
     class FakeChunk { constructor(init: { type: string; timestamp: number; data: Uint8Array }) { Object.assign(this, init); } }
     class FakeCanvas {
@@ -270,13 +265,12 @@ describe('WebCodecs simulé', () => {
     const jpeg = await decodeKeyframe(sample, index.info, {}, fallback.env);
     expect(jpeg).not.toBeNull();
     expect(await jpeg!.text()).toBe('img:image/jpeg');
-    expect(fallback.spy.qualities).toEqual([0.6, 0.6]); // WebP refusé, JPEG à la même qualité
+    expect(fallback.spy.qualities).toEqual([0.6, 0.6]);
     expect(await decodeKeyframe(sample, index.info, {}, fakeEnv({ fail: true }).env)).toBeNull();
     expect(await decodeKeyframe(sample, index.info, {}, {})).toBeNull();
   });
 });
 
-/** Serveur de plages en miniature : lit l'en-tête Range (bytes=s-e) et sert la plage du fichier (206 + Content-Range). */
 function workerFetch(file: Uint8Array, calls: string[], status = 206): FetchFn {
   return async (url, init) => {
     calls.push(url);
@@ -321,9 +315,9 @@ describe('pont ThumbFeed et lecture par plages', () => {
     expect(res.status).toBe(200);
     expect((await res.blob()).type).toBe('image/webp');
     const before = calls.length;
-    expect((await feed.fetchFn(url, { signal: ctl.signal })).status).toBe(200); // cache
+    expect((await feed.fetchFn(url, { signal: ctl.signal })).status).toBe(200);
     expect(calls.length).toBe(before);
-    expect((await feed.fetchFn(feed.imageUrl('local', 2), { signal: ctl.signal })).status).toBe(404); // 60 s > 10 s
+    expect((await feed.fetchFn(feed.imageUrl('local', 2), { signal: ctl.signal })).status).toBe(404);
     expect(feed.stats().thumbs).toBe(1);
     expect(thumbKey('a', 1)).toBe(thumbKey('a', 1));
     expect(thumbKey('a', 1)).not.toBe(thumbKey('a', 2));
@@ -353,7 +347,6 @@ describe('pont ThumbFeed et lecture par plages', () => {
   });
 
   it('ThumbFeed : au plus 2 demandes en vol, tranches de 30 s autour du curseur', async () => {
-    // Minuteries simulées : chaque téléchargement factice dure 5 ms de temps simulé, sans attente réelle (indépendant de la charge CPU).
     vi.useFakeTimers();
     try {
       let inFlight = 0;
@@ -373,7 +366,7 @@ describe('pont ThumbFeed et lecture par plages', () => {
         },
         makeUrl: () => 'blob:x', revokeUrl: () => undefined, wait: async () => undefined, onReady: () => undefined,
       });
-      feed.request(150, 600); // tranche 5
+      feed.request(150, 600);
       await vi.advanceTimersByTimeAsync(60);
       expect(peak).toBe(2);
       expect(asked[0]).toBe('local:5');
@@ -405,10 +398,10 @@ function fakeEnvLite(opts: { supported?: boolean } = {}): { env: CodecEnv } {
   class D {
     constructor(private readonly init: { output: (f: { displayWidth: number; displayHeight: number; close(): void }) => void }) {}
     static isConfigSupported(): Promise<{ supported: boolean }> { return Promise.resolve({ supported: opts.supported !== false }); }
-    configure(): void { /* rien */ }
-    decode(): void { /* rien */ }
+    configure(): void {}
+    decode(): void {}
     flush(): Promise<void> { this.init.output({ displayWidth: 320, displayHeight: 180, close: () => undefined }); return Promise.resolve(); }
-    close(): void { /* rien */ }
+    close(): void {}
   }
   class C { constructor(init: unknown) { Object.assign(this, init); } }
   class V {

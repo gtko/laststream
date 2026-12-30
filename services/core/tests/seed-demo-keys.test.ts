@@ -19,7 +19,6 @@ import {
   SECRET_SERVICE_FIELDS,
 } from '../scripts/seed-demo-keys.js';
 
-// Valeurs factices uniquement : aucune clé réelle n'entre dans ces tests. Chaque « clé » commence par « fake- ».
 const SECRET = 'fake-secret-for-tests-only-0123456789abcdef';
 const SERVER = 'http://127.0.0.1:7000';
 const tmpRoot = mkdtempSync(join(tmpdir(), 'seed-demo-keys-test-'));
@@ -28,7 +27,6 @@ afterAll(() => {
   rmSync(tmpRoot, { recursive: true, force: true });
 });
 
-/** Fausse commande op : chaque référence renvoie « fake-<CHAMP> » suivi d'un saut de ligne, comme op read. */
 function fakeOp(calls: string[] = []): (reference: string) => Promise<string> {
   return async (reference) => {
     calls.push(reference);
@@ -36,7 +34,6 @@ function fakeOp(calls: string[] = []): (reference: string) => Promise<string> {
   };
 }
 
-/** Fausse commande op où un champ est absent de l'item. */
 function opWithout(field: string): (reference: string) => Promise<string> {
   const op = fakeOp();
   return async (reference) => {
@@ -155,7 +152,6 @@ describe('prepareDemoKeys', () => {
     expect(plan.configured).not.toContain('fanartApiKey');
     expect(plan.ignored).toEqual([expect.objectContaining({ service: 'fanartApiKey', field: 'FANART_API_KEY' })]);
     expect(plan.serverOrigin).toBe(SERVER);
-    // Le message d'erreur de op (qui contient « fake-leak ») n'est jamais repris.
     expect(JSON.stringify(plan.ignored)).not.toContain('fake-leak');
     expect(describeDemoKeys(plan, { status: 'skipped', reason: 'serveur local injoignable' }).join('\n')).not.toContain('fake-');
   });
@@ -292,7 +288,6 @@ describe('runDemoServiceTest', () => {
     });
     expect(urls).toEqual([`${SERVER}/config/test`]);
     expect(JSON.parse(bodies[0] ?? '{}')).toEqual({ config: 'encoded-config-string' });
-    // Une redirection ne doit jamais être suivie : la configuration chiffrée ne doit pas partir vers un autre hôte.
     expect(redirects).toEqual(['error']);
     expect(JSON.stringify(result)).not.toContain('fake-error-text');
   });

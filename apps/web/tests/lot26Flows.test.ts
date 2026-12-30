@@ -1,5 +1,3 @@
-// Lot 26 : clés des services de la console (enregistrer, effacer, importer, tester depuis la ligne) et « Précédemment »
-// (encart de la fiche, fenêtre, lancement de l'épisode, porte avant la lecture).
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';

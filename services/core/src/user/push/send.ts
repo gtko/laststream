@@ -4,16 +4,6 @@ import { parseServiceAccount, sendFcm, type ServiceAccount } from './fcm.js';
 import type { PushTarget } from './store.js';
 import { sendWebPush, type SendResult, type VapidKeys } from './webpush.js';
 
-/**
- * Configuration et envoi des notifications push (LAST-1701). Variables lues à la demande :
- * - Web Push : VAPID_PUBLIC_KEY (publique, aussi dans wrangler.jsonc) et VAPID_PRIVATE_KEY (secret) ; VAPID_SUBJECT
- *   facultatif (contact annoncé aux services de push, https://laststream.app par défaut).
- * - Android (FCM) : FCM_SERVICE_ACCOUNT (secret : clé JSON d'un compte de service du projet Firebase) pour envoyer ;
- *   FCM_APP_ID, FCM_API_KEY, FCM_SENDER_ID (identifiants publics de l'app Android dans ce projet) pour que l'app s'inscrive.
- * Sans elles, la voie correspondante est simplement absente : rien n'est proposé à l'utilisateur.
- */
-
-/** Notification à afficher : titre, texte, adresse ouverte au toucher (« #/retro/2026-11 »), étiquette (remplace la précédente). */
 export interface PushMessage {
   title: string;
   body: string;
@@ -24,7 +14,6 @@ export interface PushMessage {
 export interface PushConfig {
   vapid?: VapidKeys;
   fcm?: ServiceAccount;
-  /** Identifiants publics de l'app Android, envoyés à l'app pour initialiser Firebase sans google-services.json. */
   fcmClient?: { projectId: string; appId: string; apiKey: string; senderId: string };
 }
 
@@ -47,7 +36,6 @@ export function pushConfig(): PushConfig {
 
 export const pushEnabled = (config: PushConfig): boolean => config.vapid !== undefined || config.fcm !== undefined;
 
-/** Envoie un message à un appareil, par la voie de son abonnement. Une voie non configurée compte comme un échec passager. */
 export async function sendTo(target: PushTarget, message: PushMessage, config: PushConfig, doFetch: typeof fetch = fetch): Promise<SendResult> {
   try {
     if (target.kind === 'web') {
@@ -62,13 +50,8 @@ export async function sendTo(target: PushTarget, message: PushMessage, config: P
   }
 }
 
-/** Envois en parallèle au plus. */
 const CONCURRENCY = 8;
 
-/**
- * Envoie chaque message à ses appareils, puis enregistre le bilan (abonnements morts retirés, échecs comptés).
- * Renvoie le nombre d'envois remis.
- */
 export async function deliver(
   push: PushRepo,
   batch: ReadonlyArray<{ targets: readonly PushTarget[]; message: (target: PushTarget) => PushMessage }>,

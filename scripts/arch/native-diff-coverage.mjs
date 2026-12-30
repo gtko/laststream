@@ -1,8 +1,3 @@
-// Concept 7 (app native) — couverture des lignes modifiées : sur une PR, au moins 90 % des lignes exécutables ajoutées
-// ou modifiées dans le code Kotlin commun et bureau de core, player et ui doivent être exécutées par les tests.
-// Lit les rapports XML de Kover (format JaCoCo) produits par `./gradlew koverXmlReport`.
-// Usage : node scripts/arch/native-diff-coverage.mjs <ref-de-base>
-// Hors mesure : androidMain (testé par les tests hôtes Android, sans Kover), points d'entrée androidApp / desktopApp.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,7 +16,6 @@ if (!baseRef) {
   process.exit(2);
 }
 
-/** Un fichier sans code exécutable (interfaces, types) n'apparaît pas dans le rapport : ce n'est pas un oubli de test. */
 const hasExecutableCode = (src) => /\bfun\s[^\n]*[{=]|\b(val|var)\s[^\n]*=|\binit\s*\{|\bobject\s/.test(src);
 
 const reports = new Map(
@@ -57,7 +51,7 @@ for (const [file, lines] of parseAddedLines(diff)) {
     continue;
   }
   for (const ln of lines) {
-    if (!hits.has(ln)) continue; // ligne non exécutable (déclaration, commentaire, accolade)
+    if (!hits.has(ln)) continue;
     total++;
     if (hits.get(ln) > 0) covered++;
     else missed.push(`${file}:${ln}`);

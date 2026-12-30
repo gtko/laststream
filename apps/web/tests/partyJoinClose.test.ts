@@ -1,4 +1,3 @@
-// Invité : codes de fermeture 4xxx du salon (expiré, exclu, pseudo) affichés comme motifs distincts, et jeton retiré de l’adresse.
 import { describe, expect, it } from 'vitest';
 import { endReasonText, hashWithoutToken } from '../src/party/join';
 import { FINAL_CLOSE_CODES } from '../src/party/protocol';

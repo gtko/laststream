@@ -1,5 +1,3 @@
-/* Page invitée d'une watch party (#/party/join/...). Sans compte : formulaire simple, largeur de téléphone d'abord.
- * Le cadre vidéo et ses commandes (src/ui/guestplayer.js) reprennent les classes du lecteur principal (player.css, player-ui.css). */
 .pj {
   box-sizing: border-box;
   display: flex;
@@ -36,7 +34,6 @@
 }
 .pj-msg[data-tone="warn"] { border-color: rgba(var(--accent-rgb), 0.55); color: var(--text); }
 
-/* Cadre vidéo : 16/9, pleine largeur, coins arrondis ; en plein écran il occupe tout l'écran. */
 .pj-player { display: flex; flex-direction: column; gap: 10px; width: 100%; }
 .pj-stage {
   position: relative;
@@ -51,8 +48,6 @@
 .pj-stage:fullscreen, .pj-stage:-webkit-full-screen { width: 100%; height: 100%; max-height: none; aspect-ratio: auto; border-radius: 0; }
 .pj-canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: var(--shade); }
 
-/* Salon rejoint (classe `is-joined`, posée par partyjoin.js) : le cadre prend la fenêtre, au format 16:9 centré dans la hauteur
- * disponible ; l'invitation et le formulaire disparaissent ; l'en-tête tient sur une ligne. Avant de rejoindre, rien ne change. */
 .pj.is-joined {
   --pj-head-h: 52px;
   box-sizing: border-box;
@@ -89,9 +84,7 @@
   border-radius: 0;
   box-shadow: none;
 }
-/* Plein écran : la règle du cadre (ci-dessus) ne doit pas bloquer le remplissage de l'écran. */
 .pj.is-joined .pj-stage:fullscreen, .pj.is-joined .pj-stage:-webkit-full-screen { width: 100%; height: 100%; max-height: none; aspect-ratio: auto; }
-/* Message d'état : toast au-dessus du cadre, hors mise en page ; il s'efface (data-fade) après TOAST_MS. Une alerte reste affichée. */
 .pj.is-joined .pj-msg {
   position: absolute;
   top: calc(var(--pj-head-h) + 12px);
@@ -106,7 +99,6 @@
 }
 .pj.is-joined .pj-msg[data-fade="out"] { opacity: 0; }
 
-/* ---------- Commandes du cadre (guestplayer.js). Les règles sont préfixées `.gp` : elles l'emportent sur player.css. ---------- */
 .gp-host { cursor: auto; }
 .gp-host:not(.is-ui) { cursor: none; }
 .gp {
@@ -135,7 +127,6 @@
   transition: opacity 0.3s;
 }
 .gp-host.is-ui .gp::after { opacity: 1; }
-/* Masquage automatique : barre, gros bouton et panneau « i » s'effacent ensemble (le cadre garde son curseur masqué). */
 .gp-host:not(.is-ui) .gp .gp-ui,
 .gp-host:not(.is-ui) .gp .gp-center,
 .gp-host:not(.is-ui) .gp .gp-info { opacity: 0; pointer-events: none; }
@@ -143,12 +134,10 @@
 .gp .lp-btn { width: 44px; height: 44px; }
 .gp .lp-btn:disabled, .gp .lp-btn:disabled:hover { opacity: 0.4; cursor: default; background: transparent; }
 .gp .lp-btn.is-active { color: var(--accent); }
-/* Le temps reste dans sa rangée : player.css le met en pleine largeur sous 700 px (lecteur principal). */
 .gp .lp-time { width: auto; order: 0; margin-inline-start: 4px; font-size: 14px; }
 .gp .lp-vslider { accent-color: var(--accent); }
 @media (hover: none) { .gp .lp-vslider { width: 84px; opacity: 1; margin: 0 8px 0 4px; } }
 
-/* Barre du bas : progression au-dessus, commandes dessous. */
 .gp .gp-ui {
   position: absolute;
   left: 0;
@@ -178,8 +167,6 @@
   text-align: center;
 }
 
-/* Centre : gros bouton lecture (pause), bandeau d'attente, spinner de tampon. Le bandeau se place au-dessus du gros bouton
- * (72 px, 60 px sur mobile) pour ne jamais le recouvrir : il reste lisible, et le bouton reste utilisable pendant l'attente. */
 .gp .gp-center {
   position: absolute;
   left: 50%;
@@ -219,7 +206,6 @@
 .gp .gp-wait .lp-spin { width: 18px; height: 18px; flex: none; border-width: 3px; }
 .gp .gp-spin { position: absolute; left: 50%; top: 50%; z-index: 1; transform: translate(-50%, -50%); }
 
-/* Panneau « i » : coin bas-droit, au-dessus de la barre. */
 .gp .gp-info {
   position: absolute;
   right: clamp(10px, 3vw, 28px);
@@ -239,7 +225,6 @@
 .gp .gp-info dt { color: var(--muted); font-weight: 700; white-space: nowrap; }
 .gp .gp-info dd { margin: 0; color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; text-align: end; }
 
-/* Sous-titres : calque bas-centre, remonte au-dessus de la barre quand elle est visible. Tiroir latéral (chat) : à droite. */
 .gp .gp-subs {
   position: absolute;
   left: 6%;
@@ -258,7 +243,6 @@
 .gp .gp-side { position: absolute; top: 0; left: 0; right: 0; bottom: 62px; z-index: 2; pointer-events: none; }
 .gp .gp-side:empty { display: none; }
 
-/* Menu des sous-titres (guestsubs.js) : popover dans le tiroir latéral, au-dessus de la barre, à droite. */
 .gp .gs-pop {
   position: absolute;
   right: clamp(10px, 3vw, 28px);
@@ -300,7 +284,6 @@
 .gp .gs-check svg { width: 18px; height: 18px; }
 .gp .gs-label { overflow-wrap: anywhere; }
 
-/* Chat du salon (guestchat.js) : tiroir à droite, de la barre jusqu'en haut du cadre ; reste visible en plein écran. */
 .gp .gc {
   position: absolute;
   top: 10px;
@@ -369,7 +352,6 @@
 .gp .gc-form .btn { flex: none; min-height: 40px; }
 .gp .gc-status { margin: 0; color: var(--soft); font-size: 12px; line-height: 1.4; }
 
-/* Emojis flottants : montent doucement au-dessus de la barre, sans rien bloquer. */
 .gp .gc-fx { position: absolute; right: clamp(12px, 3vw, 28px); bottom: 70px; z-index: 2; width: 120px; height: 220px; pointer-events: none; }
 .gp .gc-fl {
   position: absolute;
@@ -394,16 +376,11 @@
   .gp .lp-time { font-size: 13px; }
   .gp .gp-info { left: 10px; right: 10px; min-width: 0; }
 }
-/* Sous 600 px, la barre tient sur une ligne : le curseur de volume disparaît (l'icône de sourdine reste), le temps est compact.
- * Le cadre reste en 16:9 ; la barre se superpose au bas de la vidéo, comme sur ordinateur. */
 @media (max-width: 599px) {
   .gp .lp-row, .gp .lp-grp { flex-wrap: nowrap; }
   .gp .lp-vslider { display: none; }
   .gp .lp-time { font-size: 12px; padding: 0; margin-inline-start: 2px; }
 }
-/* Téléphone tenu droit : le cadre 16:9 ne fait qu'environ 200 px de haut, le tiroir du chat n'y tenait pas (réactions et champ
- * de message débordaient sur la barre de lecture ou étaient coupés). Le cadre monte sous l'en-tête et le chat occupe toute la
- * place restante en dessous. En plein écran, le tiroir reste dans le cadre, comme sur ordinateur. */
 @media (orientation: portrait) and (max-width: 599px) {
   .pj.is-joined .pj-player { justify-content: flex-start; }
   .pj.is-joined .pj-stage:not(:fullscreen):not(:-webkit-full-screen) .gc {
@@ -430,7 +407,6 @@
   .gp .gc-fl { animation: none; }
 }
 
-/* Choix d'avatar de l'invité (écran d'entrée) */
 .pj-avs { flex: 1 1 100%; min-width: 0; margin: 0; padding: 0; border: 0; }
 .pj-avs legend { padding: 0; margin-bottom: 8px; color: var(--soft); font-size: 14px; }
 .pj-avgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px; max-width: 560px; }

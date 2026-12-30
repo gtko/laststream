@@ -3,7 +3,6 @@ import { isLocalAddress, worksOffline } from '../src/mediaServers/local';
 import { downloadEntries, libraryEntries, toPlayCard } from '../src/ui/offlineEntries';
 import type { DownloadItem } from '../src/downloads/types';
 
-/* Plus d'internet : l'accueil ne montre que ce qui se lit encore (téléchargements, médiathèque de la maison). */
 describe('serveurs joignables sans internet', () => {
   it('reconnaît les adresses du réseau de la maison', () => {
     for (const u of ['http://192.168.1.20:32400', 'http://10.0.0.5:8096', 'http://172.20.1.2', 'http://localhost:8096', 'http://127.0.0.1:9000',

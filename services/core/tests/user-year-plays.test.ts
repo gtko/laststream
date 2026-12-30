@@ -2,8 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { openUserDb } from '../src/platform/node/user-db.js';
 import { type ProgressWrite, UserStore } from '../src/user/store.js';
 
-/** Rétrospective de l'année (LAST-1691) : lectures réelles de l'année, sans marquage manuel ni lecture de quelques secondes. */
-
 function seeded() {
   const db = openUserDb(':memory:');
   db.exec("INSERT INTO accounts (id, username, password_hash, is_owner, created_at) VALUES ('a1', 'alice', 'h', 1, '2026-01-01')");

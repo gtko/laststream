@@ -1,4 +1,3 @@
-// « Proposer une watch party » (ODY-173) : fenêtre de création avec recherche d'un film ou d'une série.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const tmdb = vi.fn();
@@ -115,7 +114,6 @@ describe('fenêtre', () => {
     const [season] = [...document.querySelectorAll('.wpc-eps select')] as HTMLSelectElement[];
     expect(season!.options.length).toBe(2);
     expect(tmdb.mock.calls.filter((c) => c[0] === 'search/multi').length).toBe(1);
-    // Un seul des deux blocs reste dans le DOM (piège de focus).
     expect(document.querySelector('.wpc-search')).toBeNull();
     const pub = document.querySelector('input[value="public"]') as HTMLInputElement | null;
     if (pub) { pub.checked = true; pub.dispatchEvent(new Event('change')); }

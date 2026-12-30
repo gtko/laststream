@@ -8,7 +8,6 @@ import type { UserStoreDO } from '../src/platform/workers/user-store-do.js';
 const workerEnv = env as unknown as WorkerEnv;
 const worker = (workerExports as unknown as { default: { fetch(input: string, init?: RequestInit): Promise<Response> } }).default;
 
-/** Dépôts d'un Durable Object neuf (donc d'une base vide). */
 function freshBackend() {
   const name = `store-${crypto.randomUUID()}`;
   return { backend: createDurableObjectUserBackend(workerEnv.USER_STORE, name), stub: workerEnv.USER_STORE.getByName(name) };
@@ -105,11 +104,9 @@ describe('UserStore sur le SQLite d’un Durable Object', () => {
     const { id } = await account(users);
     await users.insertProfile(id, 'p1', profileFields, NOW);
     const library = [{ profileId: 'p1', type: 'movie' as const, tmdbId: 1, imdbId: null, title: 'Un', poster: null, addedAt: NOW }];
-    // Progression sans identifiant TMDB ni IMDb : titleRef lève, après l’écriture de la bibliothèque.
     const progress = [
       { profileId: 'p1', type: 'movie' as const, tmdbId: null, imdbId: null, season: 0, episode: 0, positionSec: 1, durationSec: 2, updatedAt: NOW, finished: false },
     ];
-    // Appel dans le contexte du DO : l'erreur est attrapée sur place (le RPC la remonterait à l'appelant).
     await runInDurableObject(stub, (instance: UserStoreDO) => {
       expect(() => instance.user('importMany', [library, progress])).toThrow(/identifiant TMDB ou IMDb requis/);
     });
@@ -154,7 +151,6 @@ describe('SkipSegmentStore sur le SQLite d’un Durable Object', () => {
     expect(await skips.segmentsFor('tt0000001', 1, 1)).toHaveLength(1);
     expect(await skips.dispute(proposal)).toBe(2);
     expect(await skips.dispute(proposal)).toBe(2);
-    // Deux voix contre, une pour chacune : les propositions disparaissent.
     expect(await skips.segmentsFor('tt0000001', 1, 1)).toEqual([]);
     expect(await skips.durationOf('tt0000001', 1, 1)).toBe(1200);
   });
@@ -183,7 +179,6 @@ describe('SkipSegmentStore sur le SQLite d’un Durable Object', () => {
 describe('Durable Object : surface RPC', () => {
   it('seules les méthodes des stores sont appelables (pas de transaction, close ni interne)', async () => {
     const { stub } = freshBackend();
-    // Appels faits dans le contexte du DO : l'erreur est attrapée sur place (le RPC la remonterait à l'appelant).
     await runInDurableObject(stub, (instance: UserStoreDO) => {
       for (const method of ['transaction', 'close', 'constructor', 'createSession', 'updateProfileFields', 'inconnue']) {
         expect(() => instance.user(method, [])).toThrow(/méthode inconnue/);

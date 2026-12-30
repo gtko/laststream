@@ -3,21 +3,9 @@ package com.laststream.app.mpv
 import org.json.JSONArray
 import org.json.JSONObject
 
-/**
- * Protocole du lecteur mpv, côté Android : le même que la coque PC (`src/laststream_app/laststream_player/protocol.rs`),
- * pour que la page (apps/web/src/player/engines.js, MpvEngine) pilote mpv de la même façon sur PC et sur Android.
- *
- * Appels reçus `[méthode, paramètre]` :
- * - `mpv-observe-prop nom`, `mpv-set-prop [nom, valeur]` : seulement les propriétés de [PROPERTIES] ;
- * - `mpv-command [commande, …]` : `stop`, `loadfile`, `sub-add`, `sub-remove` (voir [parseCommand]) ;
- * - `mpv-frame {id, maxWidth}` : image affichée (« Qui est à l'écran ? », floutage, chapitres) ;
- * - `win-set-visibility {fullscreen}`, `win-set-pip {pip}` : plein écran (barres système masquées) et image dans l'image.
- * Fonctions pures, testées (MpvProtocolTest).
- */
 object MpvProtocol {
     enum class Kind { FLAG, INT, DOUBLE, TEXT }
 
-    /** Seules propriétés que la page peut lire ou régler, avec leur format de lecture (liste de la coque PC). */
     val PROPERTIES: Map<String, Kind> = linkedMapOf(
         "pause" to Kind.FLAG, "paused-for-cache" to Kind.FLAG, "seeking" to Kind.FLAG, "eof-reached" to Kind.FLAG,
         "time-pos" to Kind.DOUBLE, "duration" to Kind.DOUBLE, "speed" to Kind.DOUBLE, "cache-buffering-state" to Kind.DOUBLE,
@@ -33,16 +21,10 @@ object MpvProtocol {
         "video-margin-ratio-top" to Kind.DOUBLE, "video-margin-ratio-bottom" to Kind.DOUBLE,
         "video-params" to Kind.TEXT, "vf" to Kind.TEXT, "hwdec" to Kind.TEXT,
         "metadata" to Kind.TEXT, "path" to Kind.TEXT, "mpv-version" to Kind.TEXT, "ffmpeg-version" to Kind.TEXT,
-        // Mémoire tampon (réglage « Mémoire tampon » de la page, envoyé avant chaque loadfile).
         "cache" to Kind.TEXT, "cache-secs" to Kind.TEXT, "cache-pause-wait" to Kind.TEXT, "demuxer-readahead-secs" to Kind.TEXT,
         "demuxer-max-bytes" to Kind.TEXT, "demuxer-max-back-bytes" to Kind.TEXT,
     )
 
-    /**
-     * Tampon de lecture plafonné selon la mémoire de l'appareil : sur une box de 2 Go, le réglage « Grand » (512 Mio d'avance)
-     * faisait tuer l'app par le système. Moins de 3 Go : 48 Mio devant, 16 Mio derrière, reprise à 1,5 s ; moins de 4 Go : 128 / 32 Mio.
-     * Rend la valeur à donner à mpv (inchangée si elle est déjà sous le plafond, illisible ou sans rapport).
-     */
     fun capBuffer(name: String, value: String, totalMemBytes: Long): String {
         val gib = 1024L * 1024 * 1024
         val mib = 1024L * 1024
@@ -64,13 +46,12 @@ object MpvProtocol {
     const val LOW_MEM_PAUSE_WAIT_SECS = 1.5
     const val LOW_MEM_FRAME_MAX_WIDTH = 640
 
-    /** Réduction dynamique du tampon sous pression mémoire (ComponentCallbacks2.TRIM_MEMORY_*). Null si aucun ajustement. */
     fun trimBufferBytes(level: Int, totalMemBytes: Long): Pair<Long, Long>? {
         val mib = 1024L * 1024
         val target = when {
-            level >= 15 -> (8 * mib) to (4 * mib)   // RUNNING_CRITICAL / BACKGROUND / COMPLETE
-            level >= 10 -> (16 * mib) to (8 * mib)  // RUNNING_LOW
-            level >= 5 -> (24 * mib) to (8 * mib)   // RUNNING_MODERATE
+            level >= 15 -> (8 * mib) to (4 * mib)
+            level >= 10 -> (16 * mib) to (8 * mib)
+            level >= 5 -> (24 * mib) to (8 * mib)
             else -> return null
         }
         if (totalMemBytes <= 0 || totalMemBytes >= 4L * 1024 * 1024 * 1024) return target
@@ -79,19 +60,15 @@ object MpvProtocol {
         return minOf(target.first, maxFwd) to minOf(target.second, maxBack)
     }
 
-    /** Sortie vidéo mpv : `mediacodec_embed` (optionnel) ou `gpu` (par défaut, compatible libass/PGS). */
     fun videoOutput(useEmbed: Boolean): String = if (useEmbed) "mediacodec_embed" else "gpu"
 
-    /** Décodage matériel zéro-copie d'abord (`mediacodec`), repli sur `mediacodec-copy` si la surface refuse. */
     fun hwdecFor(useEmbed: Boolean): String = if (useEmbed) "mediacodec" else "mediacodec,mediacodec-copy"
 
-    /** Largeur max de capture d'image bornée à 640 px sous 3 Go pour éviter un pic mémoire Bitmap en JVM. */
     fun frameMaxWidth(requested: Int, totalMemBytes: Long): Int {
         val bounded = requested.coerceIn(64, FRAME_MAX_WIDTH)
         return if (totalMemBytes in 1 until LOW_MEM_BYTES) minOf(bounded, LOW_MEM_FRAME_MAX_WIDTH) else bounded
     }
 
-    /** Facteur `BitmapFactory.Options.inSampleSize` (puissance de 2) pour décoder directement à la taille cible. */
     fun sampleSizeFor(srcWidth: Int, srcHeight: Int, targetMaxWidth: Int): Int {
         if (srcWidth <= 0 || srcHeight <= 0 || targetMaxWidth <= 0 || srcWidth <= targetMaxWidth) return 1
         var sample = 1
@@ -99,10 +76,6 @@ object MpvProtocol {
         return sample
     }
 
-    /**
-     * Options mpv pour Android TV (GPU Mali-G31 MP2 / 4× Cortex-A55 / 2 Go) : rendu GPU minimal, sonde démuxeur rapide,
-     * pause tampon courte (1,5 s), 3 fils de décodage logiciel de secours, sous-titres non fusionnés, audio sûr.
-     */
     val TV_FAST_OPTIONS: List<Pair<String, String>> = listOf(
         "gpu-dumb-mode" to "yes",
         "scale" to "bilinear", "dscale" to "bilinear", "cscale" to "bilinear",
@@ -114,7 +87,6 @@ object MpvProtocol {
         "audio-channels" to "auto-safe", "blend-subtitles" to "no",
     )
 
-    /** « 512MiB », « 1GiB », « 150000000 » → octets ; null si illisible. */
     fun parseBytes(value: String): Long? {
         val m = Regex("""^\s*(\d+(?:\.\d+)?)\s*([KMG]i?B?)?\s*$""", RegexOption.IGNORE_CASE).find(value) ?: return null
         val n = m.groupValues[1].toDoubleOrNull() ?: return null
@@ -127,21 +99,16 @@ object MpvProtocol {
         return (n * unit).toLong()
     }
 
-    /** Propriétés texte dont mpv renvoie du JSON : la page les reçoit déjà décodées. */
     val JSON_PROPERTIES = setOf("track-list", "video-params", "metadata")
 
-    /** Mode nuit (LAST-1683) : même filtre que la coque PC. */
     const val NIGHT_AUDIO_FILTER = "lavfi=[acompressor=threshold=0.03:ratio=8:attack=5:release=300:makeup=4,dynaudnorm=f=250:g=15:p=0.9:m=8]"
 
-    /** Largeur maximale d'une image rendue à la page. */
     const val FRAME_MAX_WIDTH = 1920
 
     sealed class Call {
         data class Observe(val name: String, val kind: Kind) : Call()
-        /** `value` : Boolean, Double ou String. */
         data class Set(val name: String, val value: Any) : Call()
         data class Command(val args: List<String>) : Call() {
-            /** `stop` ou `loadfile` : le média change (numéro de chargement, image d'attente). */
             val changesMedia: Boolean get() = args[0] == "stop" || args[0] == "loadfile"
             val opensFile: Boolean get() = args[0] == "loadfile"
             val isSubtitle: Boolean get() = args[0] == "sub-add" || args[0] == "sub-remove"
@@ -149,11 +116,9 @@ object MpvProtocol {
         data class Frame(val id: Long, val maxWidth: Int) : Call()
         data class Fullscreen(val on: Boolean) : Call()
         data class Pip(val on: Boolean) : Call()
-        /** Accepté sans effet (traitement GPU NVIDIA, déplacement de fenêtre…). */
         object Ignored : Call()
     }
 
-    /** Décode `[méthode, paramètre]` ; null si l'appel est refusé. */
     fun parse(raw: String): Call? {
         val msg = try { JSONArray(raw) } catch (_: Exception) { return null }
         if (msg.length() < 1) return null
@@ -206,7 +171,6 @@ object MpvProtocol {
         else -> null
     }
 
-    /** `night` ou `""` ; tout autre filtre est refusé (un filtre lavfi libre pourrait lire des fichiers). */
     private fun audioFilter(v: Any): String? = when (v) {
         "night" -> NIGHT_AUDIO_FILTER
         "" -> ""
@@ -218,14 +182,12 @@ object MpvProtocol {
         return s.takeIf { it.isFinite() && it >= 0 }
     }
 
-    /** Adresse de média acceptée : réseau ou fichier local, jamais une option déguisée. */
     private fun mediaUrl(u: String): Boolean {
         val l = u.lowercase()
         return !u.startsWith("-") && (l.startsWith("http://") || l.startsWith("https://") || l.startsWith("file://") || l.startsWith("/") ||
             l.startsWith("content://") || l.startsWith("rtsp://") || l.startsWith("rtmp://"))
     }
 
-    /** Arguments mpv d'une commande acceptée (forme normalisée, celle de la coque PC) ; null si refusée. */
     fun parseCommand(w: List<String>): List<String>? = when {
         w == listOf("stop") -> w
         w.size == 2 && w[0] == "loadfile" && mediaUrl(w[1]) -> w
@@ -240,9 +202,6 @@ object MpvProtocol {
 
     private fun fmt(d: Double): String = if (d == Math.floor(d) && d < 1e15) d.toLong().toString() else d.toString()
 
-    // ---------- Signaux émis ----------
-
-    /** Valeur d'une propriété pour la page : JSON décodé pour les propriétés JSON ; null si illisible. */
     fun propValue(name: String, raw: Any?): Any? = when {
         raw == null -> JSONObject.NULL
         raw is String && name in JSON_PROPERTIES -> try {
@@ -262,24 +221,18 @@ object MpvProtocol {
         else -> "other"
     }
 
-    /**
-     * Raison de fin de fichier (codes de mpv : 0 eof, 2 stop, 4 error), déduite de l'état : fichier jamais ouvert → erreur ;
-     * fin atteinte (`eof-reached`, ou position à moins de 2 s de la durée) → eof ; sinon arrêt (stop ou remplacement par loadfile).
-     */
     fun endReasonOf(loaded: Boolean, eofReached: Boolean, pos: Double, duration: Double): Int = when {
         !loaded -> 4
         eofReached || (duration > 0 && pos >= duration - 2) -> 0
         else -> 2
     }
 
-    /** Charge de `mpv-event-ended`. */
     fun ended(reason: Int): JSONObject {
         val o = JSONObject().put("reason", endReason(reason))
         if (reason == 4) o.put("error", JSONObject().put("message", "Unknown error").put("critical", false))
         return o
     }
 
-    /** Réduction d'une image à `maxWidth` au plus, jamais agrandie. */
     fun scaledSize(w: Int, h: Int, maxWidth: Int): Pair<Int, Int> {
         if (w <= 0 || h <= 0) return 0 to 0
         if (w <= maxWidth) return w to h
@@ -287,7 +240,6 @@ object MpvProtocol {
         return maxWidth to nh
     }
 
-    /** Propriétés trop bavardes (une valeur par image) : au plus une émission tous les `ms`. */
     fun throttleMs(name: String): Long = when (name) {
         "time-pos" -> 200L
         "demuxer-cache-time", "cache-buffering-state" -> 1000L

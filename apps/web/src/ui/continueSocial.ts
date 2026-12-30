@@ -1,8 +1,3 @@
-/* « Reprendre la lecture » côté amis (LAST-195) : repère de l'ami le plus avancé sur la barre de lecture et mention
- * (« Léa a 1 épisode d'avance », « Personne d'autre ne l'a commencé »). Données : UNE requête groupée /home/progress pour les
- * titres affichés (le client découpe par 20), lancée après le premier rendu de la rangée ; la carte est complétée en place (le
- * repère flotte sur le visuel, la mention vit dans le bloc de texte déjà posé : aucun saut de mise en page). Compte connecté,
- * jamais sur un profil enfant (socialAvailable). Échec réseau : silencieux, nouvel essai au plus une fois par minute. */
 import { getState } from '../data/socialStore';
 import { homeProgress } from '../data/socialV3Api';
 import { userStore } from '../data/userStore';
@@ -17,11 +12,9 @@ const TTL_MS = 5 * 60_000;
 const RETRY_MS = 60_000;
 const TMDB_MAX = 999_999_999;
 
-/** clé de carte (`tv:123`) -> réponse reçue pour ce titre : { at, items }. Une entrée = la réponse est arrivée. */
 const answers = new Map<string, { at: number; items: HomeTitleProgress[] }>();
 let inflight = false;
 let failedAt = 0;
-/** Génération : incrémentée à chaque montage (profil ou session changé) ; la réponse d'une génération passée est ignorée. */
 let gen = 0;
 
 const kindOf = (key: string) => (key.startsWith('tv:') ? 'series' : 'movie');
@@ -56,7 +49,6 @@ function setMarker(card: Element, ahead: Ahead) {
   mark.style.setProperty('--p', ahead.marker + '%');
 }
 
-/** Complète les cartes affichées avec les réponses déjà reçues ; sans réponse pour un titre, la carte reste telle quelle. */
 export function paintContinueSocial(root = document.getElementById('cont-slot'), s = getState()) {
   if (!root) return;
   const entries = new Map(userStore.continueWatching().map((p) => [p.key, p]));
@@ -74,7 +66,6 @@ export function paintContinueSocial(root = document.getElementById('cont-slot'),
   });
 }
 
-/** Demande l'avancée des amis pour les titres affichés qui n'ont pas de réponse récente (un seul appel groupé), puis peint. */
 export async function loadContinueSocial() {
   const root = document.getElementById('cont-slot');
   if (!root || !socialAvailable()) return;
@@ -89,7 +80,7 @@ export async function loadContinueSocial() {
   let ok = false;
   try {
     const res = await homeProgress(keys.map((k) => ({ type: kindOf(k), tmdbId: idOf(k) })));
-    if (mine !== gen) return; // profil précédent : sa réponse ne doit rien écrire (inflight est déjà libéré par le montage suivant)
+    if (mine !== gen) return;
     const at = Date.now();
     keys.forEach((k) => answers.set(k, { at, items: [] }));
     for (const it of res.items || []) {
@@ -98,10 +89,9 @@ export async function loadContinueSocial() {
     }
     ok = true;
   } catch (_) { if (mine === gen) failedAt = Date.now(); } finally { if (mine === gen) inflight = false; }
-  if (ok) await loadContinueSocial(); // cartes apparues pendant l'appel ; chaque succès répond à toutes les clés demandées, donc sans boucle
+  if (ok) await loadContinueSocial();
 }
 
-/** Ouverture de l'accueil : oublie les réponses, l'appel en cours et l'échec d'un profil ou d'une session précédents, puis charge. */
 export function mountContinueSocial() {
   gen += 1;
   inflight = false;

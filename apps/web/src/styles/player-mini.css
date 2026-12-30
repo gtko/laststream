@@ -1,6 +1,3 @@
-/* Mini-lecteur : #lsplayer devient une vignette 16:9 fixe (position et taille posées par miniview.ts), ou une barre pleine
- * largeur sous 640 px. Le <video> est le même élément : il continue sans rechargement. */
-
 .lp-mini { display: none; }
 
 .lp.is-mini {
@@ -15,7 +12,6 @@
 .lp.is-mini.is-mpv.is-video { background: transparent; }
 .lp.is-mini::before, .lp.is-mini::after { display: none; }
 
-/* Tout ce qui est du plein lecteur disparaît, hors vidéo et contrôles de la vignette. */
 .lp.is-mini > :not(.lp-video):not(.lp-mini) { display: none !important; }
 .lp.is-mini .lp-video { border-radius: inherit; }
 .lp.is-mini .lp-mini { display: block; position: absolute; inset: 0; z-index: 5; }
@@ -37,12 +33,10 @@
 .lp.is-mini:hover .lp-mini, .lp.is-mini:focus-within .lp-mini { background: linear-gradient(180deg, rgba(var(--shade-rgb), 0.45), transparent 45%, rgba(var(--shade-rgb), 0.35)); }
 .lp-mini-info { display: none; }
 
-/* Barre de progression fine, en bas de la vignette. */
 .lp-mini-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(var(--on-media-rgb), 0.28); opacity: 0; transition: opacity 0.15s; pointer-events: none; }
 .lp-mini-prog span { display: block; height: 100%; width: 0; background: var(--accent); }
 .lp.is-mini:hover .lp-mini-prog, .lp.is-mini:focus-within .lp-mini-prog, .lp.is-mini.is-bar .lp-mini-prog { opacity: 1; }
 
-/* Barre mobile : vignette 16:9 à gauche, titre, lecture/pause et fermeture. */
 .lp.is-mini.is-bar { border-radius: 0; background: var(--surface); cursor: pointer; touch-action: manipulation; box-shadow: 0 -1px 0 var(--line-2), 0 -8px 24px rgba(var(--shade-rgb), 0.35); }
 .lp.is-mini.is-bar .lp-video { right: auto; width: calc(var(--mini-h) * 16 / 9); border-radius: 0; }
 .lp.is-mini.is-bar .lp-mini { left: calc(var(--mini-h) * 16 / 9); display: flex; align-items: center; gap: 4px; padding: 0 8px 0 12px; background: none !important; }
@@ -60,13 +54,10 @@
   .lp.is-mini, .lp-mini-btn, .lp-mini-prog { transition: none; }
 }
 
-/* Menu contextuel de l'application : au-dessus de la vignette. */
 body.lp-open .ctxmenu { z-index: 700; }
 
-/* Tactile : pas de survol, les contrôles de la vignette restent visibles. */
 @media (hover: none) {
   .lp.is-mini .lp-mini-btn, .lp.is-mini .lp-mini-prog { opacity: 1; }
 }
 
-/* Lecteur natif Android réduit : la vignette est une vue native au-dessus de la WebView, rien à afficher côté web. */
 .lp.is-native-mini { display: none !important; }

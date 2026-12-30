@@ -1,5 +1,3 @@
-// Discussion (Social v2, lot 3a) : bulles, échappement, pagination, saisie, lu, contexte cliquable. Le store est un faux
-// (abonnements capturés) ; la lecture est un faux `launch`. Seul le DOM du contenu de la discussion est testé.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => {
@@ -34,7 +32,6 @@ const ts = (h: number, m: number) => new Date(2026, 0, 5, h, m).getTime();
 const msg = (id: string, from: string, body: string, createdAt: number, extra: Record<string, unknown> = {}) =>
   ({ id, from, to: from === ME ? PID : ME, body, createdAt, ...extra });
 
-/** Remplace l’état du faux store (moi, une conversation avec PID, messages de PID) et prévient les abonnés. */
 function setStore(messages: unknown[], unread = 0) {
   Object.assign(h.st, {
     me: { pid: ME, handle: { name: 'Moi', tag: 'ZZ22', full: 'Moi#ZZ22' }, status: 'online', avatarColor: '#ff5a36' },
@@ -43,7 +40,6 @@ function setStore(messages: unknown[], unread = 0) {
   });
 }
 
-/** Monte la discussion dans un conteneur attaché au document ; renvoie les faux et le conteneur. */
 function mount(friend: unknown = null) {
   const el = document.createElement('div');
   el.id = 'ss-conv';

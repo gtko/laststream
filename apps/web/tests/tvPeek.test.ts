@@ -1,5 +1,3 @@
-// Aperçu façon Netflix du mode TV (maquette B) : ouverture après un arrêt sur une vignette, rangée posée en bas de l'écran,
-// titre voisin suivi, fermeture hors des vignettes / Retour / OK, détail (logo, notes, résumé) puis bande-annonce muette.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({
@@ -84,8 +82,6 @@ afterEach(() => {
   delete document.documentElement.dataset.device;
 });
 
-/** Largeur d'écran vue par l'aperçu au survol (media query de 1024 px). */
-
 describe('calculs', () => {
   it('pose le bas de la vignette en bas de l’écran, borné à la page', () => {
     expect(bottomScroll({ scroll: 100, bottom: 900, view: 1080, max: 4000 })).toBe(0);
@@ -94,7 +90,6 @@ describe('calculs', () => {
   });
   it('hauteur de la scène = haut de la rangée après défilement', () => {
     expect(stageHeight(700, 100)).toBe(600);
-    // Vignette agrandie (scale 1.08 centré) : même haut / bas que non agrandie, donc pas de sursaut vertical.
     expect(layoutSpan({ top: 492, bottom: 708 }, 200)).toEqual({ top: 500, bottom: 700 });
     expect(layoutSpan({ top: 500, bottom: 700 }, 0)).toEqual({ top: 500, bottom: 700 });
     expect(layoutSpan({ top: 500, bottom: 700 }, 200)).toEqual({ top: 500, bottom: 700 });
@@ -158,7 +153,6 @@ describe('ouverture et suivi', () => {
     const el = document.getElementById('tv-peek') as HTMLElement;
     expect(el).not.toBeNull();
     expect(document.documentElement.classList.contains('tv-peek-on')).toBe(true);
-    // Vignette 650 → 950, posée à 1080 - 28 : la page descend de 0 (déjà en place) ; scène = haut de la rangée.
     expect(el.style.height).toBe('600px');
     expect(el.querySelector('.tp-eyebrow')?.textContent).toBe('Recommandé pour toi');
     await vi.advanceTimersByTimeAsync(0);
@@ -186,7 +180,6 @@ describe('ouverture et suivi', () => {
     focus(a);
     vi.advanceTimersByTime(PEEK_OPEN_MS);
     expect(h.glides).toEqual([]);
-    // Autre rangée (en montant ou en descendant) : l'aperçu se ferme net, puis rouvre après l'arrêt habituel.
     const low = page(900, 950);
     focus(low.a);
     expect(pk.el).toBeNull();
@@ -194,7 +187,6 @@ describe('ouverture et suivi', () => {
     expect(pk.el).toBeNull();
     vi.advanceTimersByTime(PEEK_OPEN_MS);
     expect(h.glides.at(-1)).toBe(198);
-    // Passage direct à une autre rangée (survol) : la marque tp-row change de rangée.
     const first = document.getElementById('r1') as HTMLElement;
     first.insertAdjacentHTML('afterend', '<section class="row-section" id="r2"><div class="row"><div tabindex="0" data-tile="movie:2">B</div></div></section>');
     const other = document.querySelector('#r2 [data-tile]') as HTMLElement;
@@ -220,9 +212,8 @@ describe('ouverture et suivi', () => {
     expect(el?.querySelector('.tp-bg img:not(.tp-old)')?.getAttribute('src')).toBe('/b2.jpg');
     expect(el?.querySelector('.tp-ov')?.textContent).toBe('Résumé du détail.');
     expect(el?.querySelector('.tp-rates')?.hasAttribute('hidden')).toBe(true);
-    showPeek(b); // même titre : rien ne change
+    showPeek(b);
     expect(pk.key).toBe('movie:2');
-    // Rangée marquée pour que la navigation ne fasse plus défiler la page à chaque pas ; marque retirée à la fermeture.
     const row = document.getElementById('r1') as HTMLElement;
     expect(row.classList.contains('tp-row')).toBe(true);
     closePeek();
@@ -245,7 +236,7 @@ describe('ouverture et suivi', () => {
     expect(pk.el).toBeNull();
     const loose = document.createElement('div');
     loose.dataset.tile = 'movie:1';
-    document.body.insertAdjacentHTML('beforeend', '<div class="tvs"></div>'); // recherche TV : le clavier resterait caché
+    document.body.insertAdjacentHTML('beforeend', '<div class="tvs"></div>');
     document.querySelector('.tvs')?.appendChild(loose);
     focus(loose);
     vi.advanceTimersByTime(PEEK_OPEN_MS);
@@ -275,7 +266,7 @@ describe('fermeture', () => {
     const { a } = page();
     expect(key('Escape').defaultPrevented).toBe(false);
     focus(a);
-    expect(key('Escape').defaultPrevented).toBe(false); // seulement programmé : annulé, la page garde Retour
+    expect(key('Escape').defaultPrevented).toBe(false);
     expect(pk.openTimer).toBeNull();
     focus(a);
     vi.advanceTimersByTime(PEEK_OPEN_MS);
@@ -330,7 +321,7 @@ describe('souris en mode TV (survol)', () => {
     expect(hk.isOpen()).toBe(true);
     expect(hk.owns(el.querySelector('.tp-title'))).toBe(true);
     expect(hk.owns(a)).toBe(false);
-    expect(hk.open(a)).toBe(true); // même titre
+    expect(hk.open(a)).toBe(true);
     hk.close();
     expect(hk.isOpen()).toBe(false);
     expect(hk.owns(a)).toBe(false);
@@ -345,7 +336,7 @@ describe('souris en mode TV (survol)', () => {
     expect(pk.el).not.toBeNull();
     expect(hk.isOpen()).toBe(false);
     expect(hk.owns(pk.el?.querySelector('.tp-title') ?? null)).toBe(false);
-    hk.close(); // hover.ts au défilement provoqué par l'aperçu lui-même
+    hk.close();
     expect(pk.el).not.toBeNull();
   });
 });
@@ -358,7 +349,7 @@ describe('son de la bande-annonce', () => {
     await vi.advanceTimersByTimeAsync(PEEK_TRAILER_MS);
     const el = pk.el as HTMLElement;
     (el.querySelector('.tp-video iframe') as HTMLIFrameElement).dispatchEvent(new Event('load'));
-    h.playing?.(); // l'image apparaît
+    h.playing?.();
     return { el, a, b };
   }
   beforeEach(() => localStorage.removeItem('laststream.peek.sound'));
@@ -373,7 +364,7 @@ describe('son de la bande-annonce', () => {
     (el.querySelector('.tp-video iframe') as HTMLIFrameElement).dispatchEvent(new Event('load'));
     expect(h.posted).toContain('mute');
     expect(h.posted).not.toContain('unMute');
-    key('m'); // coupé puis remis pendant l'attente : seulement retenu
+    key('m');
     key('m');
     expect(h.posted).not.toContain('unMute');
     h.playing?.();
@@ -382,7 +373,7 @@ describe('son de la bande-annonce', () => {
   });
 
   it('TV : rappel de la touche, Lecture/Pause ou Espace remet et recoupe le son, choix gardé', async () => {
-    expect(key(' ').defaultPrevented).toBe(false); // pas d'aperçu : la touche reste à la page
+    expect(key(' ').defaultPrevented).toBe(false);
     const { el } = await playing();
     const hint = el.querySelector('.tp-sound-hint') as HTMLElement;
     expect(hint.hidden).toBe(false);
@@ -414,10 +405,10 @@ describe('son de la bande-annonce', () => {
     btn.click();
     expect(peekSound()).toBe(true);
     expect(btn.getAttribute('aria-pressed')).toBe('true');
-    document.body.click(); // ailleurs : rien
+    document.body.click();
     expect(peekSound()).toBe(true);
     closePeek();
-    togglePeekSound(); // sans aperçu : seulement retenu
+    togglePeekSound();
     expect(peekSound()).toBe(false);
   });
 
@@ -458,11 +449,11 @@ describe('grilles (Ma liste, collections…)', () => {
     expect(el.style.height).toBe(600 - 16 + 'px');
     expect(el.querySelector('.tp-eyebrow')).toBeNull();
     expect(g.classList.contains('tp-row')).toBe(true);
-    focus(b); // même ligne : il suit
+    focus(b);
     expect(pk.el).toBe(el);
     vi.advanceTimersByTime(PEEK_SWAP_MS);
     expect(pk.key).toBe('movie:2');
-    focus(c); // ligne du dessous : il s'efface
+    focus(c);
     expect(pk.el).toBeNull();
     expect(g.classList.contains('tp-row')).toBe(false);
   });
@@ -470,11 +461,11 @@ describe('grilles (Ma liste, collections…)', () => {
   it('fond net : grande image TMDB par-dessus la petite, révélée une fois chargée et gardée au titre voisin', async () => {
     const small = 'https://image.tmdb.org/t/p/w780/b1.jpg';
     expect(hdUrl(small)).toMatch(/\/t\/p\/(w1280|original)\/b1\.jpg$/);
-    document.documentElement.dataset.tvLite = '1'; // box Android TV : jamais l'original
+    document.documentElement.dataset.tvLite = '1';
     expect(hdUrl(small)).toMatch(/\/t\/p\/w780\/b1\.jpg$/);
     delete document.documentElement.dataset.tvLite;
     expect(bgImages('')).toBe('');
-    expect(bgImages('/local.jpg')).not.toContain('tp-hd'); // pas une image TMDB : une seule
+    expect(bgImages('/local.jpg')).not.toContain('tp-hd');
     state.byKey.set('movie:1', { ...state.byKey.get('movie:1'), backdrop: small });
     const { a, b } = page();
     focus(a);
@@ -486,9 +477,9 @@ describe('grilles (Ma liste, collections…)', () => {
     expect(hd.classList.contains('is-ready')).toBe(false);
     hd.dispatchEvent(new Event('load'));
     expect(hd.classList.contains('is-ready')).toBe(true);
-    onHdLoad(new Event('load')); // cible sans image : ignoré
+    onHdLoad(new Event('load'));
     focus(b);
     vi.advanceTimersByTime(PEEK_SWAP_MS);
-    expect(el.querySelector('.tp-old')).toBe(hd); // la grande image reste dessous pendant le fondu
+    expect(el.querySelector('.tp-old')).toBe(hd);
   });
 });

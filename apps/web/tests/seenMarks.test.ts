@@ -1,5 +1,3 @@
-// Marques « Vu » des cartes vidéo (ui/channels/seenMarks.ts) : pastille, barre des vidéos entamées, bouton coche,
-// mise à jour des cartes affichées, import de l'historique.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const dom = vi.hoisted(() => ({ toast: vi.fn(), toastError: vi.fn() }));

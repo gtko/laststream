@@ -1,4 +1,3 @@
-/* Calendrier des suivis (#/calendar) et rangée d'accueil « Cette semaine dans tes suivis ». */
 import { canonical } from './seasons';
 import { soonItemHTML } from './soon';
 import { postLt, tmdb } from '../data/lt';
@@ -40,7 +39,6 @@ async function seriesEvents(f: Follow, from: string, to: string): Promise<CalEve
   if (canon) return canonEvents(f, from, to, canon);
   const d = await tmdb('tv/' + f.id);
   const seasons: TmdbSeason[] = (d.seasons || []).filter((s: TmdbSeason) => s.season_number > 0).sort((a: TmdbSeason, b: TmdbSeason) => a.season_number - b.season_number);
-  // Saisons qui peuvent diffuser dans la période : débutées avant sa fin, et suivies d'une saison qui commence après son début.
   const wanted = seasons.filter((s, i) => {
     const start = s.air_date || '9999';
     const nx = seasons[i + 1];
@@ -92,20 +90,16 @@ async function personEvents(f: Follow, from: string, to: string): Promise<CalEve
   return out;
 }
 
-/** Diffusions TV (guide) des émissions et séries suivies, dans la période ; une seule requête de guide, mise en cache. */
 async function airingEvents(follows: Follow[], from: string, to: string): Promise<CalEvent[]> {
   if (!follows.some((f) => f.type === 'tv')) return [];
   const guide = await loadGuide();
   return followedAirings(follows, guide, localDate, hhmm, Math.floor(Date.now() / 1000)).filter((e) => e.date >= from && e.date <= to);
 }
 
-/** Suivis sans doublon : un titre suivi deux fois n'est chargé qu'une fois. */
 const uniqueFollows = (follows: Follow[]): Follow[] => [...new Map(follows.map((f) => [f.type + ':' + f.id, f])).values()];
 
-/** Nombre maximal de suivis chargés en même temps (sans cela, N suivis lancent N chaînes de requêtes en parallèle). */
 export const CAL_CONCURRENCY = 3;
 
-/** Comme `Promise.allSettled(items.map(fn))`, mais au plus `n` appels en vol à la fois. */
 export async function settleLimited<T, R>(items: readonly T[], n: number, fn: (item: T) => Promise<R>): Promise<PromiseSettledResult<R>[]> {
   const out: PromiseSettledResult<R>[] = new Array(items.length);
   let next = 0;
@@ -124,7 +118,6 @@ export async function settleLimited<T, R>(items: readonly T[], n: number, fn: (i
   return out;
 }
 
-/** Route serveur groupée (`POST lt/calendar/batch`, une seule requête pour tous les suivis) : sans elle, `null`. */
 let batchMissing = false;
 export async function fetchCalendarBatch(follows: readonly { type: string; id: number }[], from: string, to: string): Promise<CalEvent[] | null> {
   if (batchMissing || !follows.length) return null;
@@ -133,13 +126,11 @@ export async function fetchCalendarBatch(follows: readonly { type: string; id: n
     if (res && Array.isArray(res.events)) return res.events;
     batchMissing = true;
   } catch (err) {
-    // Route absente (404, 405, 501) : inutile de la redemander pendant la session. Autre erreur : repli pour cette fois.
     if ([404, 405, 501].includes((err as { status?: number } | null)?.status as number)) batchMissing = true;
   }
   return null;
 }
 
-/** Événements des suivis : une route groupée si lastAddon la fournit, sinon une requête par suivi, au plus CAL_CONCURRENCY à la fois. */
 async function loadFollowEvents(follows: Follow[], from: string, to: string): Promise<CalEvent[]> {
   const unique = uniqueFollows(follows);
   const batch = await fetchCalendarBatch(unique, from, to);
@@ -148,7 +139,6 @@ async function loadFollowEvents(follows: Follow[], from: string, to: string): Pr
   return mergeEpisodes(rs.flatMap((r) => (r.status === 'fulfilled' ? r.value : [])));
 }
 
-/** Événements des suivis dans une période ; une requête par suivi (ou une seule route groupée), mise en cache. */
 export async function loadEvents(from: string | undefined, to: string | undefined): Promise<CalEvent[]> {
   const follows = userStore.getFollows();
   const sig = follows.map((f) => f.type + f.id).sort().join(',');
@@ -163,7 +153,6 @@ export async function loadEvents(from: string | undefined, to: string | undefine
   return cache.get(ck) as Promise<CalEvent[]>;
 }
 
-// ---------- Rangée d'accueil ----------
 export async function renderFollowRow() {
   const slot = document.getElementById('follow-slot');
   if (!slot || !userStore.getFollows().length) return;
@@ -175,14 +164,12 @@ export async function renderFollowRow() {
   const seen = new Set<string>();
   const items = sorted.filter((e) => !seen.has(e.key) && seen.add(e.key)).slice(0, 20).map((e) => {
     const it = state.byKey.get(e.key);
-    // Tout épisode (à venir ou déjà sorti) a la même carte : pastille de date, badge, affiche au même emplacement.
     if (e.kind === 'episode' && e.season) return soonOf(e);
     return it ? tileCard(it, { variant: 'land', alwaysMeta: true, sub: e.label + ' · ' + (e.date < today ? 'sorti' : countdown(e.date) || fmtShort(e.date)) }) : '';
   }).filter(Boolean);
   if (!items.length) return;
-  fresh.innerHTML = section('suivis', tr('Cette semaine dans tes suivis'), items, () => row(items.join(''))).replace('</h2>', ' <a class="row-link" href="#/calendar" data-calnav>' + tr('Calendrier') + '</a></h2>'); // eslint-disable-line laststream/no-html-sink -- gabarit interne, textes échappés par esc()
+  fresh.innerHTML = section('suivis', tr('Cette semaine dans tes suivis'), items, () => row(items.join(''))).replace('</h2>', ' <a class="row-link" href="#/calendar" data-calnav>' + tr('Calendrier') + '</a></h2>'); // eslint-disable-line laststream/no-html-sink
   observeTiles(fresh);
 }
 
-/** Carte d'épisode de la rangée d'accueil. */
 const soonOf = (e: CalEvent) => soonItemHTML({ airDate: e.date, season: e.season as number, episode: e.episode as number, epTitle: e.epTitle, backdrop: e.backdrop, poster: e.poster, name: e.title }, e.key);

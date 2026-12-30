@@ -1,7 +1,3 @@
-/*
- * Mot touché dans le sous-titre karaoké (LAST-1729) : la lecture se met en pause, une bulle donne les sens du mot
- * (Wiktionnaire) et propose de l'ajouter au carnet avec la réplique et son extrait sonore. Échap ou un clic ailleurs la ferme.
- */
 import { t } from '../i18n';
 import { lookupWord, lookupForm, sensesLines, type WordEntry } from './dict';
 import { addWord, type WordCard } from './notebook';
@@ -15,7 +11,6 @@ export interface WordContext {
   title: string;
   mediaKey: string;
   time: number;
-  /** Extrait sonore de la réplique, lu au moment de l'ajout (null si le son n'est pas lisible). */
   clip: () => Promise<Int16Array | null>;
 }
 
@@ -24,7 +19,6 @@ let open: { el: HTMLElement; close: () => void } | null = null;
 export const closeWordPopover = (): void => open?.close();
 export const wordPopoverOpen = (): boolean => !!open;
 
-/** Ouvre la bulle au-dessus du mot `anchor`, dans `root` (le lecteur). */
 export function showWordPopover(root: HTMLElement, anchor: HTMLElement, ctx: WordContext): void {
   open?.close();
   const doc = root.ownerDocument;
@@ -63,7 +57,6 @@ export function showWordPopover(root: HTMLElement, anchor: HTMLElement, ctx: Wor
   el.append(head, body, tr, actions);
   root.append(el);
 
-  // Position : centrée sur le mot, au-dessus, sans sortir du lecteur.
   const r = anchor.getBoundingClientRect();
   const rr = root.getBoundingClientRect();
   const width = Math.min(340, rr.width - 24);

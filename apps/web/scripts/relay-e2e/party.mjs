@@ -1,24 +1,3 @@
-// Test e2e headless de la watch party v1 : le vrai salon lastaddon (wrangler dev, depuis LASTADDON_DIR), un hôte simulé
-// (page harnais party/host.ts : PartyClient + HostRelaySession sur un clip H.264 + AAC servi en HTTP Range) et des invités qui
-// utilisent la VRAIE page invitée de l'application (#/party/join/<id>?t=<jeton>, servie par Vite depuis ce dépôt).
-//
-// Contrôles :
-//   (a) entrée d'un invité pendant la lecture : le salon se met en pause, `wait` liste son pseudo, « En attente de <pseudo>… »
-//       est affiché sur sa page, et la lecture reprend seule quand son tampon atteint le seuil (45 s au plus) ;
-//   (b) chat dans les deux sens (l'invité écrit -> l'hôte reçoit ; l'hôte écrit -> l'invité voit), texte HTML échappé ;
-//   (c) plein écran disponible (document.fullscreenEnabled, bouton présent, clic et touche F sans erreur) ;
-//   (d) pause manuelle pendant l'attente : une fois l'attente terminée, la lecture n'est pas relancée ;
-//   (e) réactions en direct (LAST-1621) : une réaction envoyée par une page apparaît chez l'autre en moins de 2 s sous forme
-//       d'élément flottant visible (page invitée, et panneau du lecteur src/ui/partypanel.ts branché sur un vrai PartyClient
-//       via party/live.html) ; l'émetteur voit aussi sa propre réaction. Le lecteur vidéo complet n'est pas lancé : seuls le
-//       panneau, le bridge et le client du salon le sont.
-// Captures (--shots <dossier>) : commandes, infos « i », sous-titres, chat, bandeau d'attente, plein écran (invité) et panneau hôte
-// (page harnais party/panel.ts avec données factices).
-//
-// Usage : LASTADDON_DIR=<worktree lastaddon> node scripts/relay-e2e/party.mjs [--shots <dossier>]
-//   ou : npm run relay:e2e:party -- --shots <dossier>   (LASTADDON_DIR doit être défini dans l'environnement)
-// Sécurité : aucune URL ni jeton n'est imprimé (masqués). Les secrets de `.dev.vars` sont aléatoires ; le fichier est créé pour le
-// test et supprimé à la fin. Seuls les processus lancés ici sont arrêtés. Headless uniquement : aucune fenêtre visible.
 import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -57,7 +36,6 @@ const VIEWPORT = { width: 1280, height: 720 };
 const WAIT_LIMIT_MS = 45_000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** Masque URL et jetons avant toute impression. */
 function redact(text) {
   return String(text)
     .replace(/(?:https?|wss?):\/\/[^\s'")]+/gi, '<url masquée>')
@@ -81,10 +59,8 @@ const persist = join(tmp, 'state');
 const clipPath = join(tmp, 'clip.mp4');
 const shots = [];
 const pageErrors = [];
-/** Trames « buf » envoyées par les invités (tampon annoncé au salon), pour le diagnostic. */
 const bufTrace = [];
 const t0 = Date.now();
-/** Chronologie (secondes depuis le début) : connexions des invités et changements de lecture / d'attente vus par l'hôte. */
 const timeline = [];
 const note = (text) => timeline.push(`${((Date.now() - t0) / 1000).toFixed(1)} ${text}`);
 let wrangler = null;
@@ -121,7 +97,6 @@ function ffmpeg(args) {
   if (r.error || r.status !== 0) throw new Error(`ffmpeg a échoué : ${r.error?.message ?? r.stderr}`);
 }
 
-/** Clip de 60 s en H.264 + AAC, généré localement (aucun téléchargement). */
 function makeClip() {
   ffmpeg([
     '-f', 'lavfi', '-i', 'testsrc=duration=60:size=640x360:rate=25',
@@ -131,7 +106,6 @@ function makeClip() {
   ]);
 }
 
-/** Serveur du clip : HTTP Range et CORS (la page hôte lit le clip par plages). */
 function serveClip() {
   return new Promise((resolveServe, reject) => {
     const server = createHttpServer((req, res) => {
@@ -202,7 +176,6 @@ async function startWrangler() {
   throw new Error(`wrangler dev ne répond pas : ${redact(wranglerLog).slice(-400)}`);
 }
 
-/** Compte hôte, profil, salon, et adresse WebSocket de l'hôte. */
 async function makeRoom() {
   const invite = await api('POST', '/__admin/invite', { headers: { 'x-admin-secret': ADMIN } });
   if (invite.status !== 200) throw new Error(`invitation système refusée (${invite.status})`);
@@ -222,14 +195,12 @@ async function makeRoom() {
   return { id, token, profile: profile.body.id, hostWs: `${WS}${join.body.wsPath}` };
 }
 
-/** Adresse de la page invitée (#/party/join/<id>?t=<jeton>) pour un nouvel invité. */
 async function inviteUrl(room) {
   const inv = await api('POST', `/party/${room.id}/invite-link`, { token: room.token, body: { profileId: room.profile } });
   if (inv.status !== 201) throw new Error(`lien d’invitation refusé (${inv.status})`);
   return `${ORIGIN}/#/party/join/${encodeURIComponent(room.id)}?t=${encodeURIComponent(inv.body.token)}`;
 }
 
-/** Premier navigateur qui décode H.264 (Chrome système, sinon Chromium de Playwright). */
 async function launch() {
   for (const channel of ['chrome', undefined]) {
     let b;
@@ -255,7 +226,6 @@ async function launch() {
   throw new Error('aucun navigateur ne décode H.264');
 }
 
-/** Dans la page invitée : journal des bandeaux « En attente de… » affichés (même s'ils disparaissent ensuite). */
 const WAIT_RECORDER = () => {
   window.__waitLog = [];
   const read = () => {
@@ -266,14 +236,12 @@ const WAIT_RECORDER = () => {
   new MutationObserver(read).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true });
   read();
 };
-/** Vrai quand les commandes du lecteur invité sont actives (lecteur prêt). */
 const PLAYER_READY = () => {
   const play = document.querySelector('[data-gp="play"]');
   const player = document.querySelector('[data-pj-player]');
   return !!play && !play.disabled && !!player && !player.hidden;
 };
 
-/** Ouvre la page invitée de l'application dans un contexte isolé, saisit le pseudo et rejoint le salon. */
 async function openGuest(who, url) {
   const ctx = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 1 });
   await ctx.addInitScript((settings) => {
@@ -281,10 +249,8 @@ async function openGuest(who, url) {
       localStorage.setItem('laststream.lastaddon', settings);
       localStorage.setItem('ls.debug', '1');
     } catch {
-      // stockage bloqué : la page reste utilisable
     }
   }, JSON.stringify({ base: API, config: 'e2e', mode: 'custom', custom: API }));
-  // Pas de réseau externe (polices, affiches) : seules l'application locale et le clip local répondent.
   await ctx.route('**/*', (route) => {
     const u = route.request().url();
     if (u.startsWith(ORIGIN) || u.startsWith(API) || u.startsWith(CLIP_BASE) || u.startsWith('data:') || u.startsWith('blob:')) return route.continue();
@@ -293,7 +259,6 @@ async function openGuest(who, url) {
   const page = await ctx.newPage();
   page.on('pageerror', (e) => pageErrors.push(`${who}: ${redact(e.message)}`));
   page.on('console', (m) => {
-    // Les requêtes externes bloquées (polices, affiches) journalisent « Failed to load resource » : sans effet ici.
     if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) pageErrors.push(`${who} console: ${redact(m.text())}`);
   });
   page.on('dialog', (d) => d.dismiss());
@@ -321,7 +286,6 @@ async function shot(page, file) {
   shots.push({ file, w: b.readUInt32BE(16), h: b.readUInt32BE(20), bytes: b.length });
 }
 
-/** Réaffiche les commandes (elles s'effacent après un moment de lecture sans souris). */
 async function wakeControls(page) {
   const box = await page.locator('.gp').boundingBox();
   if (box) await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -343,7 +307,6 @@ const watch = setInterval(async () => {
   }
 }, 250);
 
-/** Panneau hôte rendu par le vrai module (src/ui/partypanel.ts) avec un salon factice : participants, attente, lien, chat. */
 async function hostPanelShot() {
   const ctx = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
@@ -358,7 +321,6 @@ async function hostPanelShot() {
   check('p2', 'panneau hôte : chat affiché en texte (HTML échappé)', info.chatTags === 0 && info.chatText.includes('<b>gras</b>'), `${info.chatTags} balise(s) active(s)`);
 }
 
-/** Élément flottant réellement visible : taille non nulle, non transparent, non masqué, dans la fenêtre. */
 const VISIBLE_FLOAT = (selector) => {
   return [...document.querySelectorAll(selector)].some((el) => {
     const r = el.getBoundingClientRect();
@@ -367,14 +329,12 @@ const VISIBLE_FLOAT = (selector) => {
       && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight;
   });
 };
-/** Attend une condition en page ; renvoie le délai (ms) ou -1 si elle n'arrive pas dans `limit`. */
 async function within(page, fn, arg, limit = 2000) {
   const t = Date.now();
   const ok = await page.waitForFunction(fn, arg, { timeout: limit, polling: 25 }).then(() => true, () => false);
   return ok ? Date.now() - t : -1;
 }
 
-/** Chemin du WebSocket invité (même forme que guestWsPath de src/party/join.ts). */
 const guestWsPath = (roomId, token, name) => `/party/${encodeURIComponent(roomId)}/ws?t=${encodeURIComponent(token)}&name=${encodeURIComponent(name)}`;
 
 const hostPlaying = (host) => host.evaluate(() => window.__host.state()?.playing === true);
@@ -401,7 +361,6 @@ try {
   log(`navigateur : ${picked.label} ; clip local de 60 s`);
   await hostPanelShot();
 
-  // Hôte simulé : vrai PartyClient et HostRelaySession sur le clip.
   const hostCtx = await browser.newContext({ viewport: { width: 900, height: 420 } });
   hostPage = await hostCtx.newPage();
   hostPage.on('pageerror', (e) => pageErrors.push(`hôte: ${redact(e.message)}`));
@@ -416,12 +375,10 @@ try {
   const hostBoot = await hostPage.evaluate(() => window.__host.error);
   if (hostBoot) throw new Error(`hôte : ${hostBoot}`);
   await hostPage.waitForFunction(() => window.__host.status() === 'open' && window.__host.state() !== null, null, { timeout: 30000 });
-  // La lecture est en cours avant l'arrivée de l'invité : son entrée doit donc suspendre le salon.
   await hostPage.evaluate(() => window.__host.play());
   await hostPage.waitForFunction(() => window.__host.state()?.playing === true, null, { timeout: 15000 });
   await sleep(1500);
 
-  // ---- (a) entrée d'un invité pendant la lecture ----
   ana = await openGuest('Ana', await inviteUrl(room));
   await hostPage.waitForFunction(() => (window.__host.waiting()?.who ?? []).includes('Ana'), null, { timeout: 60000, polling: 50 });
   const tWait = Date.now();
@@ -439,25 +396,21 @@ try {
   ).catch(() => undefined);
   const resumed = await hostPage.evaluate(() => window.__host.state()?.playing === true && (window.__host.waiting()?.who ?? []).length === 0);
   const elapsed = Date.now() - tWait;
-  // Reprise attendue par le tampon (seuil de 10 s) : une reprise au délai de 45 s signale un tampon qui ne se remplit pas.
   check('a3', 'reprise automatique quand le tampon atteint le seuil', resumed && elapsed < WAIT_LIMIT_MS - 10000,
     `reprise après ${(elapsed / 1000).toFixed(1)} s (${resumed ? 'lecture relancée' : 'lecture toujours en pause'})`);
   await ana.page.waitForFunction(() => document.querySelector('[data-gp="play"]')?.getAttribute('aria-label')?.startsWith('Pause'), null, { timeout: 20000 }).catch(() => undefined);
   const anaPlaying = await ana.page.evaluate(() => document.querySelector('[data-gp="play"]')?.getAttribute('aria-label')?.startsWith('Pause') === true);
   check('a4', 'lecture en cours sur la page invitée après la reprise', anaPlaying && resumed);
 
-  // Commandes visibles pendant la lecture.
   await sleep(500);
   await wakeControls(ana.page);
   await shot(ana.page, '01-invite-lecture-commandes.png');
 
-  // Panneau d'infos « i ».
   await clickControl(ana.page, '[data-gp="info"]');
   await sleep(300);
   await shot(ana.page, '02-infos.png');
   await clickControl(ana.page, '[data-gp="info"]');
 
-  // Sous-titres : piste de test envoyée par l'hôte, menu ouvert.
   await hostPage.evaluate(() => window.__host.setSubtitles([{ id: 'fr', lang: 'fr', label: 'Français', vtt: 'WEBVTT\n\n00:00:00.000 --> 00:00:59.000\nSous-titre de test\n' }]));
   await ana.page.waitForFunction(() => {
     const b = document.querySelector('[data-id="subs"]');
@@ -469,10 +422,8 @@ try {
     return !!p && !p.hidden && p.querySelectorAll('.gs-item').length >= 2;
   }, null, { timeout: 10000 });
   await shot(ana.page, '03-sous-titres.png');
-  // Fermeture du menu par son bouton : Échap remonte jusqu'au gestionnaire global et quitte la page invitée (voir le rapport).
   await clickControl(ana.page, '[data-id="subs"]');
 
-  // ---- (b) chat dans les deux sens, texte échappé ----
   await clickControl(ana.page, '[data-id="chat"]');
   await ana.page.waitForFunction(() => {
     const d = document.querySelector('.gc');
@@ -493,7 +444,6 @@ try {
   await shot(ana.page, '04-chat.png');
   await clickControl(ana.page, '[data-gc="close"]');
 
-  // ---- (c) plein écran ----
   await wakeControls(ana.page);
   const fsAvailable = await ana.page.evaluate(() => ({
     enabled: document.fullscreenEnabled === true,
@@ -512,12 +462,10 @@ try {
   check('c1', 'plein écran disponible (document.fullscreenEnabled, bouton présent)', fsAvailable.enabled && fsAvailable.button, `fullscreenEnabled=${fsAvailable.enabled}, bouton=${fsAvailable.button}`);
   check('c2', 'plein écran : clic et touche F sans erreur', pageErrors.length === errBefore, `plein écran engagé par le navigateur : ${fsOn ? 'oui' : 'non (headless)'}`);
 
-  // ---- (d) pause manuelle pendant l'attente ----
   if (!(await hostPlaying(hostPage))) {
     await hostPage.evaluate(() => window.__host.play());
     await hostPage.waitForFunction(() => window.__host.state()?.playing === true, null, { timeout: 15000 });
   }
-  // Bob arrive pendant la lecture : son attente ouvre, l'hôte met en pause à la main avant la fin de l'attente.
   const bob = await openGuest('Bob', await inviteUrl(room));
   await hostPage.waitForFunction(() => (window.__host.waiting()?.who ?? []).includes('Bob'), null, { timeout: 60000, polling: 20 });
   await hostPage.evaluate(() => window.__host.pause());
@@ -536,8 +484,6 @@ try {
     `attente terminée ${closed ? 'oui' : 'non'}, lecture relancée ${resumedAfterPause ? 'oui' : 'non'}`);
   await bob.ctx.close();
 
-  // ---- (e) réactions en direct ----
-  // Page invitée (Ana) : elle réagit depuis le tiroir de chat, l'hôte la reçoit ; l'hôte réagit, elle voit l'emoji flotter.
   await clickControl(ana.page, '[data-id="chat"]');
   await ana.page.waitForSelector('.gc-react button:not([disabled])', { timeout: 10000 });
   const nHost = (await hostPage.evaluate(() => window.__host.reacts().length));
@@ -551,7 +497,6 @@ try {
   const dGuestFloat = await within(ana.page, VISIBLE_FLOAT, '.gc-fl');
   check('e3', 'réaction de l’hôte : emoji flottant visible chez l’invité en moins de 2 s', dGuestFloat >= 0, dGuestFloat >= 0 ? `${dGuestFloat} ms` : 'aucun emoji visible');
 
-  // Panneau du lecteur (src/ui/partypanel.ts) sur un vrai client du salon : Zoe, invitée par lien.
   const zInv = await api('POST', `/party/${room.id}/invite-link`, { token: room.token, body: { profileId: room.profile } });
   const zEntry = await api('POST', `/party/${room.id}/guest`, { body: { token: zInv.body.token, name: 'Zoe' } });
   if (zEntry.status !== 200 && zEntry.status !== 201) throw new Error(`entrée invitée refusée (${zEntry.status})`);

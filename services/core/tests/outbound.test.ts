@@ -6,7 +6,6 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-/** Faux fetch : enregistre chaque appel et répond via le gestionnaire. */
 function scriptedFetch(handler: (url: string, init?: RequestInit) => Response | Promise<Response>) {
   const mock = vi.fn(async (url: string, init?: RequestInit) => handler(url, init));
   return { fetch: mock as unknown as FetchFn, mock };

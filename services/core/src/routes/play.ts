@@ -11,7 +11,6 @@ import { hostFromUrl } from '../play/hosts.js';
 import { issuedUrls } from '../play/issued.js';
 import { type PlayCopy, decodeCopiesToken } from '../play/token.js';
 
-/** Raison affichée pour chaque motif du failover. `not_ready` et `aborted` n'ont pas de page dédiée. */
 const RENDERED_REASON: Readonly<Record<FailoverReason, PlayFailureReason>> = {
   not_cached: 'not_cached',
   dead_link: 'dead_link',
@@ -28,12 +27,10 @@ const RENDERED_REASON: Readonly<Record<FailoverReason, PlayFailureReason>> = {
   aborted: 'unknown',
 };
 
-/** Erreur portant un code du failover, comme celles qu'attend resolveWithFailover. */
 function copyError(code: ResolveErrorCode): Error & { code: ResolveErrorCode } {
   return Object.assign(new Error(code), { code });
 }
 
-/** Lit la configuration chiffrée (ou JSON brut si allowPlain). Undefined si elle est illisible. */
 function readConfig(deps: AppDeps, encoded: string): Config | undefined {
   try {
     return decodeConfig(encoded, deps.secret, { allowPlain: deps.allowPlain });
@@ -43,18 +40,11 @@ function readConfig(deps: AppDeps, encoded: string): Config | undefined {
   }
 }
 
-/** Réponse d'échec : page HTML ou JSON selon Accept, sans clé ni URL. Le statut vient de la table des raisons. */
 function sendFailure(c: Ctx, reason: PlayFailureReason, accept: string | undefined): Response {
   const failure = renderFailure(reason, { accept });
   return sendBody(c, failure.body, failure.status as ContentfulStatusCode, failure.contentType);
 }
 
-/**
- * Lecture d'un stream : GET /:config/play/c/:token, jeton signé de copies ordonnées, essayées une à une (failover,
- * budget play.budgetMs). Avant toute résolution : sortie future (not_released) et limite d'âge (age_limit) sont contrôlées.
- * Seules les copies à lien direct sont jouées : le serveur n'appelle jamais AllDebrid (les liens débridés et les torrents
- * sont résolus par l'appareil). Succès : 302 vers le lien. Erreurs : pages ou JSON génériques, sans clé ni URL.
- */
 export function registerPlayRoutes(app: App, deps: AppDeps): void {
   app.get('/:config/play/c/:token', async (c) => {
     c.header('Cache-Control', 'no-store');
@@ -70,7 +60,6 @@ export function registerPlayRoutes(app: App, deps: AppDeps): void {
       return sendJson(c, { error: 'invalid_config' }, 400);
     }
 
-    // Contrôles avant toute résolution : un contenu non sorti ou hors limite d'âge ne consomme aucune résolution.
     if (decoded.releasedAt !== undefined && Date.parse(decoded.releasedAt) > Date.now()) {
       return sendFailure(c, 'not_released', accept);
     }

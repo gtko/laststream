@@ -1,5 +1,3 @@
-// Rangée « Scènes cultes du jour » de l'accueil (LAST-1728) : la scène du jour en grand, liens vers #/scenes/<id>,
-// rien pour un profil enfant ni sans scène résolue. Réseau simulé.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { auth } from '../src/data/auth';
 import { SCENES } from '../src/data/scenesCatalog';

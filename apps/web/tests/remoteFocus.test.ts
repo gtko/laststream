@@ -1,4 +1,3 @@
-// Télécommande : le focus déplacé par les commandes du téléphone doit rester visible sur l'écran.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { markRemoteFocus, showRemoteFocus, withVisibleFocus } from '../src/remote/visibleFocus';
 import { spatialMove } from '../src/remote/spatial';

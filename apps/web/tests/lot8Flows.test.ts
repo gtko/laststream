@@ -1,4 +1,3 @@
-// Gestes de la boîte « Watch party », du partage de la bibliothèque et de la carte Stockage (migration TypeScript, lot 8).
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';

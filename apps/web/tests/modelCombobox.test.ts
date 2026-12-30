@@ -1,4 +1,3 @@
-// Combobox du modèle OpenRouter (Réglages > Serveur) : repli en saisie libre, chargement, ARIA, clavier, filtre, feuille mobile.
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { CACHE_KEY } from '../src/data/openrouterModels';
 
@@ -184,7 +183,6 @@ describe('correctifs de revue', () => {
     expect(e.defaultPrevented).toBe(true);
     expect(root().classList.contains('is-open')).toBe(false);
     expect(document.activeElement).toBe(input());
-    // Texte resélectionné : la prochaine frappe remplace le nom affiché.
     expect(input().selectionStart).toBe(0);
     expect(input().selectionEnd).toBe(input().value.length);
     expect(input().value.length).toBeGreaterThan(0);

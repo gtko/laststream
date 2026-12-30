@@ -1,8 +1,5 @@
-/* Utilitaires du générateur d'avatars « Héros » : hasard déterministe et couleurs. */
-
 export type Rng = () => number;
 
-/** Hachage FNV-1a 32 bits. */
 export function hashStr(s: string): number {
   let h = 2166136261;
   for (let i = 0; i < s.length; i += 1) {
@@ -12,7 +9,6 @@ export function hashStr(s: string): number {
   return h >>> 0;
 }
 
-/** Générateur pseudo-aléatoire mulberry32 : même graine, même suite. */
 export function mulberry32(seed: number): Rng {
   let a = seed >>> 0;
   return () => {
@@ -32,7 +28,6 @@ const hex2rgb = (c: string): [number, number, number] => {
 };
 const to2 = (n: number): string => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
 
-/** Mélange a -> b (t de 0 à 1). */
 export function mix(a: string, b: string, t: number): string {
   const x = hex2rgb(a);
   const y = hex2rgb(b);
@@ -41,7 +36,6 @@ export function mix(a: string, b: string, t: number): string {
 export const darken = (c: string, t: number): string => mix(c, '#0b0d14', t);
 export const lighten = (c: string, t: number): string => mix(c, '#ffffff', t);
 
-/** Éclat d'une couleur (saturation x luminosité), pour choisir la teinte du fond. */
 export function vividness(c: string): number {
   const [r, g, b] = hex2rgb(c).map((v) => v / 255) as [number, number, number];
   const mx = Math.max(r, g, b);
@@ -49,10 +43,8 @@ export function vividness(c: string): number {
   return (mx - mn) * (0.4 + mx);
 }
 
-/** Arrondi à 2 décimales pour garder des SVG compacts. */
 export const n2 = (n: number): string => String(Math.round(n * 100) / 100);
 
-/** Distance entre deux couleurs (RGB), pour choisir celle qui contraste. */
 export function colorDist(a: string, b: string): number {
   const x = hex2rgb(a);
   const y = hex2rgb(b);

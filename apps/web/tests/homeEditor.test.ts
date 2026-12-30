@@ -1,5 +1,3 @@
-// Page « Personnaliser l'accueil » (ui/homeEdit.ts), panneau « Ajouter une rangée » (ui/homeAdd.ts) et
-// « Créer ma collection » (ui/homeCreate.ts).
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({ detail: null as unknown as HTMLElement, kid: false }));
@@ -117,10 +115,10 @@ describe('page Personnaliser l’accueil', () => {
     const id = shownIds()[1] as string;
     const grab = $('.he-row[data-id="' + id + '"] [data-he="grab"]');
     const key = (k: string) => { const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }); $('.he-row[data-id="' + id + '"] [data-he="grab"]').dispatchEvent(e); return e; };
-    expect(key('ArrowUp').defaultPrevented).toBe(false); // pas encore prise : la navigation suit son cours
+    expect(key('ArrowUp').defaultPrevented).toBe(false);
     click(grab);
     expect($('.he-row[data-id="' + id + '"]').classList.contains('is-grabbed')).toBe(true);
-    expect(key('ArrowRight').defaultPrevented).toBe(true); // prise : gauche / droite ne la quittent pas
+    expect(key('ArrowRight').defaultPrevented).toBe(true);
     expect(key('ArrowUp').defaultPrevented).toBe(true);
     await flush();
     expect(shownIds()[0]).toBe(id);
@@ -131,7 +129,7 @@ describe('page Personnaliser l’accueil', () => {
     expect(key('x').defaultPrevented).toBe(false);
     key('Escape');
     expect($('.he-row[data-id="' + id + '"] [data-he="grab"]').getAttribute('aria-pressed')).toBe('false');
-    onKey(new KeyboardEvent('keydown', { key: 'ArrowUp' })); // sans cible : sans effet
+    onKey(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
   });
 
   it('glisser à la souris par la poignée, puis appui long au doigt', async () => {
@@ -141,14 +139,14 @@ describe('page Personnaliser l’accueil', () => {
     const [a, b] = [rows[0]?.dataset.id, rows[1]?.dataset.id];
     const down = (el: Element, type: string, button = 0) => el.dispatchEvent(Object.assign(new MouseEvent('pointerdown', { bubbles: true, button }), { pointerType: type, pointerId: 1 }));
     const move = (y: number, type = 'mouse') => window.dispatchEvent(Object.assign(new MouseEvent('pointermove', { bubbles: true, cancelable: true, clientY: y }), { pointerType: type }));
-    down($('.he-grip', rows[0]), 'mouse', 2); // bouton droit : rien
+    down($('.he-grip', rows[0]), 'mouse', 2);
     down($('.he-sub', rows[0]), 'mouse');
     expect(rows[0]?.classList.contains('is-lifted')).toBe(true);
     move(160);
     window.dispatchEvent(new Event('pointerup'));
     await flush();
     expect(shownIds().slice(0, 2)).toEqual([b, a]);
-    dragTo(10); // plus rien de soulevé
+    dragTo(10);
     drop();
 
     vi.useFakeTimers();
@@ -156,7 +154,7 @@ describe('page Personnaliser l’accueil', () => {
       const again = [...h.detail.querySelectorAll<HTMLElement>('.he-row')];
       again.forEach((r, i) => { r.getBoundingClientRect = () => ({ top: i * 100, height: 100, bottom: 0, left: 0, right: 0, width: 0, x: 0, y: 0, toJSON: () => ({}) }); });
       down($('.he-title', again[2] as HTMLElement), 'touch');
-      move(5, 'touch'); // le doigt bouge avant l'appui long : défilement normal
+      move(5, 'touch');
       vi.advanceTimersByTime(HOLD_TOUCH_MS);
       expect(again[2]?.classList.contains('is-lifted')).toBe(false);
       down($('.he-title', again[2] as HTMLElement), 'touch');
@@ -357,7 +355,7 @@ describe('Créer ma collection', () => {
     await flush();
     expect($('#hc-import', root).textContent).toContain('Vérifie un lien');
     const submit = () => $('[data-hc-url]', root).dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-    submit(); // champ vide : rien
+    submit();
     lt.api.mockRejectedValueOnce(new Error('400'));
     $<HTMLInputElement>('#hc-url', root).value = 'https://example.com/x';
     submit();

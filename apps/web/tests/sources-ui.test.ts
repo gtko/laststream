@@ -1,4 +1,3 @@
-// Réglages > Sources : cartes, manifest, ordre de priorité, activation.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -9,7 +8,6 @@ const encodes: Array<{ config?: { sources?: Array<{ name?: string; url?: string 
 function mockFetch(url: string, init?: RequestInit): Response {
   const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status });
   const u = new URL(url);
-  // Sécurité : flux de test (Matrix) selon l’addon ; à traiter avant les manifests.
   if (u.pathname.includes('/stream/movie/')) {
     if (u.hostname === 'configurable.example' || u.hostname === 'torrentio.example') return json({ streams: [{ infoHash: 'a'.repeat(40), title: 'Matrix' }] });
     if (u.hostname === 'opaque.example') return json({ streams: [{ url: 'https://opaque.example/resolve/abc', title: 'Matrix' }] });
@@ -18,7 +16,7 @@ function mockFetch(url: string, init?: RequestInit): Response {
     return json({ name: 'Mon Addon', version: '2.1.0', description: 'Des sources en français', logo: 'https://addon.example/logo.png', types: ['movie', 'series'], resources: ['catalog', { name: 'stream' }] });
   }
   if (u.hostname === 'nostream.example') return json({ name: 'Catalogue seul', version: '1.0.0', resources: ['catalog'], types: ['movie'] });
-  if (u.hostname === 'blocked.example') throw new TypeError('Failed to fetch'); // CORS
+  if (u.hostname === 'blocked.example') throw new TypeError('Failed to fetch');
   if (u.hostname === 'configurable.example') {
     return json({ name: 'Addon configurable', version: '1.0.0', logo: 'https://configurable.example/logo.png', types: ['movie'], resources: ['catalog', 'stream'], behaviorHints: { configurable: true } });
   }
@@ -46,7 +44,6 @@ function mockFetch(url: string, init?: RequestInit): Response {
 }
 
 const settle = (ms = 200) => new Promise((r) => setTimeout(r, ms));
-/** « + Ajouter une source » puis la tuile « Extension Stremio » : nouvelle ligne, champ d'adresse ouvert. */
 async function addExtension() {
   (document.querySelector('[data-src-add]') as HTMLElement).click();
   await vi.waitFor(() => expect(document.querySelector('[data-ms-add="stremio"]')).not.toBeNull());
@@ -84,13 +81,12 @@ describe('cartes de sources', () => {
     expect(document.querySelector('[data-src-add]')!.textContent).toContain('Ajouter une source');
     const titles = Array.from(document.querySelectorAll('#set-p-sources h3')).filter((h) => !h.closest('#ms-card, #tv-sources .set-card')).map((h) => h.textContent);
     expect(titles).toEqual(['Mes sources', 'TV et chaînes', 'Préférences de lecture', 'Serveur lastAddon']);
-    // Plus de catégorie « TV en direct » à part : tout passe par Sources.
     expect(document.querySelector('#set-p-tv')).toBeNull();
     expect(document.querySelector('#src-summary')!.textContent).toBe('3 source(s) · 2 activée(s)');
     const max = document.querySelector('#set-p-sources select[name="resMax"]') as HTMLSelectElement;
     expect(Array.from(max.options).map((o) => o.textContent)).toEqual(['Aucune limite', '4K', '1080p', '720p']);
     const panel = document.querySelector('#set-p-sources')!.cloneNode(true) as HTMLElement;
-    panel.querySelectorAll('.src-card, #ms-card, #tv-sources').forEach((c) => c.remove()); // sources existantes de la configuration, serveurs de médias
+    panel.querySelectorAll('.src-card, #ms-card, #tv-sources').forEach((c) => c.remove());
     const text = panel.textContent!;
     expect(text).not.toMatch(/Prowlarr|indexeur|AllDebrid|TorBox|Real-Debrid|Débridage|Résolutions|Tailles/i);
     expect(document.querySelector('#detail details.set-adv, #set-debrid, [name="onlyCached"], [name="minGb"], [name="maxResults"]')).toBeNull();
@@ -98,7 +94,6 @@ describe('cartes de sources', () => {
   });
 
   it('affiche des cartes compactes avec logo, nom du manifest, version, types et état', async () => {
-    // Le test serveur (/config/test) enrichit la 3e carte de façon asynchrone : on attend la condition, pas un délai fixe.
     await vi.waitFor(() => {
       const all = document.querySelectorAll('#detail .src-card');
       expect(all).toHaveLength(3);
@@ -107,17 +102,15 @@ describe('cartes de sources', () => {
     const cards = Array.from(document.querySelectorAll('#detail .src-card')) as HTMLElement[];
     expect(cards).toHaveLength(3);
     expect(cards[0]!.querySelector('.src-pos')!.textContent).toBe('1');
-    expect(cards[0]!.querySelector('.src-name')!.textContent).toBe('Mon Addon'); // nom pris dans le manifest
+    expect(cards[0]!.querySelector('.src-name')!.textContent).toBe('Mon Addon');
     expect(cards[0]!.querySelector('.src-logo img')!.getAttribute('src')).toBe('https://addon.example/logo.png');
     expect(cards[0]!.querySelector('.src-sub')!.textContent).toContain('v2.1.0');
     expect(cards[0]!.querySelector('.src-sub')!.textContent).toContain('Films, Séries');
     expect(cards[0]!.querySelector('.src-dot')!.classList.contains('is-ok')).toBe(true);
-    expect(cards[0]!.querySelector('.src-edit')!.hasAttribute('hidden')).toBe(true); // compacte
-    // Torznab : icône générique et indexeur.
+    expect(cards[0]!.querySelector('.src-edit')!.hasAttribute('hidden')).toBe(true);
     expect(cards[1]!.querySelector('.src-logo svg')).not.toBeNull();
     expect(cards[1]!.querySelector('.src-sub')!.textContent).toContain('prowlarr.example');
-    // CORS : lastAddon a testé la source à la place du navigateur.
-    expect(cards[2]!.querySelector('.src-name')!.textContent).toBe('Bloqué'); // nom choisi par l’utilisateur : conservé
+    expect(cards[2]!.querySelector('.src-name')!.textContent).toBe('Bloqué');
     expect(cards[2]!.querySelector('.src-logo img')!.getAttribute('src')).toBe('https://x.example/l.png');
     expect(cards[2]!.querySelector('.src-sub')!.textContent).toContain('v3.0.0');
     expect(cards[2]!.querySelector('.src-dot')!.classList.contains('is-ok')).toBe(true);
@@ -127,7 +120,7 @@ describe('cartes de sources', () => {
   it('désactive une source (interrupteur et menu) sans la perdre, et enregistre tout seul', async () => {
     const { serializeSources } = await import('../src/ui/settings-sources');
     const cards = () => Array.from(document.querySelectorAll('#detail .src-card')) as HTMLElement[];
-    expect(cards()[2]!.classList.contains('is-off')).toBe(true); // enabled:false du serveur
+    expect(cards()[2]!.classList.contains('is-off')).toBe(true);
     const sw = cards()[0]!.querySelector('[data-src-enabled]') as HTMLElement;
     expect(sw.getAttribute('role')).toBe('switch');
     encodes.length = 0;
@@ -139,7 +132,6 @@ describe('cartes de sources', () => {
     expect(encodes.at(-1)!.config!.sources!.map((x) => x.name)).toEqual(['Mon Addon', 'Prowlarr', 'Bloqué']);
     await vi.waitFor(() => expect(document.querySelector('#src-saved')!.textContent).toMatch(/^Enregistré à \d\d:\d\d\.$/));
     expect(serializeSources().map((s) => s.enabled)).toEqual([false, undefined, false]);
-    // Bouton « Enregistrer » : force l'enregistrement tout de suite et le confirme.
     encodes.length = 0;
     document.querySelector('#src-saved')!.textContent = '';
     const save = document.querySelector('[data-src-save]') as HTMLButtonElement;
@@ -148,7 +140,6 @@ describe('cartes de sources', () => {
     await vi.waitFor(() => expect(encodes.length).toBe(1));
     await vi.waitFor(() => expect(document.querySelector('#src-saved')!.textContent).toMatch(/^Enregistré à /));
     expect(save.disabled).toBe(false);
-    // Menu « … » : Activer.
     (cards()[0]!.querySelector('[data-src-menu]') as HTMLElement).click();
     expect(cards()[0]!.querySelector('.ep-menu')!.hasAttribute('hidden')).toBe(false);
     (cards()[0]!.querySelector('[data-src-toggle]') as HTMLElement).click();
@@ -163,14 +154,13 @@ describe('cartes de sources', () => {
     (cards()[0]!.querySelector('[data-src-down]') as HTMLElement).click();
     expect(names()).toEqual(['Prowlarr', 'Mon Addon', 'Bloqué']);
     expect(cards().map((c) => c.querySelector('.src-pos')!.textContent)).toEqual(['1', '2', '3']);
-    // Clavier sur la poignée.
     const handle = cards()[2]!.querySelector('[data-src-handle]') as HTMLElement;
     handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
     expect(names()).toEqual(['Prowlarr', 'Bloqué', 'Mon Addon']);
     expect(document.getElementById('src-live')!.textContent).toMatch(/déplacée en position 2 sur 3/);
     const out = serializeSources();
     expect(out.map((s) => s.type)).toEqual(['torznab', 'upstream', 'upstream']);
-    expect(out[0]).toMatchObject({ name: 'Prowlarr', apiKey: { set: true } }); // la clé masquée est conservée
+    expect(out[0]).toMatchObject({ name: 'Prowlarr', apiKey: { set: true } });
     expect(out.every((s) => !('id' in s) && !('open' in s))).toBe(true);
   });
 
@@ -217,8 +207,7 @@ describe('cartes de sources', () => {
     url.dispatchEvent(new Event('change', { bubbles: true }));
     await settle(200);
     expect(cards()[3]!.querySelector('.src-name')!.textContent).toBe('Catalogue seul');
-    expect(cards()[3]!.querySelector('.src-dot')!.classList.contains('is-warn')).toBe(true); // pas de ressource « stream »
-    // Retirer.
+    expect(cards()[3]!.querySelector('.src-dot')!.classList.contains('is-warn')).toBe(true);
     (cards()[3]!.querySelector('[data-src-menu]') as HTMLElement).click();
     (cards()[3]!.querySelector('[data-src-remove]') as HTMLElement).click();
     expect(cards()).toHaveLength(3);
@@ -244,7 +233,7 @@ describe('configuration de l’addon', () => {
 
   it('bouton « Configurer » seulement pour un manifest configurable', async () => {
     expect(cards()).toHaveLength(3);
-    expect(cards().every((c) => c.querySelector('.src-cfg') === null)).toBe(true); // aucun addon configurable
+    expect(cards().every((c) => c.querySelector('.src-cfg') === null)).toBe(true);
     await addExtension();
     const url = cards()[3]!.querySelector('[data-sf="url"]') as HTMLInputElement;
     url.value = 'stremio://configurable.example/cfg123/manifest.json';
@@ -252,7 +241,7 @@ describe('configuration de l’addon', () => {
     await settle(200);
     expect(cards()[3]!.querySelector('.src-name')!.textContent).toBe('Addon configurable');
     expect(cards()[3]!.querySelector('.src-cfg')).not.toBeNull();
-    expect(url.value).toBe('https://configurable.example/cfg123/manifest.json'); // stremio:// converti dans le champ
+    expect(url.value).toBe('https://configurable.example/cfg123/manifest.json');
   });
 
   it('l’engrenage ouvre l’avertissement (aucune page chargée) ; le menu propose ouvrir et copier', () => {
@@ -312,10 +301,8 @@ describe('avertissement « torrents seulement » (diagnostic quotidien)', () => 
   const row = (card: HTMLElement) => card.querySelector('.src-safety') as HTMLElement;
   const KEY = 'ABCDEFGH12345678';
   const DAY = 24 * 60 * 60 * 1000;
-  // Appels au flux de test d’une adresse (les fetch simulés), pour compter les diagnostics.
   const streamCalls = (marker: string): number =>
     (globalThis.fetch as unknown as { mock: { calls: unknown[][] } }).mock.calls.filter(([u]) => String(u).includes(marker)).length;
-  // Ouverture de la page : relit les sources (diagnostic en arrière-plan), puis rend la liste.
   const openPage = async (sources: Array<Record<string, unknown>>): Promise<void> => {
     const { initSources, sourcesHTML } = await import('../src/ui/settings-sources');
     initSources(sources);
@@ -341,10 +328,8 @@ describe('avertissement « torrents seulement » (diagnostic quotidien)', () => 
     expect(row(torrents!).hasAttribute('hidden')).toBe(false);
     expect(row(torrents!).textContent).toContain('Ne renvoie que des torrents : aucune source lisible');
     expect(torrents!.querySelector('[data-safe-config]')).not.toBeNull();
-    // Une clé dans l’adresse ne prouve rien : c’est la réponse de l’addon qui compte, et la clé n’est jamais affichée.
     expect(row(keyed!).hasAttribute('hidden')).toBe(false);
     expect(row(keyed!).textContent).not.toContain(KEY);
-    // Lien lisible : rien d’affiché, pas de badge vert.
     expect(row(readable!).hasAttribute('hidden')).toBe(true);
     expect(row(readable!).textContent).toBe('');
     expect(readable!.querySelector('[data-safe-config]')).toBeNull();
@@ -367,11 +352,10 @@ describe('avertissement « torrents seulement » (diagnostic quotidien)', () => 
     await openPage(sources);
     expect(streamCalls('/jour1/stream/') - before).toBe(1);
     expect(row(cards()[0]!).hasAttribute('hidden')).toBe(false);
-    await openPage(sources); // même jour : rien relancé, l’avertissement vient du stockage local
+    await openPage(sources);
     await openPage(sources);
     expect(streamCalls('/jour1/stream/') - before).toBe(1);
     expect(row(cards()[0]!).hasAttribute('hidden')).toBe(false);
-    // Le lendemain : un nouveau diagnostic.
     const spy = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + DAY + 60_000);
     await openPage(sources);
     spy.mockRestore();

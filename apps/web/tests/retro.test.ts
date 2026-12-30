@@ -1,4 +1,3 @@
-// Rétrospective de l'année (src/data/retro.ts, LAST-1691) : agrégations pures. Dates en heure locale, indépendantes du fuseau.
 import { describe, expect, it } from 'vitest';
 import { bestDaypart, bestMonth, bestWeekday, computeRetro, dropBulkWrites, glancedMovies, isRecapWindow, isRetroSeason, recapMonthFor, personaText, playsOfYear, retroDetailTargets, retroYearFor, type RetroPlay } from '../src/data/retro';
 import type { TitleMeta } from '../src/data/stats';
@@ -60,9 +59,9 @@ describe('récap mensuel (LAST-1699)', () => {
 describe('films juste ouverts (LAST-1702)', () => {
   it('un film regardé moins de 10 minutes au total ne compte pas ; les épisodes courts restent', () => {
     const plays = [
-      film(1, at(2026, 11, 2, 20), 6), // ouvert pour vérifier un passage
-      film(2, at(2026, 11, 3, 20), 4), film(2, at(2026, 11, 4, 20), 7), // deux ouvertures : 11 min au total
-      film(3, at(2026, 11, 5, 20), 0), // durée inconnue mais terminé
+      film(1, at(2026, 11, 2, 20), 6),
+      film(2, at(2026, 11, 3, 20), 4), film(2, at(2026, 11, 4, 20), 7),
+      film(3, at(2026, 11, 5, 20), 0),
       film(4, at(2026, 11, 6, 20), 120),
       ep(10, 1, 1, at(2026, 11, 7, 20), 6),
     ];
@@ -89,7 +88,7 @@ describe('computeRetro', () => {
   const plays = [
     film(1, at(2026, 1, 10), 130),
     film(2, at(2026, 3, 7, 23, 30), 100),
-    film(1, at(2026, 1, 10), 10), // relecture du même film le même jour : un seul film compté
+    film(1, at(2026, 1, 10), 10),
     ep(10, 1, 1, at(2026, 3, 14, 20)), ep(10, 1, 2, at(2026, 3, 14, 21)), ep(10, 1, 3, at(2026, 3, 14, 22)), ep(10, 1, 4, at(2026, 3, 14, 23)),
     ep(10, 1, 5, at(2026, 3, 15, 2, 47)),
     ep(11, 1, 1, at(2026, 6, 6, 15)),
@@ -114,7 +113,7 @@ describe('computeRetro', () => {
     expect(r.topMovies.map((t) => t.name)).toEqual(['Le Film', 'Deux']);
     expect(r.topMovies[0]!.minutes).toBe(140);
     expect(r.topSeries[0]).toMatchObject({ name: 'La Série', count: 5, minutes: 225 });
-    expect(r.topSeries[1]!.name).toBeNull(); // fiche absente
+    expect(r.topSeries[1]!.name).toBeNull();
     expect(r.genres.map((g) => g.name)).toEqual(['Drame', 'Crime', 'Comédie']);
     expect(r.people).toEqual([{ id: 7, name: 'Ana', minutes: 365, titles: 2 }]);
   });
@@ -125,8 +124,8 @@ describe('computeRetro', () => {
     expect(r.recordDay).toEqual({ day: '2026-03-14', minutes: 180, titles: 1 });
     expect(r.lateNight?.at).toBe(at(2026, 3, 15, 2, 47));
     expect(bestMonth(r)).toBe(2);
-    expect(bestWeekday(r)).toBe(5); // samedi
-    expect(bestDaypart(r)).toBe(2); // soirée
+    expect(bestWeekday(r)).toBe(5);
+    expect(bestDaypart(r)).toBe(2);
     expect(r.firstPlay?.name).toBe('Le Film');
   });
 

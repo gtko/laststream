@@ -5,9 +5,6 @@ import { failoverCandidates, webCompatOf, type WebCompatContext } from '../src/s
 import { appOffer, detectOs, APP_DOWNLOAD_URL } from '../src/player/appDownload';
 import type { Stream } from '../src/data/stream';
 
-/* ODY-189 : dans le navigateur, une source dont la vidéo ou le son ne passe pas n'est jamais choisie d'office, elle reste visible
- * (grisée) dans le panneau ; l'app est proposée selon l'OS. */
-
 const ALL_AUDIO = ['aac', 'mp3', 'opus', 'flac', 'vorbis'];
 const plain = { formats: ['mp4', 'matroska,webm', 'webm'], videoCodecs: ['h264'], audioCodecs: ALL_AUDIO, maxAudioChannels: 6 };
 

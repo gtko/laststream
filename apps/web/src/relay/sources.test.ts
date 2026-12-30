@@ -1,4 +1,3 @@
-// Source de plage du lien débridé : en-têtes Range, tailles, refus des réponses sans plage, erreurs sans URL.
 import { describe, expect, it, vi } from 'vitest';
 import type { HttpFn, HttpRequest, HttpResponse } from '../sources/debrid/http';
 import { DebridError } from '../sources/debrid/types';
@@ -11,7 +10,6 @@ function reply(status: number, headers: Record<string, string> = {}, body = new 
   return { status, headers, body };
 }
 
-/** Transport lent : mesure le pic de lectures simultanées et l'ordre d'arrivée des plages (`bytes=a-b`, réponse 206). */
 function slowRanges(delayMs: number): { http: HttpFn; peak: () => number; order: number[] } {
   let inFlight = 0;
   let peak = 0;

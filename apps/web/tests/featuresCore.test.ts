@@ -1,4 +1,3 @@
-// Tableau des fonctions (#/fonctions) : règles pures des badges (lecture, déblocage, union, avancement, pages qui comptent).
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import {

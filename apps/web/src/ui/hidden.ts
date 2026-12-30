@@ -1,6 +1,3 @@
-/* Page « Titres masqués » (#/hidden) : la vue dédiée aux titres « Ne plus proposer » (réglages : « Gérer »).
- * Filtre, tri et compteurs en mémoire sur toute la liste ; la grille est rendue par pages (infiniteList, 60 tuiles).
- * Sélection par clic (OK sur TV), puis « Réafficher » traite tout le lot en un seul enregistrement. Profil enfant : page absente. */
 import '../styles/hidden.css';
 import { infiniteList, stopInfinite } from './infinite';
 import { hiddenTitles, onHomeChange, restoreHidden, unhideTitles } from '../data/homeFilters';
@@ -22,15 +19,12 @@ import { t as tr, tn } from '../i18n';
 
 const PAGE = 60;
 const tv = isTvDevice();
-/** Sans survol (TV, écran tactile) : pas de bouton « Réafficher » par affiche, on coche puis on réaffiche le lot. */
 const noHover = () => tv || (typeof matchMedia === 'function' && matchMedia('(hover: none)').matches);
-/** Vue mémorisée pendant la session (filtre, tri, recherche) ; la sélection, elle, repart de zéro à chaque ouverture. */
 const view: { type: HiddenType; sort: NonNullable<HiddenViewOptions['sort']>; query: string } = { type: 'all', sort: 'recent', query: '' };
 const selected = new Set<string>();
 const root = detailEl as HTMLElement;
 const q = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector(sel) as T | null;
 const qa = (sel: string) => root.querySelectorAll<HTMLElement>(sel);
-/** Liste filtrée et triée affichée, pour « Tout sélectionner (filtre courant) ». */
 let current: readonly HiddenEntry[] = [];
 
 const kindOf = (key: string) => (key.startsWith('tv:') ? tr('Série') : tr('Film'));
@@ -39,8 +33,6 @@ const yearOf = (key: string) => {
   return it && it.year ? it.year : '';
 };
 
-/** Tuile : affiche 2:3 avec case de sélection en coin et bouton « Réafficher » au survol, puis titre et « Film · 2024 ».
- * Sur TV, OK coche la tuile (le bouton du survol est sauté : REMOTE_SKIP). */
 function tileHTML(h: HiddenEntry) {
   const k = esc(h.key);
   const t = esc(h.title);
@@ -58,7 +50,6 @@ function tileHTML(h: HiddenEntry) {
     '</div>';
 }
 
-/** Met la sélection d'une tuile à jour sans la redessiner. */
 function paintSel(card: Element, on: boolean) {
   card.setAttribute('aria-pressed', on ? 'true' : 'false');
   const tile = card.closest('.hid-tile');
@@ -69,7 +60,6 @@ function updateBar() {
   const bar = q('#hid-bar');
   if (!bar) return;
   const n = selected.size;
-  // Bureau et téléphone : la barre n'apparaît qu'avec une sélection. TV : toujours là au-dessus de la grille (« Tout sélectionner »).
   bar.hidden = n === 0 && !(tv && current.length > 0);
   root.querySelector('.hid-page')?.classList.toggle('is-selecting', n > 0);
   const label = bar.querySelector('[data-hid-n]');
@@ -80,7 +70,6 @@ function updateBar() {
   if (clear) clear.hidden = n === 0;
 }
 
-/** Compteurs des puces, résumé, bouton d'effacement de la recherche et état des puces de tri et de type. */
 function paintControls(all: readonly HiddenEntry[]) {
   const counts = hiddenCounts(all, view.query);
   qa('[data-hid-count]').forEach((n) => { n.textContent = String(counts[n.dataset.hidCount as HiddenType]); });
@@ -98,7 +87,6 @@ function paintControls(all: readonly HiddenEntry[]) {
   if (clear) clear.hidden = !view.query;
 }
 
-/** Affiche la liste filtrée : la grille repart de la première page ; les pages suivantes suivent le défilement. */
 function renderGrid() {
   const grid = q('#hid-grid');
   if (!grid) return;
@@ -122,14 +110,12 @@ function renderGrid() {
     host: grid,
     load: async (page) => {
       const slice = list.slice((page - 1) * PAGE, page * PAGE);
-      // Les tuiles deviennent des titres connus : le menu contextuel (clic droit, appui long) les trouve.
       slice.forEach((h) => register(toItem({ id: Number(h.key.split(':')[1]), title: h.title, poster_path: h.poster }, h.key.startsWith('tv:') ? 'tv' : 'movie')));
       return { html: slice.map(tileHTML).join(''), done: page * PAGE >= list.length };
     },
   });
 }
 
-/** Réaffiche des titres : un seul enregistrement, puis un message avec annulation. */
 function reveal(keys: string[]) {
   for (const k of keys) selected.delete(k);
   const removed = unhideTitles(keys);
@@ -141,7 +127,6 @@ function reveal(keys: string[]) {
   });
 }
 
-/** Recale l'état visuel des tuiles affichées sur la sélection (sans redessiner la grille). */
 function paintVisible() {
   qa('#hid-grid [data-hid-sel]').forEach((c) => paintSel(c, selected.has(c.dataset.hidSel as string)));
 }
@@ -195,7 +180,6 @@ function onInput(e: Event) {
 root.addEventListener('click', onClick);
 root.addEventListener('input', onInput);
 
-// Une modification des titres masqués (ici, ou depuis le menu contextuel) redessine la page si elle est affichée.
 onHomeChange(() => {
   if (!q('#hid-grid')) return;
   const keep = new Set(hiddenTitles().map((h) => h.key));
@@ -205,12 +189,12 @@ onHomeChange(() => {
 });
 
 export function showHidden() {
-  if (isKidProfile()) return; // profil enfant : pas de titres masqués (le routeur refuse déjà la route)
+  if (isKidProfile()) return;
   teardownFiche();
   state.kind = 'hidden';
   document.title = tr('Titres masqués · Laststream');
   selected.clear();
-  root.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink -- textes serveur échappés par esc, gabarits fixes
+  root.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink
     '<article class="svc-page hid-page" aria-labelledby="hid-title">' +
     '<header class="hid-head"><p class="svc-eyebrow">' + tr('Accueil et recommandations') + '</p>' +
     '<h1 class="hid-title" id="hid-title" tabindex="-1">' + tr('Titres masqués') + '</h1>' +

@@ -1,5 +1,3 @@
-// Commandes de la page invitée (src/ui/guestplayer.js) : actions transmises au salon, affichage du temps et de la progression,
-// raccourcis clavier, plein écran sur le cadre, masquage automatique, panneau « i », attente, extensions (menu, badge, calques).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createGuestControls, IDLE_MS } from '../src/ui/guestplayer';
 
@@ -8,7 +6,6 @@ type Controls = any;
 let stages: HTMLElement[] = [];
 let controls: Controls[] = [];
 
-/** Cadre vidéo factice (comme celui de la page) avec une fausse fonction plein écran. */
 function makeStage(withFullscreen = true): HTMLElement {
   const stage = document.createElement('div');
   if (withFullscreen) (stage as any).requestFullscreen = vi.fn(() => Promise.resolve());
@@ -48,7 +45,6 @@ describe('lecture et pause', () => {
     const onPause = spy();
     const { c, root } = mount({ onPlay, onPause });
 
-    // Pas prêt : le bouton est désactivé et les touches ne font rien.
     q(root, '[data-gp="play"]').click();
     key(' ');
     expect(onPlay).not.toHaveBeenCalled();
@@ -85,7 +81,6 @@ describe('sauts', () => {
 
     key('ArrowLeft');
     expect(onSeek).toHaveBeenLastCalledWith(0);
-    // Le saut est affiché tout de suite : l'appui suivant part de 0 (et non de 3) en attendant l'état du salon.
     key('ArrowRight');
     expect(onSeek).toHaveBeenLastCalledWith(5);
 
@@ -185,7 +180,6 @@ describe('volume et sourdine', () => {
   it('sans handler de volume, le réglage n’apparaît pas et M ne fait rien', () => {
     const { root } = mount({ onPlay: spy() });
     expect(q(root, '[data-gp="vol"]').hidden).toBe(true);
-    // M sans handler : aucune erreur, le bouton de sourdine reste inactif (rien à régler).
     expect(() => key('m')).not.toThrow();
   });
 
@@ -297,7 +291,6 @@ describe('clavier et cycle de vie', () => {
 });
 
 describe('Échap et page', () => {
-  /** Écouteur de bulle sur document, comme le gestionnaire global de la page (events.js) qui quitte la page. */
   function globalKeydown() {
     const fn = vi.fn();
     document.addEventListener('keydown', fn);

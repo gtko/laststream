@@ -1,4 +1,3 @@
-// Images de référence des personnages (LAST-1719) : noms, choix du wiki, de la page et des fichiers, AniList, cache.
 import { describe, expect, it, vi } from 'vitest';
 import { anilistImage, characterNames, charRefs, pickFiles, pickPage, sameName, wikiCandidates } from '../src/faces/charRefs';
 

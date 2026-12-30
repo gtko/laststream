@@ -1,4 +1,3 @@
-// Codecs lus dans l'en-tête : mapping mediabunny, clé de cache sans URL, cache tolérant, choix d'une source avec sonde mockée.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   chooseCompatibleSource, compatWarning, isCompatibleSource, type FileCodecs, type GuestStatus, type SourceLike,
@@ -16,7 +15,7 @@ describe('mapping des codecs mediabunny', () => {
     expect(videoCodecKey('av1')).toBe('av1');
     expect(videoCodecKey('vp9')).toBe('vp9');
     expect(videoCodecKey('vp8')).toBeNull();
-    expect(videoCodecKey('h264')).toBeNull(); // nom mediabunny, pas notre clé
+    expect(videoCodecKey('h264')).toBeNull();
     expect(videoCodecKey(undefined)).toBeNull();
   });
 
@@ -24,7 +23,7 @@ describe('mapping des codecs mediabunny', () => {
     for (const c of ['aac', 'opus', 'flac', 'ac3', 'eac3', 'dts', 'truehd'] as const) expect(audioCodecKey(c)).toBe(c);
     expect(audioCodecKey('mp3')).toBeNull();
     expect(audioCodecKey('vorbis')).toBeNull();
-    expect(audioCodecKey('avc')).toBeNull(); // une clé vidéo n'est jamais une piste audio
+    expect(audioCodecKey('avc')).toBeNull();
     expect(audioCodecKey(null)).toBeNull();
   });
 
@@ -68,7 +67,7 @@ describe('cache des codecs', () => {
     putCodecs('h:cache-test-1:0', codecs);
     expect(getCodecs('h:cache-test-1:0')).toEqual(codecs);
     vi.stubGlobal('localStorage', { getItem: () => '{"video":"avc","audio":null}', setItem: () => undefined });
-    expect(getCodecs('h:cache-test-garbage:0')).toBeNull(); // « avc » n'est pas une clé de capacité
+    expect(getCodecs('h:cache-test-garbage:0')).toBeNull();
   });
 
   it('un stockage indisponible (bloqué, plein, lève) ne fait jamais échouer', () => {
@@ -77,7 +76,7 @@ describe('cache des codecs', () => {
       setItem: () => { throw new Error('quota'); },
     });
     expect(() => putCodecs('h:cache-test-2:0', codecs)).not.toThrow();
-    expect(getCodecs('h:cache-test-2:0')).toEqual(codecs); // la mémoire de session suffit
+    expect(getCodecs('h:cache-test-2:0')).toEqual(codecs);
     expect(getCodecs('h:cache-test-absent:0')).toBeNull();
   });
 });
@@ -116,7 +115,7 @@ describe('choix d’une source avec sonde d’en-tête mockée', () => {
     const probe = vi.fn(async (_v: SourceLike): Promise<FileCodecs | null> => ({ video: 'hevc', audio: 'aac' }));
     const r = await chooseCompatibleSource(views, guests, null, probe);
     expect(probe.mock.calls.map(([v]) => v.index)).toEqual([0, 1, 2]);
-    expect(r).toBeNull(); // aucune en-tête compatible, et aucun nom de source ne donne de codec
+    expect(r).toBeNull();
   });
 
   it('repli sur le nom quand la sonde échoue partout : la source au nom compatible est retenue', async () => {
@@ -141,7 +140,7 @@ describe('choix d’une source avec sonde d’en-tête mockée', () => {
     const probe = (v: SourceLike, signal: AbortSignal): Promise<FileCodecs | null> => {
       if (v.index === 0) {
         seen = signal;
-        return new Promise(() => undefined); // ne répond jamais
+        return new Promise(() => undefined);
       }
       return Promise.resolve({ video: 'h264', audio: 'aac' });
     };

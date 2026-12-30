@@ -1,8 +1,3 @@
-/*
- * Sélecteur d'avatars DiceBear et Héros (ancien sélecteur de l'éditeur de profil). Il vit maintenant dans le studio
- * d'avatars, onglet « Illustrés » > « Générés ». Déplacé ici pour que le studio et l'éditeur ne dépendent pas
- * l'un de l'autre (pas d'import circulaire avec auth-ui.js).
- */
 import { AVATAR_TABS, HERO_FAMILIES, parseAvatar, parseColAvatar, parseHero, randomSeed, tabTiles, type AvatarTab, type HeroFamily } from '../data/avatars';
 import { avatarAttrs } from './avatar-art';
 import { creditsHTML } from './credits';
@@ -23,16 +18,10 @@ export function avatarPickerHTML() {
     '<details class="av-credits-more"><summary>' + tr('Crédits des illustrations') + '</summary>' + creditsHTML() + '</details></section>';
 }
 
-/**
- * Sélecteur d'avatars du formulaire : onglets par famille, recherche / au hasard, grille paginée (rendu à la demande).
- * `onPick(avatar)` est appelé à chaque choix (vignette ou « Initiale »).
- */
 export function avatarPicker(node: HTMLElement, cur: { avatar?: string | null; isKid?: boolean }, onPick: (avatar: string | null) => void = () => {}) {
   const PAGE = 48;
   const parsed = parseAvatar(cur.avatar);
   const hero = parseHero(cur.avatar);
-  // Avatar « collection » : pas d'onglet qui le liste (le sélecteur des collections est à venir) ; il est gardé tel quel
-  // tant que l'utilisateur ne choisit pas autre chose, pour qu'un enregistrement ne l'efface pas.
   const col = parseColAvatar(cur.avatar);
   const valid = !!(parsed || hero || col);
   const state: { avatar: string | null | undefined; tab: AvatarTab; sub: HeroFamily; word: string; shown: number; touched: boolean } = { avatar: valid ? cur.avatar : null, tab: hero ? 'heroes' : parsed ? parsed.style.family : cur.isKid ? 'enfants' : 'heroes', sub: hero ? hero.family : 'heros', word: '', shown: PAGE, touched: valid };
@@ -40,7 +29,7 @@ export function avatarPicker(node: HTMLElement, cur: { avatar?: string | null; i
   const more = node.querySelector('[data-av-more]') as HTMLElement;
   const render = () => {
     const tiles = tabTiles(state.tab, state.word, state.sub);
-    grid.innerHTML = tiles.slice(0, state.shown).map((t) => // eslint-disable-line laststream/no-html-sink -- valeurs passées par esc() et avatarAttrs()
+    grid.innerHTML = tiles.slice(0, state.shown).map((t) => // eslint-disable-line laststream/no-html-sink
       '<button type="button" class="av-tile"' + avatarAttrs(t.value, '#94a3b8') + ' data-av-pick="' + esc(t.value) + '" aria-pressed="' + (state.avatar === t.value) + '" aria-label="' + esc(t.style.label + ', ' + t.seed) + '"></button>').join('');
     more.hidden = state.shown >= tiles.length;
     node.querySelectorAll<HTMLElement>('[data-av-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.avTab === state.tab)));

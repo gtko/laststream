@@ -3,11 +3,6 @@ import { type RunningApp, startApp } from './lt-harness.js';
 import { as, type Acting, befriend, type Cast, castOf, type ErrorBodyV2, HOOK_TIMEOUT_MS } from './social-v2-harness.js';
 import { request } from './user-harness.js';
 
-/**
- * « Marqué vu » à la main (ODY-207), de bout en bout : PUT /watched n'apparaît ni dans l'historique récent de l'ami ni
- * dans son flux d'activité ; une vraie lecture, elle, y apparaît.
- */
-
 interface WatchedBody {
   items: { type: string; tmdbId: number | null; watched: number }[];
 }

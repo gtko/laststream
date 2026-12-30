@@ -1,4 +1,3 @@
-// Client REST des soirées planifiées (LAST-199) : méthode, chemin, requête, corps et en-têtes de chaque route, avec un faux fetch.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { auth } from '../src/data/auth';

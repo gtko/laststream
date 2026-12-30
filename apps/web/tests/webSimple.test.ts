@@ -1,4 +1,3 @@
-// Version web simple (2026-12-05) : ni AVPlayer, ni serveur de streaming détecté tout seul ; le navigateur lit ce qu'il sait lire.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { avUsable } from '../src/player/avSupport';
 import { serverAlive } from '../src/player/server';

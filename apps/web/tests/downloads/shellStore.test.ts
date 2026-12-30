@@ -1,4 +1,3 @@
-// Magasin Windows (ODY-201) : pont `download-*` de la coque, simulé par un faux transport et un disque en mémoire.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resetShell, type ShellTransport } from '../../src/player/shell';
 import {
@@ -10,8 +9,6 @@ import {
   shellFileId,
 } from '../../src/downloads/shellStore';
 import { DownloadError } from '../../src/downloads/types';
-
-/* Rien ne sort du transport injecté : aucun chemin réel, aucune URL. Le disque suit le protocole des commandes `download-*`. */
 
 const FOLDER = 'C:\\Users\\test\\Videos\\Laststream';
 const FREE = 1_000_000;
@@ -31,7 +28,6 @@ type Disk = Map<string, Entry>;
 const bytes = (...values: number[]): Uint8Array => Uint8Array.from(values);
 const getShellOf = (t: ShellTransport) => async () => t;
 
-/** Faux transport WebView2 : chaque commande est enregistrée, puis jouée par `handler` ; sa réponse arrive en microtâche. */
 function fakeShell(handler: Handler, kind: ShellTransport['kind'] = 'webview2') {
   const listeners = new Map<string, Array<(payload: unknown) => void>>();
   const sent: Sent[] = [];
@@ -54,7 +50,6 @@ function fakeShell(handler: Handler, kind: ShellTransport['kind'] = 'webview2') 
   return { transport, sent, emit, listenerCount: (event: string) => listeners.get(event)?.length ?? 0 };
 }
 
-/** Disque en mémoire : même comportement que la coque pour les méthodes `download-*`. */
 function diskHandler(disk: Disk, opts: { full?: boolean } = {}): Handler {
   const sizeOf = (e: Entry | undefined): number => e?.part?.byteLength ?? e?.final?.bytes.byteLength ?? 0;
   return (event, a) => {
@@ -189,7 +184,6 @@ describe('magasin de la coque : fichier', () => {
     await store.size('tt1:1:2');
     await store.size('tt1_1_2');
     const ids = shell.sent.map((s) => s.args.id as string);
-    // Le `_` lui-même est échappé : 'tt1_1_2' ne peut pas imiter 'tt1:1:2', les deux restent distincts.
     expect(ids).toEqual(['dl-tt1_003a1_003a2', 'dl-tt1_005f1_005f2']);
     for (const id of ids) expect(id).toMatch(/^dl-[a-z0-9._-]{1,125}$/);
   });
@@ -213,7 +207,7 @@ describe('magasin de la coque : fichier', () => {
   it('identifiant dont l’encodage dépasse 128 caractères : store_failed, la coque n’est jamais appelée', async () => {
     const shell = fakeShell(diskHandler(new Map()));
     const store = createShellDownloadStore(shell.transport);
-    const tooLong = 'A'.repeat(26); // 26 caractères, 133 une fois encodés (préfixe dl- compris)
+    const tooLong = 'A'.repeat(26);
     const err = (await store.open(tooLong).catch((e: unknown) => e)) as DownloadError;
     expect(err).toBeInstanceOf(DownloadError);
     expect(err.code).toBe('store_failed');
@@ -355,12 +349,10 @@ describe('magasin de la coque : fichier', () => {
     await vi.advanceTimersByTimeAsync(120_000);
     await pending;
 
-    // Une méthode différente de la commande coupée n'est pas bloquée (« Réessayer » rouvre le fichier et relit la taille).
     const before = shell.sent.length;
     expect(await store.size('d1')).toBe(2);
     expect(shell.sent.length).toBe(before + 1);
 
-    // La même méthode attend la réponse tardive pour ne pas la lui attribuer.
     const retried = sink.write(0, bytes(1, 2));
     await vi.advanceTimersByTimeAsync(10);
     expect(shell.sent.length).toBe(before + 1);
@@ -383,7 +375,6 @@ describe('magasin de la coque : fichier', () => {
     const second = sink.write(0, bytes(1)).catch((err: unknown) => err);
     await vi.advanceTimersByTimeAsync(60_000);
     expect(await second).toMatchObject({ code: 'store_timeout' });
-    // Rien n'est parti pour la seconde écriture, et le pont reste utilisable pour le reste.
     expect(shell.sent.filter((s) => s.event === 'download-write')).toHaveLength(1);
     expect(await store.size('d2')).toBe(0);
   });
@@ -423,7 +414,6 @@ describe('magasin de la coque : fichier', () => {
       const err = await sink.write(0, bytes(1)).catch((e: unknown) => e);
       expect(err).toBeInstanceOf(DownloadError);
       expect(err).toMatchObject({ code: mapped, cause: code });
-      // Le message ne porte jamais le chemin renvoyé par la coque.
       expect((err as Error).message).not.toContain('Videos');
     }
   });
@@ -494,7 +484,6 @@ describe('dossier et disponibilité', () => {
     const probe = isShellDownloadStoreAvailable(getShell);
     await vi.advanceTimersByTimeAsync(2_500);
     expect(await probe).toBe(false);
-    // Le choix expire à son délai long : la file se libère (la sonde, d'une autre méthode, part alors sans bloquer le pont).
     await vi.advanceTimersByTimeAsync(10 * 60_000);
     expect(await picked).toMatchObject({ code: 'store_timeout' });
     expect(shell.sent.map((s) => s.event)).toEqual(['download-folder-pick', 'download-folder-get']);

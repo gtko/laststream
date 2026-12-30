@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { rankResults, splitBanned } from '../src/ui/searchRank';
 
 const TODAY = '2026-10-18';
-const BANNED = new Set([27]); // horreur
+const BANNED = new Set([27]);
 type Raw = { id: number; genre_ids?: number[] };
 const isBanned = (r: object): boolean => ((r as Raw).genre_ids ?? []).some((g) => BANNED.has(g));
 const idsOf = (list: object[]): number[] => list.map((r) => (r as Raw).id);
@@ -29,11 +29,11 @@ describe('résultats de genre banni dans la recherche', () => {
 
   it('le meilleur résultat n’est jamais banni tant qu’un autre résultat ne l’est pas', () => {
     const raw = [
-      movie(1, 'Dune', [27], { popularity: 900, vote_count: 9000 }), // exact et très populaire, mais banni
+      movie(1, 'Dune', [27], { popularity: 900, vote_count: 9000 }),
       movie(2, 'Dune Films', [878], { popularity: 50 }),
     ];
     const ranked = rankResults(raw, 'Dune', { today: TODAY });
-    expect(idsOf(ranked)[0]).toBe(1); // le classement seul le met en tête
+    expect(idsOf(ranked)[0]).toBe(1);
     const { keep, banned } = splitBanned(ranked, isBanned);
     const ordered = [...keep, ...banned];
     expect(isBanned(ordered[0]!)).toBe(false);

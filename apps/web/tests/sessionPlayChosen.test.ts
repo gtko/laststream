@@ -1,5 +1,3 @@
-// Salon : lancement de la source choisie dans le salon d'attente (playChosen, LAST-1615). Lecture réelle (playBest de session.js),
-// serveur et addon simulés au niveau fetch. Une seule session par test, la suivante remplace la précédente.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -60,7 +58,6 @@ beforeEach(() => {
   network();
 });
 afterEach(() => { vi.unstubAllGlobals(); });
-// La dernière session reste ouverte : arrêter ses boucles, sinon un relevé tombe après le démontage du DOM (document is not defined).
 afterAll(async () => { (await import('../src/player/sessionTick')).stopTicks(); });
 
 describe('playChosen : source choisie dans le salon d’attente', () => {
@@ -71,7 +68,6 @@ describe('playChosen : source choisie dans le salon d’attente', () => {
     void playBest({ ...REQUEST }, null, { force: true, resume: 'none', partyLang: 'fr', chosen: loaded.views[0], chosenLoaded: loaded }).catch(() => undefined);
     await videoWith(CHOSEN_URL);
     expect(searched()).toBe(false);
-    // Le failover d'une source de la liste chargée : la liste du lecteur est celle du salon d'attente (repli sur l'autre source).
     expect((S.P as any).views.map((v: { stream: { url: string } }) => v.stream.url)).toEqual([CHOSEN_URL, OTHER_URL]);
     expect((S.P as any).loaded).toBe(loaded);
   });

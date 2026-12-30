@@ -1,7 +1,3 @@
-/**
- * Anciennes clés du stockage local, d'avant la convention « laststream. », et leur nouveau nom. Les valeurs sont
- * recopiées une fois au démarrage (boot.ts) puis l'ancienne clé est effacée : rien n'est perdu pour l'utilisateur.
- */
 export const RENAMED_STORAGE_KEYS: Readonly<Record<string, string>> = {
   ls_tv_boxes: 'laststream.tvBoxes',
   ls_tv_box_quality: 'laststream.tvBoxQuality',
@@ -14,10 +10,6 @@ export const RENAMED_STORAGE_KEYS: Readonly<Record<string, string>> = {
   'lastream-party-volume': 'laststream.partyVolume',
 };
 
-/**
- * Recopie chaque ancienne clé vers son nouveau nom (sans écraser une valeur déjà présente sous le nouveau nom), puis
- * efface l'ancienne. Rend le nombre de clés migrées. Stockage indisponible (navigation privée stricte) : rien n'est fait.
- */
 export function migrateLegacyStorage(storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> = localStorage): number {
   let migrated = 0;
   try {
@@ -29,7 +21,6 @@ export function migrateLegacyStorage(storage: Pick<Storage, 'getItem' | 'setItem
       migrated++;
     }
   } catch {
-    // Stockage inaccessible : les anciennes valeurs restent où elles sont.
   }
   return migrated;
 }

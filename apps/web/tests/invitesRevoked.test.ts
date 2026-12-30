@@ -1,5 +1,3 @@
-// Mes invitations (Réglages) : un lien révoqué par l'administrateur affiche le motif et n'offre ni lien, ni copie, ni partage, ni régénération.
-// La régénération refusée (409 invite_revoked) affiche un message clair et recharge la liste.
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as socialApi from '../src/data/socialApi';
 import { UserApiError } from '../src/data/userApi';
@@ -18,7 +16,6 @@ const BASE = { id: 'i1', code: 'abc123', createdAt: '2026-10-01T10:00:00.000Z', 
 const toastText = () => document.getElementById('toast')!.textContent ?? '';
 
 beforeAll(async () => {
-  // dom.js attend ces éléments à l'import (détail, modale, toast).
   document.body.innerHTML = '<div id="app"></div><div id="detail"></div><div id="modal"><div class="modal"></div></div>' +
     '<div id="modal-body"></div><button id="modal-close"></button><div id="toast"></div>';
   inv = await import('../src/ui/invites');
@@ -29,7 +26,6 @@ beforeEach(() => {
   vi.mocked(socialApi.revokeInvite).mockReset();
 });
 
-// Actions d'un billet : copier, partager, annuler, composeur (mot). Un billet révoqué n'en offre aucune.
 const ACTIONS = ['data-tk-copy', 'data-tk-share', 'data-tk-revoke', 'id="tk-msg"'];
 const bodyOf = (invite: Record<string, unknown>) => inv.invitesBodyHTML({ quota: 4, invites: [invite] } as never);
 

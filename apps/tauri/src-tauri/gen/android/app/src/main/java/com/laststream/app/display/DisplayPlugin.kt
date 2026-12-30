@@ -17,11 +17,6 @@ import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
 
-/**
- * Résolution réelle de la sortie vidéo (ODY-251) et capacités matérielles :
- * - `getOutput()` donne `{width, height}` en pixels physiques ;
- * - `getCapabilities()` donne `{totalMemMb, isTv, hwCodecs: {avc, hevc, vp9, av1, dolbyVision}}` pour le classement des sources.
- */
 @CapacitorPlugin(name = "LaststreamDisplay")
 class DisplayPlugin : Plugin() {
     @PluginMethod
@@ -32,7 +27,6 @@ class DisplayPlugin : Plugin() {
             val mode = display.mode
             val real = Point().also { @Suppress("DEPRECATION") display.getRealSize(it) }
             val outputs = mutableListOf(DisplayLogic.Output(mode.physicalWidth, mode.physicalHeight), DisplayLogic.Output(real.x, real.y))
-            // Une box réglée en 1080p mais « adaptée au contenu » passe en 4K à la demande : sur une TV, le plafond est le meilleur mode.
             if (isTelevision()) display.supportedModes.forEach { outputs.add(DisplayLogic.Output(it.physicalWidth, it.physicalHeight)) }
             val best = DisplayLogic.forMemory(DisplayLogic.best(*outputs.toTypedArray()), totalMemory())
             if (best == null) { call.reject("Écran illisible", "no_size"); return }

@@ -1,5 +1,3 @@
-// Carte du goût (#/gout) ouverte par le routeur : pas assez d'indices, carte des genres aimés et voisins (genres lus sur TMDB
-// puis gardés en cache), rangée « À explorer » sans les titres déjà connus, choix d'un autre genre au clic.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -42,13 +40,11 @@ beforeAll(async () => {
   router = await import('../src/ui/router');
 });
 
-/** Ouvre #/gout par le routeur (vue chargée à la demande). */
 async function openTaste() {
   location.hash = '#/';
   router.route();
   location.hash = '#/gout';
   router.route();
-  // Vue chargée à la demande : sous charge (suite complète avec couverture), l'import peut dépasser quelques tours de boucle.
   await vi.waitFor(() => { if (!detail().querySelector('.taste-page')) throw new Error('carte pas encore affichée'); }, { timeout: 5000 });
   await settle();
 }

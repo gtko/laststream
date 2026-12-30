@@ -1,7 +1,3 @@
-// Compte de démonstration LOCAL « demo » / « demo » : créé ou remis à zéro dans la base de développement de cette machine.
-// À ne JAMAIS exécuter contre la production : le mot de passe est public et le script écrit directement dans la base SQLite.
-// Idempotent (npm run seed:demo) : remet le mot de passe à « demo », règle le quota d'invitations, crée seulement les profils manquants.
-// Option --with-keys (npm run seed:demo -- --with-keys) : applique aussi au compte les clés de services lues dans 1Password (seed-demo-keys.ts).
 import { randomUUID } from 'node:crypto';
 import { secretFromEnv } from '../src/config/secret.js';
 import { runtimeEnv, setPlatform } from '../src/platform/index.js';
@@ -29,7 +25,6 @@ const DEFAULT_PORT = '7000';
 const DEMO_USERNAME = 'demo';
 const DEMO_PASSWORD = 'demo';
 const DEMO_INVITE_QUOTA = 4;
-/** Âge maximal d'un profil enfant : même valeur par défaut que la création normale de profil (routes.ts). */
 const KID_MAX_AGE: KidMaxAge = 12;
 
 interface DemoProfile {
@@ -38,7 +33,6 @@ interface DemoProfile {
   isKid: boolean;
 }
 
-/** Ordre de création : le premier profil adulte (« Démo ») est le profil principal du compte (le plus ancien). */
 const DEMO_PROFILES: readonly DemoProfile[] = [
   { name: 'Démo', avatarColor: '#3b82f6', isKid: false },
   { name: 'Sam', avatarColor: '#10b981', isKid: false },
@@ -50,15 +44,10 @@ interface SeedOptions {
 }
 
 function parseOptions(args: readonly string[]): SeedOptions {
-  // Le nom d'une option inconnue n'est pas repris : un secret saisi par erreur sur la ligne de commande ne doit pas s'afficher.
   if (args.some((arg) => arg !== WITH_KEYS_FLAG)) throw new Error(`option inconnue : seule ${WITH_KEYS_FLAG} est acceptée`);
   return { withKeys: args.includes(WITH_KEYS_FLAG) };
 }
 
-/**
- * Vérifications et lecture des clés (--with-keys) : tout passe avant la première écriture. Serveur local, base locale,
- * secret présent et clés lues via op. Un refus ne modifie ni la base ni le compte.
- */
 async function prepareKeys(dbPath: string): Promise<DemoKeysPlan> {
   const env = runtimeEnv();
   assertLocalDbTarget(dbPath, env.get('LASTADDON_DATA_DIR'), projectRoot());
@@ -73,7 +62,6 @@ async function prepareKeys(dbPath: string): Promise<DemoKeysPlan> {
 }
 
 async function seedDemo(options: SeedOptions): Promise<void> {
-  // Même plateforme et même .env que le serveur : la base visée est celle qu'il ouvre (LASTADDON_DATA_DIR, sinon data/).
   setPlatform(createNodePlatform());
   loadEnvFile();
   const dbPath = userDbPath();
@@ -82,7 +70,6 @@ async function seedDemo(options: SeedOptions): Promise<void> {
   try {
     const users = new UserStore(db);
     const admin = new AdminStore(db);
-    // Sur une base vide, la création du premier compte en ferait le propriétaire : « demo » ne doit jamais l'être.
     if (users.countAccounts() === 0) {
       throw new Error('base vide : créez d\'abord le compte propriétaire dans l\'application, puis relancez le script');
     }
@@ -94,7 +81,6 @@ async function seedDemo(options: SeedOptions): Promise<void> {
       const created = users.createAccount({
         username: DEMO_USERNAME,
         passwordHash: await hashSecret(DEMO_PASSWORD),
-        // Création hors parcours d'inscription : la règle de /user/register (8 caractères minimum) n'est pas modifiée.
         allowSignup: true,
         now: new Date().toISOString(),
       });
@@ -103,7 +89,6 @@ async function seedDemo(options: SeedOptions): Promise<void> {
       action = 'créé';
     } else {
       if (existing.isOwner) throw new Error(`le compte « ${DEMO_USERNAME} » existant est propriétaire : refus de le modifier`);
-      // Nouveau mot de passe : toutes les sessions du compte sont révoquées (keepHash vide ne correspond à aucune).
       users.changePassword(existing.id, await hashSecret(DEMO_PASSWORD), '');
       accountId = existing.id;
       action = 'mis à jour';
@@ -125,8 +110,6 @@ async function seedDemo(options: SeedOptions): Promise<void> {
         pinHash: null,
         allowedCatalogs: [],
       };
-      // Horodatages croissants : l'ordre de création désigne le profil principal, même dans la même milliseconde.
-      // insertProfile reproduit la création normale (pid et handle social pour les profils adultes).
       users.insertProfile(accountId, randomUUID(), fields, new Date(base + index).toISOString());
       createdNames.push(profile.name);
     }

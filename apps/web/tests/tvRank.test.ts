@@ -32,7 +32,7 @@ describe('classement des chaînes', () => {
     expect(out.slice(0, 13).map((x) => x.name)).toEqual(['TF1', 'France 3', 'Canal+', 'France 5', 'M6', 'C8', 'TMC', 'BFM TV', 'CNews', 'L’Equipe', 'RMC Découverte', 'Franceinfo', 'France 3 Alsace']);
     const nums = out.filter((x) => x.num).map((x) => x.num);
     expect(nums).toEqual([1, 3, 4, 5, 6, 8, 10, 15, 16, 21, 24, 27]);
-    expect(out[out.length - 1]!.name).toBe('Zoo'); // instable : en dernier
+    expect(out[out.length - 1]!.name).toBe('Zoo');
     expect(out.findIndex((x) => x.name === 'Allociné')).toBeLessThan(out.findIndex((x) => x.name === '4 Afghanistan'));
   });
 

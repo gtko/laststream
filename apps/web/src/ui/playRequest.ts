@@ -1,7 +1,6 @@
 import { userStore } from '../data/userStore';
 import { state } from './state';
 
-/** Cible de lecture directe d'un titre du catalogue (clé `movie:603`, `tv:95396`) : un film, ou l'épisode en cours / le premier d'une série. */
 export function directPlayRequest(key: string) {
   const it = state.byKey.get(key);
   if (!it) return null;

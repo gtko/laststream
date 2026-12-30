@@ -8,16 +8,6 @@ import type { ConvError, ConvScope } from './social-v2-store.js';
 import { cleanMessageBody, messageSchema, messagesQuery } from './social-v2-validation.js';
 import { parseWith, UserApiError } from './validation.js';
 
-/**
- * Routes des messages directs (`/user/social/messages/:pid`, `/user/social/conversations`) : contrat « Social v2 », servi
- * par les mêmes données que les conversations v3 (un DM est la conversation `dm:<pid>`, voir social-v3-routes.ts). Profil
- * agissant et contrôle d'accès comme pour les autres routes v2 (`actorOf`).
- */
-
-/**
- * Erreur HTTP d'une conversation refusée. DM : soi-même 400 `self`, pid inconnu ou enfant 404 `profile_not_found`, ni ami
- * ni foyer 403 `not_friend`. Groupe : non-membre ou inconnu 404 `conv_not_found` (un groupe ne se devine pas).
- */
 export function convError(scope: ConvScope, reason: ConvError | string): UserApiError {
   if (reason === 'self') return new UserApiError(400, 'self');
   if (reason === 'not_allowed') return new UserApiError(403, 'not_allowed');
@@ -31,13 +21,11 @@ export function registerSocialV2MessageRoutes(router: App, deps: AppDeps, backen
   const actor = (c: Ctx) => actorOf(c, backend.users(), backend.socialV2(), deps.secret);
   const directScope = (c: Ctx): ConvScope => ({ kind: 'dm', peer: pidParam(String(c.req.param('pid')), 'profile_not_found') });
 
-  /** Conversations avec les amis, le foyer et les groupes : `{ conversations }`, les plus récentes d'abord. */
   router.get('/social/conversations', async (c) => {
     const me = await actor(c);
     return sendJson(c, { conversations: await social().conversations(me.pid, Date.now()) });
   });
 
-  /** Messages échangés avec `:pid` : `{ messages }`, du plus ancien au plus récent (`?before=`, `?limit=` 50 au plus). */
   router.get('/social/messages/:pid', async (c) => {
     const me = await actor(c);
     const scope = directScope(c);
@@ -47,10 +35,6 @@ export function registerSocialV2MessageRoutes(router: App, deps: AppDeps, backen
     return sendJson(c, { messages: outcome.messages });
   });
 
-  /**
-   * Envoi à `:pid` (texte de 1 à 1000 caractères, contexte facultatif). 201 `{ message }`. 429 au-delà de 30 par minute.
-   * L'événement `message` part vers le destinataire.
-   */
   router.post('/social/messages/:pid', async (c) => {
     const me = await actor(c);
     const scope = directScope(c);
@@ -64,9 +48,6 @@ export function registerSocialV2MessageRoutes(router: App, deps: AppDeps, backen
     return sendJson(c, { message: outcome.message }, 201);
   });
 
-  /**
-   * Marque lus tous les messages reçus de `:pid`. 204. L'expéditeur reçoit `read` si au moins un message vient d'être lu.
-   */
   router.put('/social/messages/:pid/read', async (c) => {
     const me = await actor(c);
     const scope = directScope(c);

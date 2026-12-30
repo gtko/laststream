@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- corps JSON de tests */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { afterEach, describe, expect, it } from 'vitest';
 import { createMemoryMetrics } from '../src/metrics/memory.js';
 import type { TvCronState } from '../src/admin/cache-types.js';
@@ -18,8 +18,8 @@ describe('/admin/metrics', () => {
     await request(rig.app, 'GET', '/health');
     await request(rig.app, 'GET', '/health');
     await request(rig.app, 'GET', '/manifest.json');
-    await request(rig.app, 'GET', '/user/me'); // 401
-    await request(rig.app, 'GET', '/inconnu/stream/movie/tt0133093.json'); // configuration illisible
+    await request(rig.app, 'GET', '/user/me');
+    await request(rig.app, 'GET', '/inconnu/stream/movie/tt0133093.json');
     const res = await rig.call<any>('GET', '/admin/metrics?range=1h');
     expect(res.status).toBe(200);
     expect(res.body.range).toBe('1h');
@@ -56,7 +56,6 @@ describe('/admin/metrics', () => {
 describe('/admin/caches et /admin/tv', () => {
   it('501 propre sans administration de cache (Node) ou sans API TV', async () => {
     rig = await startAdmin({ metrics: createMemoryMetrics() });
-    // Sous Workers la plateforme fournit les caches ; ici on ne teste que l'absence côté TV.
     const tv = await rig.call<{ error: string }>('GET', '/admin/tv');
     expect(tv.status).toBe(501);
     expect(tv.body.error).toBe('tv_admin_unavailable');
@@ -107,7 +106,6 @@ describe('/admin/caches et /admin/tv', () => {
     const started = await rig.call<any>('POST', '/admin/caches/packs/purge', { elevation });
     expect(started.status).toBe(202);
     expect(started.body).toMatchObject({ prefix: 'packs', status: 'running', deleted: 0 });
-    // Une purge déjà en cours pour ce préfixe est renvoyée telle quelle.
     expect((await rig.call<any>('POST', '/admin/caches/packs/purge', { elevation })).body.id).toBe(started.body.id);
 
     expect((await rig.call<any>('GET', `/admin/caches/purges/${started.body.id}`)).body.status).toBe('running');
@@ -147,7 +145,6 @@ describe('/admin/party', () => {
     const party = fakeParty();
     rig = await startAdmin({ party });
     const bob = await inviteAndRegister(rig.app, rig.owner, 'bob');
-    // Création via l'API publique : annuaire + salon simulé.
     const created = await request<{ room: { id: string } }>(rig.app, 'POST', '/party', {
       token: bob.token,
       body: { profileId: bob.profile, visibility: 'private', title: 'Matrix', media: { type: 'movie', tmdbId: 603 } },
@@ -164,7 +161,6 @@ describe('/admin/party', () => {
     expect((await rig.call<{ rooms: any[] }>('GET', '/admin/party/rooms')).body.rooms).toEqual([]);
     expect((await rig.call('DELETE', `/admin/party/rooms/${roomId}`, { elevation: await rig.elevate() })).status).toBe(404);
 
-    // Salon terminé côté salon mais resté dans l'annuaire : retiré de la liste.
     await party.room('ghostroom12345678').init(meta('ghostroom12345678', 'x', 'bob', 'public'));
     expect((await rig.call<any>('GET', '/admin/party/rooms')).body.rooms).toEqual([]);
   });
@@ -176,7 +172,6 @@ describe('/admin/party', () => {
     const bob = await inviteAndRegister(admin.app, admin.owner, 'bob');
     await inviteAndRegister(admin.app, admin.owner, 'carol');
     const carolId = (await admin.call<{ accounts: { id: string; username: string }[] }>('GET', '/admin/accounts?q=carol')).body.accounts.find((a) => a.username === 'carol')?.id ?? '';
-    // Entrée d'annuaire d'un autre hôte, plus vieille que l'âge maximal d'un salon : retirée par la création suivante (commande).
     const old = new Date(Date.now() - 13 * 3600_000).toISOString();
     await admin.backend.social().addPartyRoom({ id: 'salon-expire', hostId: carolId, visibility: 'public', title: 'Ancien', poster: null, language: 'fr', mediaType: 'movie', createdAt: old });
     const ids: string[] = [];
@@ -187,14 +182,11 @@ describe('/admin/party', () => {
       });
       ids.push(created.body.room.id);
     }
-    // Le salon « Alien » se termine sans passer par l'administration : il reste dans l'annuaire.
     party.rooms.delete(ids[1]);
     const listed = async () => (await admin.call<{ rooms: { id: string }[] }>('GET', '/admin/party/rooms')).body.rooms.map((r) => r.id);
     expect(await listed()).toEqual([ids[0]]);
-    // Annuaire public : le salon terminé est masqué, sans être retiré.
     const publicRooms = async () => (await request<{ rooms: { id: string }[] }>(admin.app, 'GET', '/party', { token: bob.token })).body.rooms.map((r) => r.id);
     expect(await publicRooms()).toEqual([ids[0]]);
-    // Deux lectures de suite : l'annuaire n'a pas bougé, le salon terminé est toujours à nettoyer.
     expect(await listed()).toEqual([ids[0]]);
     expect((await admin.call<{ removed: number }>('POST', '/admin/party/rooms/prune')).body).toEqual({ removed: 1 });
     expect((await admin.call<{ removed: number }>('POST', '/admin/party/rooms/prune')).body).toEqual({ removed: 0 });
@@ -223,7 +215,6 @@ describe('/admin/party', () => {
     const accounts = (await current.call<any>('GET', '/admin/accounts')).body.accounts as { id: string; username: string }[];
     const idOf = (name: string): string => accounts.find((account) => account.username === name)?.id as string;
 
-    // Le salon alimente la file au moment du signalement (voir PartyRoom, testé sur le vrai Worker) : amorçage direct ici.
     await party.room('room1234567890ab').init(meta('room1234567890ab', idOf('bob'), 'bob', 'public'));
     const room = party.rooms.get('room1234567890ab');
     room?.messages.push('m1', 'm2', 'm3');
@@ -233,23 +224,20 @@ describe('/admin/party', () => {
     await seed('m1', 'carol', idOf('carol'));
     await seed('m2', 'carol', idOf('carol'));
     await seed('m3', 'inconnu', null);
-    await seed('m1', 'carol', idOf('carol')); // doublon (même message, même auteur du signalement) ignoré
+    await seed('m1', 'carol', idOf('carol'));
 
     const open = await current.call<{ reports: any[] }>('GET', '/admin/party/reports');
     expect(open.body.reports.map((r) => r.messageId).sort()).toEqual(['m1', 'm2', 'm3']);
     expect(open.body.reports[0]).toMatchObject({ roomId: 'room1234567890ab', by: 'bob', reason: 'spam', status: 'open' });
     const byMessage = new Map(open.body.reports.map((r) => [r.messageId as string, r.id as number]));
 
-    // Ignorer.
     const ignored = await current.call<any>('POST', `/admin/party/reports/${byMessage.get('m1')}/action`, { body: { action: 'ignore' } });
     expect(ignored.body.status).toBe('ignored');
     expect((await current.call('POST', `/admin/party/reports/${byMessage.get('m1')}/action`, { body: { action: 'ignore' } })).status).toBe(409);
 
-    // Supprimer le message : retiré du salon, signalement clos.
     expect((await current.call<any>('POST', `/admin/party/reports/${byMessage.get('m2')}/action`, { body: { action: 'delete' } })).body.status).toBe('deleted');
     expect(room?.messages).toEqual(['m1', 'm3']);
 
-    // Suspendre l'auteur : élévation exigée, auteur inconnu refusé.
     expect((await current.call('POST', `/admin/party/reports/${byMessage.get('m3')}/action`, { body: { action: 'suspend' } })).status).toBe(403);
     const unknown = await current.call<{ error: string }>('POST', `/admin/party/reports/${byMessage.get('m3')}/action`, { body: { action: 'suspend' }, elevation: await current.elevate() });
     expect(unknown.status).toBe(409);
@@ -261,7 +249,6 @@ describe('/admin/party', () => {
     expect((await current.call<any>('GET', `/admin/accounts/${idOf('carol')}`)).body.account.status).toBe('suspended');
     expect((await request(current.app, 'POST', '/user/login', { body: { username: 'carol', password: 'mot-de-passe-test-1' } })).status).toBe(403);
 
-    // Files par statut.
     expect((await current.call<any>('GET', '/admin/party/reports?status=ignored')).body.reports).toHaveLength(1);
     expect((await current.call<any>('GET', '/admin/party/reports?status=deleted')).body.reports).toHaveLength(1);
     expect((await current.call('GET', '/admin/party/reports?status=autre')).status).toBe(400);

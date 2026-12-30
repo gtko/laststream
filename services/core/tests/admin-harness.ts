@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- corps JSON de tests */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import type { CacheAdmin, CachePrefix, CacheStat, PurgeJob } from '../src/admin/cache-types.js';
 import type { AppDeps } from '../src/deps.js';
 import type { PartyBackend, PartyRoomStub } from '../src/party/backend.js';
@@ -12,21 +12,16 @@ import { PASSWORD, request, type Reply, type RequestOptions } from './user-harne
 export { addKidProfile, inviteAndRegister, type Member } from './social-harness.js';
 export { PASSWORD, request, type Reply } from './user-harness.js';
 
-/** Limites d'administration très hautes : seuls les tests de débit les abaissent. */
 export const OPEN_LIMITS = { read: 100_000, write: 100_000, elevate: 100_000 };
 
 export interface AdminRig {
   app: RunningApp;
   owner: Member;
-  /** Dépôts de l'application (amorçage direct : signalements de salons…). */
   backend: UserBackend;
-  /** Appel authentifié du propriétaire ; `elevation` ajoute le jeton d'élévation. */
   call<T = Record<string, any>>(method: string, path: string, options?: RequestOptions & { elevation?: string }): Promise<Reply<T>>;
-  /** Jeton d'élévation frais (mot de passe du propriétaire). */
   elevate(): Promise<string>;
 }
 
-/** Application + propriétaire (premier compte) prêts pour les tests d'administration. */
 export async function startAdmin(extra: Partial<AppDeps> = {}): Promise<AdminRig> {
   const backend = newBackend();
   const app = await startApp({ extra: { adminRateLimits: OPEN_LIMITS, userBackend: backend, ...extra } });
@@ -44,7 +39,6 @@ export async function startAdmin(extra: Partial<AppDeps> = {}): Promise<AdminRig
   return { app, owner, backend, call, elevate };
 }
 
-/** Cache d'administration simulé : compteurs par préfixe et purge qui progresse à la demande. */
 export function fakeCacheAdmin(counts: Partial<Record<CachePrefix, number>> = {}): CacheAdmin & { jobs: PurgeJob[]; counts: Record<string, number>; finish(id: string): void } {
   const state = { ...counts } as Record<string, number>;
   const jobs: PurgeJob[] = [];
@@ -77,7 +71,6 @@ export interface FakeRoom {
   messages: string[];
 }
 
-/** Salons simulés (sans WebSocket) : suffisant pour l'annuaire, la fermeture forcée et la suppression d'un message. */
 export function fakeParty(): PartyBackend & { rooms: Map<string, FakeRoom>; closures: { id: string; by: string | null }[] } {
   const rooms = new Map<string, FakeRoom>();
   const closures: { id: string; by: string | null }[] = [];

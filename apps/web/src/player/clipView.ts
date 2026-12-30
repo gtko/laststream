@@ -1,6 +1,3 @@
-/* Clip à partager (LAST-1725) : panneau du bas du lecteur. Frise d'une minute autour de la position, plage de 15 s au plus,
- * aperçu dans le lecteur, choix vidéo / GIF, sous-titres incrustés, puis partage du fichier. Chargé à la demande (bouton
- * « Partager ») ; l'encodeur (mediabunny, gifenc) ne l'est qu'au clic sur « Créer le clip ». */
 import '../styles/player-clip.css';
 import type { FetchRange } from '../thumbs/bytes';
 import {
@@ -17,19 +14,15 @@ export interface ClipDeps {
   episode?: number | null;
   pos: number;
   duration: number;
-  /** Un sous-titre est affiché : l'option « Incruster les sous-titres » est proposée. */
   hasSubs: boolean;
   subtitleAt: (t: number) => string | null;
   audioLang?: string;
   fetchRange: FetchRange;
   loadAc3?: () => Promise<void>;
-  /** Lit la plage dans le lecteur (aperçu), puis met en pause à la fin. */
   preview: (range: Range) => void;
   stopPreview: () => void;
-  /** Position de lecture courante (tête de lecture sur la frise). */
   now: () => number;
   toast: (msg: string) => void;
-  /** Envoyer ce moment à un ami sur Laststream (fenêtre de partage sociale), si le social est disponible. */
   sendToFriend?: () => void;
   onClose?: () => void;
 }
@@ -64,7 +57,6 @@ function errorText(code: ReturnType<typeof clipErrorCode>): string {
   }
 }
 
-/** Code court de l'échec, montré sous le message pour les signalements (jamais d'adresse). */
 function errorDetail(err: unknown): string {
   const cause = err instanceof Error && err.cause ? err.cause : null;
   if (cause) return errorDetail(cause);
@@ -94,7 +86,7 @@ export function openClipView(d: ClipDeps): ClipViewApi {
   const titles = el('div', 'lp-clip-titles');
   titles.append(el('h2', 'lp-clip-t', tr('Créer un clip')), el('p', 'lp-clip-sub', tr('{title} · {max} s maximum', { title: d.title, max: CLIP_MAX })));
   const xBtn = el('button', 'lp-clip-x', null, { type: 'button', 'aria-label': tr('Fermer') });
-  // eslint-disable-next-line laststream/no-html-sink -- icône SVG statique interne
+  // eslint-disable-next-line laststream/no-html-sink
   xBtn.innerHTML = SVG.close;
   xBtn.addEventListener('click', () => close());
   head.append(titles, xBtn);
@@ -103,7 +95,6 @@ export function openClipView(d: ClipDeps): ClipViewApi {
   d.root.append(box);
   d.root.classList.add('is-clip');
 
-  // ---------- Fermeture, clavier ----------
   function close() {
     if (!alive) return;
     alive = false;
@@ -119,13 +110,11 @@ export function openClipView(d: ClipDeps): ClipViewApi {
   }
   box.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
-    // Le lecteur ne voit pas les touches du panneau (Espace, flèches) : elles servent aux boutons et aux poignées.
     e.stopPropagation();
   });
   const api: ClipViewApi = { close, el: box };
   current = api;
 
-  // ---------- Étape 1 : choisir le passage ----------
   const ui: { bar?: HTMLElement; sel?: HTMLElement; hs?: HTMLElement; he?: HTMLElement; ph?: HTMLElement; label?: HTMLElement; len?: HTMLElement; go?: HTMLButtonElement; ws?: HTMLElement; we?: HTMLElement } = {};
   const headTimer = window.setInterval(() => paintHead(), 250);
 
@@ -138,7 +127,6 @@ export function openClipView(d: ClipDeps): ClipViewApi {
 
   function setRange(r: Range) {
     st.range = r;
-    // La plage sort de la frise (bouton « décaler ») : la frise la suit.
     if (r.start < st.win.start || r.end > st.win.end) { st.win = windowAround(r.end, d.duration); paintPick(); return; }
     paintRange();
   }
@@ -157,7 +145,7 @@ export function openClipView(d: ClipDeps): ClipViewApi {
       e.preventDefault();
       e.stopPropagation();
       drag = true;
-      try { h.setPointerCapture(e.pointerId); } catch { /* suivi sans capture */ }
+      try { h.setPointerCapture(e.pointerId); } catch {}
       h.focus({ preventScroll: true });
     });
     h.addEventListener('pointermove', (e) => { if (drag) { const t = timeAt(e.clientX); if (t !== null) move(which, t); } });
@@ -189,14 +177,13 @@ export function openClipView(d: ClipDeps): ClipViewApi {
     ui.ph = el('div', 'lp-clip-ph', null, { 'aria-hidden': 'true' });
     ui.hs = handle('start', tr('Début du clip'));
     ui.he = handle('end', tr('Fin du clip'));
-    // Glisser la sélection entière ; un clic ailleurs sur la frise y place le bord le plus proche.
     let grab: number | null = null;
     ui.sel.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       const t = timeAt(e.clientX);
       if (t === null) return;
       grab = t - st.range.start;
-      try { ui.sel?.setPointerCapture(e.pointerId); } catch { /* suivi sans capture */ }
+      try { ui.sel?.setPointerCapture(e.pointerId); } catch {}
     });
     ui.sel.addEventListener('pointermove', (e) => {
       if (grab === null) return;
@@ -229,7 +216,7 @@ export function openClipView(d: ClipDeps): ClipViewApi {
     ui.len = el('span', 'lp-clip-len');
     info.append(ui.label, ui.len);
     const prev = el('button', 'lp-clip-btn is-ghost', null, { type: 'button' });
-    // eslint-disable-next-line laststream/no-html-sink -- icône SVG statique interne
+    // eslint-disable-next-line laststream/no-html-sink
     prev.innerHTML = SVG.play;
     prev.append(document.createTextNode(' ' + tr('Aperçu')));
     prev.addEventListener('click', () => d.preview(st.range));
@@ -255,7 +242,7 @@ export function openClipView(d: ClipDeps): ClipViewApi {
     const acts = el('div', 'lp-clip-acts');
     if (d.sendToFriend) {
       const fr = el('button', 'lp-clip-btn is-ghost', null, { type: 'button' });
-      // eslint-disable-next-line laststream/no-html-sink -- icône SVG statique interne
+      // eslint-disable-next-line laststream/no-html-sink
       fr.innerHTML = SVG.friend;
       fr.append(document.createTextNode(' ' + tr('Envoyer ce moment à un ami')));
       fr.addEventListener('click', () => { const go = d.sendToFriend; close(); go?.(); });
@@ -293,7 +280,6 @@ export function openClipView(d: ClipDeps): ClipViewApi {
     if (inside) ui.ph.style.left = pct(t) + '%';
   }
 
-  // ---------- Étape 2 : fabrication ----------
   async function create() {
     if (st.busy || st.range.end - st.range.start < CLIP_MIN - 0.01) return;
     d.stopPreview();
@@ -352,7 +338,6 @@ export function openClipView(d: ClipDeps): ClipViewApi {
     again.focus({ preventScroll: true });
   }
 
-  // ---------- Étape 3 : le clip est prêt ----------
   function paintResult() {
     const r = st.result;
     if (!r) return;
@@ -378,7 +363,7 @@ export function openClipView(d: ClipDeps): ClipViewApi {
     const acts = el('div', 'lp-clip-acts is-col');
     if (canShare && file) {
       const sh = el('button', 'lp-clip-btn is-main', null, { type: 'button' });
-      // eslint-disable-next-line laststream/no-html-sink -- icône SVG statique interne
+      // eslint-disable-next-line laststream/no-html-sink
       sh.innerHTML = SVG.share;
       sh.append(document.createTextNode(' ' + tr('Partager')));
       sh.addEventListener('click', () => {
@@ -389,7 +374,7 @@ export function openClipView(d: ClipDeps): ClipViewApi {
       acts.append(sh);
     }
     const sv = el('button', 'lp-clip-btn ' + (canShare ? 'is-ghost' : 'is-main'), null, { type: 'button' });
-    // eslint-disable-next-line laststream/no-html-sink -- icône SVG statique interne
+    // eslint-disable-next-line laststream/no-html-sink
     sv.innerHTML = SVG.save;
     sv.append(document.createTextNode(' ' + tr('Enregistrer')));
     sv.addEventListener('click', save);

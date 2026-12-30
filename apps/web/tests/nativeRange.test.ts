@@ -4,9 +4,6 @@ import { createRangeFetch, type HttpFn, type HttpRequest, type HttpResponse } fr
 import { shellRangeHttp } from '../src/sources/debrid/nativeRange';
 import { DebridError } from '../src/sources/debrid/types';
 
-/* Pont « native-range » simulé : faux `window.chrome.webview` qui parle le protocole JSON de la coque (comme tests/shell.test.ts).
- * Aucune URL réelle : le débrideur est un domaine fictif, le fichier est une suite d'octets. */
-
 const URL_DEBRID = 'https://example.debrid.it/f';
 const FILE = Uint8Array.from({ length: 100 }, (_, i) => i);
 const CAPS = { version: 1, maxChunk: 1_048_576, maxRange: 8_388_608 };
@@ -15,7 +12,6 @@ const HANDSHAKE = { id: 0, object: 'transport', type: 3, data: { transport: { pr
 interface Sent { event: string; args: Record<string, unknown> }
 type Reply = (event: string, payload: unknown) => void;
 
-/** Faux WebView2 : chaque message invoke de la page est enregistré puis joué par `onInvoke` (rôle de la coque). */
 function fakeWebview(onInvoke: (s: Sent, reply: Reply) => void) {
   const listeners: Array<(ev: { data: unknown }) => void> = [];
   const sent: Sent[] = [];
@@ -39,14 +35,12 @@ function fakeWebview(onInvoke: (s: Sent, reply: Reply) => void) {
   return { webview, sent, reply };
 }
 
-/** Transport de la coque issu du faux WebView2 (poignée de main réelle). */
 async function shellOf(webview: NonNullable<NonNullable<ShellWindow['chrome']>['webview']>) {
   const t = await createWebviewTransport({ chrome: { webview } }, 500);
   if (!t) throw new Error('poignée de main absente');
   return t;
 }
 
-/** Joue `native-range` : morceaux de `chunk` octets (ordre inverse si `reverse`), puis la réponse finale, comme la coque. */
 function streamRange(s: Sent, reply: Reply, opts: { chunk?: number; reverse?: boolean } = {}): void {
   const id = s.args.id as number;
   const m = /^bytes=(\d+)-(\d+)$/.exec((s.args.headers as { Range: string }).Range);
@@ -68,7 +62,6 @@ function streamRange(s: Sent, reply: Reply, opts: { chunk?: number; reverse?: bo
   reply('native-range-response', { id, status: 206, contentRange, contentLength: b - a + 1, headers: { 'content-range': contentRange }, chunks: chunks.length });
 }
 
-/** Serveur par défaut : sonde → caps, lecture → `streamRange`. */
 const serve = (caps: unknown = CAPS, opts: { chunk?: number; reverse?: boolean } = {}) => (s: Sent, reply: Reply): void => {
   if (s.event === 'native-range-caps') reply('native-range-caps', caps);
   else if (s.event === 'native-range') streamRange(s, reply, opts);
@@ -145,7 +138,6 @@ describe('native-range : sonde, lecture, assemblage', () => {
     await expect(p).rejects.toMatchObject({ code: 'aborted', kind: 'transient' });
     const id = fw.sent.find((s) => s.event === 'native-range')?.args.id;
     expect(fw.sent.at(-1)).toEqual({ event: 'native-range-cancel', args: { id } });
-    // Réponse finale tardive pour la requête abandonnée : ignorée, pas de second résultat.
     fw.reply('native-range-response', { id, status: 206, chunks: 1, contentLength: 2, headers: {} });
     await new Promise((resolve) => setTimeout(resolve, 10));
     expect(fw.sent.filter((s) => s.event === 'native-range')).toHaveLength(1);

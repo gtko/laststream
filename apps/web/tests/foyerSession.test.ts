@@ -3,11 +3,6 @@ import { getSession, reloadSession, setActiveProfile, setSession } from '../src/
 import { getSettings, reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { CONFIG_OWNER_KEY } from '../src/data/configSync';
 
-/*
- * Invitation au foyer : session verrouillée sur un profil invité (`lockedProfileId` de /user/me). L'app active ce profil
- * directement (jamais le sélecteur « Qui regarde ? »), et la session renvoyée par redeem démarre sur ce profil.
- */
-
 const BASE = 'http://srv.test';
 const future = () => new Date(Date.now() + 3e9).toISOString();
 const TOKEN_LOGIN = 'tok-login-' + 'x'.repeat(24);
@@ -71,7 +66,7 @@ describe('session verrouillée : profil invité activé directement', () => {
     setSession(TOKEN_LOGIN, future(), 'hote');
     setActiveProfile('main-h');
     meLocked = 'inv-1';
-    meRole = 'owner'; // un propriétaire verrouillé n'a pas les droits du compte
+    meRole = 'owner';
     const statuses: string[] = [];
     const off = a.onAuthChange(() => statuses.push(a.auth.status));
     const status = await a.initAuth();

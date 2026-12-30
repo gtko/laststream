@@ -1,5 +1,3 @@
-// Espace Utilisateurs de la console d'administration : filtres à compteurs, sélection et actions groupées (confirmation, résultat
-// partiel), export CSV, fiche compte (onglet Sessions, révocation unitaire, quota), invitations révocables, liste « En ligne ».
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -49,7 +47,6 @@ const DETAIL_A1 = {
 
 const INVITE_ACTIVE = { id: 'inv1', ownerId: 'a1', ownerUsername: 'marine', createdAt: '2026-10-10T08:00:00.000Z', expiresAt: null, usedAt: null, usedBy: null, status: 'active' };
 
-/** Réponses par défaut ; `extra` remplace une route « MÉTHODE /chemin ». */
 function stubApi(extra: Record<string, Handler> = {}) {
   routes = {
     'GET /admin/accounts': ({ url }) => json(listFor(url.searchParams.get('filter') ?? 'all')),
@@ -92,7 +89,6 @@ beforeAll(async () => {
   ({ closeAllLayers } = await import('../src/ui/admin-dialog'));
 });
 
-/** Propriétaire sur un profil adulte : la console est accessible. */
 function asOwner() {
   auth.status = 'ready';
   auth.isOwner = true;
@@ -105,7 +101,6 @@ function open(sec: string) {
   adm.showAdmin();
 }
 
-/** Champ d'un formulaire, typé. */
 const field = (form: HTMLFormElement, name: string) => form.elements.namedItem(name) as HTMLInputElement;
 
 const pathCalls = (method: string, path: string) => calls.filter((c) => c.method === method && c.path === path);
@@ -243,12 +238,10 @@ describe('comptes : sélection et actions groupées', () => {
     await settle();
     expect(document.querySelector('[data-adm-confirm]')).toBeNull();
     expect(pathCalls('POST', '/admin/accounts/bulk')[0]!.body).toEqual({ ids: ['a2'], action: 'quota', delta: 1 });
-    // Succès complet : la sélection est vidée, il faut recocher le compte pour revoir la barre.
     expect(document.querySelector('[data-adm-bulk-quota]')).toBeNull();
     (document.querySelector('[data-adm-sel="a2"]') as HTMLInputElement).click();
     await settle();
 
-    // Hors bornes : la validation native bloque l'envoi (aucun appel de plus).
     const form = document.querySelector('[data-adm-bulk-quota]') as HTMLFormElement;
     field(form, 'quota').value = '150';
     expect(field(form, 'quota').checkValidity()).toBe(false);
@@ -281,7 +274,6 @@ describe('comptes : export CSV', () => {
     expect(pathCalls('GET', '/admin/accounts/export').at(-1)!.search).toContain('filter=online');
     expect(downloads).toHaveLength(1);
     expect(downloads[0]).toMatch(/^laststream-comptes-\d{4}-\d{2}-\d{2}\.csv$/);
-    // Lecture des octets : FileReader.readAsText retirerait le BOM au décodage.
     const bytes = new Uint8Array(await new Promise<ArrayBuffer>((resolve) => {
       const r = new FileReader();
       r.onload = () => resolve(r.result as ArrayBuffer);
@@ -464,7 +456,6 @@ describe('en ligne', () => {
     expect(pathCalls('GET', '/admin/online')).toHaveLength(before + 1);
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
 
-    // Quitter la section arrête l'actualisation au tic suivant.
     adm.__admin.setSection('accounts');
     await settle();
     vi.advanceTimersByTime(30_000);

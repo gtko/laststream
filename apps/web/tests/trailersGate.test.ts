@@ -18,7 +18,7 @@ let state: { byKey: Map<string, unknown>; inDetail: boolean; preview: unknown; d
 beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
-  (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class { observe() { /* sans effet */ } disconnect() { /* sans effet */ } };
+  (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class { observe() {} disconnect() {} };
   ({ startPreview, stopPreview, scheduleDwell } = await import('../src/ui/preview'));
   ({ heroVideoSetup, heroVideoStop } = await import('../src/ui/heroVideo'));
   ({ initTrailersGate } = await import('../src/ui/trailersGate'));

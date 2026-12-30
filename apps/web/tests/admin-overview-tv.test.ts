@@ -1,4 +1,3 @@
-// Console d'administration : vue d'ensemble (balayage des comptes contre la validation du serveur), page TV (dernier passage du cron), rendu de la performance.
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { setActiveProfile, setSession } from '../src/data/session';
@@ -24,7 +23,6 @@ const account = (i: number): Account => ({
   profileCount: 1, libraryCount: 0, inviteQuota: 0, invitesUsed: 0, online: false, sessionCount: 0,
 });
 
-/** Réponse de GET /admin/accounts : même contrat que le serveur (limit de 1 à 100, sinon 400 invalid_body ; curseur = offset). */
 function accountsReply(c: Call, all: Account[]): Response {
   const u = new URL(c.url);
   const limit = Number(u.searchParams.get('limit') ?? '25');

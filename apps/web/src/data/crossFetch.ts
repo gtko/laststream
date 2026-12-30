@@ -1,12 +1,6 @@
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import { t } from '../i18n';
 
-/**
- * `fetch` des appels à lastAddon. L'application Android charge son interface depuis le serveur Laststream (https) : vers
- * ce serveur la requête est de même origine, donc un `fetch` ordinaire. Vers un serveur perso d'une autre origine (PC du
- * réseau local en http, autre domaine), la WebView bloquerait le contenu mixte et exigerait du CORS : la requête part alors
- * du code natif (CapacitorHttp), qui n'a ni l'un ni l'autre.
- */
 export function needsNativeHttp(url: string): boolean {
   try {
     if (!Capacitor.isNativePlatform() || typeof location === 'undefined') return false;
@@ -40,8 +34,7 @@ export async function appFetch(url: string, init: RequestInit = {}): Promise<Res
   const r = await Promise.race([call, aborted]);
   const text = r.status === 204 || r.status === 205 || r.status === 304 ? null : typeof r.data === 'string' ? r.data : JSON.stringify(r.data ?? null);
   const out = new Headers();
-  Object.entries(r.headers ?? {}).forEach(([k, v]) => { try { out.set(k, String(v)); } catch { /* en-tête invalide : ignoré */ } });
+  Object.entries(r.headers ?? {}).forEach(([k, v]) => { try { out.set(k, String(v)); } catch {} });
   if (!out.has('content-type')) out.set('content-type', 'application/json');
   return new Response(text, { status: r.status, headers: out });
 }
-

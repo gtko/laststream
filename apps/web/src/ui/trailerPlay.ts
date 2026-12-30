@@ -1,5 +1,3 @@
-/* Fiche uniquement : la bande-annonce se lance, puis enchaîne sur la lecture (réglage « Lancer automatiquement après la
-   bande-annonce »). Ni le héros de l'accueil ni la carte au survol n'utilisent ce module. */
 import { isKidProfile } from '../data/auth';
 import { getTrailerAutoplay } from '../data/prefs';
 import type { SourceRequest } from '../sources/load';
@@ -9,24 +7,14 @@ import { watchPlayback } from './playback';
 import { postYT } from './preview';
 import { t } from '../i18n';
 
-/** Préparation silencieuse de la lecture (sources, choix, lien), après l'ouverture de la fiche. */
 export const PREFETCH_MS = 10000;
-/** Compte à rebours affiché pendant les dernières secondes de la bande-annonce. */
 export const COUNTDOWN_S = 5;
-/** Fondu avant le lecteur. */
 export const HANDOFF_MS = 600;
-// Toute interaction annule l'enchaînement (défilement inclus, voir onScroll).
 const CANCEL_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
 const SCROLL_TOLERANCE_PX = 8;
 
-/** Réglage du profil : activé par défaut, désactivé par défaut pour les profils enfants. */
 export const autoPlayOn = () => getTrailerAutoplay(isKidProfile());
 
-/**
- * Pilote d'un enchaînement pour une fiche. `request` : cible de lecture (celle du bouton « Lecture ») ; `opener` : élément
- * qui ouvre le lecteur ; `alive()` : la fiche affichée est toujours celle-ci.
- * start() à l'affichage de la fiche, attach(iframe) quand la bande-annonce est montée, stop() au départ de la fiche.
- */
 export function createTrailerPlay({ request, opener, alive }: { request: SourceRequest; opener: Element | null; alive: () => boolean }) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let cancelled = false;
@@ -38,7 +26,6 @@ export function createTrailerPlay({ request, opener, alive }: { request: SourceR
   let countdown: HTMLElement | null = null;
   const root = detailEl as HTMLElement;
 
-  // Pas de lancement si la fiche a changé, si un lecteur ou un mini-lecteur est ouvert, ou si une fenêtre est affichée.
   const canRun = () => alive() && !isPlayerOpen() && (modal as HTMLElement).hidden;
 
   const onInteract = () => cancel();
@@ -71,7 +58,7 @@ export function createTrailerPlay({ request, opener, alive }: { request: SourceR
   const prefetch = () => {
     timer = undefined;
     if (cancelled || done || document.hidden || !canRun()) return;
-    prelaunch(request); // la lecture suivra la bande-annonce : sources, choix et lien préparés d'avance
+    prelaunch(request);
   };
 
   const showCountdown = (left: number) => {
@@ -107,7 +94,6 @@ export function createTrailerPlay({ request, opener, alive }: { request: SourceR
     if (done) return;
     if (info.playerState === 0) {
       if (cancelled) {
-        // Annulée : la bande-annonce reboucle, comme avant le réglage.
         if (iframe) { postYT(iframe, 'seekTo', [0, true]); postYT(iframe, 'playVideo'); }
         return;
       }

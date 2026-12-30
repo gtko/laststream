@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { initShellUpdateBanner } from '../src/ui/update-banner';
 
-/** Coque factice : `emit` simule un signal de la coque, `sent` garde les événements envoyés. */
 function fakeShell() {
   const listeners = new Map<string, Array<(a: unknown) => void>>();
   const sent: string[] = [];

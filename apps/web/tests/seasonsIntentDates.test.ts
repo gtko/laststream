@@ -1,4 +1,3 @@
-// Saisons (numérotation canonique ou TMDB), minuterie d'intention de survol et compte à rebours des dates.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const canon = vi.hoisted(() => ({ value: null as unknown }));

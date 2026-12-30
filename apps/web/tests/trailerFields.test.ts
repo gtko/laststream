@@ -6,7 +6,6 @@ import { markTrailerFailed } from '../src/data/trailerHealth';
 let trailerFields: (videos: unknown[]) => { trailer: string; trailerVO: boolean; trailers: Array<{ key: string }> };
 
 beforeAll(async () => {
-  // Squelette réel : catalog.js lit le DOM à l'import.
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   trailerFields = (await import('../src/ui/catalog')).trailerFields;

@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-/* Couleurs qui suivent le film (ui/tint.js) : miniature TMDB, teinte dominante, palette. */
 import { beforeAll, describe, expect, it } from 'vitest';
 
 let dominant: (data: Uint8ClampedArray) => (number | undefined)[] | null;

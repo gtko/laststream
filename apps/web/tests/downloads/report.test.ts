@@ -1,4 +1,3 @@
-// Journal Sentry des échecs de téléchargement (ODY-240) : plateforme, codes et tailles seulement.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const state = vi.hoisted(() => ({ broken: false }));

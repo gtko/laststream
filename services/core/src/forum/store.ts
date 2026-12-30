@@ -3,30 +3,14 @@ import { consumeRate } from '../user/rate-hits.js';
 import { type Handle, handleOf } from '../user/social-v2-store.js';
 import type { SqlDb, SqlRow } from '../user/sql.js';
 
-/**
- * Forum communautaire (LAST-1651) : catégories fixes, sujets, messages, réactions, signalements et modération. Même base que
- * les autres stores (SQLite Node ou Durable Object), requêtes paramétrées. Les auteurs sont des profils (pid) : leur handle
- * et leur avatar sont lus à l'affichage (un profil supprimé apparaît comme « compte supprimé »).
- *
- * Lecture libre (même sans compte), écriture pour tout profil connecté. Les catégories `paid_only` (watch parties) sont
- * réservées aux abonnés de soutien (`ForumMe.paid`) et à l'équipe : ailleurs, leurs sujets apparaissent sans titre ni extrait
- * (`restricted`, l'app les floute), leur contenu et leurs écritures sont refusés (`paid_only`). Rôles : `owner`
- * (propriétaire du serveur, toujours modérateur), `mod` (nommé par le propriétaire) et `member`. Un profil exclu
- * (forum_bans) lit mais n'écrit plus.
- */
-
 export type ForumRole = 'owner' | 'mod' | 'member';
 
-/** Emojis de réaction permis (une petite palette fixe, comme une messagerie). */
 export const FORUM_REACTIONS = ['👍', '❤️', '😂', '😮', '🎬', '🙏', '🔥', '👀'] as const;
 export type ForumReaction = (typeof FORUM_REACTIONS)[number];
 
-/** Signalements distincts qui masquent un message en attendant un modérateur. */
 const AUTO_HIDE_REPORTS = 3;
-/** Sujets par page, messages par page. */
 const TOPICS_PAGE = 30;
 const POSTS_PAGE = 50;
-/** Limites d'écriture par profil. */
 const TOPICS_PER_HOUR = 5;
 const POSTS_PER_10_MIN = 20;
 const REPORTS_PER_HOUR = 20;
@@ -34,16 +18,12 @@ const HOUR_MS = 60 * 60 * 1000;
 const TEN_MIN_MS = 10 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 
-/** Catégorie des watch parties communautaires : chaque sujet y porte une séance (date de début, inscriptions, salon). */
 const EVENT_CATEGORY = 'watch-parties';
-/** Une séance se programme de 5 minutes à 90 jours à l'avance. */
 const EVENT_MIN_LEAD_MS = 5 * 60 * 1000;
 const EVENT_MAX_AHEAD_MS = 90 * DAY_MS;
-/** Le salon s'ouvre de 15 minutes avant le début à 3 heures après ; la séance reste à l'affiche 3 heures après son début. */
 const EVENT_OPEN_LEAD_MS = 15 * 60 * 1000;
 const EVENT_OPEN_GRACE_MS = 3 * HOUR_MS;
 const ATTENDEES_SHOWN = 12;
-/** Accueil vivant : nombre d'éléments par bloc et fenêtres d'activité. */
 const PULSE_RECENT = 8;
 const PULSE_TRENDING = 5;
 const PULSE_MEMBERS = 8;
@@ -54,7 +34,6 @@ const EXCERPT_MAX = 160;
 
 export interface ForumAuthor {
   pid: string;
-  /** Absent si le profil n'existe plus. */
   handle?: Handle;
   avatarColor?: string;
   avatar?: string;
@@ -67,7 +46,6 @@ export interface ForumCategoryView {
   description: string;
   icon: string;
   staffOnly: boolean;
-  /** Réservée aux abonnés de soutien (watch parties). */
   paidOnly: boolean;
   topicCount: number;
   postCount: number;
@@ -86,22 +64,17 @@ export interface ForumTopicSummary {
   pinned: boolean;
   locked: boolean;
   hidden: boolean;
-  /** Séance de watch party (sujets de la catégorie watch-parties). */
   event?: ForumEvent;
-  /** Sujet d'une section réservée aux abonnés, vu par un non-abonné : titre vide, salon caché (l'app floute la carte). */
   restricted?: true;
 }
 
 export interface ForumEvent {
   startsAt: number;
-  /** Salon de visionnage ouvert pour la séance, null tant qu'il ne l'est pas. */
   roomId: string | null;
   going: number;
-  /** Le profil qui lit est inscrit (absent dans les listes qui ne le calculent pas). */
   mine?: boolean;
 }
 
-/** Accueil vivant du forum : chiffres, dernières discussions, sujets en vue, membres actifs, prochaines séances. */
 export interface ForumPulse {
   stats: { topics: number; posts: number; members: number; postsToday: number };
   recent: (ForumTopicSummary & { excerpt: string })[];
@@ -113,29 +86,19 @@ export interface ForumPulse {
 export interface ForumPostView {
   id: string;
   author: ForumAuthor;
-  /** Texte Markdown ; vide pour un message supprimé ou masqué (sauf pour un modérateur, qui voit le texte masqué). */
   body: string;
   createdAt: number;
   editedAt?: number;
-  /** '' visible ; 'author' supprimé ; 'mod' masqué ; 'auto' masqué après signalements. */
   hidden: '' | 'author' | 'mod' | 'auto';
   reactions: { emoji: string; count: number; mine: boolean }[];
-  /** Le profil qui lit peut le modifier (auteur, message visible, sujet ouvert ; ou modérateur). */
   canEdit: boolean;
-  /** Signalé par le profil qui lit. */
   reported: boolean;
 }
 
 export interface ForumTopicDetail extends ForumTopicSummary {
-  /** Inscrits à la séance (12 premiers), pour un sujet de watch party. */
   attendees?: ForumAuthor[];
   posts: ForumPostView[];
-  /** Il reste des messages après cette page (`?after=` le createdAt du dernier). */
   more: boolean;
-  /**
-   * Sujet alimenté par le bouton feedback de l'app : nombre de profils distincts qui l'ont signalé, et pour l'équipe
-   * seulement les références des événements Sentry (les plus récentes d'abord, 20 au plus).
-   */
   feedback?: ForumFeedbackInfo;
 }
 
@@ -144,32 +107,23 @@ export interface ForumFeedbackInfo {
   sentryEventIds?: string[];
 }
 
-/** Feedback de l'app à publier : texte déjà composé et nettoyé par la route. */
 export interface ForumFeedbackInput {
   kind: 'bug' | 'idea';
-  /** Empreinte de l'erreur : '' (idée, bug sans erreur) ne regroupe jamais. */
   signature: string;
   title: string;
-  /** Premier message d'un nouveau sujet. */
   body: string;
-  /** Réponse ajoutée à un sujet existant de même empreinte. */
   replyBody: string;
   sentryEventId?: string;
 }
 
-/** Catégorie d'un feedback selon son type. */
 const FEEDBACK_CATEGORY = { bug: 'bugs', idea: 'idees' } as const;
 const FEEDBACK_REFS_SHOWN = 20;
 
 export interface ForumMe {
-  /** Vide pour un visiteur sans compte (`guest`). */
   pid: string;
   role: ForumRole;
-  /** Abonné de soutien (ou accès offert) : voit et écrit dans les sections réservées. */
   paid: boolean;
-  /** Visiteur sans compte ni profil : lecture seule. */
   guest?: true;
-  /** Exclusion en cours : fin (ms) ou null si définitive ; absent si le profil n'est pas exclu. */
   bannedUntil?: number | null;
 }
 
@@ -220,7 +174,6 @@ interface AuthorRow {
 
 const newId = (): string => randomBytes(9).toString('base64url');
 
-/** Colonnes d'auteur jointes : `<alias>` est la colonne pid du sujet ou du message. */
 const authorJoin = (pidCol: string, prefix: string): string => `
   LEFT JOIN profiles ${prefix}p ON ${prefix}p.pid = ${pidCol}
   LEFT JOIN accounts ${prefix}a ON ${prefix}a.id = ${prefix}p.account_id
@@ -250,7 +203,6 @@ function authorOf(row: SqlRow, prefix: string): ForumAuthor {
   return author;
 }
 
-/** Sujet, ses deux auteurs et sa séance éventuelle ; `extra` ajoute des colonnes calculées (sans paramètre). */
 const topicSelect = (extra = ''): string => `
   SELECT t.*, ${authorCols('t.author_pid', 'au_')}, ${authorCols('t.last_post_pid', 'lp_')},
     ev.starts_at AS ev_starts_at, ev.room_id AS ev_room_id,
@@ -284,10 +236,6 @@ function topicOf(row: SqlRow): ForumTopicSummary {
   };
 }
 
-/**
- * Extrait en texte brut d'un message (accueil) : spoilers remplacés, marques Markdown retirées, espaces resserrés, coupé à
- * 160 caractères. Le client l'affiche comme texte, jamais comme HTML.
- */
 function excerptOf(body: string): string {
   const plain = body
     .replace(/```[\s\S]*?```/g, ' ')
@@ -306,7 +254,6 @@ function excerptOf(body: string): string {
     : plain;
 }
 
-/** Message et son auteur ; le premier paramètre est le pid du lecteur (« signalé par moi »). */
 const POST_SELECT = `
   SELECT fp.*, ${authorCols('fp.author_pid', 'au_')},
     EXISTS (SELECT 1 FROM forum_reports r WHERE r.post_id = fp.id AND r.reporter_pid = ?) AS reported
@@ -314,22 +261,15 @@ const POST_SELECT = `
 
 export const isStaff = (role: ForumRole): boolean => role !== 'member';
 
-/** Lecteur qui voit les sections réservées : abonné ou équipe. */
 const seesPaid = (me: ForumMe): boolean => me.paid || isStaff(me.role);
 
-/** Visiteur sans compte : lit le forum, sans rôle ni abonnement. */
 export const FORUM_GUEST: ForumMe = { pid: '', role: 'member', paid: false, guest: true };
 
-/** Échappe `%`, `_` et `\` pour un LIKE … ESCAPE '\'. */
 const likeEscape = (text: string): string => text.replace(/[\\%_]/g, (ch) => `\\${ch}`);
 
 export class ForumStore {
   constructor(private readonly db: SqlDb) {}
 
-  /**
-   * Rôle, abonnement (`paid`, calculé par la route) et exclusion d'un profil. `owner` : profil d'un compte propriétaire, hors session verrouillée sur un invité du foyer
-   * (`locked`). Une exclusion expirée est oubliée.
-   */
   me(accountId: string, pid: string, locked: boolean, paid: boolean, now: number): ForumMe {
     const owner = this.db.prepare('SELECT is_owner FROM accounts WHERE id = ?').get(accountId);
     const mod = this.db.prepare('SELECT 1 FROM forum_moderators WHERE pid = ?').get(pid);
@@ -344,7 +284,6 @@ export class ForumStore {
     return me;
   }
 
-  /** Catégories avec leurs compteurs (sujets et messages visibles) et la date du dernier message. */
   categories(): ForumCategoryView[] {
     const rows = this.db
       .prepare(
@@ -373,7 +312,6 @@ export class ForumStore {
     return row === undefined ? undefined : { staffOnly: Number(row.staff_only) === 1, paidOnly: Number(row.paid_only) === 1 };
   }
 
-  /** Catégories réservées aux abonnés. */
   private paidCategories(): Set<string> {
     return new Set(
       this.db
@@ -383,10 +321,6 @@ export class ForumStore {
     );
   }
 
-  /**
-   * Sujets tels que ce lecteur peut les voir : ceux d'une section réservée, pour un non-abonné, perdent leur titre et leur
-   * salon (`restricted`, `blank` efface le reste) ; la date et le nombre d'inscrits d'une séance restent visibles.
-   */
   private shown<T extends ForumTopicSummary>(me: ForumMe, topics: T[], blank?: (topic: T) => T): T[] {
     if (seesPaid(me)) return topics;
     const paid = this.paidCategories();
@@ -399,16 +333,11 @@ export class ForumStore {
     });
   }
 
-  /** Refus d'agir dans une section réservée (`paid_only`), ou undefined. */
   private paidGate(me: ForumMe, categoryId: string): Refusal | undefined {
     if (seesPaid(me)) return undefined;
     return this.categoryExists(categoryId)?.paidOnly === true ? { result: 'paid_only' } : undefined;
   }
 
-  /**
-   * Sujets d'une catégorie, du plus récemment actif au plus ancien ; les sujets épinglés viennent en tête de la première page.
-   * `before` : lastPostAt exclu (page suivante). Les sujets masqués ne sont listés que pour un modérateur.
-   */
   topics(categoryId: string, me: ForumMe, before: number | undefined, limit: number = TOPICS_PAGE): { topics: ForumTopicSummary[]; more: boolean } | undefined {
     if (this.categoryExists(categoryId) === undefined) return undefined;
     const hiddenClause = isStaff(me.role) ? '' : 'AND t.hidden = 0';
@@ -426,10 +355,6 @@ export class ForumStore {
     };
   }
 
-  /**
-   * Recherche dans les titres et les messages visibles (30 sujets au plus, du plus récent au plus ancien). Les sections
-   * réservées ne sont cherchées que pour un abonné.
-   */
   search(query: string, me: ForumMe, limit: number = TOPICS_PAGE): ForumTopicSummary[] {
     const like = `%${likeEscape(query)}%`;
     const hiddenClause = `${isStaff(me.role) ? '' : 'AND t.hidden = 0'} ${
@@ -451,10 +376,6 @@ export class ForumStore {
     return this.db.prepare(`${TOPIC_SELECT} WHERE t.id = ?`).get(id);
   }
 
-  /**
-   * Sujet et une page de ses messages (`after` : createdAt exclu). Un sujet masqué n'existe que pour un modérateur ; un sujet
-   * d'une section réservée rend `paid_only` à un non-abonné.
-   */
   topic(id: string, me: ForumMe, after: number | undefined, limit: number = POSTS_PAGE): ForumTopicDetail | 'paid_only' | undefined {
     const row = this.topicRow(id);
     if (row === undefined) return undefined;
@@ -498,12 +419,6 @@ export class ForumStore {
     return info;
   }
 
-  /**
-   * Publie un feedback de l'app (LAST-1654). Un bug dont l'empreinte a déjà un sujet ouvert (visible, non verrouillé) y est
-   * ajouté en réponse ; sinon un sujet est ouvert dans « Remontée de bugs » (bug) ou « Idées et demandes » (idée). Un sujet
-   * verrouillé ou masqué par l'équipe (bug corrigé, doublon) n'est plus alimenté : le signalement suivant en ouvre un neuf.
-   * Mêmes règles que l'écriture ordinaire (exclusion, limites de débit).
-   */
   feedback(me: ForumMe, input: ForumFeedbackInput, now: number): ForumWrite<{ topic: ForumTopicSummary; grouped: boolean; reporters: number }> {
     const existing =
       input.signature === ''
@@ -537,12 +452,6 @@ export class ForumStore {
     return this.db.prepare('SELECT 1 FROM forum_event_rsvps WHERE topic_id = ? AND pid = ?').get(topicId, pid) !== undefined;
   }
 
-  /**
-   * Accueil vivant : chiffres du forum (sujets et messages visibles, membres ayant écrit, messages des dernières 24 h),
-   * 8 dernières discussions avec un extrait du dernier message, 5 sujets les plus actifs sur 7 jours, 8 membres les plus
-   * actifs sur 30 jours et les 6 prochaines séances de watch party (déjà commencées depuis moins de 3 h comprises).
-   * Seuls les sujets et messages visibles comptent, quel que soit le rôle du lecteur.
-   */
   pulse(me: ForumMe, now: number): ForumPulse {
     const counts = this.db
       .prepare(
@@ -607,7 +516,6 @@ export class ForumStore {
     return rows.map((r): ForumPostView => {
       const hidden = String(r.hidden) as ForumPostView['hidden'];
       const authorPid = String(r.author_pid);
-      // Un modérateur voit le texte d'un message masqué (pas celui d'un message supprimé par son auteur : il est effacé).
       const showBody = hidden === '' || (isStaff(me.role) && hidden !== 'author');
       const post: ForumPostView = {
         id: String(r.id),
@@ -656,11 +564,6 @@ export class ForumStore {
     return retryAfterSec === undefined ? undefined : { result: 'rate_limited', retryAfterSec };
   }
 
-  /**
-   * Ouvre un sujet et son premier message. 5 sujets par heure (les modérateurs ne sont pas limités). Dans la catégorie des
-   * watch parties, `startsAt` (de 5 min à 90 jours à l'avance) est obligatoire et l'auteur est inscrit à sa séance ; ailleurs
-   * il est refusé (`invalid_event`).
-   */
   createTopic(
     me: ForumMe,
     categoryId: string,
@@ -699,7 +602,6 @@ export class ForumStore {
     });
   }
 
-  /** Répond dans un sujet. Refusé dans un sujet verrouillé (sauf modérateur). 20 messages par 10 minutes. */
   reply(me: ForumMe, topicId: string, body: string, now: number): ForumWrite<{ post: ForumPostView; topic: ForumTopicSummary }> {
     const gate = this.writeGate(me);
     if (gate !== undefined) return gate;
@@ -716,7 +618,6 @@ export class ForumStore {
         if (limited !== undefined) return limited;
       }
       const id = newId();
-      // Deux messages au même instant : l'ordre reste stable (created_at strictement croissant dans un sujet).
       const last = this.db.prepare('SELECT MAX(created_at) AS m FROM forum_posts WHERE topic_id = ?').get(topicId);
       const at = Math.max(now, Number(last?.m ?? 0) + 1);
       this.db.prepare('INSERT INTO forum_posts (id, topic_id, author_pid, body, created_at) VALUES (?, ?, ?, ?, ?)').run(id, topicId, me.pid, body, at);
@@ -765,7 +666,6 @@ export class ForumStore {
     };
   }
 
-  /** Modifie un message : son auteur (message visible, sujet ouvert, non exclu) ou un modérateur. */
   editPost(me: ForumMe, postId: string, body: string, now: number): ForumWrite<{ post: ForumPostView; topicId: string }> {
     const meta = this.postMeta(postId);
     if (meta === undefined || (meta.topicHidden && !isStaff(me.role))) return { result: 'not_found' };
@@ -781,10 +681,6 @@ export class ForumStore {
     return { result: 'ok', post, topicId: meta.topicId };
   }
 
-  /**
-   * Supprime son message : le texte est effacé et le message reste en place (« message supprimé »). Le premier message d'un
-   * sujet sans réponse emporte le sujet (masqué). Un modérateur supprime de la même façon n'importe quel message.
-   */
   deletePost(me: ForumMe, postId: string): ForumWrite<{ topicId: string; topicRemoved: boolean }> {
     const meta = this.postMeta(postId);
     if (meta === undefined || (meta.topicHidden && !isStaff(me.role))) return { result: 'not_found' };
@@ -806,7 +702,6 @@ export class ForumStore {
     });
   }
 
-  /** Ajoute ou retire une réaction (emoji de la palette) sur un message visible. Rend les réactions à jour du message. */
   react(me: ForumMe, postId: string, emoji: ForumReaction, on: boolean, now: number): ForumWrite<{ reactions: ForumPostView['reactions']; topicId: string }> {
     const gate = this.writeGate(me);
     if (gate !== undefined) return gate;
@@ -823,11 +718,6 @@ export class ForumStore {
     };
   }
 
-  /**
-   * Signale un message (une fois par profil). À AUTO_HIDE_REPORTS signalements ouverts distincts, le message est masqué
-   * (`auto`) en attendant un modérateur. Son propre message ne se signale pas ; un message du propriétaire ou d'un modérateur
-   * se signale, mais n'est jamais masqué automatiquement.
-   */
   report(me: ForumMe, postId: string, reason: string, details: string | undefined, now: number): ForumWrite<{ autoHidden: boolean }> {
     const meta = this.postMeta(postId);
     if (meta === undefined || meta.hidden === 'author' || (meta.topicHidden && !isStaff(me.role))) return { result: 'not_found' };
@@ -859,9 +749,6 @@ export class ForumStore {
     return this.db.prepare('SELECT 1 FROM forum_moderators WHERE pid = ?').get(pid) !== undefined ? 'mod' : 'member';
   }
 
-  // ---- Watch parties ----
-
-  /** Séance d'un sujet visible pour ce lecteur, ou undefined. */
   private eventOf(topicId: string, me: ForumMe): { topic: ForumTopicSummary; event: ForumEvent } | undefined {
     const row = this.topicRow(topicId);
     if (row === undefined) return undefined;
@@ -870,7 +757,6 @@ export class ForumStore {
     return { topic, event: topic.event };
   }
 
-  /** S'inscrit à une séance ou se désinscrit. Fermé 3 h après le début (`event_not_open`). Les exclus ne s'inscrivent plus. */
   rsvp(me: ForumMe, topicId: string, on: boolean, now: number): ForumWrite<{ event: ForumEvent }> {
     const gate = this.writeGate(me);
     if (gate !== undefined) return gate;
@@ -886,10 +772,6 @@ export class ForumStore {
     return { result: 'ok', event: { ...after.event, mine: on } };
   }
 
-  /**
-   * Vérifie qu'un profil peut ouvrir le salon d'une séance : auteur du sujet ou équipe, de 15 min avant le début à 3 h après.
-   * Rend le titre du sujet et le salon déjà rattaché (null sinon).
-   */
   eventOpening(me: ForumMe, topicId: string, now: number): ForumWrite<{ title: string; roomId: string | null }> {
     const gate = this.writeGate(me);
     if (gate !== undefined) return gate;
@@ -903,21 +785,16 @@ export class ForumStore {
     return { result: 'ok', title: found.topic.title, roomId: null };
   }
 
-  /** Rattache un salon à une séance ; le premier rattachement gagne. Rend le salon effectif (undefined : séance disparue). */
   attachRoom(topicId: string, roomId: string): string | undefined {
     this.db.prepare('UPDATE forum_events SET room_id = ? WHERE topic_id = ? AND room_id IS NULL').run(roomId, topicId);
     const row = this.db.prepare('SELECT room_id FROM forum_events WHERE topic_id = ?').get(topicId);
     return row === undefined || row.room_id === null ? undefined : String(row.room_id);
   }
 
-  /** Détache un salon terminé de sa séance (pour en rouvrir un). */
   detachRoom(topicId: string, roomId: string): void {
     this.db.prepare('UPDATE forum_events SET room_id = NULL WHERE topic_id = ? AND room_id = ?').run(topicId, roomId);
   }
 
-  // ---- Modération (rôles owner et mod ; les routes vérifient le rôle) ----
-
-  /** Épingle, verrouille, masque, déplace ou renomme un sujet. */
   setTopic(topicId: string, flags: TopicFlags): ForumWrite<{ topic: ForumTopicSummary }> {
     if (this.topicRow(topicId) === undefined) return { result: 'not_found' };
     if (flags.categoryId !== undefined && this.categoryExists(flags.categoryId) === undefined) return { result: 'not_found' };
@@ -937,7 +814,6 @@ export class ForumStore {
     return { result: 'ok', topic: topicOf(row) };
   }
 
-  /** Masque (`mod`) ou rétablit un message ; les signalements ouverts du message sont clos dans les deux cas. */
   moderatePost(postId: string, hide: boolean): ForumWrite<{ topicId: string }> {
     const meta = this.postMeta(postId);
     if (meta === undefined || meta.hidden === 'author') return { result: 'not_found' };
@@ -948,7 +824,6 @@ export class ForumStore {
     return { result: 'ok', topicId: meta.topicId };
   }
 
-  /** File de modération : messages qui ont des signalements ouverts, le plus signalé d'abord. */
   reports(limit = 100): ForumReportView[] {
     const rows = this.db
       .prepare(
@@ -985,12 +860,10 @@ export class ForumStore {
     }));
   }
 
-  /** Nombre de messages en attente de modération (pastille). */
   openReportCount(): number {
     return Number(this.db.prepare("SELECT COUNT(DISTINCT post_id) AS n FROM forum_reports WHERE status = 'open'").get()?.n ?? 0);
   }
 
-  /** Classe les signalements d'un message sans rien changer (message gardé, et rétabli s'il était masqué automatiquement). */
   dismissReports(postId: string): ForumWrite<{ topicId: string }> {
     const meta = this.postMeta(postId);
     if (meta === undefined) return { result: 'not_found' };
@@ -1001,7 +874,6 @@ export class ForumStore {
     return { result: 'ok', topicId: meta.topicId };
   }
 
-  /** Exclut un profil (jours, ou null pour une exclusion définitive). Le propriétaire et les modérateurs ne s'excluent pas. */
   ban(byPid: string, pid: string, days: number | null, reason: string | undefined, now: number): ForumWrite<{ until: number | null }> {
     if (this.db.prepare('SELECT 1 FROM profiles WHERE pid = ?').get(pid) === undefined) return { result: 'not_found' };
     if (this.roleOfPid(pid) !== 'member') return { result: 'forbidden' };
@@ -1036,7 +908,6 @@ export class ForumStore {
       });
   }
 
-  /** Modérateurs nommés (le propriétaire n'y figure pas : il l'est d'office). */
   moderators(): ForumAuthor[] {
     return this.db
       .prepare(`SELECT ${authorCols('fm.pid', 'au_')} FROM forum_moderators fm ${authorJoin('fm.pid', 'au_')} ORDER BY fm.added_at`)
@@ -1044,7 +915,6 @@ export class ForumStore {
       .map((row) => authorOf(row, 'au_'));
   }
 
-  /** Nomme un modérateur par son handle (clé normalisée du nom et tag, voir parseHandle), profil non enfant. */
   addModerator(key: string, tag: string, now: number): ForumWrite<{ moderator: ForumAuthor }> {
     const row = this.db.prepare('SELECT pid FROM profiles WHERE handle_key = ? AND handle_tag = ? AND is_kid = 0 AND pid IS NOT NULL').get(key, tag);
     if (row === undefined) return { result: 'not_found' };

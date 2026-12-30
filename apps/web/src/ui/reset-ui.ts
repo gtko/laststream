@@ -1,5 +1,3 @@
-/* Page publique #/reset/<jeton> : choisir un nouveau mot de passe avec un lien du propriétaire (sans session).
- * S'affiche avant l'écran de connexion ; se résout quand l'utilisateur a terminé (ou abandonné). */
 import { passwordIssue, resetTokenFromLocation } from '../data/reset';
 import { passwordReset, UserApiError } from '../data/userApi';
 import { brand } from './fragments';
@@ -19,16 +17,15 @@ function resetError(err: unknown) {
 }
 
 function leave() {
-  try { history.replaceState(null, '', (/\/reset-password\/?$/.test(location.pathname) ? location.pathname.replace(/reset-password\/?$/, '') : location.pathname) + '#/'); } catch (_) { /* adresse inchangée */ }
+  try { history.replaceState(null, '', (/\/reset-password\/?$/.test(location.pathname) ? location.pathname.replace(/reset-password\/?$/, '') : location.pathname) + '#/'); } catch (_) {}
 }
 
-/** Affiche la page et attend la fin du parcours. Le jeton disparaît de l'adresse dès l'ouverture. */
 export function runResetFlow(token: string) {
   return new Promise<void>((resolve) => {
     const root = document.createElement('div');
     root.id = 'reset';
     root.className = 'auth';
-    root.innerHTML = '<div class="auth-card" role="main"><div class="auth-brand">' + brand() + '</div><h1 class="auth-title" id="reset-title" tabindex="-1">' + t('Nouveau mot de passe') + '</h1>' + // eslint-disable-line laststream/no-html-sink -- gabarit local, libellés traduits
+    root.innerHTML = '<div class="auth-card" role="main"><div class="auth-brand">' + brand() + '</div><h1 class="auth-title" id="reset-title" tabindex="-1">' + t('Nouveau mot de passe') + '</h1>' + // eslint-disable-line laststream/no-html-sink
       '<form id="reset-form" class="tv-form auth-form" autocomplete="off" aria-labelledby="reset-title">' +
       '<p class="tv-form-note">' + t('Choisis un nouveau mot de passe (8 caractères au moins). Toutes tes sessions seront fermées.') + '</p>' +
       '<label class="tv-field">' + t('Nouveau mot de passe') + '<input type="password" name="password" autocomplete="new-password" minlength="8" required></label>' +

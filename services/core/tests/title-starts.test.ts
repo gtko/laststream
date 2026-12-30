@@ -33,7 +33,6 @@ function freshStore(): { db: SqlDb; store: UserStore } {
   return { db, store: new UserStore(db) };
 }
 
-/** Compte « username » avec le profil « username-p1 » (et les profils « username-<id> » demandés). */
 function account(store: UserStore, username: string, extra: string[] = []): string {
   const result = store.createAccount({ username, passwordHash: 'h', allowSignup: true, now: NOW });
   if (!result.ok) throw new Error('compte non créé');
@@ -170,10 +169,6 @@ describe('lancements : première progression du compte sur un titre', () => {
 });
 
 describe('topStarts : lecture anonymisée', () => {
-  /**
-   * Cinq comptes. movie:1 en CH : 4 comptes aujourd’hui. movie:2 en CH : 2 comptes hier et 1 aujourd’hui. movie:3 en CH :
-   * 2 comptes (sous le seuil). movie:4 en FR : 5 comptes.
-   */
   function seeded(): UserStore {
     const { store } = freshStore();
     const yesterday = shiftDay(DAY, -1);
@@ -248,7 +243,6 @@ describe('route PUT /user/profiles/:id/progress : pays transmis par l’hôte', 
     const send = async (method: string, path: string, body: unknown, token?: string, country?: string): Promise<Response> => {
       const headers: Record<string, string> = { 'content-type': 'application/json' };
       if (token !== undefined) headers.authorization = `Bearer ${token}`;
-      // Le pays arrive par l'environnement de l'hôte (Workers : request.cf) ; absent sous Node.
       const env = country === undefined ? {} : { country };
       return api.fetch(new Request(`http://app.test${path}`, { method, headers, body: JSON.stringify(body) }), env);
     };
@@ -278,7 +272,6 @@ describe('route PUT /user/profiles/:id/progress : pays transmis par l’hôte', 
       expect((await put(aliceProfile, aliceToken, { ...episode, episode: 2 }, 'CH')).status).toBe(200);
       expect((await put(bobProfile, bobToken, movie, 'CH')).status).toBe(200);
       expect((await put(bobProfile, bobToken, { ...movie, tmdbId: 603 })).status).toBe(200);
-      // Reprise d'un autre service (LAST-1698) : enregistrée comme un marquage, sans lancement compté.
       expect((await put(aliceProfile, aliceToken, { ...movie, tmdbId: 680, imported: true }, 'CH')).status).toBe(200);
     } finally {
       closeApp(api);

@@ -1,4 +1,3 @@
-// Rail d'amis de l'accueil et ligne sociale du héros (LAST-193) : rendu, groupes par présence, profil enfant, temps réel, clics.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -105,7 +104,7 @@ describe('rail d’amis', () => {
     mountHome();
     await tick();
     expect(names('En train de regarder')).toEqual(['Tom']);
-    expect(names('En ligne')).toEqual(['Ina', 'Léa', 'Sam']); // favoris d’abord, puis par nom
+    expect(names('En ligne')).toEqual(['Ina', 'Léa', 'Sam']);
     expect(names('Hors ligne')).toEqual(['Zoé']);
     expect(rail().querySelectorAll('.fr-sep')).toHaveLength(3);
     expect(rail().querySelector('[data-fr-pid="p2"] .ss-pdot')?.classList.contains('is-watch')).toBe(true);
@@ -144,7 +143,7 @@ describe('rail d’amis', () => {
     expect(names('Hors ligne')).toEqual(['Tom']);
     expect(names('En ligne')).toEqual(['Léa']);
     const first = rail().querySelector('[data-fr-pid="p1"]');
-    h.emit(); // événement sans effet visible : le rail n’est pas redessiné
+    h.emit();
     expect(rail().querySelector('[data-fr-pid="p1"]')).toBe(first);
     h.st.friends = [];
     h.emit();

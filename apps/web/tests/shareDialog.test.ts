@@ -1,4 +1,3 @@
-// Social v3 (F4) : modèle de partage, QR code local, fenêtre « Partager » (bureau et panneau du bas), routes publiques.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => {
@@ -34,9 +33,7 @@ const fr = (pid: string, name: string) => ({ pid, handle: { name, tag: 'AB23', f
 
 describe('QR code local', () => {
   it('calcule les octets de correction d’erreurs de la norme (exemple 1-M)', () => {
-    // Données de l'exemple « HELLO WORLD » 1-M (guide de la norme) : 16 octets de données, 10 de correction.
     const data = [32, 91, 11, 120, 209, 114, 220, 77, 67, 64, 236, 17, 236, 17, 236, 17];
-    // Polynôme générateur de degré 10 reconstruit par l'implémentation : on vérifie via une division complète.
     const div = (function gen() {
       const mul = (x: number, y: number) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11d); z ^= ((y >>> i) & 1) * x; } return z; };
       const res = new Array(10).fill(0); res[9] = 1; let root = 1;
@@ -57,11 +54,11 @@ describe('QR code local', () => {
     expect((n - 17) % 4).toBe(0);
     expect(n).toBeGreaterThanOrEqual(25);
     for (const [cx, cy] of [[3, 3], [n - 4, 3], [3, n - 4]]) {
-      expect(m[cy!]![cx!]).toBe(true); // centre sombre
-      expect(m[cy!]![cx! + 2]).toBe(false); // anneau clair
-      expect(m[cy!]![cx! + 3]).toBe(true); // anneau sombre
+      expect(m[cy!]![cx!]).toBe(true);
+      expect(m[cy!]![cx! + 2]).toBe(false);
+      expect(m[cy!]![cx! + 3]).toBe(true);
     }
-    expect(m[n - 8]![8]).toBe(true); // module sombre fixe
+    expect(m[n - 8]![8]).toBe(true);
     expect(m.every((r) => r.length === n)).toBe(true);
   });
 
@@ -168,7 +165,7 @@ describe('fenêtre Partager', () => {
     const dlg = q('[role="dialog"]');
     expect(dlg.getAttribute('aria-modal')).toBe('true');
     expect(dlg.getAttribute('aria-label')).toBe('Partager Dune : Deuxième partie');
-    expect(document.querySelectorAll('.shd-fr').length).toBe(4); // Léa, Hugo, Sam, groupe
+    expect(document.querySelectorAll('.shd-fr').length).toBe(4);
     expect(q('.shd-sub').textContent).toBe('Tu en es à 1:12:34');
     expect(document.querySelectorAll('[role="radio"]').length).toBe(2);
     expect((q('.shd-btn.is-pri') as HTMLButtonElement).disabled).toBe(true);
@@ -228,7 +225,7 @@ describe('fenêtre Partager', () => {
     await new Promise((r) => setTimeout(r, 320));
     await flush();
     const res = document.querySelectorAll('.shd-res');
-    expect(res.length).toBe(1); // la personne est écartée
+    expect(res.length).toBe(1);
     (res[0] as HTMLElement).click();
     expect(q('.shd-title').textContent).toBe('Partager Dune');
     expect(key('p:p1').getAttribute('aria-pressed')).toBe('true');
@@ -249,7 +246,7 @@ describe('fenêtre Partager', () => {
     expect((q('#shd-link') as HTMLInputElement).value).toBe('https://x.test/t/ABCDEFGHIJKLMN');
     (Array.from(document.querySelectorAll('.shd-sh')).find((b) => b.textContent === 'QR code') as HTMLElement).click();
     await flush();
-    expect(api.createShareLink).toHaveBeenCalledTimes(1); // même choix : même lien
+    expect(api.createShareLink).toHaveBeenCalledTimes(1);
     expect(q('.shd-qr svg')).not.toBeNull();
     expect(q('.shd-qr svg').getAttribute('role')).toBe('img');
   });
@@ -372,7 +369,7 @@ describe('fenêtre Partager', () => {
       openShareDialog({ media, pos: 100, duration: 7200 });
       await flush();
       expect(Array.from(document.querySelectorAll('[role="radio"]')).map((r) => r.getAttribute('data-opt'))).toEqual(['moment', 'clip', 'title']);
-      expect(q('.shd-clip')).toBeNull(); // dépliée seulement une fois choisie
+      expect(q('.shd-clip')).toBeNull();
     });
 
     it('se déplie : début = position, fin = +30 s, poignées ARIA, en-tête et bouton d’envoi', async () => {
@@ -405,9 +402,9 @@ describe('fenêtre Partager', () => {
       expect(handle('end').getAttribute('aria-valuenow')).toBe('2513');
       keydown(handle('start'), 'ArrowLeft');
       expect(handle('start').getAttribute('aria-valuenow')).toBe('2471');
-      keydown(handle('start'), 'End'); // dernier début possible : fin − 1 s
+      keydown(handle('start'), 'End');
       expect(handle('start').getAttribute('aria-valuenow')).toBe('2512');
-      keydown(handle('end'), 'End'); // fin = durée, le début suit pour tenir en 5 min
+      keydown(handle('end'), 'End');
       expect(handle('end').getAttribute('aria-valuenow')).toBe('7200');
       expect(handle('start').getAttribute('aria-valuenow')).toBe('6900');
       expect(q('.shd-sub').textContent).toBe('Extrait · 5:00 · de 1:55:00 à 2:00:00');
@@ -425,10 +422,10 @@ describe('fenêtre Partager', () => {
       handle('end').dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, cancelable: true }));
       handle('end').dispatchEvent(new MouseEvent('pointermove', { bubbles: true, clientX: 500 }));
       expect(handle('end').getAttribute('aria-valuenow')).toBe('3600');
-      expect(handle('start').getAttribute('aria-valuenow')).toBe('3300'); // la fenêtre glisse
+      expect(handle('start').getAttribute('aria-valuenow')).toBe('3300');
       handle('end').dispatchEvent(new MouseEvent('pointerup', { bubbles: true }));
       handle('end').dispatchEvent(new MouseEvent('pointermove', { bubbles: true, clientX: 900 }));
-      expect(handle('end').getAttribute('aria-valuenow')).toBe('3600'); // plus de glissement
+      expect(handle('end').getAttribute('aria-valuenow')).toBe('3600');
       const inp = q('#shd-clip-start') as HTMLInputElement;
       inp.value = '55:30';
       inp.dispatchEvent(new Event('change'));
@@ -437,7 +434,7 @@ describe('fenêtre Partager', () => {
       inp.dispatchEvent(new Event('change'));
       expect(inp.value).toBe('55:30');
       expect(q('.shd-status').textContent).toContain('illisible');
-      (q('.shd-clip-fb[aria-label^="Fin"]') as HTMLElement).click(); // − 1 s sur la fin
+      (q('.shd-clip-fb[aria-label^="Fin"]') as HTMLElement).click();
       expect(handle('end').getAttribute('aria-valuenow')).toBe('3599');
     });
 
@@ -450,7 +447,7 @@ describe('fenêtre Partager', () => {
       expect(handle('start').getAttribute('aria-valuenow')).toBe('2462');
       (Array.from(document.querySelectorAll('.shd-clip-acts .shd-btn')).find((b) => b.textContent === 'Prendre la position actuelle') as HTMLElement).click();
       expect(handle('start').getAttribute('aria-valuenow')).toBe('2472');
-      expect(handle('end').getAttribute('aria-valuenow')).toBe('2522'); // même durée (50 s)
+      expect(handle('end').getAttribute('aria-valuenow')).toBe('2522');
     });
 
     it('envoie le moment avec la fin, puis le lien avec pos et end', async () => {
@@ -527,13 +524,13 @@ describe('extrait partagé (modèle)', () => {
     expect(M.clampClip(100, 1000, 7200, 'end')).toEqual({ start: 700, end: 1000 });
     expect(M.clampClip(100, 1000, 7200, 'start')).toEqual({ start: 100, end: 400 });
     expect(M.clampClip(100, 1000, 7200)).toEqual({ start: 700, end: 1000 });
-    expect(M.clampClip(500, 100, 7200)).toEqual({ start: 200, end: 500 }); // inversés : remis dans l’ordre, le début s’ajuste
+    expect(M.clampClip(500, 100, 7200)).toEqual({ start: 200, end: 500 });
   });
   it('début et fin bornés à [0, durée] et arrondis', () => {
     expect(M.clampClip(-50, 20, 600, 'start')).toEqual({ start: 0, end: 20 });
     expect(M.clampClip(590, 9999, 600, 'end')).toEqual({ start: 590, end: 600 });
     expect(M.clampClip(10.4, 20.6, 600)).toEqual({ start: 10, end: 21 });
-    expect(M.clampClip(0, 5, 0)).toEqual({ start: 0, end: 0 }); // durée inconnue : rien de valable
+    expect(M.clampClip(0, 5, 0)).toEqual({ start: 0, end: 0 });
   });
   it('lit un temps saisi', () => {
     expect(M.parseTimecode('41:12')).toBe(2472);
@@ -545,7 +542,7 @@ describe('extrait partagé (modèle)', () => {
   it('libellés', () => {
     expect(M.clipLabel(2472, 2523)).toBe('41:12 → 42:03');
     expect(M.shareText(media, 2472, 'clip', 2523)).toBe('Dune de 41:12 à 42:03 sur Laststream');
-    expect(M.shareText(media, 2472, 'clip')).toBe('Dune sur Laststream'); // sans fin valable : le titre
+    expect(M.shareText(media, 2472, 'clip')).toBe('Dune sur Laststream');
     expect(M.shareText(media, 2472, 'moment')).toBe('Dune à 41:12 sur Laststream');
     expect(M.sendLabel([{ key: 'p:a', name: 'Léa' } as any], ['p:a'], true)).toBe('Envoyer l’extrait à Léa');
     expect(M.sendLabel([], [], true)).toBe('Envoyer l’extrait');
@@ -559,7 +556,7 @@ describe('extrait partagé (modèle)', () => {
     expect(M.canShareClip(media, 100, 7300, 7200)).toBe(false);
     expect(M.canShareClip(media, 100, 130, 0)).toBe(false);
     expect(M.canShareClip(media, 100, 130, undefined as any)).toBe(false);
-    expect(M.canShareClip({ ...media, type: 'series' }, 100, 130, 7200)).toBe(false); // série sans épisode
+    expect(M.canShareClip({ ...media, type: 'series' }, 100, 130, 7200)).toBe(false);
     expect(M.canShareClip(ep, 100, 130, 2700)).toBe(true);
   });
   it('corps de /share avec et sans fin', () => {
@@ -570,8 +567,8 @@ describe('extrait partagé (modèle)', () => {
     expect(M.buildShareInput({ ...base, mode: 'moment', end: 2523 })).toEqual({
       to: [{ pid: 'a' }], kind: 'moment', moment: { type: 'movie', tmdbId: 5, title: 'Dune', pos: 2472 },
     });
-    expect(M.buildShareInput({ ...base, mode: 'clip', end: 2472 })!.kind).toBe('title'); // plage vide : le titre
-    expect(M.buildShareInput({ ...base, mode: 'clip', end: 3000 })!.kind).toBe('title'); // plus de 5 min
+    expect(M.buildShareInput({ ...base, mode: 'clip', end: 2472 })!.kind).toBe('title');
+    expect(M.buildShareInput({ ...base, mode: 'clip', end: 3000 })!.kind).toBe('title');
     expect(M.buildShareInput({ ...base, mode: 'clip' })!.kind).toBe('title');
   });
   it('corps de /share-links : end seulement avec pos, clés de cache distinctes', () => {

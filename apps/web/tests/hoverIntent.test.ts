@@ -1,7 +1,3 @@
-// Intention de survol : TMDB et MDBList ne partent qu'après 500 ms de survol stable (tuile de la carte, mise en avant) et
-// sont annulés si le pointeur part. « Lecture » prépare la lecture (sources, choix, lien) au focus maintenu 1 s ou après
-// 0,8 s de souris posée dessus, jamais sur un simple passage.
-// lastAddon est simulé par fetch ; seules les minuteries (setTimeout) sont fictives.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -54,7 +50,6 @@ let loader: typeof import('../src/player/sessionLoader');
 let state: typeof import('../src/ui/state');
 
 const flushOnce = () => new Promise((r) => setImmediate(r));
-/** Laisse tourner les promesses (fetch simulé) jusqu'à la condition, sans avancer les minuteries fictives. */
 async function until(cond: () => boolean): Promise<void> {
   for (let i = 0; i < 400 && !cond(); i += 1) await flushOnce();
 }
@@ -62,14 +57,12 @@ async function until(cond: () => boolean): Promise<void> {
 const mdbFor = (id: number) => mdbCalls.filter((p) => p.endsWith('/tt' + id)).length;
 const tmdbFor = (id: number) => tmdbCalls.filter((p) => p === 'tmdb/movie/' + id).length;
 
-/** Événement de survol souris, comme le navigateur le dispatche (pointerType « mouse »). */
 function pointerOver(target: Element): void {
   const ev = new Event('pointerover', { bubbles: true });
   Object.defineProperty(ev, 'pointerType', { value: 'mouse' });
   target.dispatchEvent(ev);
 }
 
-/** Tuile de carte enregistrée comme le fait l'accueil, dans le DOM. */
 function tileFor(id: number): { tile: HTMLElement } {
   const it = catalog.register(catalog.toItem({ id, title: 'Film ' + id, poster_path: '/p.jpg', backdrop_path: '/b' + id + '.jpg', release_date: '2020-01-01', vote_average: 7.5, genre_ids: [28], overview: 'Un synopsis.' }, 'movie'));
   const tile = document.createElement('div');
@@ -90,7 +83,6 @@ beforeAll(async () => {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   localStorage.setItem('laststream.lastaddon', JSON.stringify({ base: BASE, config: CFG }));
   vi.stubGlobal('fetch', vi.fn(async (url: string) => mockFetch(String(url))));
-  // Survol souris reconnu comme « fin » (sinon hover.js ignore les événements).
   window.matchMedia = ((query: string) => ({
     matches: true, media: query, onchange: null,
     addListener: () => undefined, removeListener: () => undefined,
@@ -143,7 +135,7 @@ describe('survol d’une tuile', () => {
     const { tile } = tileFor(9811);
     pointerOver(tile);
     vi.advanceTimersByTime(300);
-    pointerOver(document.body); // hors tuile : l’intention est annulée
+    pointerOver(document.body);
     vi.advanceTimersByTime(5000);
     await until(() => false);
 
@@ -203,7 +195,6 @@ describe('mise en avant (carrousel)', () => {
     vi.advanceTimersByTime(1);
     await until(() => mdbFor(9911) === 1);
     expect(mdbFor(9911)).toBe(1);
-    // Notes reçues : le bloc détaillé de la fiche (anneau, appréciation, « Détail ») remplace la puce.
     await until(() => !!document.querySelector('#app .hero-slide.is-current .rates-hero .score-sum'));
     expect(document.querySelector('#app .hero-slide.is-current .rates-hero .ss-ring')).not.toBeNull();
 
@@ -241,7 +232,6 @@ describe('mise en avant simple (profil enfant)', () => {
     vi.advanceTimersByTime(500);
     await until(() => mdbFor(9941) === 1);
     expect(mdbFor(9941)).toBe(1);
-    // Notes reçues : le bloc détaillé de la fiche (anneau, appréciation, « Détail ») remplace la puce.
     await until(() => !!document.querySelector('#app .rates-hero .score-sum'));
     expect(document.querySelector('#app .rates-hero .ss-ring')).not.toBeNull();
   });

@@ -1,13 +1,11 @@
 import { createHash } from 'node:crypto';
 
-/** Options d'un cache LRU : nombre maximal d'entrées, durée de vie par défaut, horloge injectable. */
 export interface LruOptions {
   max: number;
   ttlMs: number;
   now?: () => number;
 }
 
-/** Entrée dump : clé, valeur et durée de vie restante en millisecondes (> 0). */
 export interface LruDumpEntry<V> {
   key: string;
   value: V;
@@ -19,11 +17,6 @@ interface Entry<V> {
   expiresAt: number;
 }
 
-/**
- * Cache en mémoire à éviction LRU (la moins récemment consultée part en premier) et à expiration (TTL).
- * Une entrée expirée n'est jamais renvoyée. `get` renouvelle la récence ; `set` évince au-delà de `max`.
- * Les valeurs ne doivent pas être `undefined` (get renvoie undefined pour une clé absente ou expirée).
- */
 export class LruCache<V> {
   private readonly max: number;
   private readonly ttlMs: number;
@@ -38,7 +31,6 @@ export class LruCache<V> {
     this.now = opts.now ?? Date.now;
   }
 
-  /** Valeur de la clé si présente et non expirée ; renouvelle sa récence. */
   get(key: string): V | undefined {
     const entry = this.map.get(key);
     if (entry === undefined) return undefined;
@@ -51,10 +43,6 @@ export class LruCache<V> {
     return entry.value;
   }
 
-  /**
-   * Stocke une valeur (la plus récente). `ttlMs` remplace la durée par défaut pour cette entrée.
-   * Au-delà de `max`, les entrées expirées partent d'abord, puis la moins récemment consultée.
-   */
   set(key: string, value: V, ttlMs: number = this.ttlMs): void {
     if (!(ttlMs > 0)) throw new RangeError('ttlMs doit être > 0');
     this.map.delete(key);
@@ -68,23 +56,19 @@ export class LruCache<V> {
     }
   }
 
-  /** Supprime une clé. Renvoie vrai si elle était présente. */
   delete(key: string): boolean {
     return this.map.delete(key);
   }
 
-  /** Vide le cache. */
   clear(): void {
     this.map.clear();
   }
 
-  /** Nombre d'entrées vivantes (les entrées expirées sont retirées au passage). */
   get size(): number {
     this.prune();
     return this.map.size;
   }
 
-  /** Retire les entrées expirées. Renvoie leur nombre. */
   prune(): number {
     const now = this.now();
     let removed = 0;
@@ -97,7 +81,6 @@ export class LruCache<V> {
     return removed;
   }
 
-  /** Entrées vivantes, de la moins récente à la plus récente, avec leur durée de vie restante. */
   dump(): LruDumpEntry<V>[] {
     const now = this.now();
     const out: LruDumpEntry<V>[] = [];
@@ -112,7 +95,6 @@ export class LruCache<V> {
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** Forme canonique d'une valeur JSON : clés d'objet triées, valeurs non JSON retirées (comme JSON.stringify). */
 function canonical(value: unknown, stack: Set<object>): unknown {
   if (value === null || typeof value === 'string' || typeof value === 'boolean') return value;
   if (typeof value === 'number') return Number.isFinite(value) ? value : null;
@@ -143,20 +125,11 @@ function canonical(value: unknown, stack: Set<object>): unknown {
   }
 }
 
-/**
- * JSON déterministe : clés d'objet triées récursivement, mêmes règles que JSON.stringify
- * (undefined, fonctions et symboles omis ; NaN et infinis en null). Lève TypeError sur BigInt ou cycle.
- */
 export function stableStringify(value: unknown): string {
   const normalized = canonical(value, new Set());
   return JSON.stringify(normalized === undefined ? null : normalized);
 }
 
-/**
- * Clé de cache haschée (sha256 hexadécimal) pour une configuration et un identifiant.
- * La configuration (et donc toute clé API qu'elle contient) n'apparaît jamais en clair dans le résultat :
- * l'ordre des clés n'influe pas sur le hash.
- */
 export function hashConfigKey(config: unknown, id: string): string {
   return createHash('sha256').update(stableStringify({ id, config }), 'utf8').digest('hex');
 }

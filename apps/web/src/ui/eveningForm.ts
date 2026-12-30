@@ -1,7 +1,3 @@
-/* Feuille « Planifier une soirée » et « Modifier la soirée » (LAST-199, lot B) : titre, date et heure (fuseau du navigateur envoyé en
- * `tz`), récurrence, invités (amis acceptés et foyer, 19 au plus, recherche courte). La validation reprend les plafonds du serveur
- * (data/eveningForm.ts) ; un seul envoi à la fois (bouton désactivé pendant l'appel) ; une réponse qui arrive après un changement de
- * profil ou la fermeture de la feuille n'écrit plus rien. En modification : titre, horaire et invités, sur l'occurrence ou la série. */
 import { auth } from '../data/auth';
 import {
   buildCreateBody, defaultStart, eveningErrorText, localTimeZone, MAX_GUESTS, parseLocal, TITLE_MAX, toDateInput, toTimeInput, validateEvening,
@@ -26,7 +22,6 @@ const norm = (s: unknown) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g
 
 const REPEATS = [['once', tr('Une fois')], ['weekly', tr('Chaque semaine')], ['biweekly', tr('Toutes les 2 semaines')]];
 
-/** Personnes invitables : mes amis acceptés et mon foyer (sans doublon, `household` vrai pour le foyer), puis les invités actuels qui ne sont plus dans la liste (à retirer). */
 function candidates(evening: Evening | null): Person[] {
   const seen = new Set<string>();
   const list: Person[] = [];
@@ -73,11 +68,6 @@ function formHTML({ edit, title, start, picked, list }: { edit: Evening | null; 
     '<button type="submit" class="btn btn-primary evf-btn" data-evf-submit>' + (edit ? tr('Enregistrer') : tr('Planifier')) + '</button></div></form>';
 }
 
-/**
- * Ouvre la feuille. Sans `evening` : création (`title` : titre prérempli, ex. celui d'une fiche). Avec `evening` (mon événement,
- * à venir) : modification. Rend la feuille, ou `null` hors compte / sur un profil enfant.
- * @param {{ evening?: any, title?: string, opener?: Element | null }} [o]
- */
 export function openEveningForm(o: { evening?: Evening | null; title?: string; opener?: Element | null } = {}) {
   if (!eveningsAvailable()) {
     toast(tr('Connecte-toi avec un profil adulte pour planifier une soirée.'));
@@ -99,7 +89,6 @@ export function openEveningForm(o: { evening?: Evening | null; title?: string; o
   });
   const form = sheet.el.querySelector('[data-evf]');
   if (!(form instanceof HTMLFormElement)) return sheet;
-  // Télécommande : date, heure et répétition en boutons « ◀ valeur ▶ », OK coche les invités.
   const tv = document.documentElement.dataset.device === 'tv';
   if (tv) bindFormSteps(form);
   const $ = (sel: string) => form.querySelector(sel);
@@ -175,7 +164,6 @@ export function openEveningForm(o: { evening?: Evening | null; title?: string; o
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (busy || sheet.closed) return;
-    // Le profil a changé depuis l'ouverture : les amis proposés sont ceux de l'ancien, rien ne part.
     if ((auth.profile ? auth.profile.id : '') !== pid0) { sheet.close(true); return; }
     const input = readInput();
     const whenChanged = !edit || input.date !== start.date || input.time !== start.time;
@@ -202,7 +190,6 @@ export function openEveningForm(o: { evening?: Evening | null; title?: string; o
     }
   }
 
-  /** Modification : titre/horaire d'abord, puis invités retirés, puis invités ajoutés (la soirée est relue même si une étape échoue). */
   function saveEdit(ev: Evening, input: EveningFormInput, whenChanged: boolean) {
     const body: { title?: string; startsAt?: number } = {};
     if (input.title.trim() !== ev.title) body.title = input.title.trim();

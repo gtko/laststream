@@ -1,4 +1,3 @@
-// Sonde « cet élément a-t-il un menu ? » : rien tant que le menu contextuel ne s'est pas inscrit, puis sa réponse.
 import { describe, expect, it } from 'vitest';
 import { hasCtxMenu, setCtxProbe } from '../src/ui/ctxProbe';
 

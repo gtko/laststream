@@ -1,18 +1,9 @@
-/*
- * Statistiques du profil (page #/stats) : agrégations pures, sans DOM ni réseau.
- * Source : l'historique « vu » du profil (compteur et date de dernière lecture par titre) et, pour un sous-ensemble de titres
- * (au plus DETAIL_LIMIT), les données TMDB utiles (`TitleMeta` : durée, genres, année, épisodes, crédits). Les autres titres
- * comptent dans les totaux avec une durée estimée (médiane des titres détaillés).
- * Les dates ne sont que celles de la dernière lecture de chaque titre : les graphiques par mois ou par jour s'en contentent.
- */
 import { pad2 } from './format';
 import type { WatchedTitle } from './watchedHistory';
 import { t as tr, intlLocale } from '../i18n';
 import { addAt, countAt } from './arrays';
 
-/** Titres détaillés au plus par calcul : le reste est estimé (appels TMDB limités). */
 export const DETAIL_LIMIT = 50;
-/** Données TMDB gardées dans le navigateur : 30 jours, 300 titres au plus. */
 const META_TTL_MS = 30 * 864e5;
 export const META_CACHE_KEY = 'laststream.stats.meta';
 const META_CACHE_MAX = 300;
@@ -30,7 +21,6 @@ interface PersonRef {
   role: PersonRole;
 }
 
-/** Données TMDB d'un titre utiles aux statistiques. `runtime` pour un film, `episodeRuntime` / `episodes` pour une série. 0 si inconnu. */
 export interface TitleMeta {
   key: string;
   name: string;
@@ -40,11 +30,9 @@ export interface TitleMeta {
   episodes: number;
   genres: string[];
   people: PersonRef[];
-  /** Chemin TMDB de l'affiche (`/abc.jpg`), vide si aucune. Absent des entrées de cache antérieures à la rétrospective. */
   poster?: string;
 }
 
-/** Forme utile de la réponse TMDB « détail + crédits » (un seul appel par titre). */
 export interface TmdbTitleRaw {
   title?: string;
   name?: string;
@@ -64,7 +52,6 @@ export interface TmdbTitleRaw {
   };
 }
 
-/** Réponse TMDB → données de statistiques. Les dix premiers acteurs et le réalisateur (ou le créateur) sont retenus. */
 export function metaFromTmdb(type: 'movie' | 'tv', key: string, raw: TmdbTitleRaw): TitleMeta {
   const isTv = type === 'tv';
   const people: PersonRef[] = [];
@@ -92,7 +79,6 @@ export function metaFromTmdb(type: 'movie' | 'tv', key: string, raw: TmdbTitleRa
   };
 }
 
-/** Titres à détailler : les plus récents et les plus vus, en alternance, sans doublon, au plus `limit`. */
 export function pickDetailTargets(titles: readonly WatchedTitle[], limit: number = DETAIL_LIMIT): WatchedTitle[] {
   const byRecent = [...titles].sort((a, b) => b.lastWatchedAt - a.lastWatchedAt || b.watched - a.watched || a.key.localeCompare(b.key));
   const byCount = [...titles].sort((a, b) => b.watched - a.watched || b.lastWatchedAt - a.lastWatchedAt || a.key.localeCompare(b.key));
@@ -109,22 +95,16 @@ export function pickDetailTargets(titles: readonly WatchedTitle[], limit: number
   return out;
 }
 
-/** Jour civil local « AAAA-MM-JJ » d'un instant. */
 export function localDayKey(ts: number): string {
   const d = new Date(ts);
   return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 }
 
-/** Numéro de jour (depuis l'époque, minuit UTC) d'une clé « AAAA-MM-JJ ». Deux jours consécutifs diffèrent de 1. */
 const dayNumber = (key: string): number => {
   const [y = 0, m = 1, d = 1] = key.split('-').map(Number);
   return Date.UTC(y, m - 1, d) / DAY_MS;
 };
 
-/**
- * Jours consécutifs avec au moins une lecture (date de dernière lecture de chaque titre, jour local).
- * `current` : la série en cours, si elle se termine aujourd'hui ou hier ; `best` : la plus longue.
- */
 export function dayStreaks(stamps: readonly number[], now: number): { current: number; best: number } {
   const days = [...new Set(stamps.filter((t) => t > 0).map((t) => dayNumber(localDayKey(t))))].sort((a, b) => a - b);
   const set = new Set(days);
@@ -143,7 +123,6 @@ export function dayStreaks(stamps: readonly number[], now: number): { current: n
   return { current, best };
 }
 
-/** Les `count` derniers mois (heure locale), du plus ancien au plus récent. `key` : « AAAA-MM ». */
 export function lastMonths(now: number, count = 12): Array<{ key: string; month: number }> {
   const d = new Date(now);
   const out: Array<{ key: string; month: number }> = [];
@@ -154,7 +133,6 @@ export function lastMonths(now: number, count = 12): Array<{ key: string; month:
   return out;
 }
 
-/** Minutes regardées d'un titre : durée TMDB si connue, sinon estimation. `estimated` vrai si l'estimation a servi. */
 export function titleMinutes(t: Pick<WatchedTitle, 'type' | 'watched'>, meta: TitleMeta | undefined, est: { movieMinutes: number; episodeMinutes: number }): { minutes: number; estimated: boolean } {
   if (t.type === 'movie') return meta?.runtime ? { minutes: meta.runtime, estimated: false } : { minutes: est.movieMinutes, estimated: true };
   return meta?.episodeRuntime
@@ -162,7 +140,6 @@ export function titleMinutes(t: Pick<WatchedTitle, 'type' | 'watched'>, meta: Ti
     : { minutes: t.watched * est.episodeMinutes, estimated: true };
 }
 
-/** Médiane des valeurs positives, ou `fallback` s'il n'y en a aucune. */
 export function median(values: readonly number[], fallback: number): number {
   const v = values.filter((x) => x > 0).sort((a, b) => a - b);
   if (!v.length) return fallback;
@@ -170,7 +147,6 @@ export function median(values: readonly number[], fallback: number): number {
   return v.length % 2 ? countAt(v, mid) : Math.round((countAt(v, mid - 1) + countAt(v, mid)) / 2);
 }
 
-/** Tranche de la journée d'une heure locale : 0 matin, 1 après-midi, 2 soirée, 3 nuit. */
 export function daypartOf(hour: number): number {
   if (hour >= 5 && hour < 12) return 0;
   if (hour >= 12 && hour < 18) return 1;
@@ -180,9 +156,7 @@ export function daypartOf(hour: number): number {
 
 export interface StatsInput {
   titles: readonly WatchedTitle[];
-  /** Données TMDB des titres détaillés, par clé (`movie:550`). */
   metas: ReadonlyMap<string, TitleMeta>;
-  /** Nombre de titres notés. */
   ratings: number;
   now: number;
 }
@@ -219,26 +193,19 @@ interface SeriesStat {
 interface LastWatch {
   key: string;
   type: 'movie' | 'tv';
-  /** Nom du titre si ses données TMDB sont chargées, sinon null. */
   name: string | null;
   at: number;
 }
 
 export interface StatsResult {
-  /** Aucun titre vu. */
   empty: boolean;
-  /** Au moins un titre avec une date de lecture (absente sur l'historique local). */
   hasDates: boolean;
   totals: StatsTotals;
-  /** Les 12 derniers mois, du plus ancien au plus récent ; minutes lues dont la dernière lecture tombe dans le mois. */
   months: Array<{ key: string; month: number; minutes: number }>;
-  /** Minutes par jour de la semaine (lundi en premier), d'après la dernière lecture. */
   weekday: number[];
-  /** Minutes par tranche de la journée (voir DAYPARTS). */
   dayparts: number[];
   streak: { current: number; best: number };
   genres: Array<{ name: string; count: number }>;
-  /** Décennies de sortie, contiguës du début à la fin, titres détaillés seulement. */
   decades: Array<{ decade: number; count: number }>;
   people: PersonStat[];
   topSeries: SeriesStat | null;
@@ -246,7 +213,6 @@ export interface StatsResult {
   estimate: { movieMinutes: number; episodeMinutes: number };
 }
 
-/** Agrège l'historique « vu » et les données TMDB disponibles. Ne fait aucun appel : les titres sans données sont estimés. */
 export function computeStats({ titles: all, metas, ratings, now }: StatsInput): StatsResult {
   const titles = all.filter((t) => t.watched > 0);
   const movieRuntimes: number[] = [];
@@ -335,17 +301,13 @@ export function computeStats({ titles: all, metas, ratings, now }: StatsInput): 
   };
 }
 
-// ---- Cache des données TMDB (navigateur) ----
-
 export interface MetaEntry {
-  /** Instant de la récupération (ms). */
   at: number;
   meta: TitleMeta;
 }
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem'> | undefined;
 
-/** Lit le cache ; absent, illisible ou mal formé : vide. Les entrées périmées restent, c'est à l'appelant de les refuser. */
 export function readMetaCache(storage: StorageLike): Map<string, MetaEntry> {
   const out = new Map<string, MetaEntry>();
   try {
@@ -358,20 +320,16 @@ export function readMetaCache(storage: StorageLike): Map<string, MetaEntry> {
       out.set(key, { at: value.at, meta: m });
     }
   } catch {
-    // Cache absent ou illisible : on repart de zéro.
   }
   return out;
 }
 
-/** Écrit le cache en gardant les `META_CACHE_MAX` entrées les plus récentes. Stockage plein : rien n'est gardé. */
 export function writeMetaCache(storage: StorageLike, entries: ReadonlyMap<string, MetaEntry>): void {
   const kept = [...entries].sort((a, b) => b[1].at - a[1].at).slice(0, META_CACHE_MAX);
   try {
     storage?.setItem(META_CACHE_KEY, JSON.stringify(Object.fromEntries(kept)));
   } catch {
-    // Stockage indisponible : le cache ne sert qu'à économiser des appels.
   }
 }
 
-/** Vrai si l'entrée de cache est encore valable à `now`. */
 export const isFreshMeta = (entry: MetaEntry, now: number): boolean => now - entry.at < META_TTL_MS;

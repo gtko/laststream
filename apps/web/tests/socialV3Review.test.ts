@@ -1,4 +1,3 @@
-// Retours de relecture Social v3 : drapeau du salon d'attente, validateur d'images, capacités v3 du serveur, mode cinéma.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { PartyClient, type SocketLike } from '../src/party/client';

@@ -6,14 +6,6 @@ import { topFeatures } from '../user/reco/taste-core.js';
 import type { Session } from '../user/session.js';
 import { parseWith, UserApiError } from '../user/validation.js';
 
-/**
- * Suivi de l'algorithme de recommandation dans l'administration (lecture seule) :
- * - GET /admin/reco                 → tableau de bord (volumes par jour, entonnoir, exploration, profils, traits aimés)
- * - GET /admin/reco/events          → derniers signaux de tous les profils (?limit=)
- * - GET /admin/reco/profiles        → profils qui ont un goût
- * - GET /admin/reco/profiles/:pid   → goût d'un profil (traits aimés et rejetés) et ses derniers signaux
- */
-
 export interface RecoAdminContext {
   owner(c: Ctx): Promise<Session>;
   reco(): RecoRepo;

@@ -1,12 +1,9 @@
-// LAST-120 : les messages vers le lecteur YouTube (API IFrame) ciblent son origine explicite, jamais « * ».
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-// `dom.js` lit la page à l'import : squelette minimal avant de charger preview.js.
 document.body.innerHTML = '<div id="app"></div><div id="detail" hidden></div><div id="modal" hidden><div class="modal"><div id="modal-body"></div></div><button id="modal-close"></button></div><div id="toast"></div>';
 
 const YT_ORIGIN = 'https://www.youtube-nocookie.com';
 
-/** Iframe factice : seul `contentWindow.postMessage` est observé. */
 function fakeFrame() {
   const postMessage = vi.fn();
   return { iframe: { contentWindow: { postMessage } } as unknown as HTMLIFrameElement, postMessage };
@@ -28,14 +25,12 @@ describe('messages vers le lecteur YouTube : origine explicite', () => {
 
 const EVIL_ORIGIN = 'https://evil.example';
 
-/** Message entrant venu de la fenêtre `source` (iframe du lecteur), avec l'origine donnée. */
 function incoming(source: unknown, origin: string, data: string): MessageEvent {
   const ev = new MessageEvent('message', { data, origin });
   Object.defineProperty(ev, 'source', { value: source });
   return ev;
 }
 
-/** Corps d'un message `infoDelivery` de l'API IFrame (état de lecture). */
 const infoDelivery = (info: Record<string, unknown>): string => JSON.stringify({ event: 'infoDelivery', info });
 
 describe('messages entrants du lecteur YouTube : origine vérifiée', () => {

@@ -1,4 +1,3 @@
-/* Port du prototype (voir tools/port-prototype.mjs). */
 import { DAY_MS } from './constants';
 import { t, intlLocale } from '../i18n';
 
@@ -22,8 +21,6 @@ export function countdown(iso: unknown) {
   return t('dans {v} mois', { v: Math.round(n / 30) });
 }
 
-/** Titre déjà sorti d'après sa date (film : sortie, série : première diffusion). Sans date : non sorti. */
 export const isReleasedItem = (it: { date?: unknown } | null | undefined) => !!it && !!it.date && String(it.date).slice(0, 10) <= todayStr();
 
-/** Filtre de requête « déjà sorti » pour discover. */
 export const releasedParams = (type: string) => (type === 'tv' ? { 'first_air_date.lte': todayStr() } : { 'primary_release_date.lte': todayStr() });

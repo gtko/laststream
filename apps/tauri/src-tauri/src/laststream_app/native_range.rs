@@ -1,27 +1,3 @@
-//! Pont de lecture par plages « native-range » : lit depuis cet appareil un fichier débridé par tranches `Range`, sans tout charger d'un coup.
-//! Deux familles d'hôtes, HTTPS:443 seulement, sans identifiants, uniquement depuis cet appareil (jamais depuis un serveur) :
-//! - les débrideurs et leurs CDN (allowlist de native_http.rs) : le nom doit aussi se résoudre vers des adresses publiques
-//!   (une adresse privée, loopback ou lien local refuse l'hôte), sans épinglage ni coupure du proxy système ;
-//! - les liens directs d'addon, sur un hôte nominatif (pas d'IP littérale, ni `localhost`, `.local`, `.internal`, `.localhost`) qui
-//!   ne résout que vers des adresses publiques (vérifié après résolution DNS, connexion épinglée sur ces adresses : ni LAN ni serveur local).
-//!
-//! GET uniquement, en-tête `Range: bytes=a-b` obligatoire, plage <= 8 Mo, 3 redirections au plus. Chaque saut (lien initial, puis chaque
-//! `Location`) est revalidé selon les mêmes règles : schéma https, port 443, sans identifiants, hôte permis, puis résolution DNS.
-//! Une cible refusée donne `redirect_not_allowed` (saut) ou `host_not_allowed` (lien initial ou résolution non publique). Côté
-//! téléchargements, la page doit classer ces deux codes en `content` (lien illisible). Un 200 n'est accepté que si le corps
-//! complet, depuis l'octet 0, tient dans la plage demandée ; sinon `range_unsupported`.
-//!
-//! Protocole (signaux vers la page, ids de requête fournis par la page) :
-//! - requête `native-range` : `{id, url, headers: {range}, method?, timeoutMs?}` ;
-//! - `native-range-chunk` : `{id, seq, bodyBase64, last: false}` (seq à partir de 0), émis pendant la lecture, morceaux <= 1 Mo en base64 ;
-//! - `native-range-response` (toujours en dernier) : `{id, status, contentRange, contentLength, headers, chunks}` ou `{id, error, status?}` ;
-//! - annulation `native-range-cancel` : `{id}` ; la lecture s'arrête et la réponse finale est `{id, error: "cancelled"}` ;
-//! - capacités `native-range-caps` : répond `native-range-caps` avec `{version: 1, maxChunk, maxRange}`.
-//! - refus immédiats, en `native-range-response` `{id, error}` : `busy` (6 lectures déjà actives), `duplicate_id` (id déjà actif),
-//!   `spawn_failed` (fil non créé), `bad_request` (requête illisible, `id` repris s'il existe, sinon `null`).
-//!
-//! Rien n'est journalisé (ni URL, ni corps).
-
 use base64::Engine;
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -43,16 +19,12 @@ use std::net::{IpAddr, SocketAddr};
 use std::time::Instant;
 
 const VERSION: u32 = 1;
-/// Taille maximale d'un morceau une fois encodé en base64.
 pub const MAX_CHUNK_BASE64: usize = 1_048_576;
-/// Octets bruts par morceau : 786 432 octets donnent exactement 1 048 576 caractères base64, sans bourrage.
 const CHUNK_RAW_BYTES: usize = MAX_CHUNK_BASE64 / 4 * 3;
-/// Plafond d'une requête : taille de la plage demandée (et donc du corps accepté).
 pub const MAX_RANGE_BYTES: u64 = 8 * 1024 * 1024;
 const DEFAULT_TIMEOUT_MS: u64 = 20_000;
 const MAX_TIMEOUT_MS: u64 = 60_000;
 const MAX_REDIRECTS: usize = 3;
-/// Longueur maximale d'un lien direct d'addon (les liens signés sont longs).
 const MAX_DIRECT_URL_LEN: usize = 4096;
 
 #[derive(Deserialize)]
@@ -62,7 +34,6 @@ pub struct NativeRangeRequest {
     pub url: String,
     #[serde(default)]
     pub method: Option<String>,
-    /// Seul `Range` est transmis ; le reste est ignoré.
     #[serde(default)]
     pub headers: Option<HashMap<String, String>>,
     #[serde(default)]
@@ -75,7 +46,6 @@ pub struct NativeRangeCancel {
     pub id: u64,
 }
 
-/// Plage d'octets demandée, bornes incluses.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ByteRange {
     pub start: u64,
@@ -88,7 +58,6 @@ impl ByteRange {
     }
 }
 
-/// En-tête `Range` strict : `bytes=a-b` avec a <= b, sans plage ouverte, suffixe ni liste.
 pub fn parse_range(raw: &str) -> Option<ByteRange> {
     let spec = raw.strip_prefix("bytes=")?;
     let (a, b) = spec.split_once('-')?;
@@ -112,29 +81,20 @@ fn requested_range(headers: Option<&HashMap<String, String>>) -> Result<ByteRang
     parse_range(raw).ok_or("bad_range")
 }
 
-/// Lien lisible par le pont : hôte de débrideur (allowlist) ou lien direct d'addon (hôte nominatif en https:443 ; la résolution
-/// DNS publique est vérifiée à la connexion, voir `run_with`).
 pub fn parse_source_url(raw: &str) -> Option<url::Url> {
     parse_allowed_url(raw).or_else(|| public_named_url(raw, MAX_DIRECT_URL_LEN))
 }
 
-/// Une redirection n'est suivie que vers une URL autorisée : mêmes règles que la requête initiale.
 pub fn redirect_allowed(url: &url::Url) -> bool {
     parse_source_url(url.as_str()).is_some()
 }
 
-/// Comment se connecter à un hôte déjà validé (voir `plan_connection`).
 #[derive(Debug, PartialEq, Eq)]
 enum Connection {
-    /// Hôte de débrideur : résolution vérifiée publique, connexion ordinaire (proxy système conservé).
     Default,
-    /// Lien direct d'addon : connexion épinglée sur ces adresses publiques, sans proxy (pas de second DNS exploitable).
     Pinned(Vec<SocketAddr>),
 }
 
-/// Politique de connexion d'un saut (lien initial ou redirection), sans réseau hors du résolveur injecté.
-/// Les deux familles passent par la résolution DNS : refus (`host_not_allowed`) dès qu'une adresse n'est pas publique ;
-/// `network` si un lien direct ne se résout pas du tout. Les hôtes de débrideur ne sont pas épinglés (voir `debrid_resolution_ok`).
 fn plan_connection(
     host: &str,
     resolver: &dyn Fn(&str) -> Vec<IpAddr>,
@@ -147,8 +107,6 @@ fn plan_connection(
     }
 }
 
-/// Cible d'une redirection : l'en-tête `Location` (absolu ou relatif) doit exister, tenir dans le plafond de sauts
-/// (`hop` = rang du saut qui vient de répondre) et respecter les mêmes règles que le lien initial.
 fn next_hop(current: &url::Url, location: Option<&str>, hop: usize) -> Option<url::Url> {
     if hop >= MAX_REDIRECTS {
         return None;
@@ -156,7 +114,6 @@ fn next_hop(current: &url::Url, location: Option<&str>, hop: usize) -> Option<ur
     current.join(location?).ok().filter(redirect_allowed)
 }
 
-/// Décide si la réponse peut servir la plage. 206 : oui. 200 : seulement si le corps complet (depuis l'octet 0) tient dans la plage.
 pub fn check_status(
     status: u16,
     range: ByteRange,
@@ -172,7 +129,6 @@ pub fn check_status(
     }
 }
 
-/// En-têtes utiles d'une réponse, avant lecture du corps.
 struct ResponseHead {
     status: u16,
     content_range: Option<String>,
@@ -188,7 +144,6 @@ fn error_with_status(id: u64, code: &str, status: u16) -> Value {
     json!({ "id": id, "error": code, "status": status })
 }
 
-/// Émet un morceau base64. Renvoie faux si l'annulation est demandée ou si la page ne reçoit plus rien.
 fn emit(
     id: u64,
     seq: u64,
@@ -203,7 +158,6 @@ fn emit(
     sink(json!({ "id": id, "seq": seq, "bodyBase64": body_base64, "last": false }))
 }
 
-/// Lit le corps par morceaux bornés et les émet au fil de la lecture. Renvoie la charge finale `native-range-response`.
 fn deliver<R: Read>(
     id: u64,
     range: ByteRange,
@@ -261,7 +215,6 @@ fn deliver<R: Read>(
     })
 }
 
-/// Exécute la requête (bloquant : à lancer dans un fil). `sink` reçoit les `native-range-chunk` ; renvoie la charge finale.
 pub fn run(
     req: &NativeRangeRequest,
     cancel: &AtomicBool,
@@ -302,14 +255,12 @@ fn run_with(
             .min(MAX_TIMEOUT_MS),
     );
     let started = Instant::now();
-    // Redirections suivies à la main (3 au plus) : chaque saut est revalidé et, hors débrideur, résolu vers des adresses publiques.
     for hop in 0..=MAX_REDIRECTS {
         let remaining = match timeout.checked_sub(started.elapsed()) {
             Some(r) if !r.is_zero() => r,
             _ => return error_reply(id, "timeout"),
         };
         let host = url.host_str().unwrap_or_default().to_ascii_lowercase();
-        // Pas de Referer automatique (aucune fuite d'URL d'origine), HTTPS obligatoire, aucun suivi automatique.
         let mut builder = reqwest::blocking::Client::builder()
             .timeout(remaining)
             .redirect(reqwest::redirect::Policy::none())
@@ -378,17 +329,14 @@ fn run_with(
     error_with_status(id, "redirect_not_allowed", 0)
 }
 
-/// Annulations en cours, par identifiant de requête. Une entrée n'existe que pendant la lecture.
 static ACTIVE: Mutex<Vec<(u64, Arc<AtomicBool>)>> = Mutex::new(Vec::new());
 
 fn active() -> MutexGuard<'static, Vec<(u64, Arc<AtomicBool>)>> {
     ACTIVE.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-/// Nombre maximal de lectures simultanées ; au-delà, la requête reçoit `busy`.
 const MAX_ACTIVE: usize = 6;
 
-/// Admission d'une lecture : identifiant non utilisé et moins de `MAX_ACTIVE` lectures en cours.
 fn admit(list: &mut Vec<(u64, Arc<AtomicBool>)>, id: u64) -> Result<Arc<AtomicBool>, &'static str> {
     if list.iter().any(|(i, _)| *i == id) {
         return Err("duplicate_id");
@@ -401,13 +349,11 @@ fn admit(list: &mut Vec<(u64, Arc<AtomicBool>)>, id: u64) -> Result<Arc<AtomicBo
     Ok(flag)
 }
 
-/// Enregistrement d'une lecture : retiré dès que la lecture se termine, même en cas d'erreur.
 struct Registration {
     flag: Arc<AtomicBool>,
 }
 
 impl Registration {
-    /// Admission et enregistrement sous un seul verrou : le compteur et l'unicité ne peuvent pas être dépassés en course.
     fn try_new(id: u64) -> Result<Self, &'static str> {
         let flag = admit(&mut active(), id)?;
         Ok(Registration { flag })
@@ -420,9 +366,6 @@ impl Drop for Registration {
     }
 }
 
-/// Lance une lecture dans un fil dédié. L'admission et l'enregistrement de l'annulation se font avant le retour,
-/// pour qu'une commande `native-range-cancel` envoyée juste après soit prise en compte. Un refus (`busy`,
-/// `duplicate_id`) ou un fil non créé (`spawn_failed`) reçoit tout de suite une réponse finale.
 pub fn start(req: NativeRangeRequest, reply: flume::Sender<String>) {
     let id = req.id;
     let registration = match Registration::try_new(id) {
@@ -439,12 +382,10 @@ pub fn start(req: NativeRangeRequest, reply: flume::Sender<String>) {
         let mut sink =
             |payload: Value| reply.send(RPCResponse::native_range_chunk(payload)).is_ok();
         let payload = run(&req, &registration.flag, &mut sink);
-        // Le créneau est libéré avant d'annoncer la fin : la page peut relancer une lecture dès la réponse reçue.
         drop(registration);
         reply.send(RPCResponse::native_range_response(payload)).ok();
     });
     if spawned.is_err() {
-        // La fermeture non lancée est relâchée avec son enregistrement : l'identifiant redevient libre.
         fallback
             .send(RPCResponse::native_range_response(error_reply(
                 id,
@@ -454,7 +395,6 @@ pub fn start(req: NativeRangeRequest, reply: flume::Sender<String>) {
     }
 }
 
-/// Réponse finale pour une requête `native-range` illisible : l'identifiant est repris s'il est présent, sinon `null`.
 pub fn bad_request(params: Option<&Value>) -> Value {
     let id = params
         .and_then(|p| p.get("id"))
@@ -463,14 +403,12 @@ pub fn bad_request(params: Option<&Value>) -> Value {
     json!({ "id": id, "error": "bad_request" })
 }
 
-/// Demande l'arrêt de la lecture `id` (sans effet si elle n'existe pas ou est terminée).
 pub fn cancel(id: u64) {
     for (_, flag) in active().iter().filter(|(i, _)| *i == id) {
         flag.store(true, Ordering::SeqCst);
     }
 }
 
-/// Capacités publiées à la page (`native-range-caps`).
 pub fn caps() -> Value {
     json!({ "version": VERSION, "maxChunk": MAX_CHUNK_BASE64, "maxRange": MAX_RANGE_BYTES })
 }
@@ -527,7 +465,6 @@ mod tests {
         assert!(redirect_allowed(
             &url::Url::parse("https://example.debrid.it/f2").unwrap()
         ));
-        // Hôte nominatif public : permis (lien direct d'addon), la résolution publique est vérifiée à la connexion.
         assert!(redirect_allowed(
             &url::Url::parse("https://cdn.example.com/f2?token=a").unwrap()
         ));
@@ -582,7 +519,6 @@ mod tests {
         ] {
             assert_eq!(next_hop(&base, Some(ko), 0), None, "{}", ko);
         }
-        // Sans `Location`, ou illisible : pas de saut.
         assert_eq!(next_hop(&base, None, 0), None);
         assert_eq!(next_hop(&base, Some("https://"), 0), None);
     }
@@ -610,21 +546,18 @@ mod tests {
                 location
             );
         }
-        // Au plus 3 redirections : la 4e réponse 3xx n'est pas suivie.
         assert!(next_hop(&base, Some("/b.mp4"), MAX_REDIRECTS - 1).is_some());
         assert_eq!(next_hop(&base, Some("/b.mp4"), MAX_REDIRECTS), None);
     }
 
     #[test]
     fn every_hop_is_resolved_and_must_be_public() {
-        // Lien direct : épinglé sur les adresses publiques résolues, port 443.
         match plan_connection("cdn.example.com", &resolves_to(&["93.184.216.34"])) {
             Ok(Connection::Pinned(addrs)) => {
                 assert_eq!(addrs, vec!["93.184.216.34:443".parse().unwrap()]);
             }
             other => panic!("{:?}", other),
         }
-        // Rebinding : un nom d'apparence publique (y compris à la 2e redirection) qui se résout vers le réseau local.
         for ip in [
             "127.0.0.1",
             "10.1.2.3",
@@ -644,7 +577,6 @@ mod tests {
                 "{}",
                 ip
             );
-            // Un hôte de débrideur n'échappe pas à la règle.
             assert_eq!(
                 plan_connection("e1.alldebrid.com", &resolver),
                 Err("host_not_allowed"),
@@ -659,7 +591,6 @@ mod tests {
             ),
             Err("host_not_allowed")
         );
-        // Plage « fake-ip » des proxys TUN : refusée pour un lien direct, tolérée pour un débrideur ; adresse nulle (Pi-hole) : `network`.
         assert_eq!(
             plan_connection("cdn.example.com", &resolves_to(&["198.18.0.5"])),
             Err("host_not_allowed")
@@ -676,12 +607,10 @@ mod tests {
             plan_connection("e1.alldebrid.com", &resolves_to(&["0.0.0.0"])),
             Err("network")
         );
-        // Débrideur : résolution publique = connexion ordinaire (ni épinglage ni coupure du proxy).
         assert_eq!(
             plan_connection("e1.alldebrid.com", &resolves_to(&["93.184.216.34"])),
             Ok(Connection::Default)
         );
-        // DNS indisponible : `network` pour un lien direct ; le débrideur échoue à la connexion.
         assert_eq!(
             plan_connection("cdn.example.com", &|_| Vec::new()),
             Err("network")
@@ -731,7 +660,6 @@ mod tests {
             );
             assert_eq!(fin["error"], "host_not_allowed", "{}", ip);
         }
-        // Une seule adresse privée parmi des publiques suffit à refuser (rebinding).
         let mixed = |_: &str| {
             vec![
                 "93.184.216.34".parse().unwrap(),
@@ -747,7 +675,6 @@ mod tests {
             )["error"],
             "host_not_allowed"
         );
-        // Échec de résolution (DNS indisponible) : `network`, pas un refus.
         assert_eq!(
             run_with(
                 &range_request("https://files.example.tv/a.mp4"),
@@ -837,12 +764,10 @@ mod tests {
             check_status(200, ByteRange { start: 0, end: 499 }, Some(100)),
             Ok(())
         );
-        // Corps plus grand que la plage : le serveur a ignoré Range sur un fichier entier.
         assert_eq!(
             check_status(200, ByteRange { start: 0, end: 49 }, Some(100)),
             Err("range_unsupported")
         );
-        // Plage décalée : un 200 renvoie toujours le fichier depuis 0, donc jamais la plage demandée.
         assert_eq!(
             check_status(200, ByteRange { start: 5, end: 20 }, Some(10)),
             Err("range_unsupported")
@@ -934,7 +859,6 @@ mod tests {
             &mut sink,
         );
         assert_eq!(fin["error"], "too_large");
-        // Content-Length annoncé trop grand : refus avant toute lecture.
         let fin = deliver(
             3,
             ByteRange { start: 0, end: 9 },
@@ -1061,7 +985,6 @@ mod tests {
             assert!(admit(&mut list, id).is_ok());
         }
         assert_eq!(admit(&mut list, 99).err(), Some("busy"));
-        // Un identifiant déjà actif est refusé même quand la limite est atteinte.
         assert_eq!(admit(&mut list, 1).err(), Some("duplicate_id"));
         list.pop();
         assert!(admit(&mut list, 99).is_ok());

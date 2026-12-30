@@ -3,8 +3,6 @@ import { SETTINGS_STORAGE_KEY, reloadSettings } from '../src/data/config';
 import { clearImdbResolveCache, MISS_TTL_MS, noImdbMessage, resolveImdbId } from '../src/data/imdbResolve';
 import { clearCache } from '../src/data/transport';
 
-/* ODY-248 : chaîne de repli TMDB → Wikidata → TVmaze (TVDB puis titre + année) pour l'identifiant IMDb. */
-
 interface World {
   extStatus?: number;
   ext?: Record<string, unknown>;

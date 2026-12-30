@@ -5,9 +5,7 @@ import { getJson, keyDigest, LtError, type LtContext, ltRequest, recordAt, TTL, 
 import { mdblistAdmission, mdblistOpenBreaker } from './mdblist-guard.js';
 
 const TMDB_BASE = 'https://api.themoviedb.org/3/';
-/** Chemins TMDB autorisés (liste blanche du prototype). */
 const TMDB_PATH = /^(trending|movie|tv|discover|search|collection|watch|person|find|list)(\/[a-z0-9_-]+)*$/;
-/** Paramètres TMDB acceptés depuis l'extérieur. Tout autre paramètre est ignoré. */
 const TMDB_PUBLIC_PARAMS: ReadonlySet<string> = new Set([
   'language',
   'region',
@@ -61,13 +59,8 @@ const TMDB_PUBLIC_PARAMS: ReadonlySet<string> = new Set([
   'release_date.gte',
   'release_date.lte',
 ]);
-/** Sources d'identifiant externe acceptées par `find` (external_source). */
 const TMDB_EXTERNAL_SOURCES: ReadonlySet<string> = new Set(['imdb_id', 'tvdb_id']);
 
-/**
- * Ne garde que les paramètres TMDB en liste blanche ; include_adult n'est accepté qu'à `false`, external_source
- * seulement avec imdb_id ou tvdb_id.
- */
 export function tmdbPublicParams(query: Record<string, string>): Record<string, string> {
   return Object.fromEntries(
     Object.entries(query).filter(
@@ -79,10 +72,6 @@ export function tmdbPublicParams(query: Record<string, string>): Record<string, 
   );
 }
 
-/**
- * Durée de vie du cache TMDB selon le chemin : fournisseurs de streaming 12 h, tendances et populaires 3 h, le reste
- * (détails, listes, à venir) 6 h.
- */
 export function tmdbTtl(sub: string): number {
   const segments = sub.split('/');
   if (segments.includes('watch')) return TTL.tmdbWatch;
@@ -91,7 +80,6 @@ export function tmdbTtl(sub: string): number {
   return TTL.tmdb;
 }
 
-/** URL d'un chemin TMDB : langue fr-FR et région FR par défaut, paramètres de l'appelant par-dessus. */
 function tmdbUrl(sub: string, params: Record<string, string>): URL {
   const url = new URL(TMDB_BASE + sub);
   const query = new URLSearchParams(params);
@@ -101,10 +89,6 @@ function tmdbUrl(sub: string, params: Record<string, string>): URL {
   return url;
 }
 
-/**
- * GET TMDB sans cache (API v4, jeton Bearer), réponse allégée. Pour les appelants qui gardent eux-mêmes la valeur (couche
- * saison R2, cf. episodes.ts) ; tmdbGet l'enveloppe d'un cache.
- */
 export async function tmdbFetch(ctx: LtContext, token: string, sub: string, params: Record<string, string> = {}): Promise<unknown> {
   if (!TMDB_PATH.test(sub)) throw new LtError(404, 'not_found');
   const url = tmdbUrl(sub, params);
@@ -112,22 +96,15 @@ export async function tmdbFetch(ctx: LtContext, token: string, sub: string, para
   try {
     return slimTmdb(await load());
   } catch (err) {
-    // Refus passager de TMDB (trop de requêtes, 5xx de leur côté) : une seule nouvelle tentative, peu après.
     if (!(err instanceof LtError) || !TMDB_RETRYABLE.test(err.code)) throw err;
     await new Promise((resolve) => setTimeout(resolve, TMDB_RETRY_DELAY_MS));
     return slimTmdb(await load());
   }
 }
 
-/** Réponses TMDB qui valent une seconde tentative : 429 (débit) et 5xx (panne passagère). Pas les délais dépassés (12 s). */
 const TMDB_RETRYABLE = /^upstream_(?:429|5\d\d)$/;
 const TMDB_RETRY_DELAY_MS = 500;
 
-/**
- * GET TMDB (API v4, jeton Bearer). Langue fr-FR et région FR par défaut. Cache partagé entre utilisateurs
- * (métadonnées publiques) : ni le jeton ni son empreinte n'entrent dans la clé. Les recherches (`search/*`) restent en
- * mémoire de l'isolat : requêtes libres, peu répétées, sans écriture KV.
- */
 export async function tmdbGet(
   ctx: LtContext,
   token: string,
@@ -144,10 +121,8 @@ export async function tmdbGet(
   });
 }
 
-/** Saisons longues (anime : 40+ épisodes) : la réponse TMDB dépasse plusieurs Mo, surtout à cause des génériques par épisode. */
 export const TMDB_MAX_BYTES = 16 * 1024 * 1024;
 
-/** Retire l'équipe et les invités de chaque épisode d'une saison : l'app ne les affiche pas et ils pèsent l'essentiel du JSON. */
 export function slimTmdb(data: unknown): unknown {
   const episodes = (data as { episodes?: unknown } | null)?.episodes;
   if (Array.isArray(episodes)) {
@@ -161,7 +136,6 @@ export function slimTmdb(data: unknown): unknown {
   return data;
 }
 
-/** Sources MDBList notées par le public, et nombre de votes en dessous duquel leur note est ignorée. */
 const AUDIENCE_SOURCES = new Set(['imdb', 'tmdb', 'trakt', 'letterboxd', 'popcorn', 'tomatoesaudience']);
 const MIN_AUDIENCE_VOTES = 20;
 
@@ -180,7 +154,6 @@ export interface MdbRatings {
   score: number | null;
 }
 
-/** Quota MDBList épuisé (429). `retryAfterMs` : délai annoncé par les en-têtes, ou undefined. Même forme qu'une 502 upstream_429. */
 export class MdbRateLimited extends LtError {
   readonly retryAfterMs: number | undefined;
 
@@ -191,7 +164,6 @@ export class MdbRateLimited extends LtError {
   }
 }
 
-/** Délai avant remise à zéro d'après les en-têtes MDBList (Retry-After, X-RateLimit-Reset : secondes, epoch ou date). */
 export function mdblistRetryDelayMs(headers: Headers, now: number = Date.now()): number | undefined {
   for (const name of ['retry-after', 'x-ratelimit-reset', 'ratelimit-reset', 'x-ratelimit-reset-after']) {
     const raw = headers.get(name)?.trim();
@@ -206,7 +178,6 @@ export function mdblistRetryDelayMs(headers: Headers, now: number = Date.now()):
   return undefined;
 }
 
-/** Cible MDBList d'une demande : source (imdb|tmdb), type MDBList et identifiant. Entrée invalide : 404 not_found. */
 export function mdblistTarget(type: string, id: string): { source: 'imdb' | 'tmdb'; mdbType: string; id: string } {
   const mdbType = MDB_TYPES[type];
   if (mdbType === undefined) throw new LtError(404, 'not_found');
@@ -215,7 +186,6 @@ export function mdblistTarget(type: string, id: string): { source: 'imdb' | 'tmd
   throw new LtError(404, 'not_found');
 }
 
-/** Notes MDBList sans cache, avec la date de sortie (null si inconnue). 429 : MdbRateLimited. */
 export async function mdblistFetch(
   ctx: LtContext,
   apiKey: string,
@@ -224,7 +194,6 @@ export async function mdblistFetch(
 ): Promise<{ ratings: MdbRatings; released: string | null }> {
   const target = mdblistTarget(type, id);
   const url = `https://api.mdblist.com/${target.source}/${target.mdbType}/${encodeURIComponent(target.id)}?apikey=${encodeURIComponent(apiKey)}`;
-  // Point unique des appels sortants MDBList (cache et KV en amont) : compteur par fournisseur.
   recordProviderEvent('mdblist', 'call');
   const res = await ltRequest(ctx, url);
   if (res.status === 429) throw new MdbRateLimited(mdblistRetryDelayMs(res.headers));
@@ -235,7 +204,6 @@ export async function mdblistFetch(
   } catch {
     throw new LtError(502, 'upstream_bad_json');
   }
-  // Certaines réponses de quota arrivent avec un message d'erreur plutôt qu'un statut 429.
   if (isRecord(json) && typeof json.error === 'string' && /limit/i.test(json.error)) {
     throw new MdbRateLimited(mdblistRetryDelayMs(res.headers));
   }
@@ -243,7 +211,6 @@ export async function mdblistFetch(
   const pick = (name: string): number | null => {
     const entry = list.find((x) => isRecord(x) && x.source === name);
     if (!isRecord(entry) || typeof entry.value !== 'number') return null;
-    // Note du public sur une poignée de votes (série toute neuve : « 10,0 » sur 1 vote) : écartée, elle fausserait la note d'ensemble.
     if (AUDIENCE_SOURCES.has(name) && typeof entry.votes === 'number' && entry.votes < MIN_AUDIENCE_VOTES) return null;
     return entry.value;
   };
@@ -265,12 +232,6 @@ export async function mdblistFetch(
   };
 }
 
-/**
- * Notes MDBList (cache mémoire de l'instance, sans cache persistant). `guarded` (notes des fiches partagées, clé de serveur) :
- * même garde que le cache des notes de la route (disjoncteur, budget quotidien, limiteur), un refus lève une LtError sans appel
- * amont et un 429 ouvre le disjoncteur global. Sans `guarded` (test d'une clé saisie par un compte) : appel direct, ni budget
- * décompté ni disjoncteur touché, y compris sur 429 (le quota d'une clé personnelle ne doit pas couper les notes de tous).
- */
 export async function mdblistRatings(ctx: LtContext, apiKey: string, type: string, id: string, guarded = false): Promise<MdbRatings> {
   mdblistTarget(type, id);
   return ctx.state.cache.get(`mdb:${type}:${id}`, TTL.mdb, async () => {
@@ -292,29 +253,19 @@ export interface TvdbSeries {
   lastAired: string;
 }
 
-/** Préfixe R2 des valeurs TVDB (store de blobs, pas le KV) : séries et épisodes, par langue. */
 const TVDB_BLOB = 'cache/v2/tvdb';
 const TVDB_V4_BASE = 'https://api4.thetvdb.com/v4';
-/** API v3 : seule à accepter les clés legacy (32 caractères hexadécimaux). Jeton valable 24 h. */
 const TVDB_V3_BASE = 'https://api.thetvdb.com';
 const TVDB_V4_SESSION_MS = 20 * 24 * 3600e3;
 const TVDB_V3_SESSION_MS = 24 * 3600e3;
-/** Durée de mémorisation de la version qui a accepté une clé (pas de nouvel essai v4 pendant ce temps). */
 const TVDB_VERSION_MS = 24 * 3600e3;
-/** Plafond de pages d'épisodes v3 (100 épisodes par page) : au-delà, la série est refusée plutôt que lue en partie. */
 const TVDB_V3_MAX_PAGES = 100;
-/** Date de diffusion au format AAAA-MM-JJ ; les dates vides ou absentes sont ignorées. */
 const AIR_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Identifiant de session TVDB : empreinte de la clé et du PIN, jamais la clé en clair. */
 function tvdbCredentialId(apiKey: string, pin: string | undefined): string {
   return keyDigest(JSON.stringify([apiKey, pin ?? null]));
 }
 
-/**
- * Connexion à une version de l'API TVDB. v4 : jeton dans `data.token`, PIN transmis s'il est configuré. v3 (clés
- * legacy) : jeton à la racine de la réponse, sans PIN.
- */
 async function tvdbLogin(ctx: LtContext, version: TvdbVersion, apiKey: string, pin: string | undefined): Promise<string> {
   const payload = version === 'v4' && pin !== undefined ? { apikey: apiKey, pin } : { apikey: apiKey };
   const json = await getJson(ctx, `${version === 'v4' ? TVDB_V4_BASE : TVDB_V3_BASE}/login`, {
@@ -327,7 +278,6 @@ async function tvdbLogin(ctx: LtContext, version: TvdbVersion, apiKey: string, p
   return token;
 }
 
-/** Jeton TVDB pour une version et une clé, mis en cache. Une nouvelle connexion si `force`. */
 async function tvdbToken(
   ctx: LtContext,
   version: TvdbVersion,
@@ -344,10 +294,6 @@ async function tvdbToken(
   return token;
 }
 
-/**
- * Version d'API qui accepte la clé. Essai v4 d'abord ; un 401 de v4 signale une clé legacy : bascule en v3. Les
- * autres erreurs (panne, 5xx) ne basculent pas. La version retenue est mémorisée par clé.
- */
 export async function tvdbApiVersion(ctx: LtContext, apiKey: string, pin: string | undefined): Promise<TvdbVersion> {
   const credentialId = tvdbCredentialId(apiKey, pin);
   const known = ctx.state.tvdbVersions.get(credentialId);
@@ -364,10 +310,6 @@ export async function tvdbApiVersion(ctx: LtContext, apiKey: string, pin: string
   return version;
 }
 
-/**
- * Exécute `run` avec un jeton de la version qui accepte la clé. Un 401 pendant l'appel signale un jeton expiré :
- * une seule nouvelle connexion, puis un nouvel essai.
- */
 async function withTvdbToken<T>(
   ctx: LtContext,
   apiKey: string,
@@ -384,7 +326,6 @@ async function withTvdbToken<T>(
   }
 }
 
-/** Forme de sortie commune aux deux versions (identique à celle de l'API v4 historique). */
 function toTvdbSeries(status: unknown, seasonNumbers: number[], nextAired: unknown, lastAired: unknown): TvdbSeries {
   const seasons = seasonNumbers.map((number) => ({ number }));
   return {
@@ -396,7 +337,6 @@ function toTvdbSeries(status: unknown, seasonNumbers: number[], nextAired: unkno
   };
 }
 
-/** API v4 : saisons officielles hors saison 0, statut et dates de l'endpoint « extended ». */
 async function tvdbV4Series(ctx: LtContext, token: string, id: string): Promise<TvdbSeries> {
   const json = await getJson(ctx, `${TVDB_V4_BASE}/series/${id}/extended?short=true`, {
     headers: { Authorization: 'Bearer ' + token, accept: 'application/json' },
@@ -410,10 +350,6 @@ async function tvdbV4Series(ctx: LtContext, token: string, id: string): Promise<
   return toTvdbSeries(recordAt(data, 'status').name, seasonNumbers, data.nextAired, data.lastAired);
 }
 
-/**
- * Lit toutes les pages d'une liste TVDB à partir de `first`, jusqu'à `links.next` nul (numéro de page suivant).
- * `rows` extrait le tableau d'une page. Plafond : TVDB_V3_MAX_PAGES pages.
- */
 async function tvdbPages(
   ctx: LtContext,
   first: number,
@@ -434,7 +370,6 @@ async function tvdbPages(
   return out;
 }
 
-/** Tous les épisodes de la série (API v3, 100 par page), jusqu'à `links.next` nul. */
 async function tvdbV3Episodes(ctx: LtContext, token: string, id: string): Promise<unknown[]> {
   const init = { headers: { Authorization: 'Bearer ' + token, accept: 'application/json' } };
   return tvdbPages(ctx, 1, (page) => `${TVDB_V3_BASE}/series/${id}/episodes?page=${page}`, init, (json) =>
@@ -442,10 +377,6 @@ async function tvdbV3Episodes(ctx: LtContext, token: string, id: string): Promis
   );
 }
 
-/**
- * API v3 (clés legacy) : statut (série), saisons diffusées hors saison 0 (résumé), et prochain et dernier épisode
- * diffusés (épisodes, hors saison 0). Prochain = plus ancienne date future ; dernier = plus récente date passée.
- */
 async function tvdbV3Series(ctx: LtContext, token: string, id: string): Promise<TvdbSeries> {
   const init = { headers: { Authorization: 'Bearer ' + token, accept: 'application/json' } };
   const [series, summary, episodes] = await Promise.all([
@@ -473,10 +404,6 @@ async function tvdbV3Series(ctx: LtContext, token: string, id: string): Promise<
   return toTvdbSeries(recordAt(series, 'data').status, seasonNumbers, nextAired, lastAired);
 }
 
-/**
- * Saisons diffusées (hors saison 0), statut et dates d'une série TVDB. API v4 avec la clé (et le PIN s'il est
- * configuré) ; repli sur l'API v3 pour une clé legacy. Forme de sortie identique dans les deux cas.
- */
 export async function tvdbSeries(ctx: LtContext, apiKey: string, id: string, pin?: string): Promise<TvdbSeries> {
   if (!/^\d{1,9}$/.test(id)) throw new LtError(404, 'not_found');
   return cachedInBlobs(
@@ -491,10 +418,8 @@ export async function tvdbSeries(ctx: LtContext, apiKey: string, id: string, pin
   );
 }
 
-/** Langues de texte demandées à TVDB : français, puis anglais en repli. */
 export type TvdbLang = 'fr' | 'en';
 
-/** Épisode de l'ordre de diffusion TVDB. Saison 0 incluse (spéciaux). Champs absents : null. */
 export interface TvdbAiredEpisode {
   season: number;
   number: number;
@@ -502,30 +427,24 @@ export interface TvdbAiredEpisode {
   overview: string | null;
   airDate: string | null;
   runtime: number | null;
-  /** Vignette de l'épisode (URL https complète), null si absente. */
   image: string | null;
 }
 
-/** Codes de langue ISO 639-2 attendus par l'API v4 (chemin « /episodes/default/{lang} »). */
 const TVDB_V4_LANG: Record<TvdbLang, string> = { fr: 'fra', en: 'eng' };
 
-/** Entier positif ou nul, nombre ou chaîne numérique ; sinon null. */
 function intOf(value: unknown): number | null {
   const n = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
   return typeof n === 'number' && Number.isInteger(n) && n >= 0 ? n : null;
 }
 
-/** Texte non vide, sinon null. */
 function nonEmpty(value: unknown): string | null {
   return typeof value === 'string' && value.trim() !== '' ? value : null;
 }
 
-/** Date AAAA-MM-JJ, sinon null. */
 function airDateOf(value: unknown): string | null {
   return typeof value === 'string' && AIR_DATE.test(value) ? value : null;
 }
 
-/** Hôte des images TVDB : v4 renvoie une URL complète, v3 un chemin relatif (« episodes/1/2.jpg »). */
 const TVDB_ARTWORK = 'https://artworks.thetvdb.com';
 
 function tvdbImage(value: unknown): string | null {
@@ -569,10 +488,8 @@ function airedFromV3(raw: unknown): TvdbAiredEpisode | undefined {
   };
 }
 
-/** Ordre de saison TVDB lu en v4 : « default » (ordre de diffusion TVDB), « official » en repli quand il est vide. */
 type TvdbOrder = 'default' | 'official';
 
-/** Épisodes d'un ordre TVDB en v4 (langue du chemin) ou v3 (en-tête Accept-Language, ordre unique). */
 async function tvdbAired(ctx: LtContext, token: string, id: string, lang: TvdbLang, version: TvdbVersion, order: TvdbOrder): Promise<TvdbAiredEpisode[]> {
   if (version === 'v4') {
     const init = { headers: { Authorization: 'Bearer ' + token, accept: 'application/json' } };
@@ -592,11 +509,6 @@ async function tvdbAired(ctx: LtContext, token: string, id: string, lang: TvdbLa
   return rows.map(airedFromV3).filter((e): e is TvdbAiredEpisode => e !== undefined);
 }
 
-/**
- * Épisodes de la série dans l'ordre TVDB `default` (ordre de diffusion), texte dans la langue demandée, avec repli sur
- * l'ordre `official` quand `default` ne renvoie aucun épisode (comme Stremio AIOMetadata). Cache partagé (métadonnées
- * publiques, comme tvdbSeries). API v4 avec la clé (et le PIN), repli sur v3 pour une clé legacy.
- */
 export async function tvdbAiredEpisodes(
   ctx: LtContext,
   apiKey: string,

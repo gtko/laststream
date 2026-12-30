@@ -1,6 +1,3 @@
-// Notes d'un ami (ODY-221) : liste (titre, S/E, horodatage, émoji, texte, masquée), états (chargement, vide, 403 hidden,
-// erreur puis Réessayer), pagination sans doublon, clic vers launchPlayback à la position, Modifier / Supprimer réservés
-// aux notes du profil actif (mise à jour optimiste, retour arrière, confirmation).
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { UserApiError } from '../src/data/userApi';
 
@@ -171,7 +168,6 @@ describe('résolution des titres', () => {
     await flush();
     expect(meta).toHaveBeenCalledTimes(4);
     expect(qa('.ss-note-title').map((e) => e.textContent!.split(' ·')[0]).sort()).toEqual(['T1', 'T2', 'T3', 'T4']);
-    // liste (1) + un rendu groupé pour les 4 titres (1), pas un par titre
     expect(renders).toBeLessThanOrEqual(2);
   });
 });
@@ -265,9 +261,7 @@ describe('Modifier / Supprimer', () => {
     expect(document.activeElement).toBe(ok);
     expect(key(false).defaultPrevented).toBe(true);
     expect(document.activeElement).toBe(cancel);
-    // Tab au milieu (Annuler -> Supprimer) reste natif.
     expect(key(false).defaultPrevented).toBe(false);
-    // Focus sorti de la boîte : on le ramène dedans.
     (host.querySelector('.ss-note-open, .ss-note-row') as HTMLElement | null)?.focus();
     (document.body as HTMLElement).focus();
     const outside = document.createElement('button');

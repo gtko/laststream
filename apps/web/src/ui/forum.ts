@@ -1,9 +1,3 @@
-/* Forum communautaire (LAST-1651) : accueil (#/forum), catégorie (#/forum/c/<id>), sujet (#/forum/t/<id>), nouveau sujet
- * (#/forum/new[/<catégorie>]) et modération (#/forum/mod). Service en ligne seulement ; profil enfant exclu. Lecture libre :
- * un visiteur sans compte lit sans écrire et est invité à se connecter ; un compte sans abonnement y écrit au nom de son
- * profil (voir isForumVisitor), le reste de l'app lui propose l'abonnement.
- * Les sections réservées aux abonnés (watch parties) arrivent sans titre (`restricted`) : cartes floutées. Tout texte de
- * membre passe par textContent ou par le rendu Markdown en nœuds DOM (forumMarkdown.js). */
 import type { Json } from '../data/lt';
 import '../styles/convwin.css';
 import '../styles/forum.css';
@@ -22,9 +16,7 @@ import { ago, agoText } from './socialFmt';
 import { quoteOf, renderMarkdown } from './forumMarkdown';
 import { t as tr, tn, intlLocale } from '../i18n';
 
-/** Accueil en cache le temps de la visite (rôle, catégories) : rafraîchi à chaque ouverture de l'accueil. */
 let homeCache: Json = null;
-/** Jeton de rendu : un chargement qui revient après une autre navigation n'affiche rien. */
 let renderSeq = 0;
 
 const REASONS = [
@@ -61,14 +53,10 @@ function errText(e: Json) {
 
 const staff = () => !!homeCache && homeCache.me.role !== 'member';
 const banned = () => !!homeCache && homeCache.me.bannedUntil !== undefined;
-/** Visiteur sans compte (ou sans profil prêt) : lecture seule. */
 const visitor = () => !homeCache || homeCache.me.guest === true;
-/** Abonné de soutien ou équipe : voit les sections réservées. */
 const paid = () => !!homeCache && (homeCache.me.paid === true || staff());
 const canWrite = () => !visitor() && !banned();
-/** Titre factice d'un sujet réservé, flouté à l'écran (le vrai titre n'est pas envoyé aux non-abonnés). */
 const titleOf = (t: Json) => (t.restricted ? tr('Séance réservée aux membres qui soutiennent') : t.title);
-/** Floute un titre de sujet réservé ; les lecteurs d'écran entendent « réservé aux abonnés ». */
 function blurIf(el: HTMLElement, t: Json) {
   if (!t.restricted) return el;
   el.classList.add('fo-blur');
@@ -76,10 +64,6 @@ function blurIf(el: HTMLElement, t: Json) {
   return el;
 }
 
-/**
- * Depuis le forum : connexion pour un visiteur (puis choix du profil, et rechargement sur la même page), ou écran
- * d'abonnement pour un compte sans abonnement.
- */
 async function openAccess() {
   const m = await import('./auth-ui');
   if (auth.status === 'needs-subscription') { m.openSubscribe(); return; }
@@ -92,7 +76,6 @@ function accessButton(label = accessLabel(), cls = 'btn btn-primary') {
   b.addEventListener('click', () => { void openAccess(); });
   return b;
 }
-/** Encart d'invitation : `text` dit ce que la connexion (ou l'abonnement) débloque. */
 function accessPanel(text: string) {
   const box = h('div', 'fo-access', null, { role: 'note' });
   box.append(h('p', null, text), accessButton());
@@ -100,7 +83,6 @@ function accessPanel(text: string) {
 }
 const writeInvite = () => tr('Connecte-toi pour poser une question, répondre ou réagir. La lecture reste libre, sans abonnement.');
 const paidInvite = () => (isStoreBuild()
-  // Version Google Play : ni prix ni invitation à payer hors de la facturation Google.
   ? tr('Les watch parties sont réservées aux membres qui soutiennent Laststream : séances, inscriptions et salons de visionnage.')
   : tr('Les watch parties sont réservées aux membres qui soutiennent Laststream (24 € par an) : séances, inscriptions et salons de visionnage.'));
 const nameOf = (a: Json) => (a && a.handle ? a.handle.name : tr('Compte supprimé'));
@@ -110,11 +92,10 @@ const av = (a: Json, size: number) => avatarEl({ name: nameOf(a), avatarColor: a
 const dateText = (ms: number) => new Date(ms).toLocaleString(intlLocale(), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const link = (href: string, cls: string | null, text?: string) => h('a', cls, text, { href, 'data-go': '' });
 
-/** Coquille de page : barre du haut et article ; rend le conteneur du contenu. */
 function shell(title: string) {
   teardownFiche();
   document.title = tr('{title} · Laststream', { title });
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit constant (barre du haut du module fragments, sans texte de membre)
+  // eslint-disable-next-line laststream/no-html-sink
   detailEl.innerHTML = topBar(false) + '<article class="svc-page fo-page" tabindex="-1"><div class="fo-body"></div></article>';
   return detailEl.querySelector<HTMLElement>('.fo-body')!;
 }
@@ -148,8 +129,6 @@ function banNotice() {
   return h('p', 'fo-notice', until === null ? tr('Ton accès en écriture au forum est suspendu.') : tr('Ton accès en écriture au forum est suspendu jusqu’au {until}.', { until: dateText(until) }), { role: 'status' });
 }
 
-// ---------- Éditeur ----------
-/** Insère un balisage autour de la sélection du champ (ou en début de ligne pour `line`). */
 function wrap(ta: HTMLTextAreaElement, before: string, after = before, line = false) {
   const { selectionStart: s, selectionEnd: e, value } = ta;
   if (line) {
@@ -164,10 +143,6 @@ function wrap(ta: HTMLTextAreaElement, before: string, after = before, line = fa
   ta.dispatchEvent(new Event('input'));
 }
 
-/**
- * Champ de saisie Markdown avec barre d'outils et aperçu. `onSubmit(text)` publie (rejette une Error lisible) ;
- * rend { el, textarea, setText(t), focus() }.
- */
 function composer({ placeholder, submitLabel, initial = '', onSubmit, onCancel, autofocus = false }: { placeholder: string; submitLabel: string; initial?: string; onSubmit: (text: string) => Json; onCancel?: () => void; autofocus?: boolean }) {
   const box = h('form', 'fo-compose');
   const bar = h('div', 'fo-tools', null, { role: 'toolbar', 'aria-label': tr('Mise en forme') });
@@ -237,15 +212,12 @@ function composer({ placeholder, submitLabel, initial = '', onSubmit, onCancel, 
   };
 }
 
-// ---------- Watch parties ----------
-
 const EVENT_CAT = 'watch-parties';
 const MIN = 60_000;
 const OPEN_LEAD = 15 * MIN;
 const OPEN_GRACE = 3 * 60 * MIN;
 const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** « dans 2 h », « en cours », « terminée ». */
 function untilText(ms: number, now = Date.now()) {
   const d = ms - now;
   if (d <= 0) return d > -OPEN_GRACE ? tr('en cours') : tr('terminée');
@@ -265,7 +237,6 @@ function dateChip(ms: number, big = false) {
   return chip;
 }
 
-/** Bouton « Je participe » / « Inscrit » ; `after(event)` reçoit la séance à jour. */
 function rsvpButton(topic: Json, after: Json) {
   const ev = topic.event;
   const b = h('button', 'btn ' + (ev.mine ? 'btn-ghost fo-going' : 'btn-primary'), ev.mine ? tr('Inscrit') : tr('Je participe'), { type: 'button', 'aria-pressed': String(!!ev.mine) });
@@ -307,7 +278,6 @@ function eventCard(t: Json, now: number) {
   return card;
 }
 
-/** Salons publics ouverts en ce moment (tout Laststream) ; la section reste cachée sans salon ou si le serveur n'en a pas. */
 async function liveRoomsInto(section: HTMLElement, seq: number) {
   const pid = auth.profile && auth.profile.id;
   if (!pid || !paid()) return;
@@ -328,8 +298,6 @@ async function liveRoomsInto(section: HTMLElement, seq: number) {
   section.replaceChildren(sectionHead(tr('Watch parties en direct'), tr('Rejoins un salon public et regarde en même temps que les autres.')), row);
   section.hidden = false;
 }
-
-// ---------- Accueil ----------
 
 function categoryCard(c: Json) {
   const a = link('#/forum/c/' + encodeURIComponent(c.id), 'fo-cat');
@@ -380,7 +348,6 @@ function sectionHead(title: string, lede: string | null, action?: Json) {
   return head;
 }
 
-/** Compteur animé (ou direct si l'utilisateur limite les animations). */
 function countUp(el: HTMLElement, to: number) {
   const fmt = (n: number) => n.toLocaleString(intlLocale());
   if (reduceMotion() || to < 10) { el.textContent = fmt(to); return; }
@@ -455,7 +422,6 @@ function membersEl(list: Json[]) {
   return ul;
 }
 
-/** Sections vivantes de l'accueil (séances, discussions, tendances, membres), reconstruites à chaque rafraîchissement. */
 function pulseInto(box: HTMLElement, data: Json) {
   const { pulse, categories } = data;
   const now = Date.now();
@@ -499,7 +465,6 @@ function pulseInto(box: HTMLElement, data: Json) {
   box.append(grid);
 }
 
-/** Rafraîchissement de l'accueil toutes les 60 s tant qu'il est affiché et visible. */
 let pulseTimer: number | null = null;
 function stopPulse() {
   if (pulseTimer) clearInterval(pulseTimer);
@@ -588,12 +553,9 @@ async function showHome(seq: number) {
       pulseInto(pulseBox, fresh);
       void liveRoomsInto(live, seq);
     } catch {
-      /* hors ligne : on garde l'affichage */
     }
   }, 60_000);
 }
-
-// ---------- Catégorie ----------
 
 async function showCategory(seq: number, id: string) {
   const body = shell(tr('Forum'));
@@ -646,8 +608,6 @@ async function showCategory(seq: number, id: string) {
   });
   body.append(ul, more);
 }
-
-// ---------- Nouveau sujet ----------
 
 async function showNew(seq: number, catId: string) {
   const body = shell(tr('Nouveau sujet'));
@@ -722,8 +682,6 @@ async function showNew(seq: number, catId: string) {
   body.append(form);
   title.focus({ preventScroll: true });
 }
-
-// ---------- Sujet ----------
 
 function reactionBar(post: Json, onChange?: Json) {
   const bar = h('div', 'fo-reacts');
@@ -957,10 +915,6 @@ function staffBar(topic: Json, cats: Json[], reload: Json) {
   return bar;
 }
 
-/**
- * Sujet alimenté par le bouton feedback de l'app (LAST-1654) : nombre de membres concernés ; pour l'équipe, références des
- * événements Sentry (le détail technique, privé, est là-bas), à copier pour la recherche Sentry.
- */
 function feedbackPanel(fb: Json) {
   const box = h('div', 'fo-fbpanel');
   box.append(h('p', 'fo-fbpanel-t', tr('🐞 Signalé depuis l’app par {reporters}', { reporters: tn(fb.reporters, '{n} membre', '{n} membres') })));
@@ -1066,7 +1020,6 @@ async function showTopic(seq: number, id: string) {
   body.append(wrapReply);
 }
 
-/** Carte de séance d'un sujet de watch party : date, compte à rebours, inscrits, inscription, ouverture du salon. */
 function eventPanel(topic: Json, me: Json, reload: Json) {
   const ev = topic.event;
   const now = Date.now();
@@ -1108,8 +1061,6 @@ function eventPanel(topic: Json, me: Json, reload: Json) {
   return sec;
 }
 
-// ---------- Modération ----------
-
 async function showMod(seq: number) {
   const body = shell(tr('Modération du forum'));
   let data;
@@ -1125,7 +1076,6 @@ async function showMod(seq: number) {
   if (!staff()) { body.append(h('p', 'row-msg', tr('Réservé à l’équipe de modération.'))); return; }
   const reload = () => { if (seq === renderSeq) void showMod(++renderSeq); };
 
-  // Signalements
   const repSec = h('section', 'fo-modsec');
   repSec.append(h('h2', 'fo-h2', tr('Messages signalés')));
   body.append(repSec);
@@ -1161,7 +1111,6 @@ async function showMod(seq: number) {
     repSec.append(h('p', 'row-msg', errText(e)));
   }
 
-  // Exclusions
   const banSec = h('section', 'fo-modsec');
   banSec.append(h('h2', 'fo-h2', tr('Membres exclus')));
   body.append(banSec);
@@ -1183,7 +1132,6 @@ async function showMod(seq: number) {
     banSec.append(h('p', 'row-msg', errText(e)));
   }
 
-  // Modérateurs (le propriétaire nomme et retire)
   const modSec = h('section', 'fo-modsec');
   modSec.append(h('h2', 'fo-h2', tr('Modérateurs')));
   body.append(modSec);
@@ -1225,8 +1173,6 @@ async function showMod(seq: number) {
   }
 }
 
-// ---------- Entrée ----------
-
 let current: Json = { view: 'home' };
 
 function route() {
@@ -1240,13 +1186,11 @@ function route() {
   return showHome(seq);
 }
 
-/** Ouvre une vue du forum : `view` ∈ home | cat | topic | new | mod, `id` : catégorie ou sujet. */
 export function showForum(view = 'home', id = '') {
   current = { view, id };
   void route();
 }
 
-/** Page quittée : un chargement en cours n'affichera plus rien. */
 export function teardownForum() {
   stopPulse();
   renderSeq++;

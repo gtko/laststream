@@ -1,4 +1,3 @@
-// Scène culte : recalage du moment de la réplique sur les sous-titres de la copie lue (logique pure).
 import { describe, expect, it } from 'vitest';
 import { REFINE_MAX_SHIFT, refinedAt, refinedWindow, sceneLaunchOf } from '../src/player/sceneRefine';
 
@@ -16,7 +15,7 @@ describe('recalage d’une scène culte', () => {
 
   it('la réplique la plus proche du moment estimé, dans la limite de dérive ; cadence et décalage de la piste appliqués', () => {
     expect(refinedAt([src([[100, 'You talkin’ to me?'], [2890, 'You talkin’ to me?']])], scene)).toBe(2890);
-    expect(refinedAt([src([[1000, 'You talkin’ to me?']], 2, 1.04)], scene)).toBeNull(); // 1042 : trop loin
+    expect(refinedAt([src([[1000, 'You talkin’ to me?']], 2, 1.04)], scene)).toBeNull();
     expect(refinedAt([src([[2900, 'You talkin’ to me?']], 2, 1)], scene)).toBe(2902);
     expect(refinedAt([src([[3100, 'C’est à moi que tu parles ?']])], scene)).toBe(3100);
     expect(refinedAt([src([[3000 + REFINE_MAX_SHIFT + 5, 'You talkin’ to me?']])], scene)).toBeNull();

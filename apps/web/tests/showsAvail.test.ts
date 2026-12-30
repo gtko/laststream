@@ -91,7 +91,7 @@ describe('replayAvail', () => {
     avail.onChange = () => { changes += 1; };
     const list = [show(1), show(2), show(3), show('epg:y', true)];
     await avail.keep(list);
-    expect(avail.visible(list).map((s) => s.id)).toEqual([1, 2, 3]); // 2 et 3 pas encore vérifiées : montrées
+    expect(avail.visible(list).map((s) => s.id)).toEqual([1, 2, 3]);
     release();
     await new Promise((r) => setTimeout(r, 40));
     expect(avail.visible(list).map((s) => s.id)).toEqual([1]);

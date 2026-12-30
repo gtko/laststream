@@ -1,5 +1,3 @@
-// adoptSession (invitation au foyer) : si la session du lien ne peut pas s'ouvrir (profils injoignables, profil verrouillé
-// introuvable), la session posée par le lien est effacée : le lien est déjà consommé, rien ne doit rester à moitié ouvert.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { getSession, reloadSession } from '../src/data/session';

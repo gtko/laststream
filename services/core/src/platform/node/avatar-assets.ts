@@ -2,7 +2,6 @@ import { parsePublicUrl } from '../../config/runtime-env.js';
 import type { AvatarAssets, HttpClient, RuntimeEnv } from '../types.js';
 import { createFsUiAssets } from './ui-assets.js';
 
-/** En-têtes conservés d'une réponse relayée : validation (ETag, date) et type du contenu. */
 const RELAYED_HEADERS = ['etag', 'last-modified', 'content-type'] as const;
 
 function relayedHeaders(upstream: Response): Headers {
@@ -14,10 +13,6 @@ function relayedHeaders(upstream: Response): Headers {
   return headers;
 }
 
-/**
- * Fichiers des avatars sous Node : dossier LASTADDON_AVATARS_DIR s'il est défini (lu à chaque requête), sinon relais
- * vers `${LASTADDON_PUBLIC_URL}/avatars/<clé>` (le Worker public). Sans l'un ni l'autre : null (404).
- */
 export function createNodeAvatarAssets(env: RuntimeEnv, http: Pick<HttpClient, 'fetch'>): AvatarAssets {
   return {
     async serve(request, key) {

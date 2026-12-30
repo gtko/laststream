@@ -16,7 +16,6 @@ import { episodeAudio, requiredMediaTools, toPcm16 } from './detect-fixtures.js'
 
 const tools = await requiredMediaTools();
 
-/** Deux épisodes de 150 s : thème de 45 s à 30 s dans A, à 55 s dans B ; gain et bruit différents. */
 const THEME = 7;
 const episodeA = toPcm16(episodeAudio([{ content: 1, seconds: 30 }, { theme: THEME, seconds: 45 }, { content: 2, seconds: 75 }], RATE, 1, 5));
 const episodeB = toPcm16(episodeAudio([{ content: 3, seconds: 55 }, { theme: THEME, seconds: 45 }, { content: 4, seconds: 50 }], RATE, 0.6, 6));
@@ -69,7 +68,6 @@ describe('affinage aux silences', () => {
     const audio = toPcm16(episodeAudio([{ content: 1, seconds: 10 }, { silence: 0.5 }, { content: 2, seconds: 10 }], RATE, 1, 5));
     audio.fill(0, 10 * RATE, Math.round(10.5 * RATE));
     expect(Math.abs(snapToSilence(audio, 9.2) - 10.25)).toBeLessThan(0.3);
-    // Pas de silence franc à moins de 2 s : la borne ne bouge pas.
     expect(snapToSilence(audio, 3)).toBe(3);
   });
 });
@@ -141,7 +139,7 @@ describe('noir et silence de fin', () => {
 describe('URL de média', () => {
   it.each([
     ['https://cdn.example.com/f.mkv?t=abc', true],
-    ['http://203.0.113.5/x', false], // documentation : non publique
+    ['http://203.0.113.5/x', false],
     ['http://8.8.8.8/x.mkv', true],
     ['http://127.0.0.1:11470/hls/abc/video', true],
     ['http://127.0.0.1:8080/x', false],

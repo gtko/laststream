@@ -1,8 +1,3 @@
-/* Défilement infini des grilles paginées (Tout voir, bibliothèque, filmographie, chaînes TV, recherche).
- * Une sentinelle placée sous la liste déclenche le chargement de la page suivante ~800 px avant la fin ; des tuiles
- * squelettes s'affichent pendant le chargement ; « Fin de la liste » clôt la liste. Au clavier, la sentinelle est un
- * lien « Charger plus » visible seulement au focus. Le contenu déjà chargé est mémorisé pour le retour en arrière. */
-
 import { t } from '../i18n';
 interface InfiniteCtl { ready: Promise<void>; destroy: () => void }
 interface InfiniteOpts {
@@ -16,22 +11,15 @@ interface InfiniteOpts {
   skeletons?: number;
 }
 
-const memory = new Map<string, { html: string; page: number; done: boolean }>(); // clé de page -> { html, page, done }
+const memory = new Map<string, { html: string; page: number; done: boolean }>();
 const MEMORY_MAX = 12;
 let current: InfiniteCtl | null = null;
 
-/** Arrête la liste affichée (changement de page). */
 export function stopInfinite(): void {
   if (current) current.destroy();
   current = null;
 }
 
-/**
- * `host` : conteneur des éléments ; `load(page)` charge la page (à partir de 1) ; `after(host)` est appelé après chaque ajout
- * (observation des tuiles…) ; `key` : clé de mémorisation (retour en arrière), null : pas de mémoire ; `restore` restaure le
- * contenu mémorisé s'il existe ; `anchor` : élément sous lequel placer la sentinelle (défaut : le conteneur) ; `skeleton` :
- * HTML d'un squelette ; `skeletons` : nombre de squelettes.
- */
 export function infiniteList(o: InfiniteOpts): InfiniteCtl {
   stopInfinite();
   const host = o.host;
@@ -65,7 +53,6 @@ export function infiniteList(o: InfiniteOpts): InfiniteCtl {
     if (io) io.disconnect();
   };
   const rearm = () => {
-    // Une nouvelle observation redéclenche le rappel si la sentinelle est encore proche du bas de l'écran.
     if (io && alive && !done) { io.unobserve(bar); io.observe(bar); }
   };
 
@@ -73,14 +60,14 @@ export function infiniteList(o: InfiniteOpts): InfiniteCtl {
     if (busy || done || !alive) return;
     busy = true;
     const sk = document.createElement('template');
-    sk.innerHTML = Array.from({ length: count }, () => skeletonHTML).join(''); // eslint-disable-line laststream/no-html-sink -- squelette fourni par l’appelant (gabarit statique)
+    sk.innerHTML = Array.from({ length: count }, () => skeletonHTML).join(''); // eslint-disable-line laststream/no-html-sink
     Array.from(sk.content.children).forEach((n) => { n.setAttribute('data-inf-sk', ''); host.appendChild(n); });
     try {
       const r = await o.load(page + 1);
       if (!alive) return;
       strip();
       page += r.advance || 1;
-      if (r.html) host.insertAdjacentHTML('beforeend', r.html); // eslint-disable-line laststream/no-html-sink -- page rendue par l’appelant, données échappées dans ses gabarits
+      if (r.html) host.insertAdjacentHTML('beforeend', r.html); // eslint-disable-line laststream/no-html-sink
       if (r.done) finish();
       if (o.after) o.after(host);
       remember();
@@ -105,7 +92,7 @@ export function infiniteList(o: InfiniteOpts): InfiniteCtl {
   const saved = o.key && o.restore ? memory.get(o.key) : null;
   let ready: Promise<void>;
   if (saved) {
-    host.innerHTML = saved.html; // eslint-disable-line laststream/no-html-sink -- contenu mémorisé de cette même liste
+    host.innerHTML = saved.html; // eslint-disable-line laststream/no-html-sink
     page = saved.page;
     if (saved.done) finish();
     if (o.after) o.after(host);

@@ -12,7 +12,6 @@ const STREMIO_EMAIL = 'greg@example.test';
 const STREMIO_PASSWORD = 'mdp-stremio-test-42';
 const AUTH_KEY = 'authkey-stremio-test-xyz';
 
-/** Bibliothèque Stremio simulée : un film, une série terminée, un film sans progression, et trois entrées ignorées ou partielles. */
 const LIBRARY = [
   {
     _id: 'tt0133093',
@@ -91,7 +90,6 @@ beforeEach(async () => {
 
 afterEach(async () => {
   vi.unstubAllEnvs();
-  // Peut déjà être fermée par le test (base relue ensuite) : la seconde fermeture est sans effet.
   await app.close().catch(() => undefined);
   rmSync(dir, { recursive: true, force: true });
 });

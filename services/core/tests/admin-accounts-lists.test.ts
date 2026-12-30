@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- corps JSON de tests */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { inviteAndRegister, type Member, startAdmin, type AdminRig } from './admin-harness.js';
 
@@ -21,7 +21,6 @@ describe('/admin : filtres, effectifs, export et présence', () => {
   let carol: Member;
   let dave: Member;
 
-  // alice (propriétaire) -> bob, dave ; bob -> carol. Quota par défaut : 4.
   beforeEach(async () => {
     rig = await startAdmin();
     bob = await inviteAndRegister(rig.app, rig.owner, 'bob');
@@ -54,20 +53,16 @@ describe('/admin : filtres, effectifs, export et présence', () => {
   });
 
   it('sans invitation : quota - liens utilisés <= 0', async () => {
-    // Quota 0 : aucun lien disponible, même sans lien utilisé.
     await rig.call('PUT', `/admin/accounts/${await idOf(rig, 'dave')}/invite-quota`, { body: { quota: 0 } });
-    // bob a un lien utilisé (carol) : quota 1 suffit à l'épuiser.
     await rig.call('PUT', `/admin/accounts/${await idOf(rig, 'bob')}/invite-quota`, { body: { quota: 1 } });
     const listed = await rig.call<any>('GET', '/admin/accounts?filter=noInvites');
     expect(names(listed.body.accounts).sort()).toEqual(['bob', 'dave']);
     expect(listed.body.counts.noInvites).toBe(2);
-    // Quota 2 pour bob (un lien utilisé sur deux) : il lui reste un lien, il sort du filtre.
     await rig.call('PUT', `/admin/accounts/${await idOf(rig, 'bob')}/invite-quota`, { body: { quota: 2 } });
     expect(names((await rig.call<any>('GET', '/admin/accounts?filter=noInvites')).body.accounts)).toEqual(['dave']);
   });
 
   it('inactifs depuis trente jours, ou jamais : dernière activité ancienne ou absente', async () => {
-    // dave : sessions révoquées, dernière présence il y a 40 jours. carol : sessions révoquées, jamais de présence.
     await rig.call('POST', `/admin/accounts/${await idOf(rig, 'dave')}/revoke-sessions`, { elevation: await rig.elevate() });
     await rig.call('POST', `/admin/accounts/${await idOf(rig, 'carol')}/revoke-sessions`, { elevation: await rig.elevate() });
     await rig.backend.social().setPresence(await idOf(rig, 'dave'), dave.profile, null, false, new Date(Date.now() - 40 * DAY).toISOString());
@@ -76,7 +71,6 @@ describe('/admin : filtres, effectifs, export et présence', () => {
     expect(names(listed.body.accounts).sort()).toEqual(['carol', 'dave']);
     expect(listed.body.counts.inactive30).toBe(2);
     expect(listed.body.accounts.find((a: any) => a.username === 'carol').lastActivityAt).toBeNull();
-    // Une présence récente sort dave de la liste des inactifs.
     await rig.backend.social().setPresence(await idOf(rig, 'dave'), dave.profile, null, false, new Date().toISOString());
     expect(names((await rig.call<any>('GET', '/admin/accounts?filter=inactive30')).body.accounts)).toEqual(['carol']);
   });
@@ -94,7 +88,6 @@ describe('/admin : filtres, effectifs, export et présence', () => {
     await rig.call('POST', `/admin/accounts/${await idOf(rig, 'carol')}/suspend`, { elevation: await rig.elevate() });
     const paged = await rig.call<any>('GET', '/admin/accounts?filter=suspended&limit=1');
     expect(paged.body.accounts).toHaveLength(1);
-    // La suspension révoque les sessions de carol, qui n'a jamais eu de présence : elle compte comme inactive.
     expect(paged.body.counts).toEqual({ all: 4, online: 0, inactive30: 1, suspended: 1, noInvites: 0 });
     expect((await rig.call<any>('GET', '/admin/accounts?filter=inactive30')).body.counts).toEqual(paged.body.counts);
     const searched = await rig.call<any>('GET', '/admin/accounts?q=zzz');
@@ -146,7 +139,6 @@ describe('/admin : filtres, effectifs, export et présence', () => {
 
     const res = await rig.call<{ accounts: any[] }>('GET', '/admin/online');
     expect(res.status).toBe(200);
-    // Le plus récemment vu d'abord.
     expect(res.body.accounts).toEqual([
       { id: bobId, username: 'bob', lastSeenAt: now, watching: { title: 'Matrix', mediaType: 'movie' } },
       { id: aliceId, username: 'alice', lastSeenAt: earlier, watching: null },

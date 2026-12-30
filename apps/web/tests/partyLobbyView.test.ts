@@ -1,4 +1,3 @@
-// Salon d'attente : gabarits sans état (gros boutons, lien d'invitation, vote) et sélecteur de titre du vote.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';

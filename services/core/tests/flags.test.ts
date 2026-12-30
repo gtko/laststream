@@ -1,12 +1,10 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- corps JSON de tests */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { accessReason, EMPTY_BILLING } from '../src/billing/access.js';
 import { currentFlags, ensureFlags, fetchFlags, posthogSettings, publicFlags, resetFlagsForTests } from '../src/flags/flags.js';
 import { startApp, type RunningApp } from './lt-harness.js';
 import { bootstrapOwner } from './social-harness.js';
 import { PASSWORD, request } from './user-harness.js';
-
-/** Flags PostHog (bêta, tarifs) : lecture, cache, repli, et effet de « beta » sur l'inscription et l'accès. */
 
 const KEY = 'phc_CdUtwtpNQWprmURfmQJRsJRMyeUiqTyUyfaWsRFX7v5a';
 const SETTINGS = { key: KEY, host: 'https://eu.i.posthog.com' };
@@ -75,7 +73,6 @@ describe('ensureFlags : cache et repli', () => {
 
     now += 61_000;
     const down = vi.fn(async () => { throw new Error('réseau'); });
-    // Lecture périmée : la valeur en cache répond tout de suite, le renouvellement part en arrière-plan et échoue.
     expect(await ensureFlags(down, clock)).toEqual({ ...OFF, beta: true });
     await vi.waitFor(() => expect(down).toHaveBeenCalledTimes(1));
     await Promise.resolve();

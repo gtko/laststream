@@ -7,8 +7,6 @@ import {
   beginExternalWatch, dropPendingExternalWatch, estimateExternal, externalDuration, noteExternalLeft, settleExternalWatch, type ExternalWatch,
 } from '../src/player/externalWatch';
 
-/* Lecture dans VLC : position estimée au retour, « vu » à 80 % ou au générique. */
-
 const EP = { key: 'tv:1399', type: 'tv' as const, id: 1399, title: 'Série', poster: '', season: 1, episode: 2 };
 const MIN = 60_000;
 const watch = (over: Partial<ExternalWatch> = {}): ExternalWatch => ({ entry: EP, duration: 3000, startedAt: 0, offset: 0, left: true, ...over });
@@ -56,7 +54,7 @@ describe('suivi stocké (begin / left / settle)', () => {
     expect(est?.position).toBe(1200);
     expect(store.setProgress).toHaveBeenCalledWith(expect.objectContaining({ key: 'tv:1399', season: 1, episode: 2, position: 1200, duration: 3000 }));
     expect(store.setWatched).not.toHaveBeenCalled();
-    expect(settleExternalWatch(30 * MIN)).toBeNull(); // déjà réglé
+    expect(settleExternalWatch(30 * MIN)).toBeNull();
   });
 
   it('retour après 80 % : épisode vu, position en fin pour proposer la suite', () => {

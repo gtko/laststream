@@ -7,7 +7,6 @@ import {
 import { analyzeUrl, isPrivateHost, REPOLL_EVERY_MS, REPOLL_MAX, shouldRepoll, validAnalyzeDuration } from '../src/player/skip';
 import { setShellServerAddress, serverBase } from '../src/player/server';
 
-/** Faux `window.chrome.webview` de WebView2 : enregistre les messages envoyés et permet d'en recevoir. */
 function mockWebview() {
   const sent: unknown[] = [];
   const listeners: Array<(ev: { data: unknown }) => void> = [];
@@ -19,7 +18,6 @@ function mockWebview() {
   return { sent, webview, receive, listeners };
 }
 
-/** Réponse de poignée de main de la coque (voir ipc.rs : type 3, propriétés [ "", nom, "", valeur ]). */
 const HANDSHAKE = {
   id: 0, object: 'transport', type: 3,
   data: { transport: { properties: [[], ['', 'shellVersion', '', '1.2.3'], ['', 'streamingServerUrl', '', 'http://127.0.0.1:11470'], ['', 'nativeAssSubtitles', '', 'true']], signals: [], methods: [['onEvent', '']] } },
@@ -92,7 +90,6 @@ describe('coque WebView2 : transport', () => {
     const win: ShellWindow = { chrome: { webview: m.webview }, qt };
     const p = createWebviewTransport(win);
     expect(m.sent[0]).toEqual({ id: 0, type: 3 });
-    // La coque appelle qt.webChannelTransport.onmessage à chaque message : il doit exister et ne rien casser.
     expect(typeof qt.webChannelTransport.onmessage).toBe('function');
     m.receive(HANDSHAKE);
     const t = (await p)!;
@@ -166,7 +163,6 @@ describe('Échap / Retour dans le lecteur', () => {
 });
 
 describe('mpv par la coque', () => {
-  // Propriétés et commandes acceptées par la coque (stremio_player/communication.rs).
   const OBSERVABLE = ['pause', 'paused-for-cache', 'seeking', 'eof-reached', 'keepaspect', 'aid', 'vid', 'sid', 'time-pos', 'mute', 'volume', 'duration', 'sub-delay', 'sub-scale', 'cache-buffering-state', 'demuxer-cache-time', 'sub-pos', 'speed', 'panscan', 'ffmpeg-version', 'hwdec', 'metadata', 'mpv-version', 'path', 'track-list', 'video-params', 'sub-text', 'secondary-sub-text'];
   const COMMANDS = ['stop', 'loadfile', 'sub-add', 'sub-remove'];
 
@@ -194,11 +190,9 @@ describe('mpv par la coque', () => {
     const cmds = sent.filter(([e]) => e === 'mpv-command').map(([, a]) => a as string[]);
     expect(cmds.every((c) => COMMANDS.includes(c[0]!))).toBe(true);
     expect(cmds.find((c) => c[0] === 'loadfile')).toEqual(['loadfile', 'http://127.0.0.1:11470/abc/2', 'replace', '-1', 'start=+90']);
-    // Tant que mpv n'a pas de paramètres vidéo, la page reste opaque (fond noir, pas la fenêtre blanche derrière).
     expect(container.style.background).toBe('');
     expect(document.documentElement.style.background).toBe('');
     expect(document.body.style.background).toBe('');
-    // La page devient transparente pour laisser voir mpv, et redevient normale à l'arrêt.
     handlers.get('mpv-prop-change')!({ name: 'video-params', data: { w: 1920, h: 1080 } });
     expect(container.style.background).toBe('transparent');
     expect(container.classList.contains('is-video')).toBe(true);
@@ -224,14 +218,13 @@ describe('mpv par la coque', () => {
     const prop = (name: string, data: unknown) => handlers.get('mpv-prop-change')!({ name, data });
     prop('mpv-version', 'mpv 0.39.0');
     await engine.load({ url: 'http://127.0.0.1:11470/abc/2', startAt: 600 });
-    ready(1, false); // stop
-    ready(2, false); // loadfile
+    ready(1, false);
+    ready(2, false);
     prop('duration', 5400);
     prop('video-params', { w: 1920, h: 1080 });
-    // Sortie vidéo configurée mais rien de dessiné (recherche de la position de reprise) : ni transparence ni fin du chargeur.
     expect(container.style.background).toBe('');
     expect(engine.state().waitingFrame).toBe(true);
-    ready(1, true); // annonce d'un chargement remplacé : ignorée
+    ready(1, true);
     expect(container.style.background).toBe('');
     let states = 0;
     engine.on('state', () => { states += 1; });
@@ -240,7 +233,6 @@ describe('mpv par la coque', () => {
     expect(container.classList.contains('is-video')).toBe(true);
     expect(engine.state().waitingFrame).toBe(false);
     expect(states).toBeGreaterThan(0);
-    // Changement de source : la page redevient opaque jusqu’à la première image du nouveau fichier.
     await engine.load({ url: 'http://127.0.0.1:11470/abc/3', startAt: 0 });
     expect(container.style.background).toBe('');
     expect(container.classList.contains('is-video')).toBe(false);
@@ -264,11 +256,9 @@ describe('mpv par la coque', () => {
       prop('time-pos', 0);
       prop('video-params', { w: 1280, h: 720 });
       expect(container.style.background).toBe('');
-      // Flux qui ne démarre pas (rien n'avance) : jamais de transparence, même longtemps après le délai.
       vi.advanceTimersByTime(30000);
       expect(container.style.background).toBe('');
       expect(document.documentElement.style.background).toBe('');
-      // La lecture avance : mpv dessine, la page s'efface.
       prop('time-pos', 2);
       vi.advanceTimersByTime(1000);
       expect(container.style.background).toBe('transparent');
@@ -289,7 +279,7 @@ describe('mpv par la coque', () => {
     ready(1, false);
     ready(2, false);
     prop('video-params', { w: 1920, h: 1080 });
-    expect(seen).toEqual([]); // pas d'image : rien n'est effacé
+    expect(seen).toEqual([]);
     ready(2, true);
     expect(seen).toEqual([[true, '']]);
     engine.destroy();
@@ -379,7 +369,6 @@ describe('analyse de l’épisode et nouvelle interrogation des segments', () =>
     expect(analyzeUrl('http://nas/video.mkv')).toBeNull();
     expect(analyzeUrl('ftp://example.com/a.mkv')).toBeNull();
     expect(analyzeUrl('pas une adresse')).toBeNull();
-    // Derrière le relais de l'application, on redonne l'adresse locale du serveur.
     expect(analyzeUrl('http://localhost:8080/_ss/abcdef/3?tr=x', 'http://localhost:8080/_ss')).toBe('http://127.0.0.1:11470/abcdef/3?tr=x');
   });
 

@@ -1,4 +1,3 @@
-/* Page « Mon carnet de mots » (#/mots, LAST-1729). */
 .words-page { max-width: 860px; padding: 0 var(--gutter) 96px; outline: none; }
 .words-head { display: flex; flex-direction: column; gap: 10px; padding: var(--page-top) 0 24px; }
 .words-title { margin: 0; font-family: var(--ff-title); font-weight: 600; font-size: clamp(30px, 4.5vw, 56px); line-height: 1; letter-spacing: -0.03em; outline: none; }

@@ -5,12 +5,10 @@ import { t } from '../i18n';
 
 export interface ServerTest {
   ok: boolean;
-  /** Adresse normalisée (sans « / » final), vide si la saisie est invalide. */
   base: string;
   message: string;
 }
 
-/** Joint lastAddon (GET {base}/config/schema) : sert au premier lancement et au bouton « Tester » des réglages. */
 export async function testServer(raw: string): Promise<ServerTest> {
   let base = '';
   try {

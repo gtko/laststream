@@ -1,6 +1,3 @@
-/* Accueil Laststream : scènes animées qui expliquent le produit (styles dans home.css, « Motion design »).
-   Tout est dessiné ici : sans JavaScript, la page garde ses textes et ses captures. Avec « mouvement réduit », chaque
-   scène montre une image fixe. Les textes viennent du HTML, donc des traductions (scripts/i18n-site.mjs). */
 (function () {
   'use strict';
 
@@ -15,7 +12,6 @@
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function mix(a, b, t) { return a + (b - a) * t; }
   function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
-  /** Avancement adouci de u entre a et b (0 avant, 1 après). */
   function seg(u, a, b) { return ease(clamp((u - a) / (b - a), 0, 1)); }
   function add(parent, tag, cls, html) {
     var el = document.createElement(tag);
@@ -30,13 +26,11 @@
     return im;
   }
   function poster(parent, id, cls) { return pic(parent, P + id + '.webp', cls); }
-  /** Appelle fn(visible) quand el entre dans l'écran ou en sort. */
   function watch(el, threshold, fn) {
     if (!canObserve) { fn(true); return; }
     new IntersectionObserver(function (en) { fn(en[en.length - 1].isIntersecting); }, { threshold: threshold }).observe(el);
   }
 
-  /* ---------- Comment ça marche : un film suivi de l'extension au téléphone ---------- */
   (function () {
     var root = document.querySelector('[data-flow]');
     if (!root) return;
@@ -49,9 +43,7 @@
     var MINE = lang.toUpperCase();
     var OTHERS = ['EN', 'ES', 'FR'].filter(function (l) { return l !== MINE; });
     var SPEED = 48;
-    // [langue, qualité, taille, débit nécessaire] dans l'ordre où les extensions répondent
     var ROWS = [[OTHERS[0], '1080p', 8.1, 9], [MINE, '1080p', 4.2, 5], [MINE, '4K', 24, 27], [OTHERS[1], '4K', 31, 35], [MINE, '4K', 58, 66], [MINE, '1080p', 12, 14]];
-    // Rang de chaque ligne : à l'arrivée, puis triée par langue, par qualité, par taille
     var RANK = [[0, 4, 5, 5], [1, 0, 2, 3], [2, 1, 0, 1], [3, 5, 4, 4], [4, 2, 1, 0], [5, 3, 3, 2]];
     var BEST = 2;
     var W, H, k, sc, E, mode = null;
@@ -67,7 +59,6 @@
       win.style.cssText = 'top:20px;width:' + W + 'px;height:' + (H - 40) + 'px';
       E = { app: app, win: win, back: pic(win, '/assets/wall/hero.webp') };
 
-      // Extensions, fils et logo
       var cw = mode ? 190 : 250, ch = mode ? 84 : 96;
       var core = { x: mode ? 330 : 430, y: H / 2 - 75 };
       E.core = core;
@@ -86,7 +77,6 @@
         return { el: el, y: ys[i] - ch / 2, cw: cw };
       });
 
-      // Affiches : en éventail à la sortie du logo, puis rangées dans l'accueil
       var cols = mode ? 4 : 5, pw = mode ? 134 : 168, gap = mode ? 16 : 22, top = mode ? 100 : 106, count = mode ? 12 : 10;
       var ph = pw * 1.5, left = (W - cols * pw - (cols - 1) * gap) / 2;
       E.posters = [1005, 1001, 2002, 1003, 2005, 1007, 2003, 1002, 2010, 1008, 1013, 1010].slice(0, count).map(function (id, i) {
@@ -102,7 +92,6 @@
       E.pw = pw; E.ph = ph;
       E.logo = pic(app, '/assets/logo.svg', 'sc-logo');
 
-      // Sources
       E.rx = mode ? 28 : 340; E.rw = W - E.rx - (mode ? 28 : 36); E.ry = mode ? 136 : 130;
       E.rh = mode ? 84 : 72; E.rs = mode ? 100 : 86;
       E.rows = ROWS.map(function (r, i) {
@@ -114,7 +103,6 @@
       E.speed = add(app, 'div', 'sc-speed', '<i></i><span></span>');
       E.speed.style.cssText = 'width:' + (W - 36) + 'px;top:' + (mode ? 54 : 58) + 'px';
 
-      // Lecteur, puis téléphone
       var ctl = function (t) { return '<div class="sc-ctl">' + t + '<div class="seek"></div></div>'; };
       E.play = add(app, 'div', 'sc-play');
       E.play.style.cssText = win.style.cssText;
@@ -137,7 +125,6 @@
       el.style.visibility = o < .004 ? 'hidden' : 'visible';
     }
 
-    /** Dessine la scène à l'instant u : 0 à 1 = premier chapitre, 4 à 5 = dernier. */
     function draw(u) {
       var home = seg(u, .82, 1.15), src = seg(u, 1.88, 2.2), go = seg(u, 3.62, 3.92), out = seg(u, 4.02, 4.45);
       var off = seg(u, .78, 1);
@@ -194,7 +181,6 @@
       E.speed.lastChild.textContent = Math.round(SPEED * fast) + ' Mb/s';
       E.speed.firstChild.style.setProperty('--p', (fast * SPEED / 80).toFixed(3));
 
-      // La source retenue s'agrandit et devient le lecteur
       var top = E.ry - 20 + E.rs, h = H - 40;
       put(E.play, 0, 0, 1, 0, u > 3.6 ? Math.min(1, go * 5) : 0);
       E.play.style.clipPath = 'inset(' + mix(top, 0, go) + 'px ' + mix(W - E.rx - E.rw, 0, go) + 'px ' + mix(h - top - E.rh, 0, go) + 'px ' + mix(E.rx, 0, go) + 'px round ' + mix(16, 26, go) + 'px)';
@@ -253,9 +239,7 @@
     tick();
   })();
 
-  /* ---------- Panneaux « Fonctions » : une courte séquence à chaque passage à l'écran ---------- */
   var FX = {
-    /** Guide TV. */
     tv: function (box) {
       var g = add(box, 'div', 'epg');
       var img = [1001, 2002, 1007, 1010, 2005, 2003, 1013, 2001, 1009, 1012, 1003, 1021], n = 0;
@@ -281,7 +265,6 @@
         });
       } };
     },
-    /** Recommandations : la carte du dessus part, la suivante arrive. */
     reco: function (box) {
       var d = add(box, 'div', 'deck');
       var cards = [2010, 1001, 1013, 2005, 1007, 2002].map(function (id) { return poster(d, id); });
@@ -302,7 +285,6 @@
         });
       } };
     },
-    /** Hors ligne : les titres se téléchargent l'un après l'autre. */
     offline: function (box) {
       var g = add(box, 'div', 'off');
       var it = [1008, 2002, 1005].map(function (id) {
@@ -318,7 +300,6 @@
         });
       } };
     },
-    /** Lecteur : plein cadre, puis mini-lecteur pendant qu'on parcourt les affiches. */
     player: function (box) {
       var rail = add(box, 'div', 'pip-rail');
       [1003, 1007, 2003, 1001, 1013, 2002, 1005, 1010].forEach(function (id) { poster(rail, id); });
@@ -358,7 +339,6 @@
     });
   });
 
-  /* ---------- Famille : changer de profil change les affiches, sortir du profil enfant demande le code ---------- */
   (function () {
     var root = document.querySelector('[data-fam]');
     if (!root) return;
@@ -368,7 +348,6 @@
     panel.innerHTML = '<div class="fam-top"><div class="fam-who" role="group" aria-labelledby="fam-hint"><button type="button" aria-pressed="true"><b aria-hidden="true">A</b>Alex</button><button type="button" aria-pressed="false"><b aria-hidden="true">L</b>Léo</button></div><div class="fam-code" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div><div class="fam-grid" aria-hidden="true"></div>';
     root.replaceChild(panel, img);
     var grid = panel.querySelector('.fam-grid');
-    // Titres classés 16+ côté Alex, remplacés côté Léo ; les deux titres communs ne bougent pas.
     [[2003, 1009], [1001], [1019, 1012], [1002, 1016], [1005, 1010], [1003, 1015], [2005, 1014], [1007]].forEach(function (p, i) {
       var c = add(grid, 'div', 'fam-card' + (p[1] ? ' is-swap' : ''));
       c.style.setProperty('--i', i);
@@ -405,7 +384,6 @@
     });
   })();
 
-  /* ---------- Watch party : pause d'un côté, pause partout ---------- */
   (function () {
     var root = document.querySelector('[data-party]');
     if (!root) return;

@@ -15,9 +15,7 @@ export type AccessoryId = 'none' | 'headset' | 'scar' | 'glasses' | 'shades' | '
 export type MouthId = 'smile' | 'flat' | 'smirk' | 'grin' | 'open';
 export type BeardId = 'none' | 'goatee' | 'full';
 
-/** Tous les choix d'un avatar, tirés de la graine, et les couleurs qui en découlent. */
 export interface Ctx {
-  /** Préfixe d'identifiants SVG unique par avatar (plusieurs SVG peuvent cohabiter dans une même page). */
   id: string;
   fam: HeroFamily;
   kit: string;
@@ -25,7 +23,6 @@ export interface Ctx {
   hair: string; hairD: string; hairL: string;
   main: string; mainD: string; mainL: string;
   sec: string; secD: string; secL: string;
-  /** Couleur du masque : celle du costume qui contraste le plus avec la peau. */
   maskC: string;
   acc: string; accD: string;
   steel: string; steelD: string; steelL: string;
@@ -48,6 +45,5 @@ export interface Ctx {
   fins: boolean;
   elf: boolean;
   android: boolean;
-  /** Visage entièrement masqué (heaume, cagoule intégrale) : ni yeux, ni bouche dessinés. */
   covered: boolean;
 }

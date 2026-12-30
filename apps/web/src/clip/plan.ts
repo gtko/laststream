@@ -1,11 +1,5 @@
-/* Clip à partager (LAST-1725) : règles pures, sans DOM ni mediabunny. Plage de 15 s au plus, fenêtre de choix autour de la
- * position, taille de sortie, nom du fichier, découpe des sous-titres en lignes. Testé dans tests/clipPlan.test.ts. */
-
-/** Durée maximale d'un clip, en secondes (poids du fichier, temps d'encodage sur l'appareil). */
 export const CLIP_MAX = 15;
-/** Durée minimale : en dessous, ce n'est plus un clip. */
 export const CLIP_MIN = 2;
-/** Fenêtre de la frise de choix : 40 s avant la position, 20 s après. */
 const WINDOW_BEFORE = 40;
 const WINDOW_AFTER = 20;
 
@@ -15,10 +9,6 @@ export interface Range { start: number; end: number }
 
 const round1 = (v: number): number => Math.round(v * 10) / 10;
 
-/**
- * Plage proposée à l'ouverture : les 12 s qui précèdent la position et les 3 s qui suivent (on partage surtout ce qu'on
- * vient de voir), bornée au titre. Durée inconnue (0) : rien n'est borné à droite.
- */
 export function defaultRange(pos: number, duration: number): Range {
   const p = Math.max(0, pos);
   const max = duration > 0 ? duration : Infinity;
@@ -29,10 +19,6 @@ export function defaultRange(pos: number, duration: number): Range {
   return { start: round1(start), end: round1(end) };
 }
 
-/**
- * Déplace un bord (`moved`) en gardant une plage de CLIP_MIN à CLIP_MAX secondes dans [0, duration] : l'autre bord suit
- * quand la plage sortirait de ces limites.
- */
 export function clampRange(start: number, end: number, duration: number, moved: 'start' | 'end'): Range {
   const max = duration > 0 ? duration : Infinity;
   let s = Math.min(Math.max(0, start), Math.max(0, max - CLIP_MIN));
@@ -47,7 +33,6 @@ export function clampRange(start: number, end: number, duration: number, moved: 
   return { start: round1(s), end: round1(e) };
 }
 
-/** Fenêtre de la frise autour de la position, bornée au titre (largeur fixe tant que le titre est assez long). */
 export function windowAround(pos: number, duration: number): Range {
   const width = WINDOW_BEFORE + WINDOW_AFTER;
   const max = duration > 0 ? duration : pos + WINDOW_AFTER;
@@ -58,10 +43,6 @@ export function windowAround(pos: number, duration: number): Range {
   return { start: Math.floor(start), end: Math.ceil(end) };
 }
 
-/**
- * Taille de sortie : la hauteur ne dépasse pas `maxHeight` (720 pour la vidéo, 270 pour le GIF), jamais d'agrandissement,
- * côtés pairs (H.264 l'exige).
- */
 export function outputSize(width: number, height: number, maxHeight: number): { width: number; height: number } {
   const w = width > 0 ? width : 1280;
   const h = height > 0 ? height : 720;
@@ -70,19 +51,15 @@ export function outputSize(width: number, height: number, maxHeight: number): { 
   return { width: even(w), height: even(h) };
 }
 
-/** Images par seconde du GIF (assez fluide, poids raisonnable). */
 const GIF_FPS = 10;
-/** Hauteur maximale du GIF et de la vidéo. */
 export const GIF_HEIGHT = 270;
 export const VIDEO_HEIGHT = 720;
 
-/** Instants (secondes du titre) des images du GIF. */
 export function gifTimes(range: Range, fps = GIF_FPS): number[] {
   const n = Math.max(1, Math.round((range.end - range.start) * fps));
   return Array.from({ length: n }, (_, i) => range.start + i / fps);
 }
 
-/** « 1:02:03 » / « 41:12 » */
 export function timeLabel(sec: number): string {
   const s = Math.max(0, Math.floor(sec));
   const h = Math.floor(s / 3600);
@@ -91,13 +68,11 @@ export function timeLabel(sec: number): string {
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${r}` : `${m}:${r}`;
 }
 
-/** Durée affichée : « 12,5 s » / « 15 s ». */
 export function lengthLabel(sec: number, locale = 'fr'): string {
   const v = round1(Math.max(0, sec));
   return (Number.isInteger(v) ? String(v) : v.toLocaleString(locale, { maximumFractionDigits: 1 })) + ' s';
 }
 
-/** Nom du fichier : titre simplifié (lettres, chiffres, tirets) + épisode + position. */
 export function clipFileName(title: string, start: number, format: ClipFormat, ep?: { season?: number | null; episode?: number | null }): string {
   const base = (title || 'clip')
     .normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -110,7 +85,6 @@ export function clipFileName(title: string, start: number, format: ClipFormat, e
   return `${base}${epPart}-${at}.${format}`;
 }
 
-/** Texte d'une cue en clair : balises (<i>, {\an8}, <font>…) retirées, lignes vides ôtées. */
 export function plainCue(text: string): string {
   return text
     .replace(/\{\\[^}]*\}/g, '')
@@ -119,10 +93,6 @@ export function plainCue(text: string): string {
     .split('\n').map((l) => l.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
 }
 
-/**
- * Découpe un sous-titre en lignes qui tiennent dans `maxWidth` (mesure fournie par l'appelant : canvas en vrai, longueur
- * en test). Les retours à la ligne d'origine sont gardés ; 3 lignes au plus (la dernière finit par « … » si besoin).
- */
 export function wrapLines(text: string, maxWidth: number, measure: (s: string) => number, maxLines = 3): string[] {
   const out: string[] = [];
   for (const para of plainCue(text).split('\n')) {
@@ -140,13 +110,11 @@ export function wrapLines(text: string, maxWidth: number, measure: (s: string) =
   return [...kept, last.replace(/\s*\S*$/, '') + '…'];
 }
 
-/** Codes de langue à deux lettres → codes ISO 639-2 des pistes (MKV, MP4). */
 const LANG3: Record<string, string[]> = {
   fr: ['fre', 'fra'], en: ['eng'], es: ['spa'], de: ['ger', 'deu'], it: ['ita'], pt: ['por'], ja: ['jpn'], ko: ['kor'],
   zh: ['chi', 'zho'], ru: ['rus'], nl: ['dut', 'nld'], ar: ['ara'], pl: ['pol'], tr: ['tur'], sv: ['swe'], hi: ['hin'],
 };
 
-/** Index de la piste audio à garder : celle de la langue écoutée, sinon la première. */
 export function pickAudioIndex(languages: readonly string[], lang: string | null | undefined): number {
   const l = (lang || '').toLowerCase().slice(0, 2);
   if (!l || !languages.length) return 0;
@@ -155,7 +123,6 @@ export function pickAudioIndex(languages: readonly string[], lang: string | null
   return i >= 0 ? i : 0;
 }
 
-/** Raison d'échec de l'encodage → message affiché. */
 export type ClipErrorCode = 'no_source' | 'no_webcodecs' | 'source_unreadable' | 'blocked' | 'codec' | 'canceled' | 'failed';
 
 export function clipErrorCode(err: unknown): ClipErrorCode {

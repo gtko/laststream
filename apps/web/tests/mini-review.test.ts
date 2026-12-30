@@ -1,4 +1,3 @@
-// Mini-lecteur : correctifs de relecture (éléments fixes, enfants ajoutés tard, sortie du plein écran de la coque).
 import { afterEach, describe, expect, it } from 'vitest';
 import { minimizeExits } from '../src/player/mini';
 import { PageHole } from '../src/player/minihole';
@@ -23,7 +22,7 @@ describe('perçage : relecture', () => {
     expect(app.style.minHeight).toBe('100vh');
     expect(bar.style.background).toBe('');
     expect(bar.style.minHeight).toBe('');
-    expect(bar.style.clipPath).toBe(''); // le trou ne touche pas la barre
+    expect(bar.style.clipPath).toBe('');
     box(bar, 0, 90, 800, 60);
     h.paint();
     expect(bar.style.clipPath).toContain('evenodd');
@@ -40,7 +39,7 @@ describe('perçage : relecture', () => {
     late.hidden = true;
     document.body.appendChild(late);
     box(late, 0, 0, 800, 600);
-    await new Promise((r) => setTimeout(r, 50)); // childList : repeint, le nouveau nœud est désormais observé
+    await new Promise((r) => setTimeout(r, 50));
     expect(late.style.clipPath).toBe('');
     late.hidden = false;
     await new Promise((r) => setTimeout(r, 50));

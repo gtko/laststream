@@ -1,19 +1,12 @@
-/*
- * Banc de filtres mel « façon Kaldi » (80 bandes, fenêtre de 25 ms, pas de 10 ms), identique à kaldi-native-fbank avec les
- * réglages du modèle d'alignement : pas de bruit ajouté, bords non rognés (snip_edges = false), fenêtre de Povey,
- * pré-accentuation 0,97, FFT sur 512 points. Puis normalisation moyenne / écart-type par bande sur le passage entier.
- * Vérifié contre kaldi-native-fbank (tests/karaokeFbank.test.ts). Calcul pur, sans dépendance.
- */
-
 import { val as v } from './num';
 
 const SAMPLE_RATE = 16000;
-const FRAME = 400; // 25 ms
-const SHIFT = 160; // 10 ms
+const FRAME = 400;
+const SHIFT = 160;
 const NFFT = 512;
 const BINS = 80;
 const PREEMPH = 0.97;
-const EPS = 1.1920928955078125e-7; // FLT_EPSILON, plancher du logarithme chez Kaldi
+const EPS = 1.1920928955078125e-7;
 
 const melOf = (f: number): number => 1127 * Math.log(1 + f / 700);
 
@@ -53,7 +46,6 @@ function setup(): void {
   }
 }
 
-/** FFT radix 2 en place (NFFT points), parties réelle et imaginaire séparées. */
 function fft(re: Float64Array, im: Float64Array): void {
   const n = NFFT;
   for (let i = 1, j = 0; i < n; i++) {
@@ -94,22 +86,16 @@ function fft(re: Float64Array, im: Float64Array): void {
   }
 }
 
-/** Nombre de trames pour `n` échantillons (bords non rognés, comme Kaldi). */
 export function frameCount(n: number): number {
   return Math.floor((n + SHIFT / 2) / SHIFT);
 }
 
-/** Échantillon `i` avec réflexion aux bords (règle de Kaldi pour snip_edges = false). */
 function at(x: Float32Array, i: number): number {
   const n = x.length;
   while (i < 0 || i >= n) i = i < 0 ? -i - 1 : 2 * n - 1 - i;
   return v(x, i);
 }
 
-/**
- * Banc de filtres de `samples` (16 kHz, mono, valeurs dans [-1, 1]) : tableau [trames × 80], ligne par ligne.
- * `normalize` : moyenne nulle et écart-type 1 par bande (ce qu'attend le modèle).
- */
 export function fbank(samples: Float32Array, normalize = true): { data: Float32Array; frames: number } {
   setup();
   const w = window as Float64Array;

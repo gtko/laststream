@@ -1,4 +1,3 @@
-// Statistiques du profil (src/data/stats.ts) : agrégations pures. Dates construites en heure locale, donc indépendantes du fuseau.
 import { describe, expect, it } from 'vitest';
 import {
   computeStats, DETAIL_LIMIT, dayStreaks, daypartOf, lastMonths, localDayKey, median, META_CACHE_KEY, metaFromTmdb,
@@ -14,7 +13,6 @@ const meta = (key: string, over: Partial<TitleMeta> = {}): TitleMeta => ({
   key, name: key, year: 2000, runtime: 0, episodeRuntime: 0, episodes: 0, genres: [], people: [], ...over,
 });
 
-/** Maintenant : 19 octobre 2026, midi (un lundi). */
 const NOW = at(2026, 10, 19);
 
 describe('temps regardé', () => {
@@ -64,9 +62,9 @@ describe('mois et jours', () => {
 
   it('range chaque titre dans le mois de sa dernière lecture ; un mois trop ancien sort de la fenêtre', () => {
     const titles = [
-      movie(1, 1, at(2026, 10, 3)), // octobre 2026 : 120 min
-      tv(2, 5, at(2026, 1, 15)), // janvier 2026 : 5 × 40 min
-      movie(3, 1, at(2025, 9, 30)), // hors fenêtre (septembre 2025)
+      movie(1, 1, at(2026, 10, 3)),
+      tv(2, 5, at(2026, 1, 15)),
+      movie(3, 1, at(2025, 9, 30)),
     ];
     const metas = new Map([
       ['movie:1', meta('movie:1', { runtime: 120 })],
@@ -82,8 +80,8 @@ describe('mois et jours', () => {
 
   it('dayStreaks : série en cours qui se termine aujourd’hui, record plus ancien', () => {
     const stamps = [
-      at(2026, 10, 1), at(2026, 10, 2), at(2026, 10, 3), at(2026, 10, 4), at(2026, 10, 5), // record : 5
-      at(2026, 10, 17, 22), at(2026, 10, 18, 9), at(2026, 10, 19, 8), // en cours : 3
+      at(2026, 10, 1), at(2026, 10, 2), at(2026, 10, 3), at(2026, 10, 4), at(2026, 10, 5),
+      at(2026, 10, 17, 22), at(2026, 10, 18, 9), at(2026, 10, 19, 8),
     ];
     expect(dayStreaks(stamps, NOW)).toEqual({ current: 3, best: 5 });
   });
@@ -106,7 +104,6 @@ describe('mois et jours', () => {
   });
 
   it('jour de la semaine et tranche : d’après la dernière lecture (lundi en premier)', () => {
-    // 17 octobre 2026 : un samedi, en soirée.
     const titles = [movie(1, 1, at(2026, 10, 17, 21))];
     const metas = new Map([['movie:1', meta('movie:1', { runtime: 100 })]]);
     const s = computeStats({ titles, metas, ratings: 0, now: NOW });
@@ -128,7 +125,6 @@ describe('genres, décennies, personnes', () => {
     expect(s.genres).toHaveLength(8);
     expect(s.genres[0]).toEqual({ name: 'Drame', count: 3 });
     expect(s.genres[1]).toEqual({ name: 'Action', count: 2 });
-    // Les genres à un titre : ordre alphabétique (Animation avant Comédie).
     expect(s.genres.slice(2, 4).map((g) => g.name)).toEqual(['Animation', 'Comédie']);
   });
 
@@ -155,16 +151,16 @@ describe('genres, décennies, personnes', () => {
     expect(s.people).toHaveLength(10);
     const real = s.people.find((p) => p.id === 7)!;
     expect(real).toMatchObject({ role: 'director', titles: 2, minutes: 100 + 200 });
-    expect(s.people[0]!.id).toBe(7); // la plus grande durée
+    expect(s.people[0]!.id).toBe(7);
   });
 });
 
 describe('séries et repères', () => {
   it('séries terminées et en cours, série la plus regardée, dernier visionnage', () => {
     const titles = [
-      tv(1, 10, at(2026, 10, 10)), // terminée (10/10)
-      tv(2, 3, at(2026, 10, 18)), // en cours
-      tv(3, 5, at(2026, 9, 1)), // non détaillée : en cours
+      tv(1, 10, at(2026, 10, 10)),
+      tv(2, 3, at(2026, 10, 18)),
+      tv(3, 5, at(2026, 9, 1)),
       movie(4, 1, at(2026, 10, 12)),
     ];
     const metas = new Map([
@@ -174,7 +170,6 @@ describe('séries et repères', () => {
     ]);
     const s = computeStats({ titles, metas, ratings: 2, now: NOW });
     expect(s.totals).toMatchObject({ movies: 1, episodes: 18, seriesDone: 1, seriesOngoing: 2, rated: 2, titles: 4, detailed: 3 });
-    // La série non détaillée (5 épisodes) ne peut pas être « la plus regardée » : elle n'a pas de nom ; Série A (10 épisodes) gagne.
     expect(s.topSeries).toEqual({ key: 'tv:1', name: 'Série A', watched: 10, episodes: 10, complete: true, minutes: 400 });
     expect(s.lastWatch).toEqual({ key: 'tv:2', type: 'tv', name: 'Série B', at: at(2026, 10, 18) });
   });
@@ -229,14 +224,13 @@ describe('historique vide ou sans dates', () => {
 
 describe('détail TMDB et cache', () => {
   it('pickDetailTargets : au plus DETAIL_LIMIT, les plus récents et les plus vus en alternance', () => {
-    // 60 titres récents et peu vus, puis une série très vue ancienne : elle doit être détaillée.
     const recent = Array.from({ length: 60 }, (_, i) => movie(1000 + i, 1, at(2026, 10, 1) + i * 1000));
     const star = tv(9, 200, at(2025, 1, 1));
     const picked = pickDetailTargets([...recent, star]);
     expect(picked).toHaveLength(DETAIL_LIMIT);
     expect(picked.map((t) => t.key)).toContain('tv:9');
     expect(new Set(picked.map((t) => t.key)).size).toBe(DETAIL_LIMIT);
-    expect(picked[0]!.key).toBe('movie:1059'); // le plus récent d'abord
+    expect(picked[0]!.key).toBe('movie:1059');
   });
 
   it('metaFromTmdb : film (réalisateur, dix premiers acteurs) et série (créateur, épisodes)', () => {

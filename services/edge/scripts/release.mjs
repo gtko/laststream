@@ -1,7 +1,3 @@
-// Création d'une release : tag annoté edge-vX.Y.Z sur main à jour et propre, poussé, puis release GitHub (LAST-150).
-// Notes : commits de services/edge depuis le tag edge-v précédent.
-// Usage : npm run release -- <x.y.z> [--dry-run]
-// --dry-run : vérifie et affiche les notes, ne crée ni tag ni release. Le déploiement part ensuite de ce tag.
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -39,7 +35,6 @@ try {
   for (const [command, commandArgs] of steps) {
     const result = spawnSync(command, commandArgs, { cwd: root, stdio: 'inherit' });
     if (result.status !== 0) {
-      // Un tag local sans push ne doit pas rester : le prochain essai repartirait d'un état propre.
       if (command === 'git' && commandArgs[0] === 'push') spawnSync('git', ['tag', '-d', plan.tag], { cwd: root, stdio: 'inherit' });
       console.error(`Échec de « ${command} ${commandArgs.slice(0, 2).join(' ')} » : release interrompue.`);
       process.exitCode = 1;

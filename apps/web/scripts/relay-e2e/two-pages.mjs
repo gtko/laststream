@@ -1,13 +1,3 @@
-// Test d'intégration headless à DEUX pages : hôte et invité, chacun dans son contexte Chromium, avec un vrai WebRTC en
-// loopback (RTCPeerConnection et DataChannel « ranges » réels). L'hôte sert les plages d'un média (source URL factice, en
-// mémoire) ; l'invité les reçoit par le DataChannel, les décode via WebCodecs et les peint sur un canvas. Le salon est un
-// faux relais WebSocket (fake-party-relay.mjs) : ce n'est pas le serveur lastaddon, et rien n'est déployé.
-// Une pause (ou un saut) côté invité doit mettre le salon, donc l'hôte, en pause (ou le recaler).
-//
-// Usage : npm run relay:e2e   (ou node scripts/relay-e2e/two-pages.mjs)
-//   RELAY_E2E_OUT=<dossier>   fixtures et capture (défaut : scripts/relay-e2e/.out, ignoré par git)
-//   RELAY_E2E_CODEC=vp9       force le WebM VP9/Opus (chemin de repli)
-// Headless uniquement : aucune fenêtre visible.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -22,9 +12,7 @@ const pagesRoot = join(here, 'two-pages');
 const forceVp9 = process.env.RELAY_E2E_CODEC === 'vp9';
 const ROOM = 'SALONTEST1';
 const LAUNCH_ARGS = ['--autoplay-policy=no-user-gesture-required', '--disable-features=WebRtcHideLocalIpsWithMdns'];
-/** Fragments de l'URL factice du média : aucun ne doit atteindre l'invité. */
 const URL_MARKERS = ['relay-e2e.invalid', 'lien-factice'];
-/** Borne d'une trame envoyée par le client (MAX_FRAME_BYTES, src/party/protocol.ts). */
 const CLIENT_FRAME_BYTES = 4096;
 const SHOT = join(out, 'relay-two-pages.png');
 const sleep = (ms) => new Promise((resolveSleep) => setTimeout(resolveSleep, ms));
@@ -88,7 +76,6 @@ async function probeCodecs(b) {
   }
 }
 
-/** Chromium headless : H.264/AAC d'abord (Playwright puis Chrome installé), sinon repli WebM VP9/Opus. */
 async function launchBrowser() {
   if (!forceVp9) {
     for (const channel of [undefined, 'chrome']) {
@@ -123,7 +110,6 @@ try {
   browser = picked.browser;
   console.log(`navigateur : ${picked.label} ; capacités ${JSON.stringify(picked.caps)} ; média : ${picked.media}`);
 
-  // Deux contextes distincts (deux utilisateurs) dans le même navigateur.
   const hostCtx = await browser.newContext({ viewport: { width: 900, height: 420 } });
   const guestCtx = await browser.newContext({ viewport: { width: 900, height: 620 } });
   const hostPage = await hostCtx.newPage();
@@ -139,7 +125,6 @@ try {
     });
   }
 
-  // Trames WebSocket reçues par l'invité (vues par le navigateur, indépendamment de l'application).
   const wire = { sockets: 0, textFrames: 0, textBytes: 0, binaryFrames: 0, urlLeaks: 0 };
   guestPage.on('websocket', (ws) => {
     if (!ws.url().includes('/party/')) return;
@@ -175,7 +160,6 @@ try {
     { timeout: 60000 },
   );
 
-  // 1 et 2 : connexion WebRTC, canal « ranges » ouvert.
   const guestReady = await guestPage.evaluate(() => window.__guest.view());
   const hostLinks = await hostPage.evaluate(() => window.__host.stats());
   check(
@@ -186,7 +170,6 @@ try {
   const dcOpen = await guestPage.evaluate(() => window.__guest.dc());
   check('canal « ranges » ouvert côté invité', dcOpen.label === 'ranges' && dcOpen.channelState === 'open', `libellé ${dcOpen.label}, état ${dcOpen.channelState}`);
 
-  // Lecture : l'invité lance, le salon (donc l'hôte) doit passer en lecture ; l'image doit être peinte.
   await guestPage.click('#play');
   const playedOnHost = await hostPage
     .waitForFunction(() => window.__host.state()?.playing === true, null, { timeout: 8000 })
@@ -200,7 +183,6 @@ try {
     `${(painted.lit * 100).toFixed(0)} % de pixels allumés, ${painted.colors} couleurs, canvas ${painted.width}x${painted.height}`,
   );
 
-  // 4 : pause côté invité -> salon et hôte en pause.
   const hostBeforePause = await hostPage.evaluate(() => window.__host.state());
   await guestPage.click('#pause');
   const pausedOnHost = await hostPage
@@ -214,7 +196,6 @@ try {
     `hôte : lecture ${hostBeforePause?.playing} -> ${hostPaused.playing}, position ${hostPaused.pos.toFixed(2)} s ; invité ${guestPaused.position.toFixed(2)} s`,
   );
 
-  // 5 : saut de 5 s côté invité (en pause) -> salon recalé, image affichée.
   await sleep(300);
   await guestPage.click('#seek');
   await sleep(900);
@@ -227,7 +208,6 @@ try {
     `hôte ${hostSeek.pos.toFixed(2)} s (était ${hostPaused.pos.toFixed(2)} s), invité ${guestSeek.position.toFixed(2)} s, ${seekPaint.colors} couleurs`,
   );
 
-  // 6 et 7 : les octets arrivent par le DataChannel seulement ; l'URL du média n'atteint jamais l'invité.
   const dcEnd = await guestPage.evaluate(() => window.__guest.dc());
   const viewEnd = await guestPage.evaluate(() => window.__guest.view());
   const playerStats = await guestPage.evaluate(() => window.__guest.stats());
@@ -236,7 +216,6 @@ try {
     viewEnd.bytesReceived > 0 && dcEnd.bytes > 0 && wire.binaryFrames === 0 && wire.textBytes < dcEnd.bytes,
     `DataChannel ${dcEnd.bytes} o en ${dcEnd.messages} messages (${playerStats?.decodedFrames ?? 0} images décodées) ; WebSocket ${wire.textFrames} trames texte de ${wire.textBytes} o, ${wire.binaryFrames} binaires`,
   );
-  // Témoin : la source de l'hôte a bien servi des octets depuis l'URL factice, et les marqueurs la couvrent.
   const hostSource = await hostPage.evaluate(() => ({ url: window.__host.sourceUrl, sent: window.__host.stats().bytesSent }));
   check(
     'URL du média absente des trames reçues par l’invité (WebSocket et DataChannel)',
@@ -244,7 +223,6 @@ try {
     `${wire.urlLeaks} trame(s) WebSocket et ${dcEnd.leaks} message(s) DataChannel avec un marqueur ; l’hôte a servi ${hostSource.sent} o depuis l’URL factice`,
   );
 
-  // 8 : tailles de la signalisation rtc (SDP et ICE) face aux limites client et serveur.
   const rs = relay.stats().rtc;
   check(
     'signalisation rtc dans les limites : client 4 Ko, serveur 16 Kio de données et 64 Kio de trame',
@@ -257,9 +235,7 @@ try {
     `${rs.count} trames rtc, max trame ${rs.maxFrameBytes} o, max données ${rs.maxDataBytes} o, rejets ${rs.rejected}, max par type ${JSON.stringify(rs.maxByKind)}`,
   );
 
-  // 9 : aucune erreur de page ni de console.
   check('aucune erreur de page ni de console', pageErrors.length === 0, pageErrors.join(' | '));
-  // 10 : capture écrite.
   check('capture d’écran écrite', existsSync(SHOT) && statSync(SHOT).size > 0, SHOT);
 
   await hostPage.close();

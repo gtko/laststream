@@ -1,5 +1,3 @@
-// Coquille de la console d'administration : registre des sections (5 espaces, 17 entrées), navigation et compteurs,
-// pastille d'état du serveur, puce d'élévation avec compte à rebours (minuteries factices).
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,7 +10,6 @@ let adm: any;
 let api: any;
 
 const NOW = Date.parse('2026-10-19T12:00:00.000Z');
-/** Laisse aboutir les promesses (réponses fetch) sans dépendre des minuteries factices. */
 const settle = async () => { for (let i = 0; i < 10; i++) await new Promise<void>((resolve) => setImmediate(resolve)); };
 
 beforeAll(async () => {
@@ -28,7 +25,6 @@ beforeAll(async () => {
   ({ auth } = await import('../src/data/auth'));
 });
 
-/** Propriétaire sur un profil adulte, en session serveur : la console est accessible. */
 function asOwner() {
   auth.status = 'ready';
   auth.isOwner = true;
@@ -36,7 +32,6 @@ function asOwner() {
   location.hash = '#/admin';
 }
 
-/** Réponses par défaut de la console ; `extra` remplace une route (chemin → fabrique de réponse). */
 function stub(extra: Record<string, () => Response> = {}) {
   vi.stubGlobal('fetch', vi.fn(async (url: string) => {
     const u = new URL(String(url));
@@ -230,7 +225,6 @@ describe('watch parties : lecture et nettoyage séparés', () => {
     expect(await loadRooms()).toEqual({ rooms: [{ id: 'r1' }] });
     await settle();
     expect(calls).toEqual(['GET /admin/party/rooms', 'POST /admin/party/rooms/prune']);
-    // La section « Watch parties » charge ses salons par ce même chemin.
     const fetched: [string, unknown][] = [];
     const ctx = { fetch: (key: string, loader: () => Promise<unknown>) => loader().then((value) => void fetched.push([key, value])) };
     await communitySections.find((s: any) => s.id === 'parties')!.load(ctx as never, true);

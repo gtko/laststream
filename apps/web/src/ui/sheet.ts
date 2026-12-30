@@ -1,6 +1,3 @@
-/* Feuille de dialogue (LAST-199, lot B) : feuille basse sur mobile (< 768 px), modale centrée sur ordinateur. Sert la planification
- * d'une soirée, ses confirmations et la feuille « Regarder avec… ». `role="dialog"` + `aria-modal`, focus piégé, Échap et clic
- * sur le voile ferment (sauf pendant un appel : `locked()`), le focus revient au déclencheur. Une seule feuille à la fois. */
 import { onEveningsReset } from '../data/eveningsStore';
 import { esc } from './util';
 import { pushLayer } from './backStack';
@@ -9,9 +6,7 @@ import '../styles/evenings.css';
 
 const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-/** Options d'une feuille ; `html` : contenu déjà échappé par l'appelant. */
 interface SheetOpts { title: string; html: string; cls?: string; opener?: Element | null; locked?(): boolean; initialFocus?: string; onClose?(): void }
-/** Feuille ouverte. */
 interface SheetHandle { el: HTMLElement; close(silent?: boolean): void; readonly closed: boolean }
 
 let current: SheetHandle | null = null;
@@ -31,25 +26,20 @@ export function openSheet(o: SheetOpts): SheetHandle {
   box.setAttribute('aria-modal', 'true');
   box.setAttribute('aria-labelledby', id);
   box.tabIndex = -1;
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit de l'appelant, données dynamiques échappées par esc
+  // eslint-disable-next-line laststream/no-html-sink
   box.innerHTML = '<span class="sh-grab" aria-hidden="true"></span><h2 class="sh-title" id="' + id + '">' + esc(o.title) + '</h2>' + o.html;
   veil.append(box);
-  // Plein écran du navigateur (lecteur) : seul l'élément en plein écran est rendu, la feuille doit s'y trouver.
   (document.fullscreenElement || document.body).append(veil);
-  // La feuille vit hors des zones observées par avatar-art : ses avatars (amis, invités) y reçoivent quand même leur illustration.
   const stopAvatars = observeAvatars(box);
   let closed = false;
-  // Changer de page (retour Android, lien) ou de profil ferme la feuille : elle ne doit ni survivre à son contexte ni écrire pour un autre profil.
   const onHash = () => close(true);
   window.addEventListener('hashchange', onHash);
   const offReset = onEveningsReset(() => close(true));
   const scrollWas = document.body.style.overflow;
   document.body.style.overflow = 'hidden';
   const locked = () => !!(o.locked && o.locked());
-  // Retour du téléphone : ferme la feuille (même pendant un appel, la page ne change pas pour autant).
   const releaseBack = pushLayer(() => close());
 
-  /** `silent` : sans rendre le focus (navigation en cours ou autre feuille qui s'ouvre). */
   function close(silent?: boolean) {
     if (closed) return;
     closed = true;

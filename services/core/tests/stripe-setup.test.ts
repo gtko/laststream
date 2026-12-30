@@ -9,7 +9,6 @@ interface Call {
   key?: string;
 }
 
-/** Faux compte Stripe en mémoire : retient ce qui est créé, comme l'API. */
 function fakeStripe(accountId = 'acct_bon') {
   const calls: Call[] = [];
   const objects = new Map<string, Record<string, unknown>>();

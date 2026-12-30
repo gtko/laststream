@@ -1,5 +1,3 @@
-// Choisir pour moi (LAST-1693) : humeur et durée -> paramètres TMDB, pile (vus et masqués retirés), moteur du duel.
-// Aucun réseau : tmdb() est simulé.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const calls: Array<{ path: string; params: Record<string, unknown> }> = [];
@@ -78,7 +76,7 @@ describe('duel', () => {
 
   it('le gagnant reste à sa place, le challenger suivant ressemble aux choix', () => {
     let s = startDuel(pool)!;
-    s = chooseDuel(s, 'left')!; // comédie préférée à l'horreur
+    s = chooseDuel(s, 'left')!;
     expect(s.left.id).toBe(1);
     expect(s.right.genreIds).toContain(35);
     expect(s.round).toBe(2);

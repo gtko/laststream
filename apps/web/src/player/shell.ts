@@ -5,23 +5,10 @@ import { t as tr } from '../i18n';
 
 export { isShellEnvironment, type ShellWindow };
 
-/* Coque Windows : détection du transport et conversion des données mpv.
- *
- * Deux coques :
- *  - laststream-shell-ng (Rust, WebView2) : `window.chrome.webview` (postMessage / événement `message`). Aucun QWebChannel :
- *    comme stremio-web, on parle directement le protocole JSON de la coque. Messages envoyés : `{ id: 0, type: 6, args: [événement, ...] }`
- *    et `{ id: 0, type: 3 }` pour la poignée de main ; reçus : `{ type: 3, data: { transport: { properties } } }` (propriétés de la coque)
- *    et `{ type: 1, args: [événement, charge] }` (signaux : mpv-prop-change, mpv-event-ended, win-visibility-changed…).
- *  - laststream-shell (Qt, QtWebEngine) : `window.qt.webChannelTransport` + QWebChannel (script `qrc:///qtwebchannel/qwebchannel.js`,
- *    fourni par Qt dans cette coque, donc rien à embarquer).
- * Événements mpv (mpv-command, mpv-set-prop, mpv-observe-prop, mpv-prop-change) : repris de stremio-video / ShellVideo. */
-
 export interface ShellTransport {
-  /** `android` : mpv de l'application Android (androidMpv.ts), même protocole que la coque Windows. */
   kind: 'webview2' | 'qt' | 'android';
   send(event: string, args?: unknown): void;
   on(event: string, fn: (args: unknown) => void): void;
-  /** Propriétés annoncées par la coque (version, adresse du serveur de streaming, sous-titres ASS natifs…). */
   info: Record<string, string>;
 }
 
@@ -31,7 +18,6 @@ const MSG_INVOKE = 6;
 
 const asShellWindow = (): ShellWindow => window as unknown as ShellWindow;
 
-/** Message d'appel d'une méthode de la coque : `["mpv-command", ["stop"]]` → `{ id: 0, type: 6, args: [...] }`. */
 export function encodeInvoke(event: string, args?: unknown): string {
   return JSON.stringify({ id: 0, type: MSG_INVOKE, args: args === undefined ? [event] : [event, args] });
 }
@@ -41,7 +27,6 @@ export type ShellMessage =
   | { kind: 'signal'; event: string; payload: unknown }
   | null;
 
-/** Lit un message de la coque (chaîne JSON ou objet) ; null s'il n'est pas reconnu. */
 export function decodeMessage(data: unknown): ShellMessage {
   let m: unknown = data;
   if (typeof m === 'string') { try { m = JSON.parse(m); } catch { return null; } }
@@ -63,15 +48,13 @@ function emitter() {
   const listeners = new Map<string, Array<(a: unknown) => void>>();
   return {
     on: (event: string, fn: (a: unknown) => void): void => { listeners.set(event, [...(listeners.get(event) ?? []), fn]); },
-    emit: (event: string, payload: unknown): void => { (listeners.get(event) ?? []).forEach((fn) => { try { fn(payload); } catch { /* un écouteur ne casse pas les autres */ } }); },
+    emit: (event: string, payload: unknown): void => { (listeners.get(event) ?? []).forEach((fn) => { try { fn(payload); } catch {} }); },
   };
 }
 
-/** Transport WebView2 : poignée de main puis signaux. Résout null si la coque ne répond pas dans le délai. */
 export function createWebviewTransport(win: ShellWindow, timeoutMs = 2500): Promise<ShellTransport | null> {
   const wv = win.chrome?.webview;
   if (!wv) return Promise.resolve(null);
-  // La coque injecte un relais `qt.webChannelTransport.onmessage` appelé à chaque message : il doit exister.
   if (win.qt?.webChannelTransport && typeof win.qt.webChannelTransport.onmessage !== 'function') win.qt.webChannelTransport.onmessage = () => undefined;
   const bus = emitter();
   bus.on('player-capabilities', recordPlayerCapabilities);
@@ -80,7 +63,7 @@ export function createWebviewTransport(win: ShellWindow, timeoutMs = 2500): Prom
     const transport: ShellTransport = {
       kind: 'webview2',
       info: {},
-      send: (event, args) => { try { wv.postMessage(encodeInvoke(event, args)); } catch { /* coque fermée */ } },
+      send: (event, args) => { try { wv.postMessage(encodeInvoke(event, args)); } catch {} },
       on: bus.on,
     };
     const finish = (ok: boolean): void => { if (!done) { done = true; clearTimeout(timer); resolve(ok ? transport : null); } };
@@ -129,7 +112,7 @@ async function createQtTransport(win: ShellWindow): Promise<ShellTransport | nul
     bus.on('player-capabilities', recordPlayerCapabilities);
     t.event.connect((ev, args) => {
       let a = args;
-      if (typeof a === 'string') { try { a = JSON.parse(a); } catch { /* texte simple */ } }
+      if (typeof a === 'string') { try { a = JSON.parse(a); } catch {} }
       bus.emit(ev, a);
     });
     if (typeof t.serverAddress === 'string') setShellServerAddress(t.serverAddress);
@@ -147,19 +130,14 @@ async function createQtTransport(win: ShellWindow): Promise<ShellTransport | nul
 let connecting: Promise<ShellTransport | null> | null = null;
 let announced = false;
 
-/** Moteurs de lecture de la coque Windows (mpv, libVLC intégré). */
 export type ShellBackend = 'mpv' | 'libvlc';
 const SHELL_BACKENDS: readonly ShellBackend[] = ['mpv', 'libvlc'];
-/** Moteurs annoncés par la coque (`player-capabilities`) ; null tant qu'elle n'a rien annoncé (ancienne coque : mpv seul). */
 let backends: ShellBackend[] | null = null;
 
-/** La coque sait rendre l'image affichée par mpv (`mpv-frame`, LAST-1692) ; faux pour une coque qui ne l'annonce pas. */
 let frames = false;
 
-/** La coque applique les profils d'image (`["mpv-set-prop", ["picture", …]]`, LAST-1726). */
 let pictures = false;
 
-/** Enregistre `{ backends: ["mpv", "libvlc"], frame?, picture? }` ; une charge invalide ne change rien, les moteurs inconnus sont ignorés. */
 export function recordPlayerCapabilities(payload: unknown): void {
   const p = payload as { backends?: unknown; frame?: unknown; picture?: unknown } | null | undefined;
   const list = p?.backends;
@@ -169,20 +147,14 @@ export function recordPlayerCapabilities(payload: unknown): void {
   pictures = p?.picture === true;
 }
 
-/** Image améliorée possible avec mpv : la coque connaît les profils d'image. */
 export function shellHasPictures(): boolean {
   return pictures;
 }
 
-/** « Qui est à l'écran ? » possible avec mpv : la coque rend l'image affichée. */
 export function shellHasFrames(): boolean {
   return frames;
 }
 
-/**
- * Capacités aussi annoncées dans la réponse `init` : propriété `playerBackends`, une chaîne contenant un tableau JSON
- * (`["mpv","libvlc"]`). Même validation que `player-capabilities` ; une chaîne illisible ne change rien.
- */
 export function recordInfoCapabilities(info: Record<string, unknown> | null | undefined): void {
   const raw = info?.playerBackends;
   if (typeof raw !== 'string') return;
@@ -191,12 +163,10 @@ export function recordInfoCapabilities(info: Record<string, unknown> | null | un
   recordPlayerCapabilities({ backends: list });
 }
 
-/** La coque sait lire avec libVLC intégré. Faux tant que rien n'est annoncé : l'ancienne coque n'est pas sollicitée. */
 export function shellHasLibvlc(): boolean {
   return backends?.includes('libvlc') ?? false;
 }
 
-/** Se connecte à la coque ; null hors coque ou si la connexion échoue (repli : lecture dans le navigateur). */
 export function connectShell(win: ShellWindow = asShellWindow()): Promise<ShellTransport | null> {
   if (!isShellEnvironment(win)) return Promise.resolve(null);
   if (connecting) return connecting;
@@ -212,9 +182,6 @@ export function resetShell(): void {
   pictures = false;
 }
 
-// ---------- Événements envoyés à la coque ----------
-
-/** La page est affichée : la coque peut retirer son écran de démarrage (`app-ready`). Une seule fois. */
 export function announceShellReady(win: ShellWindow = asShellWindow()): Promise<boolean> {
   if (announced) return Promise.resolve(false);
   announced = true;
@@ -222,22 +189,18 @@ export function announceShellReady(win: ShellWindow = asShellWindow()): Promise<
 }
 
 
-/** Plein écran de la fenêtre (la coque agit sur la fenêtre, pas sur un élément de la page). */
 export function setShellFullscreen(t: ShellTransport, fullscreen: boolean): void {
   t.send('win-set-visibility', { fullscreen });
 }
 
-/** Image dans l'image de la coque : petite fenêtre sans bordure, toujours au premier plan (la coque répond `win-pip-changed`). */
 export function setShellPip(t: ShellTransport, pip: boolean): void {
   t.send('win-set-pip', { pip });
 }
 
-/** Début d'un déplacement de la fenêtre (image dans l'image, sans barre de titre). */
 export function startShellDrag(t: ShellTransport): void {
   t.send('win-drag');
 }
 
-/** Ce que fait « Retour » / Échap dans le lecteur : ferme le panneau, quitte le plein écran (coque ou page), sinon ferme le lecteur. */
 export function backStep(ctx: { panelOpen: boolean; shellFullscreen: boolean; docFullscreen: boolean; shellPip?: boolean }): 'panel' | 'shell-pip' | 'shell-fullscreen' | 'doc-fullscreen' | 'close' {
   if (ctx.panelOpen) return 'panel';
   if (ctx.shellPip) return 'shell-pip';
@@ -246,12 +209,9 @@ export function backStep(ctx: { panelOpen: boolean; shellFullscreen: boolean; do
   return 'close';
 }
 
-/** Ouvre une adresse web dans le navigateur du système (http, https, ftp… filtrés par la coque). */
 export function openExternal(t: ShellTransport, url: string): void {
   t.send('open-external', url);
 }
-
-// ---------- Conversion des pistes mpv ----------
 
 export interface MpvTrack {
   id: number;
@@ -285,7 +245,6 @@ export function mpvSubtitleTracks(list: readonly MpvTrack[]): SubtitleTrack[] {
   });
 }
 
-/** Version mpv « 0.39.0 » ≥ « 0.39 » : la syntaxe de `loadfile` change à partir de 0.39. */
 export function mpvVersionAtLeast(version: string, min: string): boolean {
   const p = (v: string): number[] => v.replace(/^mpv\s*/i, '').split('.').slice(0, 2).map((x) => parseInt(x, 10) || 0);
   const [a0 = 0, a1 = 0] = p(version);
@@ -293,7 +252,6 @@ export function mpvVersionAtLeast(version: string, min: string): boolean {
   return a0 > b0 || (a0 === b0 && a1 >= b1);
 }
 
-/** Arguments de `loadfile` : démarrage à `startAt` secondes. */
 export function loadfileArgs(url: string, startAt: number, newSyntax: boolean): string[] {
   if (!(startAt > 0)) return [url];
   return newSyntax ? [url, 'replace', '-1', 'start=+' + startAt] : [url, 'replace', 'start=+' + startAt];

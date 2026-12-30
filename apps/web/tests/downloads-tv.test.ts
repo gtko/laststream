@@ -1,5 +1,3 @@
-// Vue TV de l'écran Téléchargements (ODY-234) : détection de l'appareil, navigation D-pad entre rangées, action au OK,
-// rendu mobile/bureau inchangé hors TV. Service mocké.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -37,7 +35,6 @@ beforeAll(() => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   document.getElementById('detail')!.hidden = false;
-  // jsdom n'a pas de mise en page : tout élément compte comme visible pour la navigation spatiale.
   HTMLElement.prototype.getClientRects = function () { return [{}] as unknown as DOMRectList; };
 });
 
@@ -136,7 +133,7 @@ describe('#/downloads en vue TV', () => {
     expect(document.activeElement).toBe(btn);
     const { subscribeDownloads } = await import('../src/downloads/service');
     const fn = vi.mocked(subscribeDownloads).mock.calls.at(-1)![0] as (items: unknown[]) => void;
-    h.items = [item('movie:1', 'done'), item('movie:2', 'done'), item('movie:3', 'done')]; // signature changée : redessin
+    h.items = [item('movie:1', 'done'), item('movie:2', 'done'), item('movie:3', 'done')];
     fn(h.items);
     await flush();
     const now = document.activeElement as HTMLElement;
@@ -160,7 +157,7 @@ describe('#/downloads en vue TV', () => {
   it('OK sur une rangée en cours met en pause, sur une rangée terminée la cible est la lecture hors ligne', async () => {
     await open();
     const { onNavKey } = await import('../src/ui/events');
-    (document.activeElement as HTMLElement).click(); // OK sur la première action : pause
+    (document.activeElement as HTMLElement).click();
     await flush();
     expect(h.mgr.pause).toHaveBeenCalledWith('movie:1');
     onNavKey(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
@@ -178,7 +175,6 @@ describe('hors TV, rendu inchangé', () => {
     expect(detail().querySelector('.dl-tv-hint')).toBeNull();
     expect(detail().querySelector('.dl-space-h')?.hasAttribute('data-nav')).toBe(false);
     expect(detail().querySelector('[data-dl-row="movie:2"]')?.className).toBe('dl-row is-done');
-    // Le téléchargement en cours passe dans la bannière (LAST-1697) : seule la section des terminés reste en liste.
     expect(detail().querySelector('[data-dl-hero]')?.getAttribute('data-dl-row')).toBe('movie:1');
     expect(Array.from(detail().querySelectorAll('.dl-page, .dl-head, .dl-list, .dl-sec')).map((e) => e.className)).toEqual(['svc-page dl-page', 'dl-head', 'dl-sec', 'dl-list']);
   });

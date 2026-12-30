@@ -1,4 +1,3 @@
-// Helpers purs de la console d'administration : export CSV (échappement, injection de formules), compte à rebours, libellés d'état.
 import { describe, expect, it } from 'vitest';
 import type { AdminAccount } from '../src/data/adminApi';
 import { csvCell, csvOfAccounts, formatCountdown, neutralizeFormula, serviceStatusLabel } from '../src/data/adminModel';

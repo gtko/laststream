@@ -1,6 +1,3 @@
-// Watch party sur le lecteur natif Android (libVLC, NativeEngine) : vitesse non réglable, position interpolée entre deux
-// évènements du natif, pause appliquée sans attendre son écho, « prêt » seulement après la première image, et pas de re-seek
-// dans la dernière seconde. Le temps ne passe que par `clock.now` (horloge injectée dans le moteur et le contrôleur).
 import { describe, expect, it, vi } from 'vitest';
 import { NativeEngine } from '../src/player/engines';
 import { playerOf, type SessionAdapter } from '../src/party/bridge';
@@ -18,7 +15,6 @@ function fakePlugin() {
   return { plugin, fire: (ev: string, d: unknown) => handlers.get(ev)?.(d) };
 }
 
-/** Moteur natif ouvert (pas encore d'évènement du natif : aucune image). */
 async function nativeAt(now: number) {
   const clock = { now };
   const { plugin, fire } = fakePlugin();
@@ -29,7 +25,6 @@ async function nativeAt(now: number) {
 
 type Sent = { action: string; pos: number };
 
-/** Invité dont le lecteur natif est branché au contrôleur par le pont (`playerOf`) ; le salon est un état simulé. */
 async function guestRig(salon: { playing: boolean; pos: number }, now = 100_000) {
   const n = await nativeAt(now);
   const sent: Sent[] = [];
@@ -90,7 +85,7 @@ describe('moteur natif : position interpolée entre deux évènements', () => {
     expect(n.engine.state().time).toBe(50);
 
     const fresh = await nativeAt(1000);
-    fresh.fire('state', frame({ position: 0 })); // position nulle : pas encore d’image
+    fresh.fire('state', frame({ position: 0 }));
     fresh.clock.now += 5000;
     expect(fresh.engine.state().time).toBe(0);
   });
@@ -133,10 +128,10 @@ describe('moteur natif : pause et reprise optimistes', () => {
   it('après une pause du salon, l’écho tardif du natif n’est pas renvoyé comme action locale', async () => {
     const g = await guestRig({ playing: false, pos: 100 });
     g.fire('state', frame({ position: 100 }));
-    g.ctl.tick(g.player); // le salon est en pause : le natif se met en pause
+    g.ctl.tick(g.player);
     g.clock.now = 100_600; g.ctl.tick(g.player);
-    g.clock.now = 102_000; g.ctl.tick(g.player); // fenêtre d’application refermée
-    g.fire('state', frame({ position: 100, paused: true })); // écho du natif, après la fenêtre
+    g.clock.now = 102_000; g.ctl.tick(g.player);
+    g.fire('state', frame({ position: 100, paused: true }));
     g.clock.now = 102_600; g.ctl.tick(g.player);
     expect(g.sent).toEqual([]);
     expect(g.plugin.pause).toHaveBeenCalledTimes(1);
@@ -154,7 +149,7 @@ describe('moteur natif : prêt seulement après la première image', () => {
 
   it('le contrôleur n’agit pas avant la première image, puis applique l’état du salon', async () => {
     const g = await guestRig({ playing: true, pos: 200 });
-    g.fire('state', frame({ position: 0, buffering: false })); // le natif annonce la durée mais n’a pas encore d’image
+    g.fire('state', frame({ position: 0, buffering: false }));
     g.ctl.tick(g.player);
     expect(g.plugin.play).not.toHaveBeenCalled();
     expect(g.plugin.seek).not.toHaveBeenCalled();
@@ -234,10 +229,10 @@ describe('contrôleur : une commande locale n’est pas défaite par un état p�
   it('reprise du salon : le natif renvoie paused:true en retard, rien n’est envoyé au salon', async () => {
     const g = await guestRig({ playing: true, pos: 100 });
     g.fire('state', frame({ position: 100, paused: true }));
-    g.ctl.tick(g.player); // le salon joue : le natif reprend
+    g.ctl.tick(g.player);
     expect(g.plugin.play).toHaveBeenCalledTimes(1);
     g.clock.now = 100_600; g.ctl.tick(g.player);
-    g.fire('state', frame({ position: 100, paused: true })); // état périmé
+    g.fire('state', frame({ position: 100, paused: true }));
     g.clock.now = 101_200; g.ctl.tick(g.player);
     expect(g.sent).toEqual([]);
   });
@@ -245,10 +240,10 @@ describe('contrôleur : une commande locale n’est pas défaite par un état p�
   it('pause du salon : le natif renvoie paused:false en retard, rien n’est envoyé au salon', async () => {
     const g = await guestRig({ playing: false, pos: 100 });
     g.fire('state', frame({ position: 100, paused: false }));
-    g.ctl.tick(g.player); // le salon est en pause : le natif se met en pause
+    g.ctl.tick(g.player);
     expect(g.plugin.pause).toHaveBeenCalledTimes(1);
     g.clock.now = 100_600; g.ctl.tick(g.player);
-    g.fire('state', frame({ position: 100, paused: false })); // état périmé
+    g.fire('state', frame({ position: 100, paused: false }));
     g.clock.now = 101_200; g.ctl.tick(g.player);
     expect(g.sent).toEqual([]);
   });

@@ -1,5 +1,3 @@
-// Lien d’invitation : un seul bouton côté hôte (lien #/party/join/<id>?t=<jeton>), lien de salon pour les participants non hôtes,
-// page d’un salon sans compte (message et connexion), et route d’invitation accessible à un compte connecté.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -10,7 +8,6 @@ const tick = (ms = 40) => new Promise((r) => setTimeout(r, ms));
 const detail = () => document.getElementById('detail')!;
 const panelOf = () => document.querySelector('aside.lp-party') as HTMLElement;
 
-/** Client de salon minimal : propriétés lues par le panneau et le pont, et événements (on / emit) pour simuler la connexion. */
 const fakeClient = (isHost: boolean, status = 'open') => {
   const handlers: Record<string, Array<(p?: unknown) => void>> = {};
   return {
@@ -29,7 +26,6 @@ const fakeClient = (isHost: boolean, status = 'open') => {
 };
 type FakeClient = ReturnType<typeof fakeClient>;
 
-/** Connexion en cours, sans bienvenue : le créateur n'est pas encore reconnu comme hôte. */
 const pendingClient = (): FakeClient => {
   const c = fakeClient(false, 'connecting');
   c.you = null;
@@ -37,7 +33,6 @@ const pendingClient = (): FakeClient => {
   return c;
 };
 
-/** La bienvenue arrive : le client connaît son rôle d'hôte et le salon. */
 const becomeHost = (c: FakeClient) => {
   c.you = { username: 'alice', host: true, muted: false };
   c.room = { id: 'r1', visibility: 'private', title: 'Severance' };
@@ -49,9 +44,7 @@ let panel: typeof import('../src/ui/partypanel');
 let partyBridge: typeof import('../src/party/bridge')['partyBridge'];
 let clip: { writeText: ReturnType<typeof vi.fn> };
 let calls: { method: string; path: string }[] = [];
-/** Corps JSON des requêtes, dans l'ordre. */
 let bodies: any[] = [];
-/** Adaptateur de lecture du formulaire de création (prêt seulement pendant le test de soumission). */
 let adapterStub: { ready: boolean } | null = null;
 
 beforeAll(async () => {
@@ -61,7 +54,6 @@ beforeAll(async () => {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   window.scrollTo = () => undefined;
   Element.prototype.scrollIntoView = () => undefined;
-  // Les modules lisent #detail au chargement : le DOM est prêt avant les imports.
   panel = await import('../src/ui/partypanel');
   ({ partyBridge } = await import('../src/party/bridge'));
   const root = document.createElement('div');
@@ -106,7 +98,6 @@ describe('panneau de la watch party : lien d’invitation', () => {
     expect(calls).toEqual([{ method: 'POST', path: '/party/r1/invite-link' }]);
     const copied = clip.writeText.mock.calls[0]![0] as string;
     expect(copied).toMatch(/#\/party\/join\/r1\?t=tok-abcdefgh12$/);
-    // Le lien copié est bien un lien invité que la route relit.
     expect(parseJoinHash(copied.slice(copied.indexOf('#')))).toEqual({ roomId: 'r1', token: 'tok-abcdefgh12' });
     expect((panelOf().querySelector('[data-wp-invite-link]') as HTMLInputElement).value).toBe(copied);
   });
@@ -221,7 +212,7 @@ describe('création du salon : le créateur copie son lien d’invitation', () =
     panel.togglePartyPanel(true);
     partyBridge.onCreated!({ id: 'r1' } as any);
     await tick();
-    expect(clip.writeText).not.toHaveBeenCalled(); // pas de copie avant la bienvenue
+    expect(clip.writeText).not.toHaveBeenCalled();
     becomeHost(c);
     await tick();
     expect(calls).toEqual([{ method: 'POST', path: '/party/r1/invite-link' }]);

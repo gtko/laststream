@@ -98,29 +98,28 @@ describe('calage des sous-titres : temps et vitesse', () => {
     expect(videoTimeOfCue(10, 2, 1)).toBe(12);
     expect(subtitleTime(25, 0, 25 / (24000 / 1001))).toBeCloseTo(23.976, 2);
     expect(videoTimeOfCue(23.976, 0, 25 / (24000 / 1001))).toBeCloseTo(25, 2);
-    // Aller-retour.
     expect(videoTimeOfCue(subtitleTime(300, -1.5, 1.0427), -1.5, 1.0427)).toBeCloseTo(300, 6);
   });
 
   it('fichier dont le premier paquet est à 10 s : les heures du fichier sont ramenées à la lecture', () => {
     expect(fileTimeToPlayback(11, 10)).toBe(1);
     const cues = parseCues('1\n00:00:11,000 --> 00:00:13,000\nBonjour\n');
-    expect(activeCue(cues, 1.5, -10)?.text).toBe('Bonjour'); // décalage de -10 s = origine du fichier
+    expect(activeCue(cues, 1.5, -10)?.text).toBe('Bonjour');
     expect(activeCue(cues, 1.5)).toBeNull();
   });
 
   it('cue active avec vitesse corrigée', () => {
     const cues = parseCues('1\n00:10:00,000 --> 00:10:02,000\nA\n');
-    const r = RATE_CHOICES[1]!.ratio; // 25 → 23,976
+    const r = RATE_CHOICES[1]!.ratio;
     expect(activeCue(cues, 600 * r + 1, 0, r)?.text).toBe('A');
     expect(activeCue(cues, 601, 0, r)).toBeNull();
   });
 
   it('suggestion de vitesse d’après la fin des sous-titres', () => {
     expect(suggestRate(5000, 5000).id).toBe('none');
-    expect(suggestRate(5050, 5000).id).toBe('none'); // 1 % d’écart : tolérance
-    expect(suggestRate(5200, 5000).id).toBe('pal-up'); // sous-titres 4 % trop longs : à comprimer
-    expect(suggestRate(9000, 5000).id).toBe('none'); // aucune correction plausible
+    expect(suggestRate(5050, 5000).id).toBe('none');
+    expect(suggestRate(5200, 5000).id).toBe('pal-up');
+    expect(suggestRate(9000, 5000).id).toBe('none');
     expect(suggestRate(0, 5000).id).toBe('none');
   });
 
@@ -132,14 +131,13 @@ describe('calage des sous-titres : temps et vitesse', () => {
     setSubSync(k, 'u2', { offset: -1, rate: 1.0427 });
     expect(getSubSync(k, 'u1')).toEqual({ offset: 2.5, rate: 1 });
     expect(getSubSync(k, 'u2')).toEqual({ offset: -1, rate: 1.0427 });
-    expect(getSubSync(fileKey('Show.S01E03.mkv', 1_400_000_000), 'u1')).toBeNull(); // autre release : autre taille
-    setSubSync(k, 'u1', { offset: 0, rate: 1 }); // réinitialisation : l'entrée disparaît
+    expect(getSubSync(fileKey('Show.S01E03.mkv', 1_400_000_000), 'u1')).toBeNull();
+    setSubSync(k, 'u1', { offset: 0, rate: 1 });
     expect(getSubSync(k, 'u1')).toBeNull();
   });
 });
 
 describe('synchronisation automatique par la parole', () => {
-  // Dialogues synthétiques : 40 cues de 2 à 4 s, séparées de 3 à 7 s.
   const makeCues = () => {
     const cues: Array<{ start: number; end: number }> = [];
     let t = 5;
@@ -226,7 +224,7 @@ describe('épisodes du lecteur', () => {
     const c = normalizeCanonical(canonical, '2024-06-01')!;
     expect(firstUnseen(c.seasons, c.episodes, 1, () => false)).toEqual({ season: 1, episode: 1 });
     expect(firstUnseen(c.seasons, c.episodes, 1, (s, e) => s === 1 && e === 1)).toEqual({ season: 1, episode: 2 });
-    expect(firstUnseen(c.seasons, c.episodes, 1, (s) => s === 1)).toBeNull(); // la saison 2 n'est pas encore diffusée
+    expect(firstUnseen(c.seasons, c.episodes, 1, (s) => s === 1)).toBeNull();
   });
 });
 
@@ -246,6 +244,6 @@ describe('recherche de sources : cache et préchargement', () => {
     a.catch(() => undefined);
     const c = loadSources(req, 200_000);
     c.catch(() => undefined);
-    expect(c).not.toBe(a); // périmée après 90 s
+    expect(c).not.toBe(a);
   });
 });

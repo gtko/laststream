@@ -10,7 +10,6 @@ import { shiftDay } from '../src/user/title-starts.js';
 const workerEnv = env as unknown as WorkerEnv;
 const worker = (workerExports as unknown as { default: { fetch(input: string, init?: RequestInit): Promise<Response> } }).default;
 
-/** Dépôts d'un Durable Object neuf (donc d'une base vide, migrations appliquées). */
 function freshBackend() {
   const name = `starts-${crypto.randomUUID()}`;
   return { backend: createDurableObjectUserBackend(workerEnv.USER_STORE, name), stub: workerEnv.USER_STORE.getByName(name) };
@@ -52,7 +51,6 @@ interface StartRow {
   n: number;
 }
 
-/** Lignes de l'agrégat, lues dans le SQLite du Durable Object. */
 function startRows(stub: ReturnType<typeof freshBackend>['stub']): Promise<StartRow[]> {
   return runInDurableObject(stub, (_instance: UserStoreDO, state) =>
     state.storage.sql.exec('SELECT day, country, key, n FROM title_starts ORDER BY day, country, key').toArray(),
@@ -82,7 +80,6 @@ describe('lancements de titres sur le SQLite d’un Durable Object', () => {
       await account(backend, 'a3', 'a3-p1'),
     ];
     const yesterday = shiftDay(DAY, -1);
-    // movie:1 : 3 comptes aujourd’hui. movie:2 : 2 comptes hier, 1 aujourd’hui (3 sur la fenêtre). movie:3 en FR : 2 comptes.
     for (const profileId of [a1, a2, a3]) await users.upsertProgress(progress({ profileId, tmdbId: 1 }));
     await users.upsertProgress(progress({ profileId: a1, tmdbId: 2, updatedAt: `${yesterday}T10:00:00.000Z` }));
     await users.upsertProgress(progress({ profileId: a2, tmdbId: 2, updatedAt: `${yesterday}T11:00:00.000Z` }));

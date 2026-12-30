@@ -20,28 +20,19 @@ import {
   verifyStripeSignature,
 } from './stripe.js';
 
-/** Statuts d'un abonnement encore en cours (paiement à venir ou en relance). */
 const RUNNING: ReadonlySet<string> = new Set(['active', 'trialing', 'past_due']);
-/** Stripe refuse un essai qui finit dans moins de 48 h. */
 const MIN_TRIAL_MS = 48 * 3600 * 1000;
-/** Prix affiché, relu chez Stripe au plus une fois par heure. */
 const PRICE_TTL_MS = 3600 * 1000;
 
 interface PriceView {
   amount: number;
   currency: string;
   interval: string;
-  /** Produit Stripe du prix (le tarif « J'adore » crée un prix libre sur ce même produit). */
   product: string | null;
 }
 
-/** Plus grand montant qu'accepte Stripe pour un prix (8 chiffres, en centimes). */
 const MAX_AMOUNT = 99_999_999;
 
-/**
- * Montant annuel demandé par le tarif « Soutenir, J'adore » (centimes, entier), ou undefined pour le tarif de base.
- * Le minimum est le prix de base : un montant égal revient au tarif de base.
- */
 function chosenAmount(body: unknown, base: PriceView): number | undefined {
   const raw = isRecord(body) ? body.amount : undefined;
   if (raw === undefined || raw === null) return undefined;
@@ -51,10 +42,6 @@ function chosenAmount(body: unknown, base: PriceView): number | undefined {
   return raw === base.amount ? undefined : raw;
 }
 
-/**
- * Ligne d'abonnement du tarif choisi : le prix de base, ou pour « Soutenir, J'adore » un montant libre (au moins le prix
- * de base) sur le même produit, renouvelé chaque année au même montant. `amount` : undefined au tarif de base.
- */
 async function tierLineItem(stripe: StripeClient, config: BillingConfig, body: unknown): Promise<{ amount: number | undefined; lineItem: Record<string, FormValue> }> {
   if (!isRecord(body) || body.amount === undefined || body.amount === null) return { amount: undefined, lineItem: { price: config.priceId, quantity: 1 } };
   const basePrice = await priceOf(stripe, config.priceId);
@@ -90,7 +77,6 @@ async function priceOf(stripe: StripeClient, priceId: string): Promise<PriceView
 const iso = (seconds: number | undefined | null): string | null => (typeof seconds === 'number' ? new Date(seconds * 1000).toISOString() : null);
 const later = (a: string | null, b: string | null): string | null => (a === null ? b : b === null ? a : a > b ? a : b);
 
-/** Le compte peut-il encore prendre l'essai payant ? (jamais abonné, jamais payé, essai configuré) */
 function isTrialEligible(config: BillingConfig, state: BillingState): config is BillingConfig & { trialPriceId: string } {
   return config.trialPriceId !== undefined && state.subscriptionId === null && state.firstPaidAt === null;
 }
@@ -115,7 +101,6 @@ function stripeFailure(err: unknown): never {
   throw err;
 }
 
-/** Relit un abonnement chez Stripe (source de vérité) et l'enregistre sur son compte. Renvoie le compte, ou undefined. */
 async function syncSubscription(stripe: StripeClient, users: UserRepo, subscriptionId: string, hintAccountId?: string): Promise<string | undefined> {
   return (await syncSubscriptionFull(stripe, users, subscriptionId, hintAccountId))?.accountId;
 }
@@ -135,10 +120,6 @@ async function syncSubscriptionFull(
   return { accountId, sub };
 }
 
-/**
- * Récompense du parrain (premier paiement de son filleul) : abonné en cours, sa prochaine échéance Stripe est repoussée
- * de `months` mois ; sinon (ou si Stripe refuse), son accès offert est prolongé d'autant.
- */
 async function rewardInviter(stripe: StripeClient, users: UserRepo, config: BillingConfig, inviterId: string, inviteeId: string): Promise<void> {
   const months = config.referralRewardMonths;
   const now = nowIso();
@@ -162,7 +143,6 @@ async function rewardInviter(stripe: StripeClient, users: UserRepo, config: Bill
   await users.extendBillingComp(inviterId, months, from, now);
 }
 
-/** Session Stripe Checkout (champs lus). */
 interface CheckoutSession {
   id?: string;
   status?: string;
@@ -175,7 +155,6 @@ interface CheckoutSession {
 
 const CHECKOUT_SESSION_ID = /^cs_(test|live)_[A-Za-z0-9]{10,200}$/;
 
-/** Lien d'inscription d'une session Checkout payée sans compte (créé une fois, complété ensuite). */
 async function recordSignup(stripe: StripeClient, users: UserRepo, session: CheckoutSession): Promise<{ sessionId: string; signup: PaidSignup } | undefined> {
   const sessionId = str(session.id);
   if (sessionId === undefined || session.metadata?.signup !== '1') return undefined;
@@ -192,10 +171,8 @@ async function recordSignup(stripe: StripeClient, users: UserRepo, session: Chec
   return { sessionId, signup };
 }
 
-/** Adresse du lien d'inscription (écran « Rejoindre » de l'app, code prérempli). */
 const signupLink = (base: string, code: string): string => `${base}/?invite=${encodeURIComponent(code)}`;
 
-/** Envoie le lien d'inscription par e-mail, une seule fois. Un échec du service d'e-mail est levé (et l'envoi réessayable). */
 async function mailSignupLink(deps: AppDeps, users: UserRepo, base: string, sessionId: string, signup: PaidSignup): Promise<void> {
   if (deps.mailer === undefined || signup.email === null || signup.emailSentAt !== null || signup.claimed) return;
   if (!(await users.markPaidSignupEmailed(sessionId, nowIso()))) return;
@@ -207,7 +184,6 @@ async function mailSignupLink(deps: AppDeps, users: UserRepo, base: string, sess
   }
 }
 
-/** Adresse publique de l'app pour les liens hors requête (webhook) : LASTADDON_PUBLIC_URL. */
 function publicBase(config: BillingConfig): string | undefined {
   return config.publicUrl?.replace(/\/+$/, '');
 }
@@ -219,14 +195,12 @@ interface StripeEvent {
 }
 
 const str = (v: unknown): string | undefined => (typeof v === 'string' && v !== '' ? v : undefined);
-/** Identifiant d'un champ Stripe qui peut être une chaîne ou un objet développé. */
 const idOf = (v: unknown): string | undefined => str(v) ?? (isRecord(v) ? str(v.id) : undefined);
 
 async function handleEvent(event: StripeEvent, stripe: StripeClient, users: UserRepo, config: BillingConfig, deps: AppDeps): Promise<void> {
   const obj = event.data.object;
   switch (event.type) {
     case 'checkout.session.completed': {
-      // Paiement sans compte (site) : crée le lien d'inscription et l'envoie par e-mail.
       if (isRecord(obj.metadata) && obj.metadata.signup === '1') {
         const recorded = await recordSignup(stripe, users, obj as CheckoutSession);
         const base = publicBase(config);
@@ -251,7 +225,6 @@ async function handleEvent(event: StripeEvent, stripe: StripeClient, users: User
       return;
     }
     case 'invoice.paid': {
-      // API récentes : l'abonnement d'une facture est sous parent.subscription_details.
       const parent = isRecord(obj.parent) && isRecord(obj.parent.subscription_details) ? obj.parent.subscription_details.subscription : undefined;
       const subscriptionId = idOf(obj.subscription) ?? idOf(parent);
       const customerId = idOf(obj.customer);
@@ -261,8 +234,6 @@ async function handleEvent(event: StripeEvent, stripe: StripeClient, users: User
       if (accountId === undefined) return;
       const paid = typeof obj.amount_paid === 'number' ? obj.amount_paid : 0;
       if (paid <= 0) return;
-      // Facture d'ouverture d'un essai payant (0,50 €) : ce n'est pas encore le premier paiement annuel. Le parrain est
-      // récompensé, et le filleul compté comme payant, au premier vrai prélèvement (fin de l'essai).
       if (obj.billing_reason === 'subscription_create' && synced?.sub.metadata?.paid_trial === '1') return;
       const inviterId = await users.recordBillingFirstPayment(accountId, config.referralRewardMonths, nowIso());
       if (inviterId !== null) await rewardInviter(stripe, users, config, inviterId, accountId);
@@ -273,7 +244,6 @@ async function handleEvent(event: StripeEvent, stripe: StripeClient, users: User
   }
 }
 
-/** Accès du compte de la session à l'abonnement de soutien, pour /user/me : `required` vrai si l'app doit proposer l'abonnement. */
 export function sessionSubscription(session: Session): { enabled: boolean; required: boolean } {
   const config = billingConfig();
   if (config === undefined) return { enabled: false, required: false };
@@ -281,7 +251,6 @@ export function sessionSubscription(session: Session): { enabled: boolean; requi
   return { enabled: true, required: reason === null };
 }
 
-/** Essai payant proposé à ce compte (prix et durée), ou null. */
 async function trialView(deps: AppDeps, config: BillingConfig, state: BillingState): Promise<{ amount: number; currency: string; days: number } | null> {
   if (!isTrialEligible(config, state)) return null;
   const covered = later(state.compUntil, config.freeUntil ?? null);
@@ -290,16 +259,9 @@ async function trialView(deps: AppDeps, config: BillingConfig, state: BillingSta
   return price === null ? null : { amount: price.amount, currency: price.currency, days: config.trialDays };
 }
 
-/** Routes /user/billing (montées dans le routeur /user : limites et erreurs communes). */
 export function registerBillingUserRoutes(router: App, deps: AppDeps, backend: UserBackend): void {
   const db = (): UserRepo => backend.users();
 
-  /**
-   * Titulaire du compte : seul à gérer l'abonnement (payer, résilier, carte et factures). Jamais une session verrouillée
-   * sur un profil invité (403 profile_locked), jamais un autre profil du foyer ni un profil enfant (403
-   * main_profile_required) : la requête porte X-Profile-Id = profil principal, avec son jeton de PIN s'il en a un (403
-   * pin_required sinon). Compte sans aucun profil (tout juste créé) : la session suffit.
-   */
   async function billingManagerOf(users: UserRepo, c: Ctx): Promise<Session> {
     const session = await sessionOf(users, c);
     await assertBillingManager(users, session, c);
@@ -317,7 +279,6 @@ export function registerBillingUserRoutes(router: App, deps: AppDeps, backend: U
     assertUnlocked(c, session, actor, deps.secret);
   }
 
-  /** Vrai si la requête vient du titulaire du compte (mêmes règles que billingManagerOf, sans lever d'erreur). */
   async function isBillingManager(users: UserRepo, session: Session, c: Ctx): Promise<boolean> {
     try {
       await assertBillingManager(users, session, c);
@@ -328,7 +289,6 @@ export function registerBillingUserRoutes(router: App, deps: AppDeps, backend: U
     }
   }
 
-  /** État de l'abonnement du compte. Répond aussi sur un serveur sans abonnement (enabled: false). */
   router.get('/billing', async (c) => {
     const users = db();
     const session = await sessionOf(users, c);
@@ -344,8 +304,6 @@ export function registerBillingUserRoutes(router: App, deps: AppDeps, backend: U
       subscribed: isRunning(state),
       status: state.status,
     };
-    // Membres du foyer (autres profils, enfants, sessions invitées) : l'état d'accès seulement, ni prix, ni échéances, ni
-    // parrainage, ni moyen de paiement. Seul le titulaire voit et gère l'abonnement.
     if (!(await isBillingManager(users, session, c))) return sendJson(c, { ...summary, canManage: false });
     const inviter = state.firstPaidAt === null ? await users.billingInviterOf(session.account.id) : null;
     return sendJson(c, {
@@ -367,7 +325,6 @@ export function registerBillingUserRoutes(router: App, deps: AppDeps, backend: U
     });
   });
 
-  /** Ouvre une session Stripe Checkout (abonnement annuel) et renvoie son adresse. */
   router.post('/billing/checkout', async (c) => {
     const config = billingConfig();
     if (config === undefined) throw new UserApiError(404, 'billing_disabled');
@@ -378,17 +335,13 @@ export function registerBillingUserRoutes(router: App, deps: AppDeps, backend: U
     if (isRunning(state) && !state.cancelAtPeriodEnd) throw new UserApiError(409, 'already_subscribed');
     if (isRunning(state)) throw new UserApiError(409, 'manage_in_portal');
     const now = Date.now();
-    // Accès déjà acquis (offert, transition) : le premier prélèvement attend la fin de cet accès.
     const covered = later(state.compUntil, config.freeUntil ?? null);
     const trialEnd = covered !== null && Date.parse(covered) - now > MIN_TRIAL_MS ? Math.floor(Date.parse(covered) / 1000) : undefined;
     const stripe = stripeOf(deps, config);
     const { amount, lineItem } = await tierLineItem(stripe, config, c.get('body'));
-    // La remise du filleul (moitié prix) vaut pour le tarif de base seulement.
     const discount =
       amount === undefined && state.firstPaidAt === null && config.referralCouponId !== undefined && (await users.billingInviterOf(accountId)) !== null;
     const tier = amount === undefined ? 'standard' : 'jadore';
-    // Essai payant : une seule fois par compte (jamais abonné, jamais payé), et pas quand un accès offert couvre déjà
-    // le début (le premier prélèvement attend alors la fin de cet accès).
     const paidTrial = trialEnd === undefined && isTrialEligible(config, state);
     const lineItems: Record<string, FormValue>[] = paidTrial ? [lineItem, { price: config.trialPriceId, quantity: 1 }] : [lineItem];
     const subMetadata: Record<string, FormValue> = { account_id: accountId, tier, paid_trial: paidTrial ? '1' : undefined };
@@ -417,10 +370,6 @@ export function registerBillingUserRoutes(router: App, deps: AppDeps, backend: U
     }
   });
 
-  /**
-   * Résiliation (`cancel: true`) ou reprise (`cancel: false`) depuis l'app, sans passer par le portail Stripe. La
-   * résiliation prend effet à la fin de la période payée : l'accès reste ouvert jusque-là, plus rien n'est prélevé.
-   */
   const setCancel = (cancel: boolean) => async (c: Ctx) => {
     const config = billingConfig();
     if (config === undefined) throw new UserApiError(404, 'billing_disabled');
@@ -443,7 +392,6 @@ export function registerBillingUserRoutes(router: App, deps: AppDeps, backend: U
   router.post('/billing/cancel', setCancel(true));
   router.post('/billing/resume', setCancel(false));
 
-  /** Ouvre le portail client Stripe (carte, factures, résiliation). */
   router.post('/billing/portal', async (c) => {
     const config = billingConfig();
     if (config === undefined) throw new UserApiError(404, 'billing_disabled');
@@ -464,12 +412,6 @@ export function registerBillingUserRoutes(router: App, deps: AppDeps, backend: U
     }
   });
 
-  // ---------- Payer d'abord, sans compte (site) : le paiement donne un lien d'inscription ----------
-
-  /**
-   * Session Checkout pour un visiteur sans compte (tarif de base, ou montant libre « J'adore » en centimes). Essai payant
-   * si configuré. Au retour, /user/billing/paid crée le lien d'inscription ; le webhook l'envoie aussi par e-mail.
-   */
   async function signupCheckoutUrl(c: Ctx, config: BillingConfig, body: unknown): Promise<string> {
     const stripe = stripeOf(deps, config);
     const { amount, lineItem } = await tierLineItem(stripe, config, body);
@@ -497,12 +439,6 @@ export function registerBillingUserRoutes(router: App, deps: AppDeps, backend: U
     }
   }
 
-  /**
-   * Page de paiement du site (laststream.app/paiement/, LAST-1670) : session Checkout en ui_mode « custom », payée avec
-   * le Payment Element de Stripe.js sur la page du site. Même contenu que la session hébergée (tarif, essai payant,
-   * métadonnées, codes promo) ; au retour, le même /user/billing/paid crée le lien d'inscription.
-   * Renvoie le secret client de la session, la clé publiable et les montants à afficher (centimes).
-   */
   async function signupCheckoutElements(c: Ctx, config: BillingConfig, publishableKey: string, body: unknown) {
     const stripe = stripeOf(deps, config);
     const { amount, lineItem } = await tierLineItem(stripe, config, body);
@@ -535,9 +471,7 @@ export function registerBillingUserRoutes(router: App, deps: AppDeps, backend: U
         clientSecret: checkout.client_secret,
         publishableKey,
         currency: base.currency,
-        /** Payé aujourd'hui : l'essai (0,50 €), ou la première année sans essai. */
         today: trial?.amount ?? yearly,
-        /** Prélevé à la fin de l'essai, puis chaque année. */
         yearly,
         trialDays: paidTrial ? config.trialDays : 0,
         address: config.automaticTax,
@@ -547,10 +481,6 @@ export function registerBillingUserRoutes(router: App, deps: AppDeps, backend: U
     }
   }
 
-  /**
-   * Paiement sans compte, appelé en JavaScript : `{ amount? }` (centimes) → `{ url }` de Stripe Checkout hébergé.
-   * Avec `ui: 'elements'` (page de paiement du site) et une clé publiable configurée : `{ clientSecret, … }` à la place.
-   */
   router.post('/billing/signup-checkout', async (c) => {
     const config = billingConfig();
     if (config === undefined) throw new UserApiError(404, 'billing_disabled');
@@ -561,10 +491,6 @@ export function registerBillingUserRoutes(router: App, deps: AppDeps, backend: U
     return sendJson(c, { url: await signupCheckoutUrl(c, config, body) });
   });
 
-  /**
-   * Paiement sans compte par simple lien (boutons du site) : `?euros=<entier>` pour « Soutenir, J'adore » (au moins le
-   * prix de base), rien pour le tarif de base. Redirige vers Stripe Checkout.
-   */
   router.get('/billing/subscribe', async (c) => {
     const config = billingConfig();
     if (config === undefined) throw new UserApiError(404, 'billing_disabled');
@@ -577,10 +503,6 @@ export function registerBillingUserRoutes(router: App, deps: AppDeps, backend: U
     return c.redirect(await signupCheckoutUrl(c, config, body), 303);
   });
 
-  /**
-   * Retour de Stripe Checkout après un paiement sans compte : crée (ou retrouve) le lien d'inscription et ouvre l'écran
-   * « Rejoindre » de l'app avec ce lien. Lien déjà utilisé : écran de connexion.
-   */
   router.get('/billing/paid', async (c) => {
     const config = billingConfig();
     if (config === undefined) throw new UserApiError(404, 'billing_disabled');
@@ -602,7 +524,6 @@ export function registerBillingUserRoutes(router: App, deps: AppDeps, backend: U
       const recorded = await recordSignup(stripe, users, { ...session, id: sessionId });
       if (recorded === undefined) throw new UserApiError(409, 'payment_incomplete');
       signup = recorded.signup;
-      // L'e-mail part aussi d'ici si le webhook n'est pas encore passé ; un échec n'empêche pas l'inscription.
       await mailSignupLink(deps, users, base, sessionId, signup).catch((err: unknown) => {
         console.error('[billing] e-mail du lien d inscription non envoyé', err instanceof Error ? err.name : 'inconnu');
       });
@@ -611,11 +532,6 @@ export function registerBillingUserRoutes(router: App, deps: AppDeps, backend: U
   });
 }
 
-/**
- * Après une inscription avec un lien payé : le compte a repris le client et l'abonnement Stripe (même transaction).
- * Rattache l'abonnement au compte chez Stripe (metadata) et relit son état. Sans lien payé ou sans Stripe : rien.
- * Un échec de Stripe est journalisé seulement (le webhook suivant retrouve le compte par son client).
- */
 export async function linkPaidSignup(deps: AppDeps, users: UserRepo, accountId: string): Promise<void> {
   const config = billingConfig();
   if (config === undefined) return;
@@ -625,14 +541,12 @@ export async function linkPaidSignup(deps: AppDeps, users: UserRepo, accountId: 
     const stripe = stripeOf(deps, config);
     const sub = await stripe.post<StripeSubscription>(`/subscriptions/${encodeURIComponent(state.subscriptionId)}`, { metadata: { account_id: accountId } });
     await applyStripeSubscription(users, accountId, sub);
-    // Sans essai payant, la première facture annuelle a pu être payée avant le compte : c'est le premier paiement.
     if (sub.metadata?.paid_trial !== '1' && sub.status === 'active') await users.recordBillingFirstPayment(accountId, config.referralRewardMonths, nowIso());
   } catch (err) {
     console.error('[billing] rattachement de l abonnement payé au nouveau compte', err instanceof StripeError ? err.code : 'inconnu');
   }
 }
 
-/** Enregistre la réponse de Stripe à une modification d'abonnement (même forme que syncSubscription). */
 async function applyStripeSubscription(users: UserRepo, accountId: string, sub: StripeSubscription): Promise<void> {
   await users.applyBillingSubscription(
     accountId,
@@ -647,11 +561,6 @@ async function applyStripeSubscription(users: UserRepo, accountId: string, sub: 
   );
 }
 
-/**
- * Suppression d'un compte sur le service en ligne : son abonnement Stripe est arrêté tout de suite (plus aucun
- * prélèvement). Sans abonnement en cours, ou sur un serveur auto-hébergé, ne fait rien. Lève 502 si Stripe ne répond
- * pas : le compte n'est alors pas supprimé, pour ne jamais laisser un abonnement payant sans compte.
- */
 export async function cancelBillingForDeletion(deps: AppDeps, users: UserRepo, accountId: string): Promise<void> {
   const config = billingConfig();
   if (config === undefined) return;
@@ -660,16 +569,13 @@ export async function cancelBillingForDeletion(deps: AppDeps, users: UserRepo, a
   try {
     await stripeOf(deps, config).del(`/subscriptions/${encodeURIComponent(state.subscriptionId)}`);
   } catch (err) {
-    // Déjà supprimé chez Stripe : rien à arrêter.
     if (err instanceof StripeError && err.status === 404) return;
     stripeFailure(err);
   }
 }
 
-/** Chemin du webhook Stripe (à déclarer dans le tableau de bord Stripe). */
 const STRIPE_WEBHOOK_PATH = '/billing/stripe/webhook';
 
-/** Webhook Stripe : signature vérifiée, événement traité une seule fois ; une erreur rend 500 pour que Stripe renvoie. */
 export function registerBillingWebhook(app: App, deps: AppDeps, backend: UserBackend): void {
   app.post(STRIPE_WEBHOOK_PATH, async (c) => {
     c.header('Cache-Control', 'no-store');

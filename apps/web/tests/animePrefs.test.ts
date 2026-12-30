@@ -14,7 +14,6 @@ const a = (id: string, lang: string, over: Partial<AudioTrack> = {}): AudioTrack
 const s = (id: string, lang: string, over: Partial<SubtitleTrack> = {}): SubtitleTrack => ({
   id, lang: trackLang(lang, over.title), title: '', codec: 'subrip', forced: false, origin: 'embedded', renderable: true, selected: false, label: id, ...over,
 });
-/** Réglages généraux (français, sous-titres hors langue principale) avec la section Anime activée. */
 const withAnime = (anime: Partial<AnimePrefs>, over: Partial<LangPrefs> = {}): LangPrefs => ({
   ...DEFAULT_LANG_PREFS, ...over, anime: { ...DEFAULT_LANG_PREFS.anime, on: true, ...anime },
 });
@@ -87,7 +86,6 @@ describe('pickTracks : anime', () => {
     const lp = withAnime({ audio: 'fr', subs: 'none' }, general);
     const tracks = [a('en', 'eng'), a('vf', 'fre')];
     expect(pickTracks(tracks, subs, resolveLangPrefs(lp, true))).toMatchObject({ audioId: 'vf', subId: null });
-    // Non-anime : les réglages généraux (audio anglais) restent seuls en vigueur.
     expect(pickTracks(tracks, subs, resolveLangPrefs(lp, false))).toMatchObject({ audioId: 'en' });
   });
 
@@ -154,7 +152,6 @@ describe('classement des sources : anime', () => {
     expect(sourceLangFor(resolveLangPrefs(withAnime({ audio: 'ja' }), true))).toBe('original');
     expect(sourceLangFor(resolveLangPrefs(withAnime({ audio: 'vo' }), true))).toBe('original');
     expect(sourceLangFor(resolveLangPrefs(withAnime({ audio: 'en' }), true))).toBe('en');
-    // Non-anime : réglage général (français).
     expect(sourceLangFor(resolveLangPrefs(withAnime({ audio: 'ja' }), false))).toBe('fr');
     expect(audioLangsFor(resolveLangPrefs(withAnime({ audio: 'en' }), true), undefined, 'ja')).toEqual(['en']);
   });

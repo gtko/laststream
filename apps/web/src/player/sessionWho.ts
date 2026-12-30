@@ -1,4 +1,3 @@
-/* « Qui est à l'écran ? » (LAST-1692) côté session : disponibilité du bouton, ouverture du calque, fermeture du lecteur. */
 import { S, miniState, storeGet, storeSet } from './sessionState';
 import { closePlayer } from './sessionClose';
 import { minimizePlayer } from './sessionUi';
@@ -18,38 +17,22 @@ import type { PlayerEngine, PlayerSession, PlayerUI } from './sessionTypes';
 import { unlockFeature } from '../data/features';
 import { lowEndDevice } from './lowEnd';
 
-/** Interface du lecteur : posée à l'ouverture, avant toute pause. */
 const ui = (): PlayerUI => S.ui as PlayerUI;
-/** Personne du casting TMDB (crédits d'un épisode, casting agrégé d'une série). */
 interface TmdbCredit { id: number; name?: string; character?: string; profile_path?: string | null; total_episode_count?: number; roles?: Array<{ character: string }> }
-/** Image TMDB d'une personne : portrait, ou image d'un titre où elle est identifiée. */
 interface TmdbImage { file_path: string; vote_count?: number; image_type?: string; media_type?: string; media?: { id: number } }
-/** Image en pause envoyée par le lecteur natif Android. */
 interface NativeFrame { id?: number | string; jpeg?: unknown }
-/** Visage renvoyé au lecteur natif, en fractions de l'image. */
 interface NativeFace { x: number; y: number; w: number; h: number; name: string; role: string; personId: string }
 
-/** Casting complet du titre : celui de la fiche ouverte, sinon celui chargé au lancement (lecture depuis l'accueil, « Reprendre »…). */
 export function playerCast(p: PlayerSession | null | undefined): CastPerson[] {
   const m = p && p.model;
-  if (m && Array.isArray(m.cast) && m.cast.length) return m.cast as unknown as CastPerson[]; // fiche : { id, name, role, photo }
+  if (m && Array.isArray(m.cast) && m.cast.length) return m.cast as unknown as CastPerson[];
   return p && Array.isArray(p.whoCast) ? p.whoCast : [];
 }
 
-/** Mention de doublage dans un rôle TMDB : « Aang (voice) », « (voix) », « (voz) »… */
 const VOICE_ROLE = /[([](?:voice|voix|voz|voce|stimme)\b/i;
-/** Genre « Animation » de TMDB (films et séries). */
 const ANIMATION_GENRE = 16;
-/**
- * Titres tournés avec de vrais acteurs que TMDB range pourtant en Animation (effets numériques d'un studio d'animation) :
- * leurs visages se comparent au casting comme pour tout film. Tears of Steel (Blender) est le film libre de la démo.
- */
 const LIVE_ACTION: ReadonlySet<string> = new Set(['movie:133701']);
 
-/**
- * Titre d'animation (LAST-1719) : genre Animation sur TMDB, ou casting fait surtout de voix (genre inconnu). Les visages
- * dessinés ne ressemblent pas aux photos des comédiens de doublage : pas de comparaison de visages pour ces titres.
- */
 export function isAnimated(p: PlayerSession | null | undefined): boolean {
   if (!p) return false;
   if (p.req && LIVE_ACTION.has(p.req.type + ':' + p.req.id)) return false;
@@ -61,15 +44,10 @@ export function isAnimated(p: PlayerSession | null | undefined): boolean {
   return top.length >= 3 && voiced * 2 >= top.length;
 }
 
-/** Casting du titre avec photo : la reconnaissance ne compare qu'à ces personnes. */
 function castOf(p: PlayerSession): CastPerson[] {
   return playerCast(p).filter((c) => c && c.photo && c.id != null);
 }
 
-/**
- * Lecture lancée sans passer par la fiche : le lecteur n'a pas de casting, le bouton resterait caché. Charge la fiche du titre
- * (en cache si elle a déjà été vue), puis réaffiche le bouton : web et coque PC, et bouton du lecteur natif Android.
- */
 export function ensureWhoCast(p: PlayerSession | null | undefined): void {
   if (!p || p.addon || p.whoCastAsked || castOf(p).length) return;
   const type = p.req && p.req.type;
@@ -86,35 +64,21 @@ export function ensureWhoCast(p: PlayerSession | null | undefined): void {
   }, () => {});
 }
 
-/**
- * Casting illustré à comparer : condition commune à tous les lecteurs (le natif Android affiche son propre bouton). Mode TV
- * compris (Android TV, TV LG, interface TV forcée) : la TV avait été écartée a priori comme trop lente, jamais mesurée ; le
- * calque se pilote à la télécommande (flèches entre les visages, OK, Retour) et l'analyse s'arrête seule au-delà de 45 s.
- */
 export function whoOffered(p: PlayerSession | null | undefined): boolean {
   return !!p && castOf(p).length > 0;
 }
 
-/** Lecteur web, AVPlayer, et mpv (coque PC, application Android) quand l'hôte sait rendre l'image affichée. */
 export function whoAvailable(p: PlayerSession | null | undefined): boolean {
   if (!p || !p.engine || !whoOffered(p)) return false;
   return p.engine.kind === 'html' || p.engine.kind === 'av' || (p.engine.kind === 'mpv' && shellHasFrames());
 }
 
-// ---------- Casting à comparer ----------
-
-/** Personnes comparées au plus : au-delà, l'analyse s'allonge sans gagner grand-chose. */
 const MAX_PEOPLE = 40;
 
 const personOf = (c: TmdbCredit, role: string | undefined): CastPerson => ({ id: c.id, name: c.name || '', role: role || '', photo: IMG('w185', c.profile_path) });
 
-/** Nom écrit dans un autre alphabet que le latin (devanagari, kanji, cyrillique…). */
 const NOT_LATIN = /[^\u0000-\u024F\u1E00-\u1EFF\s.'’·-]/;
 
-/**
- * TMDB donne parfois le nom d'un acteur dans son alphabet d'origine (विद्युत जामवाल, 後藤洋央紀) : on prend alors sa première
- * forme latine parmi ses autres noms (also_known_as). Garde le nom d'origine si TMDB n'en a pas.
- */
 async function latinNames(people: CastPerson[]): Promise<CastPerson[]> {
   await Promise.all(people.filter((x) => NOT_LATIN.test(x.name)).map(async (x) => {
     const r = await tmdb<{ also_known_as?: unknown[] }>('person/' + x.id).catch(() => null);
@@ -124,10 +88,6 @@ async function latinNames(people: CastPerson[]): Promise<CastPerson[]> {
   return people;
 }
 
-/**
- * Casting élargi pour une série : acteurs et invités de l'épisode en cours (souvent absents du casting principal), puis
- * casting de toutes les saisons (par nombre d'épisodes). Film : son casting. Une fois par lecture et par épisode.
- */
 function wideCast(p: PlayerSession): Promise<CastPerson[]> {
   const key = p.req && p.req.type === 'tv' && p.cur ? p.cur.season + ':' + p.cur.episode : 'film';
   if (p.whoWide && p.whoWide.key === key) return p.whoWide.list;
@@ -160,10 +120,6 @@ function wideCast(p: PlayerSession): Promise<CastPerson[]> {
   return list;
 }
 
-/**
- * Autres images d'un acteur (TMDB) pour les visages incertains : ses portraits les mieux notés (d'autres angles), et les
- * images du titre en cours où il est identifié (son maquillage, sa coiffure, la lumière du film).
- */
 async function moreImages(person: CastPerson, p: PlayerSession): Promise<{ photos: string[]; stills: string[] }> {
   const title = p && p.req ? p.req : null;
   const [r, tagged] = await Promise.all([
@@ -178,7 +134,6 @@ async function moreImages(person: CastPerson, p: PlayerSession): Promise<{ photo
   return { photos, stills };
 }
 
-/** Autres images d'un acteur, demandées une fois par lecture (préparation pendant la lecture puis pause). */
 function moreOf(person: CastPerson, p: PlayerSession): Promise<{ photos: string[]; stills: string[] }> {
   const more = (p.whoMore ||= new Map());
   const key = String(person.id);
@@ -191,21 +146,14 @@ function moreOf(person: CastPerson, p: PlayerSession): Promise<{ photos: string[
   return m;
 }
 
-/** Images TMDB du titre où le comédien est identifié : en dessin animé, elles montrent son personnage (LAST-1719). */
 const stillsOf = (p: PlayerSession) => (person: CastPerson): Promise<string[]> => moreOf(person, p).then((m) => m.stills || []);
 
-/** Personnages dessinés ou numériques préparés pendant la lecture (wiki, AniList, images du titre ; LAST-1719). */
 function warmCharacters(p: PlayerSession): Promise<void> {
   return import('./whoChars').then((w) => w.warmChars(p, wideCast(p), isAnimated(p), stillsOf(p), () => S.P === p, tmdb));
 }
 
-/** Premiers rôles préparés avec toutes leurs images (portraits, images du titre) : ceux que la pause comparera d'abord. */
 const WARM_RICH = 12;
 
-/**
- * Préparation pendant la lecture (LAST-1721) : portraits de tout le casting, puis autres portraits et images du titre des
- * premiers rôles. Reprise à chaque relance de la lecture si elle s'était arrêtée (onglet caché) : déjà calculé = instantané.
- */
 async function warmWho(p: PlayerSession): Promise<void> {
   const r = await import('../faces/recognize');
   await r.prepare();
@@ -217,46 +165,28 @@ async function warmWho(p: PlayerSession): Promise<void> {
   await r.warm(rich, alive);
 }
 
-/**
- * Préparation de la pause : dessin animé, seulement les personnages (pas de visages à comparer aux doubleurs) ; sinon les
- * portraits du casting, puis les personnages numériques du wiki (la Chose…), une fois les visages prêts.
- */
 function warmAll(p: PlayerSession): Promise<void> {
   const chars = (): Promise<void> => warmCharacters(p).catch(() => {});
   return isAnimated(p) ? chars() : warmWho(p).then(chars, chars);
 }
 
-/** Relance de la préparation, au plus une fois par minute. */
 const REWARM_MS = 60000;
 
-// ---------- Analyse automatique à la pause ----------
-
-/** Réglage « Analyser à la pause » (Réglages du lecteur), activé par défaut. */
 const WHO_AUTO_KEY = 'laststream.player.whoAuto';
-/**
- * Pause tenue au moins ce temps avant de lancer l'analyse : une pause éclair ne lance rien. Court (LAST-1732) : le tracé
- * des visages doit apparaître presque aussitôt la pause faite.
- */
 const AUTO_DELAY_MS = 300;
 let autoTimer: ReturnType<typeof setTimeout> | 0 = 0;
-/** Position de la pause pour laquelle l'analyse est programmée. */
 let autoAt: number | null = null;
-/** Position où le calque a été fermé à la main : pas de réouverture automatique sur la même image. */
 let dismissedAt: number | null = null;
 
-/** Activé par défaut, sauf sur un appareil modeste (lowEnd.ts) : la reconnaissance s'y lance au bouton seulement. */
 export const whoAutoEnabled = () => { const v = storeGet(WHO_AUTO_KEY); return v === null || v === undefined || v === '' ? !lowEndDevice() : v !== '0'; };
 export function toggleWhoAuto() { storeSet(WHO_AUTO_KEY, whoAutoEnabled() ? '0' : '1'); }
 
-/** Appelé à chaque changement d'état du moteur : programme l'analyse après une seconde de pause sur une nouvelle image. */
 export function whoOnState(engine: PlayerEngine): void {
   const p = S.P;
   if (!p || p.engine !== engine || engine.kind === 'native') return;
   const st = engine.state();
   if (!st.paused) { clearTimeout(autoTimer); autoTimer = 0; dismissedAt = null; preloadWho(p); return; }
-  // Saut pendant la pause (barre glissée, ±10 s) : on attend que la position se pose avant d'analyser.
   if (autoTimer && autoAt !== null && Math.abs(st.time - autoAt) > 0.5) { clearTimeout(autoTimer); autoTimer = 0; }
-  // Calque encore ouvert : il peut se fermer juste après (saut pendant la pause) ; le minuteur revérifie à l'échéance.
   if (autoTimer || !whoAutoEnabled() || !whoAvailable(p)) return;
   autoAt = st.time;
   if (dismissedAt !== null && Math.abs(st.time - dismissedAt) < 0.3) return;
@@ -270,25 +200,16 @@ export function whoOnState(engine: PlayerEngine): void {
   }, AUTO_DELAY_MS);
 }
 
-/** Préchargement des modèles quelques secondes après le début de la lecture, pour que la première pause soit prête. */
 const PRELOAD_DELAY_MS = 8000;
 
-/**
- * Reconnaissance possible ici : les modèles (~25 Mo, gardés en cache par le navigateur) se chargent en arrière-plan à
- * chaque lecture, que l'analyse à la pause soit activée ou non (bouton à la main). Puis les empreintes des portraits
- * TMDB du casting sont calculées tranquillement, en mémoire seulement (LAST-1709) : la pause n'a plus qu'à chercher les
- * visages de l'image. L'image du film, elle, n'est analysée qu'à la pause.
- */
 function preloadWho(p: PlayerSession): void {
   if (p.whoPreload) {
-    // Préparation déjà lancée : reprise si elle a pu s'arrêter (onglet caché), sans la relancer à chaque évènement.
     if (p.whoWarmAt && Date.now() - p.whoWarmAt > REWARM_MS && !document.hidden) {
       p.whoWarmAt = Date.now();
       void warmAll(p);
     }
     return;
   }
-  // Appareil modeste : modèles et empreintes chargés pendant la lecture faisaient tuer le rendu de la WebView.
   if (!whoAvailable(p) || lowEndDevice()) return;
   p.whoPreload = setTimeout(() => {
     if (S.P !== p || document.hidden) { p.whoPreload = 0; return; }
@@ -298,14 +219,10 @@ function preloadWho(p: PlayerSession): void {
   }, PRELOAD_DELAY_MS);
 }
 
-/** Position de l'image analysée par le calque ouvert (mpv) : un saut pendant la pause le referme, et l'analyse repart. */
 let whoFrameTime: number | null = null;
 
-/** Moteurs déjà suivis : la reprise de lecture referme le calque (un seul écouteur par moteur, il n'y a pas de off). */
 const watched = new WeakSet<PlayerEngine>();
 
-/** Image de mpv : rendue par la coque, affichée sous la page dans tout le lecteur, proportions gardées. */
-/** AVPlayer (secours web, iPhone) : l'image vient de sa surface, placée où AVPlayer l'a posée. */
 function avSource(engine: AvEngine): WhoSource {
   watchEngine(engine);
   return {
@@ -319,15 +236,12 @@ function avSource(engine: AvEngine): WhoSource {
   };
 }
 
-/** Reprise, ou saut pendant la pause : l'image analysée n'est plus à l'écran, le calque se ferme (moteurs sans <video>). */
 function watchEngine(engine: PlayerEngine): void {
   if (!watched.has(engine)) {
     watched.add(engine);
     engine.on('state', () => {
       if (!isWhoOpen() || !S.P || S.P.engine !== engine) return;
       const st = engine.state();
-      // Reprise, ou saut pendant la pause (barre de progression, ±10 s) : l'image n'est plus celle analysée. On compare à
-      // la position de l'image analysée : la première version comparait au relevé précédent et ratait le premier saut.
       if (!st.paused || (whoFrameTime !== null && Math.abs(st.time - whoFrameTime) > 0.5)) closeWho();
     });
   }
@@ -355,15 +269,10 @@ export function closeWho() {
   S.who = null;
 }
 
-/** Touche pendant que le calque est ouvert : flèches, OK et Retour lui reviennent (voir whoView). */
 export function whoKey(e: KeyboardEvent): boolean {
   return !!(S.who && S.who.open && S.who.key(e));
 }
 
-/**
- * Bouton Retour d'Android (Android TV) pendant le calque affiché : il y recule d'un cran, comme la touche Retour du clavier,
- * au lieu de masquer les commandes ou de quitter le lecteur. Faux si le calque n'est pas affiché.
- */
 export function whoBack(): boolean {
   return isWhoOpen() && whoKey(new KeyboardEvent('keydown', { key: 'GoBack' }));
 }
@@ -372,8 +281,7 @@ export async function toggleWho(): Promise<void> {
   const p = S.P;
   if (!p || !whoAvailable(p)) return;
   if (isWhoOpen()) { closeWho(); return; }
-  // On analyse l'image figée : pause d'abord (le calque se ferme à la reprise).
-  const e = p.engine as PlayerEngine; // whoAvailable : moteur posé
+  const e = p.engine as PlayerEngine;
   if (!e.state().paused) e.pause();
   ui().closePanel(true);
   await startWho(p, false);
@@ -396,9 +304,7 @@ async function startWho(p: PlayerSession, auto: boolean): Promise<void> {
     animated,
     characters: (frame, opts) => import('./whoChars').then((w) => w.identifyCharsFor(p, wideCast(p), animated, stillsOf(p), () => S.P === p, tmdb, frame, opts)),
     morePhotos: (person) => moreOf(person, p),
-    // Choix fait à la main : ce visage du film sert de référence aux pauses suivantes (mémoire, oubliée à la fermeture).
     learn: (person, prints) => {
-      // Personnage choisi à la main (repli) : retenu pour le reste du film ; sinon visage d'acteur.
       if (person.charKey) void import('../faces/characters').then((c) => c.learnChar(person.charKey as string, prints)).catch(() => {});
       else void import('../faces/recognize').then((r) => r.learn(person.id, prints)).catch(() => {});
     },
@@ -410,25 +316,18 @@ async function startWho(p: PlayerSession, auto: boolean): Promise<void> {
     cast: () => ui().openPanel('info'),
     askAi: (q) => askAi(p, at, q, animated),
     closed: () => {
-      // Fermé à la main, ou fermé seul faute de visage : pas de nouvelle analyse de la même image (sinon, à chaque
-      // évènement du lecteur en pause, le calque se rouvrirait et se refermerait en boucle).
       dismissedAt = at;
       if (S.who && !S.who.open) S.who = null;
     },
   });
 }
 
-/** Langue de la réponse de l'IA : celle de l'interface, au format accepté par le serveur (fr, fr-FR). */
 function aiLanguage() {
   const raw = String(getLocale() || 'fr').replace('_', '-');
   const [l, r] = raw.split('-');
   return r && /^[a-zA-Z]{2}$/.test(r) ? l.toLowerCase() + '-' + r.toUpperCase() : l.toLowerCase().slice(0, 2);
 }
 
-/**
- * « Demander à l'IA » (LAST-1733) : titre, instant, casting et ce que l'app a vu partent avec l'image réduite ; le portrait
- * de l'acteur retenu revient en adresse TMDB complète.
- */
 async function askAi(p: PlayerSession, at: number, q: object, animated = false) {
   unlockFeature('demander-ia');
   const req = p.req || {};
@@ -447,7 +346,6 @@ async function askAi(p: PlayerSession, at: number, q: object, animated = false) 
   return a;
 }
 
-/** Résumé d'un titre pour la fenêtre posée sur le film en pause (LAST-1718) : modèle de fiche, partagé avec la page du titre. */
 async function previewOf(w: Work) {
   const m = await fetchFull(w.type, w.id);
   return {
@@ -456,7 +354,6 @@ async function previewOf(w: Work) {
   };
 }
 
-/** Fiche complète d'un titre de la filmographie : le lecteur passe en vignette, la lecture reste à reprendre. */
 function openTitle(key: string): void {
   if (!key) return;
   closeWho();
@@ -464,7 +361,6 @@ function openTitle(key: string): void {
   location.hash = '#/' + key.replace(':', '/');
 }
 
-/** Page complète d'un acteur : le lecteur passe en vignette (ou se ferme si la vignette n'existe pas ici). */
 export function openPerson(id: string): void {
   if (!id) return;
   closeWho();
@@ -472,19 +368,14 @@ export function openPerson(id: string): void {
   location.hash = '#/person/' + id;
 }
 
-/** Fermeture du lecteur : calque retiré et empreintes du casting oubliées (rien ne survit à la lecture). */
 export function forgetWho() {
   closeWho();
-  // Le moteur n'est importé que s'il a servi : sinon, rien à oublier et rien à charger.
   if (S.whoUsed) {
     void import('../faces/recognize').then((m) => m.forget()).catch(() => {});
     void import('../faces/characters').then((m) => m.forgetChars()).catch(() => {});
   }
 }
 
-// ---------- Lecteur natif Android : le natif prend l'image et dessine, la page reconnaît ----------
-
-/** Image en pause envoyée par le natif : reconnaissance sur l'appareil, réponse en fractions de l'image. */
 export async function onNativeWhoFrame(engine: PlayerEngine, d: NativeFrame | null): Promise<void> {
   const p = S.P;
   if (!p || p.engine !== engine || !d || typeof d.jpeg !== 'string') return;
@@ -493,7 +384,6 @@ export async function onNativeWhoFrame(engine: PlayerEngine, d: NativeFrame | nu
   const jpeg = d.jpeg;
   const reply = (faces: NativeFace[], message: string) => (engine as NativeEngine).whoResult({ id: Number(d.id) || 0, faces, message });
   if (isAnimated(p)) {
-    // Dessin animé : têtes comparées aux personnages (LAST-1719), jamais aux photos des doubleurs.
     try {
       const rec = await import('../faces/recognize');
       const frame = await rec.frameFromJpeg(jpeg);
@@ -525,7 +415,6 @@ export async function onNativeWhoFrame(engine: PlayerEngine, d: NativeFrame | nu
     reply(
       matches.map((m) => ({
         x: m.box.x / W, y: m.box.y / H, w: m.box.width / W, h: m.box.height / H,
-        // Nom probable sans être sûr : son score à côté, comme sur le web.
         name: m.person ? m.person.name + (m.likely && m.candidates[0] ? ' · ' + m.candidates[0].likeness + ' %' : '') : '',
         role: m.person && m.person.role ? tr('dans le rôle de {role}', { role: m.person.role }) : '',
         personId: m.person ? String(m.person.id) : '',
@@ -539,12 +428,10 @@ export async function onNativeWhoFrame(engine: PlayerEngine, d: NativeFrame | nu
   }
 }
 
-/** Étiquette touchée dans le natif (déjà en vignette) : filmographie. */
 export function onNativeWhoPerson(d: { id?: string | number } | null): void {
   if (d && d.id) location.hash = '#/person/' + d.id;
 }
 
-/** « Voir tout le casting » dans le natif (déjà en vignette) : fiche du titre, avec son casting. */
 export function onNativeWhoCast() {
   const p = S.P;
   if (p && p.req && p.req.key) location.hash = '#/' + p.req.key.replace(':', '/');

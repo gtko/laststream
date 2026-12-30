@@ -23,7 +23,7 @@ describe('garde du chargement des sous-titres externes', () => {
   it('changement de source pendant un chargement : la recherche se relance pour la nouvelle vue', () => {
     const s = fresh();
     const old = beginSubsLoad(s, 0) as number;
-    expect(beginSubsLoad(s, 1)).toBeNull(); // avant le correctif : jamais relancée après la fin de l'ancienne
+    expect(beginSubsLoad(s, 1)).toBeNull();
     resetSubsLoad(s);
     expect(isCurrentSubsLoad(s, old)).toBe(false);
     const next = beginSubsLoad(s, 1);

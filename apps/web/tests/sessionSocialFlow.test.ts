@@ -1,5 +1,3 @@
-// Social pendant la lecture (sessionSocial) : notes et marqueurs, échecs d'envoi, mode cinéma et son résumé, puce « regarde aussi »,
-// partage, pont natif. Session et interface fabriquées à la main ; les API et le store social sont simulés.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => {

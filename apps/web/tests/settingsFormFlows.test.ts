@@ -1,5 +1,3 @@
-// Page Réglages : vérification des sources, test et choix du serveur, enregistrement, mesure du débit, floutage et
-// code parental (le contrôle des 4 chiffres refusait tout code avant la migration en TypeScript).
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';

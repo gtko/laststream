@@ -1,5 +1,3 @@
-// Partage de lecture : session hôte (invités, débit montant) et session invité (salon -> hôte -> plages -> lecteur), avec un salon
-// simulé (WebSocket factices reliés en mémoire, signalisation `rtc` relayée) et des connexions WebRTC factices.
 import { describe, expect, it } from 'vitest';
 import { PartyClient, type SocketLike } from '../party/client';
 import { directLinkText, endReasonText, hostNotSharingText, leftText, refusedText, waitingHostText } from '../party/join';
@@ -12,9 +10,7 @@ import type { PartySubtitleTrack } from '../party/subtitles';
 import type { PlaybackPlan, PlayerCallbacks, PlayerStats, RoomState } from './player/types';
 import { GuestRelaySession, HOLD_PROBE_MS, HostRelaySession, partySignal, type GuestPlayerLike, type GuestRelayDeps } from './session';
 
-/** Salon simulé : chaque WebSocket connaît son pair ; un `rtc` envoyé est livré au destinataire avec `from`. */
 class FakeSocket implements SocketLike {
-  /** 1 = OUVERT : le client de salon se considère connecté dès la liaison. */
   readyState = 1;
   sent: Array<Record<string, unknown>> = [];
   onopen: SocketLike['onopen'] = null;
@@ -34,7 +30,6 @@ class FakeSocket implements SocketLike {
     if (target) setTimeout(() => target.recv({ type: 'rtc', from, data: payload }), 0);
   }
 
-  /** Fermeture demandée par l'invité (« Quitter ») : observable par le test. */
   closed = false;
 
   close(): void {
@@ -64,7 +59,6 @@ class Room {
   }
 }
 
-/** Frame `welcome` du salon : l'hôte est `h1`, l'invité `p1` (participant `guest:true`). */
 function welcome(me: string, host: boolean, participants: unknown[] = DEFAULT_PARTICIPANTS): Record<string, unknown> {
   return {
     t: 'welcome',
@@ -85,7 +79,6 @@ const DEFAULT_PARTICIPANTS = [
   { username: 'bob', guest: true, peerId: 'p1' },
 ];
 
-/** Connexions WebRTC factices : la piste de données est une paire de canaux en mémoire, sans réseau ni ICE. */
 class FakePc {
   connectionState: RTCPeerConnectionState = 'new';
   ondatachannel: ((ev: { channel: unknown }) => void) | null = null;
@@ -125,8 +118,6 @@ function pcFactory(role: 'host' | 'guest', wire: { ch?: { host: MemoryChannel; g
   return () => new FakePc(role, wire) as unknown as RTCPeerConnection;
 }
 
-/** Lecteur factice : enregistre les appels, lit tout le fichier au chargement (comme un décodeur), applique les états du salon. */
-/** Premier élément d'une liste, avec une erreur claire si elle est vide. */
 function firstOf<T>(list: readonly T[]): T {
   const [item] = list;
   if (item === undefined) throw new Error('liste vide');
@@ -185,9 +176,7 @@ function sourceOf(bytes: Uint8Array): RangeSource {
   return { size: async () => bytes.byteLength, read: async (s, e) => bytes.slice(s, e) };
 }
 
-/** Salon complet : hôte (h1) avec sa session de partage, invité (p1) avec sa session, lecteur factice. */
 async function chain(plan: PlaybackPlan | PlaybackPlan[] = { kind: 'native' }, size = 300_000, probe?: () => Promise<DecodeCap[]>, extra: Partial<GuestRelayDeps> = {}) {
-  // Une liste : un plan par ouverture du lecteur (le dernier sert ensuite).
   const plans = Array.isArray(plan) ? plan : [plan];
   const room = new Room();
   const wire: { ch?: { host: MemoryChannel; guest: MemoryChannel } } = {};
@@ -289,12 +278,10 @@ describe('session invité', () => {
     await waitFor(() => guest.tick().phase === 'ready');
     expect(hostRelay.guestCaps().get('p1')).toBe(capsMask(['h264', 'aac']));
 
-    // Bascule de source : l'hôte ferme sa liaison ; le canal de l'invité se ferme avec elle.
     hostRelay.close();
     wire.ch!.guest.close();
     await waitFor(() => guest.tick().phase === 'host-lost', 4000);
 
-    // La nouvelle liaison de l'hôte (nouvelle source) existe : l'invité la rejoint sans action, après un court délai.
     const hostRelay2 = new HostRelaySession({ client: hostClient, source: sourceOf(bytes), createPc: pcFactory('host', wire) });
     await waitFor(() => guest.tick().phase === 'ready', 8000);
     await waitFor(() => hostRelay2.guestCaps().get('p1') === capsMask(['h264', 'aac']), 4000);
@@ -327,7 +314,6 @@ describe('session invité', () => {
     room.get('p1')!.recv({ t: 'state', state: { playing: true, pos: 20, at: 1000, rev: 3 }, serverTime: 1000 });
     const last = player.log.applied[player.log.applied.length - 1];
     expect(last).toMatchObject({ playing: true, position: 20 });
-    // Appliquer un état du salon ne renvoie aucune commande au salon (pas d'écho).
     expect(ctlCount()).toBe(before);
 
     guest.destroy();
@@ -363,7 +349,6 @@ describe('session invité', () => {
     await waitFor(() => guest.tick().phase === 'waiting-host');
     expect(guest.tick().message).not.toBe('');
 
-    // L'hôte lance sa lecture : la session de partage démarre ; la prochaine tentative de l'invité aboutit.
     const hostRelay = new HostRelaySession({ client: hostClient, source: sourceOf(bytes), createPc: pcFactory('host', wire) });
     await waitFor(() => guest.tick().phase === 'ready', 6000);
     expect(Array.from(players[0]?.log.got ?? [])).toEqual(Array.from(bytes));
@@ -396,7 +381,6 @@ describe('session invité', () => {
     await waitFor(() => guest.tick().phase === 'unsupported');
     expect(players[0]?.log.destroyed).toBe(1);
 
-    // L'hôte bascule sur une source compatible : sa liaison se ferme (le canal de l'invité aussi), puis sa nouvelle session existe.
     hostRelay.close();
     wire.ch!.guest.close();
     await waitFor(() => guest.tick().phase === 'host-lost', 4000);
@@ -413,13 +397,11 @@ describe('session invité', () => {
     const { wire, guest, players, hostRelay } = await chain([unsupported, { kind: 'native' }]);
     await waitFor(() => guest.tick().phase === 'unsupported');
 
-    // Sans maillage négocié, la première annonce sert de référence : même fichier, rien ne se passe.
     wire.ch!.host.send(encodeMesh(1, PIECE_SHIFT, 'meme-fichier'));
     await new Promise((r) => setTimeout(r, 50));
     expect(guest.tick().phase).toBe('unsupported');
     expect(players).toHaveLength(1);
 
-    // L'hôte annonce un autre fichier (réponse MESH? avec un nouvel identifiant) : l'invité rouvre la lecture et réessaie.
     wire.ch!.host.send(encodeMesh(2, PIECE_SHIFT, 'autre-fichier'));
     await waitFor(() => guest.tick().phase === 'ready', 8000);
     expect(players).toHaveLength(2);
@@ -430,7 +412,6 @@ describe('session invité', () => {
 
   it('format non pris en charge : la vérification périodique de l’identifiant (MESH?) part sur la liaison, sans relance si le fichier est le même', async () => {
     const unsupported: PlaybackPlan = { kind: 'unsupported', message: 'Format non pris en charge dans ce navigateur (codec hevc).' };
-    // Seule la vérification périodique est accélérée ; les autres délais restent réels.
     const fastProbe = (fn: () => void, ms: number) => setTimeout(fn, ms === HOLD_PROBE_MS ? 20 : ms);
     const { wire, guest, players, hostRelay } = await chain([unsupported, { kind: 'native' }], 300_000, undefined, {
       setTimer: fastProbe,
@@ -555,7 +536,6 @@ describe('session invité : sous-titres de l’hôte', () => {
     await waitFor(() => got.length === 1);
     expect(got[0]).toEqual(tracks);
 
-    // Message de sous-titres mal formé (JSON cassé) : rejeté, aucun appel.
     for (const frame of encodeSubs(new TextEncoder().encode('{pas du json'))) wire.ch!.host.send(frame);
     await new Promise((r) => setTimeout(r, 30));
     expect(got).toHaveLength(1);
@@ -575,7 +555,6 @@ describe('session invité : sous-titres de l’hôte', () => {
 });
 
 describe('session invité : attente de l’hôte', () => {
-  /** Invité seul dans le salon simulé : l'hôte n'y est pas, aucune liaison ne s'ouvre ; chaque tentative expire vite. */
   async function lonelyGuest(connectTimeoutMs = 40) {
     const room = new Room();
     const guest = new GuestRelaySession({

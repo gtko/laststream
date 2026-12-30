@@ -28,7 +28,6 @@ import { cleanGuestName, newGuestId, signGuestToken, signRoomInviteToken, verify
 import { signTicket } from './ticket.js';
 import { ROOM_ID } from './ws.js';
 
-/** Point de montage de l'API des salons. */
 const PARTY_MOUNT = '/party';
 
 const READ_LIMIT = 120;
@@ -54,7 +53,6 @@ const createSchema = z.object({
   media: z
     .object({ type: mediaTypeSchema, tmdbId: TMDB.optional(), imdbId: IMDB.optional(), season: SEASON_EPISODE.optional(), episode: SEASON_EPISODE.optional() })
     .refine((media) => media.tmdbId !== undefined || media.imdbId !== undefined, 'tmdbId_ou_imdbId_requis'),
-  /** Version lue par l'hôte : { fileName?, size?, hash? } ; chacun résout sa propre source au plus proche. */
   fingerprint: z.unknown().optional(),
   maxParticipants: z.number().int().min(MIN_PARTICIPANTS).max(MAX_PARTICIPANTS_LIMIT).default(DEFAULT_MAX_PARTICIPANTS),
 });
@@ -63,7 +61,6 @@ const inviteLinkSchema = z.object({ profileId: z.string().min(1).max(64), rotate
 const guestEntrySchema = z.object({ token: z.string().min(1).max(1024), name: z.string().min(1).max(200), avatar: z.string().max(101).optional() });
 const joinSchema = z.object({ profileId: z.string().min(1).max(64) });
 const friendInviteSchema = z.object({ pid: z.string().min(1).max(64) });
-/** Titre d'invitation : 200 caractères au plus, sans caractère de contrôle (contrat du message `party`). */
 const inviteTitle = (title: string): string => [...title.replace(/\p{Cc}/gu, ' ').trim()].slice(0, 200).join('') || 'Salon';
 const listSchema = z.object({
   profileId: z.string().min(1).max(64).optional(),
@@ -79,7 +76,6 @@ const listSchema = z.object({
 });
 const infoQuerySchema = z.object({ profileId: z.string().min(1).max(64).optional() });
 
-/** Vue d'une ligne de l'annuaire pour la liste publique : pseudo et affiche seulement. */
 function publicRow(record: PartyRoomRecord, info: RoomInfo) {
   return {
     id: record.id,
@@ -94,11 +90,6 @@ function publicRow(record: PartyRoomRecord, info: RoomInfo) {
   };
 }
 
-/**
- * API REST des salons de visionnage, montée sous /party. Les salons vivent dans des Durable Objects (Workers seulement) :
- * sans `party`, toutes les routes répondent 501 `party_unavailable`. La connexion WebSocket (/party/:id/ws) est traitée
- * à part, avant l'application (voir ws.ts).
- */
 export function registerPartyRoutes(app: App, deps: AppDeps, backend: UserBackend, party: PartyBackend | undefined): void {
   const users = () => backend.users();
   const social = () => backend.social();
@@ -124,10 +115,8 @@ export function registerPartyRoutes(app: App, deps: AppDeps, backend: UserBacken
     return;
   }
 
-  /** Profil choisi par le client (appartient au compte, déverrouillé si protégé par PIN). */
   async function profileFor(c: Ctx, profileId: string): Promise<{ account: Awaited<ReturnType<typeof sessionOf>>['account']; profile: ProfileRecord }> {
     const session = await sessionOf(users(), c);
-    // Session verrouillée sur un profil invité : seul ce profil, sans PIN à saisir (même règle que scopeOf).
     assertProfileAccess(session, profileId);
     const profile = await users().findProfile(session.account.id, profileId);
     if (profile === undefined) throw new UserApiError(404, 'profile_not_found');
@@ -135,7 +124,6 @@ export function registerPartyRoutes(app: App, deps: AppDeps, backend: UserBacken
     return { account: session.account, profile };
   }
 
-  /** Clé et pseudo de participant d'un profil dans un salon (voir create-room.ts). */
   const participantOf = (account: { id: string; username: string }, profile: ProfileRecord, mode: 'profile' | 'account') => participantKeyOf(backend, account, profile, mode);
 
   const roomId = (c: Ctx): string => {
@@ -144,13 +132,6 @@ export function registerPartyRoutes(app: App, deps: AppDeps, backend: UserBacken
     return id;
   };
 
-  /**
-   * Invitation d'un ami à rejoindre le salon (`{ pid }`) : le demandeur est le profil social de l'en-tête `X-Profile-Id`, et
-   * doit être connecté au salon (un invité sans compte ne peut pas inviter). La cible doit être un ami ou un profil du foyer
-   * (règles de la messagerie : 400 self, 404 profile_not_found, 403 not_friend / not_allowed, blocage et `messagesFrom` compris).
-   * Crée un message v3 `kind: 'party'` `{ partyId, title }` dans le DM (conversation `dm:<pid>`), et diffuse `party_invite`
-   * (titre et identifiant du salon) à la cible.
-   */
   async function inviteFriend(c: Ctx, id: string, raw: unknown): Promise<Response> {
     const input = parseWith(friendInviteSchema, raw);
     const me = await actorOf(c, users(), socialV2(), deps.secret);
@@ -175,7 +156,6 @@ export function registerPartyRoutes(app: App, deps: AppDeps, backend: UserBacken
     return sendJson(c, { message: outcome.message }, 201);
   }
 
-  /** Salons publics, du plus récent au plus ancien (comptes Laststream seulement ; profils enfants refusés). */
   router.get('/', async (c) => {
     const query = parseWith(listSchema, queryParams(c));
     const session = await sessionOf(users(), c);
@@ -187,7 +167,6 @@ export function registerPartyRoutes(app: App, deps: AppDeps, backend: UserBacken
     }
     const page = await social().listPublicRooms({ limit: query.limit, cursor: query.cursor, language: query.language });
     const infos = await Promise.all(page.rooms.map((record) => party.room(record.id).info()));
-    // Salon terminé ou expiré : masqué. Lecture seule ; l'annuaire est nettoyé à la création d'un salon.
     const rooms = page.rooms.flatMap((record, index) => {
       const info = infos[index] ?? null;
       return info === null ? [] : [publicRow(record, info)];
@@ -195,9 +174,8 @@ export function registerPartyRoutes(app: App, deps: AppDeps, backend: UserBacken
     return sendJson(c, { rooms, nextCursor: page.nextCursor });
   });
 
-  /** Crée un salon depuis un titre ou un épisode. Public : profils non enfants seulement. */
   router.post('/', async (c) => {
-    await sessionOf(users(), c); // 401 avant toute validation du corps
+    await sessionOf(users(), c);
     const body = parseWith(createSchema, c.get('body'));
     const { account, profile } = await profileFor(c, body.profileId);
     if (body.visibility === 'public' && profile.isKid) throw new UserApiError(403, 'kid_profile');
@@ -213,7 +191,6 @@ export function registerPartyRoutes(app: App, deps: AppDeps, backend: UserBacken
     return sendJson(c, { room: info }, 201);
   });
 
-  /** Détail d'un salon (un salon privé se connaît par son identifiant). `?profileId=` applique la règle des profils enfants. */
   router.get('/:id', async (c) => {
     const id = roomId(c);
     const session = await sessionOf(users(), c);
@@ -228,11 +205,6 @@ export function registerPartyRoutes(app: App, deps: AppDeps, backend: UserBacken
     return sendJson(c, { room: info });
   });
 
-  /**
-   * Rejoindre : vérifie le profil (enfant refusé en public), le salon (plein, exclu) puis délivre un ticket de 60 s pour
-   * la WebSocket `wsPath` (même hôte). Aucune donnée debrid ni lien de lecture : le salon ne porte que le titre et
-   * l'empreinte de version ; chaque participant résout sa source.
-   */
   router.post('/:id/join', async (c) => {
     const id = roomId(c);
     await sessionOf(users(), c);
@@ -244,7 +216,6 @@ export function registerPartyRoutes(app: App, deps: AppDeps, backend: UserBacken
     if (info.visibility === 'public' && profile.isKid) throw new UserApiError(403, 'kid_profile');
     const mode = (await stub.keyMode()) ?? 'account';
     const me = await participantOf(account, profile, mode);
-    // Contrôle de pseudo seulement en mode profil : les clients déployés ne connaissent pas name_taken sur /join (salons anciens).
     const check = await stub.check(me.key, mode === 'profile' ? me.name : undefined);
     if (check === 'closed') throw new UserApiError(404, 'room_not_found');
     if (check === 'banned') throw new UserApiError(403, 'banned');
@@ -254,16 +225,10 @@ export function registerPartyRoutes(app: App, deps: AppDeps, backend: UserBacken
     return sendJson(c, { ticket, expiresAt, wsPath: `${PARTY_MOUNT}/${id}/ws?ticket=${ticket}`, room: info });
   });
 
-  /**
-   * Invitation d'un visiteur sans compte : jeton signé valable 12 h, lié à ce salon. Réservé à un membre connecté du salon ;
-   * même règle que pour rejoindre (profil enfant refusé en public). Le visiteur se connecte avec
-   * GET /party/:id/ws?t=<token>&name=<pseudo>, sans compte.
-   */
   router.post('/:id/invite', async (c) => {
     const id = roomId(c);
     await sessionOf(users(), c);
     const raw: unknown = c.get('body');
-    // `{ pid }` : invitation d'un ami (voir inviteFriend). Sinon, invitation d'un visiteur sans compte (`{ profileId }`).
     if (typeof raw === 'object' && raw !== null && 'pid' in raw) return inviteFriend(c, id, raw);
     const body = parseWith(joinSchema, raw);
     const { account, profile } = await profileFor(c, body.profileId);
@@ -271,7 +236,6 @@ export function registerPartyRoutes(app: App, deps: AppDeps, backend: UserBacken
     const info = await stub.info();
     if (info === null) throw new UserApiError(404, 'room_not_found');
     if (info.visibility === 'public' && profile.isKid) throw new UserApiError(403, 'kid_profile');
-    // Émission réservée à l'hôte connecté ; refus si quatre invités sont là ; débit par salon (voir RoomCore.inviteVerdict).
     const verdict = await stub.invite(account.id);
     if (verdict === 'not_found') throw new UserApiError(404, 'room_not_found');
     if (verdict === 'forbidden') throw new UserApiError(403, 'host_only');
@@ -281,11 +245,6 @@ export function registerPartyRoutes(app: App, deps: AppDeps, backend: UserBacken
     return sendJson(c, { token, expiresAt }, 201);
   });
 
-  /**
-   * Lien d'invitation partageable (un seul lien pour tous les invités, comme un lien de réunion) : jeton signé, multi-usage,
-   * non lié à un pseudo, valable jusqu'à la fin du salon. Hôte connecté seulement. `rotate: true` (« Nouveau lien ») invalide
-   * les liens précédents ; sans `rotate`, le lien rendu est toujours le même.
-   */
   router.post('/:id/invite-link', async (c) => {
     const id = roomId(c);
     await sessionOf(users(), c);
@@ -305,11 +264,6 @@ export function registerPartyRoutes(app: App, deps: AppDeps, backend: UserBacken
     return sendJson(c, { token, expiresAt: new Date(verdict.exp).toISOString() }, 201);
   });
 
-  /**
-   * Entrée d'un invité sans compte avec le lien partagé : jeton du lien + pseudo souhaité. Rend un jeton de séance
-   * individuel (lié à un identifiant d'invité et au pseudo attribué, unique dans le salon) à présenter ensuite à la
-   * WebSocket (`?t=<sessionToken>&name=<name>`), y compris pour se reconnecter. Sans session de compte.
-   */
   router.post('/:id/guest', async (c) => {
     const id = roomId(c);
     const body = parseWith(guestEntrySchema, c.get('body'));
@@ -334,7 +288,6 @@ export function registerPartyRoutes(app: App, deps: AppDeps, backend: UserBacken
     return sendJson(c, { sessionToken: session.token, expiresAt: session.expiresAt, name: verdict.name, ...(avatar !== undefined ? { avatar } : {}) }, 201);
   });
 
-  /** Termine le salon : l'hôte (ou le propriétaire du serveur). */
   router.delete('/:id', async (c) => {
     const id = roomId(c);
     const { account } = await sessionOf(users(), c);
@@ -345,7 +298,6 @@ export function registerPartyRoutes(app: App, deps: AppDeps, backend: UserBacken
     return sendEmpty(c, 204);
   });
 
-  /** Signalements de messages reçus par le salon (hôte ou propriétaire du serveur). */
   router.get('/:id/reports', async (c) => {
     const id = roomId(c);
     const { account } = await sessionOf(users(), c);

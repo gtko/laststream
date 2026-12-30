@@ -1,4 +1,3 @@
-// Migration : moteur (reprise après coupure sans doublon, rapport), écrivains, addons importés, marques du profil.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearJob, createJob, isTransient, loadJob, reportOf, reportText, runJob, saveJob, type RunDeps } from '../src/data/migration/runner';
 import { CINEMETA, createResolver, createVideoLister, NotFound } from '../src/data/migration/resolve';
@@ -42,7 +41,7 @@ describe('runJob', () => {
       item('w2', { action: 'watched' }),
       item('l3', { action: 'list', list: 'watchlist' }),
       item('b4'),
-      item('b4'), // doublon de la source
+      item('b4'),
       item('s5', { skipReason: 'Chaîne TV' }),
     ] }, 'pr1');
     const { sink, writes } = fakeSink();
@@ -198,14 +197,12 @@ describe('import des addons', () => {
     expect(log[3]!.reason).toMatch(/HTTP 500/);
     expect(log[4]!.reason).toMatch(/sources de lecture/);
     expect(JSON.stringify(log)).not.toMatch(/SECRET|https?:/);
-    expect(fetchFn).toHaveBeenCalledTimes(3); // ni l'addon officiel, ni l'adresse locale, ni l'addon non choisi
+    expect(fetchFn).toHaveBeenCalledTimes(3);
     const imported = importedAddons();
     expect(imported).toHaveLength(1);
     expect(imported[0]![1]).toMatchObject({ manifestUrl: 'https://cats.test/cfg/manifest.json', home: false, imported: true });
-    // Un enregistrement des sources serveur ne retire pas l'addon importé.
     pruneAddonCatalogs([]);
     expect(Object.keys(readAddonCatalogs())).toHaveLength(1);
-    // Ré-import : déjà présent.
     expect(precheck(addons[5]!, readAddonCatalogs())).toMatch(/Déjà présent/);
   });
 

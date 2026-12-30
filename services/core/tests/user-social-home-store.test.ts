@@ -2,19 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { openUserDb } from '../src/platform/node/user-db.js';
 import { SocialV2Store } from '../src/user/social-v2-store.js';
 
-/**
- * Plafond d'amis de l'accueil (200, comme MAX_FRIENDS), testé directement sur le store : créer 201 amis en HTTP serait trop
- * lent (un compte par ami, hachage scrypt). Les amis sont insérés en SQL, sur un seul compte distinct de celui du lecteur.
- */
-
 const NOW = Date.parse('2026-05-01T10:00:00.000Z');
 const ALICE = 'ALICEPID000AAAA';
 const FRIENDS = 201;
 
 const code = (n: number): string => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[n % 26] ?? 'A';
-/** Pid de test (16 caractères) dérivé de l'index : unique pour chaque ami. */
 const pidOf = (i: number): string => `${'C'.repeat(13)}${code(Math.floor(i / 676))}${code(Math.floor(i / 26))}${code(i)}`;
-/** Noms triés : `friend000` (premier) à `friend200` (201e, hors plafond). */
 const handleOf = (i: number): string => `friend${String(i).padStart(3, '0')}`;
 
 interface Seeded {

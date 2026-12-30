@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- corps JSON de tests */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { inviteAndRegister, type Member, PASSWORD, request, startAdmin, type AdminRig } from './admin-harness.js';
 
@@ -22,7 +22,6 @@ describe('/admin/accounts/bulk', () => {
   let carol: Member;
   let dave: Member;
 
-  // alice (propriétaire) -> bob, dave ; bob -> carol. Quota par défaut : 4.
   beforeEach(async () => {
     rig = await startAdmin();
     bob = await inviteAndRegister(rig.app, rig.owner, 'bob');
@@ -67,7 +66,6 @@ describe('/admin/accounts/bulk', () => {
     expect(res.body).toEqual({ done: 2, failed: [], skipped: [] });
     expect(await quotaOf(rig, 'bob')).toBe(2);
     expect(await quotaOf(rig, 'dave')).toBe(2);
-    // Un quota absolu hors bornes est refusé par la validation (400), rien n'est écrit.
     expect((await rig.call('POST', '/admin/accounts/bulk', { elevation: await rig.elevate(), body: { ids: [await idOf(rig, 'bob')], action: 'quota', quota: 101 } })).status).toBe(400);
     expect(await quotaOf(rig, 'bob')).toBe(2);
   });
@@ -75,19 +73,16 @@ describe('/admin/accounts/bulk', () => {
   it('quota en delta : hors de 0 à 100 signalé par compte, sans bloquer le lot', async () => {
     const bobId = await idOf(rig, 'bob');
     const daveId = await idOf(rig, 'dave');
-    // 4 + 97 = 101 : hors bornes pour bob ; dave (4) n'est pas concerné.
     const over = await rig.call<any>('POST', '/admin/accounts/bulk', { elevation: await rig.elevate(), body: { ids: [bobId], action: 'quota', delta: 97 } });
     expect(over.body).toEqual({ done: 0, failed: [{ id: bobId, error: 'quota_out_of_range' }], skipped: [] });
     expect(await quotaOf(rig, 'bob')).toBe(4);
 
-    // Lot mixte : bob (4 - 4 = 0) et dave (4 - 4 = 0) passent ; un troisième compte inconnu échoue.
     const unknown = crypto.randomUUID();
     const mixed = await rig.call<any>('POST', '/admin/accounts/bulk', { elevation: await rig.elevate(), body: { ids: [bobId, unknown, daveId], action: 'quota', delta: -4 } });
     expect(mixed.body).toEqual({ done: 2, failed: [{ id: unknown, error: 'account_not_found' }], skipped: [] });
     expect(await quotaOf(rig, 'bob')).toBe(0);
     expect(await quotaOf(rig, 'dave')).toBe(0);
 
-    // Sous zéro : refusé.
     const under = await rig.call<any>('POST', '/admin/accounts/bulk', { elevation: await rig.elevate(), body: { ids: [bobId], action: 'quota', delta: -1 } });
     expect(under.body.failed).toEqual([{ id: bobId, error: 'quota_out_of_range' }]);
   });

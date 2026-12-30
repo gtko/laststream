@@ -1,4 +1,3 @@
-/* Miniatures au survol de la barre : images ffmpeg de lastAddon (mpv) et lecture par plages chez l'hébergeur débridé. */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FeedDeps } from '../src/player/thumbfeed';
 

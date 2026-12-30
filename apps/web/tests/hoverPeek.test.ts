@@ -1,6 +1,3 @@
-// Ordinateur : la carte de survol passe la main à l'aperçu du haut de l'écran (ui/tvPeek.ts) quand il s'ouvre, le garde
-// ouvert tant que la souris est dessus, le fait suivre l'affiche survolée et le ferme en sortant, au clic ailleurs, au
-// défilement. Le crochet est un faux ici ; tvPeek.test.ts couvre l'aperçu lui-même.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';

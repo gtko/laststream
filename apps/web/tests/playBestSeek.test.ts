@@ -1,5 +1,3 @@
-// « Regarder avec lui » : playBest transmet la position de départ (opts.startAt) jusqu'au moteur, sans reprise proposée.
-// Lecture réelle (playBest de session.js), serveur et addon simulés au niveau fetch, comme deviceFetchPanel.test.ts.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -54,7 +52,6 @@ describe('playBest : position de départ (Regarder avec lui)', () => {
       expect(v).toBeDefined();
       return v as HTMLVideoElement;
     }, { timeout: 15_000 });
-    // Le moteur HTML applique sa position de départ à loadedmetadata.
     video.dispatchEvent(new Event('loadedmetadata'));
     expect(video.currentTime).toBe(754);
   });

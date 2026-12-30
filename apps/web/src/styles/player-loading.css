@@ -1,6 +1,3 @@
-/* Lecteur : états CHARGEMENT / PRÊT. Au chargement, seuls retour, titre et « Sources » restent ; la carte de chargement est seule au centre. */
-
-/* ---------- Chargement ---------- */
 .lp.is-loading { cursor: default !important; }
 .lp.is-loading .lp-center,
 .lp.is-loading .lp-seek,
@@ -15,7 +12,6 @@
 .lp.is-loading::before { opacity: 0.6; }
 .lp.is-loading::after { opacity: 0.4; }
 
-/* Sans rien à lire : logo et épisode au centre, l'état dessous dans une carte en verre. */
 .lp-loading { background: transparent; transition: opacity 0.38s ease; gap: 18px; }
 .lp-loading.is-out { opacity: 0; pointer-events: none; }
 .lp-load-bg { filter: brightness(0.38) saturate(1.1); }
@@ -37,7 +33,6 @@
 .lp-steps { margin-top: 2px; }
 .lp-load-in .lp-cancel, .lp-load-in .lp-self { align-self: flex-end; margin-top: 6px; }
 
-/* De quoi lire (Précédemment, résumé, casting) : bloc à gauche, état compact en bas à droite. */
 .lp-load-ctx, .lp-load-cast { display: flex; flex-direction: column; gap: 8px; }
 .lp-load-ctx[hidden], .lp-load-cast[hidden] { display: none; }
 .lp-load-k { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
@@ -55,7 +50,6 @@
 html[dir="rtl"] .lp-loading.has-ctx .lp-load-info { left: auto; right: clamp(24px, 6vw, 96px); }
 html[dir="rtl"] .lp-loading.has-ctx .lp-load-in { right: auto; left: clamp(24px, 6vw, 96px); }
 
-/* TV, vue de loin : textes plus grands. */
 html[data-device="tv"] .lp-loading.has-ctx .lp-load-info { width: min(680px, 48vw); }
 html[data-device="tv"] .lp-load-txt { font-size: 21px; }
 html[data-device="tv"] .lp-load-ep { font-size: 22px; }
@@ -64,7 +58,6 @@ html[data-device="tv"] .lp-steps li { font-size: 14px; }
 html[data-device="tv"] .lp-load-people img { width: 68px; height: 68px; }
 html[data-device="tv"] .lp-loading.has-ctx .lp-load-in { width: min(460px, 38vw); }
 
-/* ---------- Prêt : tampon en cours de lecture = petit anneau, jamais sous le gros bouton ---------- */
 .lp-bspin {
   position: absolute; left: 50%; top: 50%; z-index: 3; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%;
   border: 4px solid rgba(var(--on-media-rgb), 0.2); border-top-color: var(--accent); animation: lp-rot 0.9s linear infinite;
@@ -74,7 +67,6 @@ html[data-device="tv"] .lp-loading.has-ctx .lp-load-in { width: min(460px, 38vw)
 .lp.is-buffering .lp-center { opacity: 0 !important; }
 .lp.is-buffering .lp-center .lp-btn { pointer-events: none !important; }
 .lp.is-buffering .lp-time::after { content: none; }
-/* Moteur audio de repli (web) : la vidéo attend que le son soit décodé. */
 .lp-sndwait {
   display: none;
   position: absolute; left: 50%; top: calc(50% + 46px); transform: translateX(-50%); z-index: 3; padding: 6px 14px; border-radius: 999px;
@@ -94,7 +86,6 @@ html[data-device="tv"] .lp-loading.has-ctx .lp-load-in { width: min(460px, 38vw)
 .s-fail b { color: #f87171; }
 .s-fail ul { margin: 6px 0 0; padding-inline-start: 18px; color: var(--soft); }
 
-/* Téléphone à l'horizontale : barres resserrées ; avec de quoi lire, le texte en haut à gauche (3 lignes), l'état en bas à droite. */
 @media (orientation: landscape) and (max-height: 520px) {
   .lp.is-loading .lp-top { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: 8px; }
   .lp.is-loading .lp-bottom { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
@@ -110,7 +101,6 @@ html[data-device="tv"] .lp-loading.has-ctx .lp-load-in { width: min(460px, 38vw)
   .lp-load-in .lp-cancel, .lp-load-in .lp-self { min-height: 40px; padding: 0 18px; margin-top: 0; }
 }
 
-/* Téléphone à la verticale : le texte en haut, l'état en bas, l'un sous l'autre. */
 @media (orientation: portrait) and (max-width: 600px) {
   .lp-loading.has-ctx { justify-content: space-between; padding: 76px 18px 84px; }
   .lp-loading.has-ctx .lp-load-info { position: relative; left: auto; top: auto; transform: none; width: auto; gap: 12px; }

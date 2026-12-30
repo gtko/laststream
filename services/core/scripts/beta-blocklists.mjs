@@ -1,11 +1,3 @@
-#!/usr/bin/env node
-/**
- * Régénère les listes publiques utilisées par la page des clés bêta (LAST-1745), dans src/beta/blocklists.generated.ts :
- *   - domaines d'adresses jetables : disposable-email-domains (domaine public, CC0) ;
- *   - réseaux d'hébergeurs, de centres de données et de VPN : numéros d'AS de X4BNet/lists_vpn (input/datacenter/ASN.txt),
- *     sans les lignes « - » (AS retirés de la liste par ses mainteneurs).
- * Seuls les noms de domaine et les numéros d'AS sont repris. Usage : node scripts/beta-blocklists.mjs
- */
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,13 +23,8 @@ const asns = [
 ].sort((a, b) => a - b);
 if (domains.length < 1000 || asns.length < 200) throw new Error(`listes trop courtes (${domains.length} domaines, ${asns.length} AS)`);
 
-const out = `// Fichier généré par scripts/beta-blocklists.mjs le ${new Date().toISOString().slice(0, 10)} : ne pas modifier à la main.
-// Sources : disposable-email-domains (CC0) et X4BNet/lists_vpn (numéros d'AS des hébergeurs et VPN).
+const out = `export const DISPOSABLE_DOMAINS = ${JSON.stringify(domains.join('\n'))};
 
-/** Domaines d'adresses jetables (${domains.length}), séparés par des sauts de ligne. */
-export const DISPOSABLE_DOMAINS = ${JSON.stringify(domains.join('\n'))};
-
-/** Numéros d'AS d'hébergeurs, de centres de données et de VPN (${asns.length}). */
 export const HOSTING_ASNS: readonly number[] = ${JSON.stringify(asns)};
 `;
 const target = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'beta', 'blocklists.generated.ts');

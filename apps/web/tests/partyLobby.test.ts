@@ -1,5 +1,3 @@
-// Salon d'attente (F6) : rendu des participants (avatar, état prêt, recherche de source), boutons de l'hôte (« Démarrer sans »,
-// « Lancer dans 5 s »), réglages, vote, échappement du texte utilisateur, compte à rebours, bandeau et événements en lecture.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -59,7 +57,6 @@ beforeAll(async () => {
 beforeEach(() => {
   auth.status = 'ready';
   auth.profile = { id: 'p1', name: 'Greg', isKid: false } as never;
-  // Recherche de sources : le réseau échoue, la préparation retombe sur « aucune source » sans bruit.
   vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
 });
 
@@ -220,7 +217,6 @@ describe('salon d’attente : réglages, vote, discussion', () => {
     expect(bubbles).toEqual(['', 'pop-corn prêt', 'j’arrive', '']);
     const chat = lobby()!.querySelector('[data-pl-open="chat"]') as HTMLButtonElement;
     expect(chat.querySelector('.pl-badge')!.textContent).toBe('3');
-    // Ouvrir la discussion : bulles masquées, pastille remise à zéro, focus sur la première réponse rapide.
     chat.click();
     expect((lobby()!.querySelector('[data-pl-side]') as HTMLElement).hidden).toBe(false);
     expect(lobby()!.querySelector('.pl-bubble')).toBeNull();
@@ -228,7 +224,6 @@ describe('salon d’attente : réglages, vote, discussion', () => {
     expect(document.activeElement).toBe(lobby()!.querySelector('[data-pl-quick]'));
     (document.activeElement as HTMLButtonElement).click();
     expect(c.sendChat).toHaveBeenCalledWith('Prêt !', null);
-    // Échap ferme le panneau et rend le focus au bouton Discussion.
     (document.activeElement as HTMLElement).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect((lobby()!.querySelector('[data-pl-side]') as HTMLElement).hidden).toBe(true);
     expect(document.activeElement).toBe(lobby()!.querySelector('[data-pl-open="chat"]'));

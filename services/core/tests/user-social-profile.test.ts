@@ -4,9 +4,6 @@ import { activeCustomStatus, SocialV2Store, TAG_COOLDOWN_MS } from '../src/user/
 import type { SqlDb } from '../src/user/sql.js';
 import { type ProfileEditableFields, type ProfileFields, UserStore } from '../src/user/store.js';
 
-// Node uniquement (base SQLite locale, horloge injectée) : cooldown du tag, expiration du statut, réglages par ami,
-// points communs, chiffres et effet de la perte d'identité. Les routes HTTP sont couvertes par social-v2-profile.test.ts.
-
 const NOW = '2026-05-01T10:00:00.000Z';
 const T0 = Date.parse(NOW);
 
@@ -53,13 +50,11 @@ function setup(): { db: SqlDb; users: UserStore; social: SocialV2Store; greg: Wh
   return { db, users, social, greg: whoOf(db, 'greg'), maman: whoOf(db, 'maman'), bob: whoOf(db, 'bob'), carol: whoOf(db, 'carol') };
 }
 
-/** Amitié acceptée à l'instant `at` : `from` demande, `to` accepte. */
 function befriend(social: SocialV2Store, from: Who, to: Who, at: number): void {
   social.requestFriend(from.pid, to.key, to.tag, at);
   social.acceptRequest(to.pid, from.pid, at + 1);
 }
 
-/** Titre dans la bibliothèque d'un profil (film, visibilité donnée). */
 function addTitle(db: SqlDb, profileId: string, titleRef: string, visibility: 'private' | 'friends'): void {
   db.prepare("INSERT INTO library_items (profile_id, type, title_ref, tmdb_id, title, added_at, removed, visibility) VALUES (?, 'movie', ?, 1, 'Film', ?, 0, ?)").run(
     profileId,

@@ -1,5 +1,3 @@
-/* Salon d'attente : sélecteur de titre de l'hôte pour lancer un vote (2 à VOTE_MAX_OPTIONS titres cherchés sur TMDB).
- * Fenêtre posée dans le salon ; Annuler, Échap (géré par le salon) ou le vote lancé la ferment et rendent le focus à « Changer de titre ». */
 import { tmdb, type Json } from '../data/lt';
 import { VOTE_MAX_OPTIONS } from '../party/protocol';
 import { esc } from './util';
@@ -11,7 +9,6 @@ let picker: Json = null;
 
 export const pickerOpen = (): boolean => picker !== null;
 
-/** Ouvre le sélecteur dans `host` avec `first` (le titre du salon) déjà choisi ; `start` lance le vote, vrai s'il est parti. */
 export function openVotePicker(host: HTMLElement, first: VoteOption[], start: (options: VoteOption[]) => boolean) {
   if (picker) return;
   picker = { options: first, results: [], query: '', busy: false, seq: 0, start, host };
@@ -20,7 +17,7 @@ export function openVotePicker(host: HTMLElement, first: VoteOption[], start: (o
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
   el.setAttribute('aria-labelledby', 'pl-pick-t');
-  el.innerHTML = '<div class="pl-pick-box"><h2 id="pl-pick-t">' + tr('Changer de titre') + '</h2>' + // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
+  el.innerHTML = '<div class="pl-pick-box"><h2 id="pl-pick-t">' + tr('Changer de titre') + '</h2>' + // eslint-disable-line laststream/no-html-sink
     '<p class="pl-note">' + tr('Choisis 2 à {VOTE_MAX_OPTIONS} titres : le salon vote, le plus voté est lu.', { VOTE_MAX_OPTIONS }) + '</p>' +
     '<form data-pl-pick-form role="search"><label for="pl-pick-q" class="sr-only">' + tr('Chercher un film ou une série') + '</label>' +
     '<input id="pl-pick-q" type="search" placeholder="' + tr('Chercher un film ou une série…') + '" autocomplete="off"><button type="submit" class="pl-btn is-sec">' + tr('Chercher') + '</button></form>' +
@@ -39,7 +36,6 @@ export function openVotePicker(host: HTMLElement, first: VoteOption[], start: (o
   el.querySelector<HTMLElement>('#pl-pick-q')!.focus();
 }
 
-/** Ferme le sélecteur ; `refocus` : le focus revient sur « Changer de titre ». */
 export function closePicker(refocus = true) {
   if (!picker) return;
   const host = picker.host as HTMLElement;
@@ -64,7 +60,6 @@ function onPickClick(e: MouseEvent) {
   if (del) { picker.options.splice(Number(del.dataset.plPickDel), 1); paintPicker(); return; }
   if (t.closest('[data-pl-pick-go]')) {
     const options = picker.options.map((o: Json) => ({ type: o.type, tmdbId: o.tmdbId, title: o.title }));
-    // Vote parti : la discussion s'ouvre pour le suivre, le sélecteur se ferme sans reprendre le focus.
     if (options.length >= 2 && picker.start(options)) closePicker(false);
   }
 }
@@ -72,11 +67,11 @@ function onPickClick(e: MouseEvent) {
 function paintPicker() {
   if (!picker) return;
   const res = picker.el.querySelector('[data-pl-pick-res]');
-  res.innerHTML = picker.results.length // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
+  res.innerHTML = picker.results.length // eslint-disable-line laststream/no-html-sink
     ? picker.results.map((r: Json, i: number) => '<li><button type="button" class="pl-pick-r" data-pl-pick-add="' + i + '"' + (picker.options.length >= VOTE_MAX_OPTIONS ? ' disabled' : '') + '>' +
       '<span>' + esc(r.title) + '</span><span class="pl-tag">' + (r.type === 'series' ? tr('Série') : tr('Film')) + (r.year ? ' · ' + esc(r.year) : '') + '</span></button></li>').join('')
     : '<li class="pl-empty">' + (picker.busy ? tr('Recherche…') : picker.query ? tr('Aucun résultat.') : '') + '</li>';
-  picker.el.querySelector('[data-pl-pick-sel]').innerHTML = picker.options.map((o: Json, i: number) => // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
+  picker.el.querySelector('[data-pl-pick-sel]').innerHTML = picker.options.map((o: Json, i: number) => // eslint-disable-line laststream/no-html-sink
     '<li><span>' + esc(o.title) + '</span><button type="button" class="pl-mini" data-pl-pick-del="' + i + '" aria-label="' + tr('Retirer {title}', { title: esc(o.title) }) + '">' + tr('Retirer') + '</button></li>').join('');
   picker.el.querySelector('[data-pl-pick-go]').disabled = picker.options.length < 2;
 }

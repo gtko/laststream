@@ -6,8 +6,6 @@ import { type RunningApp, startApp } from './lt-harness.js';
 import { as, type Acting, befriend, type Cast, castOf, type ErrorBodyV2, HOOK_TIMEOUT_MS, type Persona } from './social-v2-harness.js';
 import { request } from './user-harness.js';
 
-/** Préférences, relations, blocages, signalements et demandes de rejoindre (contrat S2). Chaque règle a son test. */
-
 interface ViewBody {
   pid: string;
   handle: { name: string; tag: string; full: string };
@@ -62,7 +60,6 @@ afterEach(async () => {
 const prefsOf = (who: Acting) => as<Record<string, unknown> & ErrorBodyV2>(app, who, 'GET', '/user/social/prefs');
 const setPrefs = (who: Acting, body: Record<string, unknown>) => as<Record<string, unknown> & ErrorBodyV2>(app, who, 'PUT', '/user/social/prefs', { body });
 const friendsOf = (who: Acting) => as<FriendsBody>(app, who, 'GET', '/user/social/friends');
-/** Vue de `pid` telle que `who` la reçoit dans sa liste (amis ou foyer). */
 const viewOf = async (who: Acting, pid: string): Promise<ViewBody | undefined> => {
   const list = (await friendsOf(who)).body;
   return [...list.friends, ...list.household].find((view) => view.pid === pid);
@@ -113,7 +110,6 @@ describe('préférences (GET / PUT /user/social/prefs)', () => {
     expect(res.body.watchWith).toBe('ask');
     expect(res.body.notify).toEqual({ messages: true, requests: true, parties: true, friendStarts: false, vibrate: false, sound: true });
     expect((await prefsOf(cast.alice)).body.activityVisibility).toBe('nobody');
-    // Les préférences sont par profil : alice2 (foyer) garde les défauts.
     expect((await prefsOf(cast.alice2)).body.activityVisibility).toBe('friends');
     expect((await setPrefs(cast.alice, { watchWith: 'maybe' })).body.error).toBe('invalid_body');
     expect((await setPrefs(cast.alice, { inconnu: 1 })).body.error).toBe('invalid_body');
@@ -126,7 +122,6 @@ describe('relations par ami (PUT /user/social/friends/:pid/relation)', () => {
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ pid: cast.bob.pid, household: false, favorite: true, nickname: 'Bobby', muted: true });
     expect(await viewOf(cast.alice, cast.bob.pid)).toMatchObject({ favorite: true, nickname: 'Bobby', muted: true });
-    // La relation est posée par alice : bob ne voit pas ses réglages.
     expect(await viewOf(cast.bob, cast.alice.pid)).toMatchObject({ favorite: false, muted: false });
     expect((await viewOf(cast.bob, cast.alice.pid))?.nickname).toBeUndefined();
   });
@@ -229,7 +224,6 @@ describe('messages : messagesFrom', () => {
     await setPrefs(cast.alice, { messagesFrom: 'household' });
     expect((await sendTo(cast.bob, cast.alice.pid)).body.error).toBe('not_allowed');
     expect((await sendTo(cast.alice2, cast.alice.pid)).status).toBe(201);
-    // Le refus n'écrit rien : la conversation avec bob ne garde que le premier message.
     const thread = await as<{ messages: unknown[] }>(app, cast.alice, 'GET', `/user/social/messages/${cast.bob.pid}`);
     expect(thread.body.messages).toHaveLength(1);
   });

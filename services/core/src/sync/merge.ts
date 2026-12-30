@@ -1,15 +1,3 @@
-/**
- * Fusion entre un profil Laststream et un service (Trakt, Simkl). Fonctions pures, testées. Règles de conflit :
- *
- * - Vus : union. Un film ou un épisode vu d'un côté devient vu de l'autre, avec sa date. Rien n'est jamais « dé-vu »
- *   par la synchro (un retrait d'historique reste un geste manuel, de chaque côté).
- * - « Ma liste » ↔ watchlist : fusion à trois voies avec l'instantané de la dernière synchro. Un ajout d'un côté est
- *   ajouté de l'autre ; un retrait d'un côté est retiré de l'autre. Exception : un titre retiré de la watchlist alors
- *   qu'il a été vu (le service le fait seul après un visionnage) reste dans « Ma liste ».
- * - Reprises : une lecture en pause sur le service n'avance la position du profil que si elle est plus récente et que
- *   l'épisode n'est pas déjà vu ; une progression locale plus récente n'est jamais écrasée.
- */
-
 import type { MediaType } from '../user/store.js';
 import type { SyncLibraryRow, SyncLocalData, SyncLocalWrites, SyncProgressRow } from './store.js';
 import type { SyncOptions, SyncState } from './types.js';
@@ -28,20 +16,14 @@ interface RemoteEpisode {
   at?: string;
 }
 
-/** Données lues sur le service, sous une forme commune à Trakt et Simkl. */
 export interface RemoteData {
   watchedMovies: { ids: RemoteIds; title: string; at?: string }[];
   watchedShows: { ids: RemoteIds; title: string; episodes: RemoteEpisode[] }[];
   list: { type: MediaType; ids: RemoteIds; title: string; at?: string }[];
   playback: { type: MediaType; ids: RemoteIds; title: string; season?: number; episode?: number; progress: number; pausedAt: string; runtimeMin?: number | null }[];
-  /**
-   * Titres rangés ailleurs que dans la watchlist chez le service (Simkl : en cours, en pause, terminés, abandonnés) : ni
-   * ajoutés à la watchlist, ni retirés de « Ma liste » parce qu'ils n'y sont pas.
-   */
   locked?: { type: MediaType; ids: RemoteIds }[];
 }
 
-/** Envois vers le service. */
 export interface RemotePush {
   history: {
     movies: { ids: RemoteIds; at: string }[];
@@ -64,7 +46,6 @@ export interface MergeCounts {
 export interface MergePlan {
   local: SyncLocalWrites;
   remote: RemotePush;
-  /** Nouvel instantané (à enregistrer seulement si les envois ont réussi). */
   localList: string[];
   remoteList: string[];
   counts: MergeCounts;
@@ -72,17 +53,12 @@ export interface MergePlan {
 
 const IMDB = /^tt\d{1,12}$/;
 
-/** Identifiants nettoyés : TMDB entier positif, IMDb au bon format. */
 function clean(ids: RemoteIds): { tmdb: number | null; imdb: string | null } {
   const tmdb = typeof ids.tmdb === 'number' && Number.isSafeInteger(ids.tmdb) && ids.tmdb > 0 ? ids.tmdb : null;
   const imdb = typeof ids.imdb === 'string' && IMDB.test(ids.imdb) ? ids.imdb : null;
   return { tmdb, imdb };
 }
 
-/**
- * Clés canoniques des titres : `movie:tmdb:603`, sinon `movie:imdb:tt0133093`. Un titre connu d'un côté par IMDb seul et
- * de l'autre par TMDB et IMDb retombe sur la même clé grâce aux alias appris en lisant les deux côtés.
- */
 class Keys {
   private readonly imdbToTmdb = new Map<string, number>();
 
@@ -103,7 +79,6 @@ interface LocalTitle {
   type: MediaType;
   tmdbId: number | null;
   imdbId: string | null;
-  /** Épisodes terminés (film : « 0:0 ») → date. */
   finished: Map<string, string>;
   rows: Map<string, SyncProgressRow>;
 }
@@ -128,7 +103,6 @@ function localTitles(rows: readonly SyncProgressRow[], keys: Keys): Map<string, 
   return out;
 }
 
-/** Date ISO valide, ou `fallback`. */
 function iso(at: string | undefined, fallback: string): string {
   if (at === undefined) return fallback;
   const t = Date.parse(at);
@@ -157,7 +131,6 @@ export function mergePlan(local: SyncLocalData, remote: RemoteData, state: SyncS
   for (const l of remote.locked ?? []) { const c = clean(l.ids); keys.learn(l.type, c.tmdb, c.imdb); }
   const titles = localTitles(local.progress, keys);
 
-  // Vus côté service, par clé.
   const remoteWatched = new Map<string, { type: MediaType; tmdb: number | null; imdb: string | null; title: string; eps: Map<string, string | undefined> }>();
   for (const m of remote.watchedMovies) {
     const c = clean(m.ids);
@@ -174,7 +147,6 @@ export function mergePlan(local: SyncLocalData, remote: RemoteData, state: SyncS
   }
 
   if (options.history) {
-    // Service → profil : épisodes et films vus manquants, regroupés par date (une écriture garde une seule date).
     for (const [k, r] of remoteWatched) {
       const mine = titles.get(k);
       const tmdbId = mine?.tmdbId ?? r.tmdb;
@@ -193,7 +165,6 @@ export function mergePlan(local: SyncLocalData, remote: RemoteData, state: SyncS
         plan.counts.watchedIn += episodes.length;
       }
     }
-    // Profil → service : vus absents du service.
     for (const [k, t] of titles) {
       const theirs = remoteWatched.get(k);
       const missing = [...t.finished].filter(([ek]) => !theirs?.eps.has(ek) && (t.type === 'movie' || ek !== epKey(0, 0)));
@@ -214,7 +185,6 @@ export function mergePlan(local: SyncLocalData, remote: RemoteData, state: SyncS
     }
   }
 
-  // « À regarder plus tard » ↔ watchlist, fusion à trois voies.
   const localByKey = new Map<string, SyncLibraryRow>();
   for (const r of local.library) {
     const k = keys.key(r.type, r.tmdbId, r.imdbId);
@@ -251,7 +221,6 @@ export function mergePlan(local: SyncLocalData, remote: RemoteData, state: SyncS
     const item = remoteByKey.get(k)!;
     const c = clean(item.ids);
     if (SL.has(k)) {
-      // Retiré de « À regarder plus tard » depuis la dernière synchro : retiré aussi de la watchlist.
       plan.remote.listRemove.push({ type: item.type, ids: remoteIdsOf(c.tmdb, c.imdb) });
       finalRemote.delete(k);
       plan.counts.listRemovedOut += 1;
@@ -265,8 +234,6 @@ export function mergePlan(local: SyncLocalData, remote: RemoteData, state: SyncS
     if (R.has(k) || locked.has(k)) continue;
     const row = localByKey.get(k)!;
     if (SR.has(k)) {
-      // Retiré de la watchlist depuis la dernière synchro. Vu entre-temps : le service l'a retiré seul, on le garde, et
-      // l'instantané le garde aussi côté service pour qu'il ne soit pas renvoyé dans la watchlist à la synchro suivante.
       if (watchedAnywhere(k)) {
         finalRemote.add(k);
         continue;
@@ -285,7 +252,6 @@ export function mergePlan(local: SyncLocalData, remote: RemoteData, state: SyncS
   return withPlayback(plan, local, remote, titles, keys, options);
 }
 
-/** Clé d'instantané relue avec les alias connus (une clé IMDb devient TMDB si l'alias est appris depuis). */
 function canonKey(k: string, keys: Keys): string {
   const m = /^(movie|series):imdb:(tt\d+)$/.exec(k);
   return m ? keys.key(m[1] as MediaType, null, m[2]!) ?? k : k;
@@ -300,7 +266,7 @@ function withPlayback(plan: MergePlan, _local: SyncLocalData, remote: RemoteData
     if (k === null) continue;
     const mine = titles.get(k);
     const tmdbId = mine?.tmdbId ?? c.tmdb;
-    if (tmdbId === null) continue; // « Reprendre » s'appuie sur l'identifiant TMDB
+    if (tmdbId === null) continue;
     const season = p.type === 'movie' ? 0 : p.season ?? -1;
     const episode = p.type === 'movie' ? 0 : p.episode ?? -1;
     if (season < 0 || episode <= (p.type === 'movie' ? -1 : 0)) continue;
@@ -326,7 +292,6 @@ function withPlayback(plan: MergePlan, _local: SyncLocalData, remote: RemoteData
   return plan;
 }
 
-/** Empreinte des données du profil : change dès qu'un vu, une progression ou un titre de « Ma liste » change. */
 export function localPrint(local: SyncLocalData): string {
   let max = '';
   let finished = 0;

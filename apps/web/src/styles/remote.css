@@ -1,4 +1,3 @@
-/* Fenêtre « Piloter avec mon téléphone » (LAST-1690) : QR code lisible de loin sur une TV, téléphones appairés dessous. */
 .rm-dlg { display: grid; gap: 18px; max-width: 640px; }
 .rm-title { margin: 0; font-size: 22px; }
 .rm-pair { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }

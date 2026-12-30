@@ -14,7 +14,9 @@
   "scripts": {
     "protocol:build": "bun run --filter @laststream/protocol build",
     "typecheck": "bun run --filter '*' typecheck",
-    "lint": "oxlint -c .oxlintrc.json --deny-warnings packages/protocol services/core services/edge apps/web/src apps/web/tests apps/site/src apps/site/scripts apps/site/test apps/site/public apps/webos/scripts apps/tauri/scripts scripts/release",
+    "lint": "oxlint -c .oxlintrc.json --deny-warnings packages/protocol services/core services/edge apps/web/src apps/web/tests apps/site/src apps/site/scripts apps/site/test apps/site/public apps/webos/scripts apps/tauri/scripts scripts/release && bun run --silent lint:comments",
+    "lint:comments": "node scripts/arch/no-comments.mjs",
+    "lint:comments:fix": "node scripts/arch/no-comments.mjs --fix",
     "check:arch": "node --test scripts/arch/*.test.mjs",
     "check:arch:shrink": "node scripts/arch/ratchet-shrink-only.mjs origin/main",
     "check:concepts": "node scripts/arch/concepts-report.mjs",
@@ -24,6 +26,7 @@
     "prepare": "git config core.hooksPath .githooks 2>/dev/null || true"
   },
   "devDependencies": {
+    "oxc-parser": "0.154.0",
     "oxlint": "1.96.0"
   }
 }

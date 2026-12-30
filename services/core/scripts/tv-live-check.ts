@@ -1,7 +1,3 @@
-/*
- * Vérification live du catalogue TV contre les sources réelles (Free-TV, iptv-org, Pluto TV, Samsung TV Plus, EPG).
- * Aucune clé requise. Usage : npm run tv:live
- */
 import type { AddressInfo } from 'node:net';
 import { createApp } from '../src/app.js';
 import { encodeConfig } from '../src/config/codec.js';
@@ -40,7 +36,6 @@ try {
   const stats = await getJson<Stats>('stats');
   const facets = await getJson<Facets>('facets');
   const fr = facets.countries.find((c) => c.code === 'FR')?.count ?? 0;
-  // Couverture EPG des chaînes françaises : une chaîne est couverte si l'API EPG renvoie un programme pour elle.
   const french = (await getJson<Channel[]>('channels')).filter((c) => c.country === 'FR').map((c) => c.id);
   const now = Math.floor(Date.now() / 1000);
   const covered = new Set<string>();

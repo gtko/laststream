@@ -1,4 +1,3 @@
-// Bouton « Suivre » d'une personne (page acteur) : libellé jamais caché par une info-bulle, état « Suivi » au clic.
 import { describe, expect, it, vi } from 'vitest';
 
 let following = false;
@@ -31,7 +30,7 @@ describe('suivre une personne', () => {
     document.body.innerHTML = followBtn('movie:5', 'hc-btn');
     const btn = document.querySelector<HTMLButtonElement>('[data-follow]')!;
     expect(btn.dataset.tip).toBe('Suivre');
-    await new Promise((r) => setTimeout(r, 600)); // délai anti-multi-clic du test précédent
+    await new Promise((r) => setTimeout(r, 600));
     btn.click();
     expect(btn.dataset.tip).toBe('Suivi');
   });

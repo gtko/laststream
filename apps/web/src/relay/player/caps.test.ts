@@ -1,11 +1,9 @@
-// Sonde des capacités de décodage de l'invité : codes WebCodecs acceptés, repli AC-3 / E-AC-3, erreurs tolérées.
 import { describe, expect, it, vi } from 'vitest';
 import { DECODE_CAPS } from '../protocol';
 import { ac3FallbackAvailable, detectDecodeCaps, type CodecEnv } from './detect';
 
 type Verdict = boolean | 'throw';
 
-/** Faux décodeurs : `video` et `audio` répondent à partir du codec demandé. */
 function env(video: (codec: string) => Verdict, audio: (codec: string) => Verdict): CodecEnv {
   const answer = (v: Verdict): Promise<{ supported: boolean }> => {
     if (v === 'throw') return Promise.reject(new TypeError('config refusée'));

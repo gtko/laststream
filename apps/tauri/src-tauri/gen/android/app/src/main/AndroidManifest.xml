@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- App Android Tauri : mêmes composants et permissions que l'ancienne app Capacitor, qu'elle remplace.
-     Ressources (src/main/res) et plugins natifs (src/main/java/com/laststream/app) repris de cette app. -->
-<!-- API 36 : retour prédictif désactivé (enableOnBackInvokedCallback="false") : la télécommande TV reçoit toujours
-     KEYCODE_BACK ; le retour de l'interface passe par OnBackPressedDispatcher (AppPlugin). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <!-- libmpv (LAST-1755) demande Android 8 : l'app reste installable dès Android 7, mpv n'y est simplement pas chargé (MpvHost). -->
     <uses-sdk tools:overrideLibrary="dev.jdtech.mpv" />
 
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
@@ -44,14 +39,12 @@
 
         </activity>
 
-        <!-- Téléchargements hors ligne : service de premier plan, arrêté avec la tâche. -->
         <service
             android:name=".downloads.DownloadService"
             android:exported="false"
             android:foregroundServiceType="dataSync"
             android:stopWithTask="true" />
 
-        <!-- Notifications push (LAST-1701) : messages FCM du serveur Laststream, affichés même app fermée. -->
         <service
             android:name=".push.LaststreamMessagingService"
             android:exported="false">
@@ -74,10 +67,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <!-- Mise à jour en un tap : ouvre l'installeur système pour l'APK téléchargé (LaststreamUpdate). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <!-- Téléchargements hors ligne : service de premier plan de type dataSync + notification de progression (API 33+).
-         POST_NOTIFICATIONS sert aussi aux notifications push (récap du mois, LAST-1701). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />

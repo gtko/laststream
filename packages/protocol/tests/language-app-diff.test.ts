@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseLanguages } from '../src/language.js';
 
-/**
- * Cas où le résultat de l'application change en adoptant le parseur du serveur (avant : regex simplifiées de
- * deviceFetch.ts). Chaque ligne : release, langues et variante historiques de l'application (documentaire), puis
- * résultat attendu du parseur unique.
-*/
 const CASES: ReadonlyArray<{ text: string; was: string; languages: string[]; frVariant?: string }> = [
   { text: "Film VFQC 1080p", was: "['original']", languages: ["fr"], frVariant: 'VFQ' },
   { text: "Film VF Quebec 1080p", was: "['fr']", languages: ["fr"], frVariant: 'VFQ' },

@@ -1,10 +1,3 @@
-//! Démarrage de l'interface et des services, selon `shell.json` (même fichier et mêmes règles que la coque Windows) :
-//! - public (par défaut) ou URL personnalisée : sonde `<url>/health` (3 essais), puis chargement ; en cas d'échec,
-//!   boîte « Réessayer / Quitter » avec la cause, sauf si l'adresse a déjà été ouverte (démarrage hors ligne sur la copie
-//!   gardée par le service worker de l'app) ;
-//! - local : serveur de streaming et lastAddon embarqués (`local.rs`), page chargée quand lastAddon est prêt ;
-//! - `--webui-url` : page chargée une fois le serveur de streaming prêt ; `--development` : page chargée tout de suite.
-
 use std::sync::Arc;
 use std::thread;
 
@@ -24,7 +17,6 @@ pub fn start<R: Runtime>(shell: Arc<Shell<R>>, opt: Opt, explicit: Option<String
         return;
     }
     if let Some(url) = explicit {
-        // `--webui-url` : le serveur de streaming d'abord (son URL va dans la poignée de main), puis la page.
         let server_shell = Arc::clone(&shell);
         thread::spawn(move || start_streaming_server(&server_shell));
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(31);
@@ -41,7 +33,6 @@ pub fn start<R: Runtime>(shell: Arc<Shell<R>>, opt: Opt, explicit: Option<String
         load_remote(&shell, &url);
         return;
     }
-    // Mode local : serveur de streaming en parallèle, lastAddon puis la page.
     let server_shell = Arc::clone(&shell);
     thread::spawn(move || start_streaming_server(&server_shell));
     run_addon(&shell);
@@ -56,7 +47,6 @@ fn load_remote<R: Runtime>(shell: &Arc<Shell<R>>, url: &str) {
                 crate::navigate(shell, url);
                 return;
             }
-            // Déjà ouverte sur cet ordinateur : sa copie (service worker) démarre sur l'accueil hors connexion.
             Err(_) if shell_config::was_opened(url) => {
                 crate::splash::hide(&shell.app);
                 crate::navigate(shell, url);
@@ -75,7 +65,6 @@ fn load_remote<R: Runtime>(shell: &Arc<Shell<R>>, url: &str) {
     }
 }
 
-/// lastAddon : prêt → page chargée ; arrêt inattendu → une relance (page rechargée) ; échec → Réessayer / Quitter.
 fn run_addon<R: Runtime>(shell: &Arc<Shell<R>>) {
     let mut restarts = 0;
     loop {
@@ -111,7 +100,6 @@ fn run_addon<R: Runtime>(shell: &Arc<Shell<R>>) {
     }
 }
 
-/// Serveur de streaming : son URL alimente `streamingServerUrl` (poignée de main) tant qu'il tourne.
 fn start_streaming_server<R: Runtime>(shell: &Arc<Shell<R>>) {
     loop {
         match local::start_streaming_server(&shell.app) {
@@ -140,7 +128,6 @@ fn start_streaming_server<R: Runtime>(shell: &Arc<Shell<R>>) {
     }
 }
 
-/// Boîte d'échec : vrai si l'utilisateur réessaie ; sinon l'app se ferme.
 fn fail<R: Runtime>(shell: &Arc<Shell<R>>, title: &str, error: &str) -> bool {
     if dialogs::retry(&shell.app, "Laststream", &format!("{title}\n\n{error}")) {
         true
@@ -150,7 +137,6 @@ fn fail<R: Runtime>(shell: &Arc<Shell<R>>, title: &str, error: &str) -> bool {
     }
 }
 
-/// Arrête les services enfants.
 pub fn stop_all() {
     local::stop_all();
 }

@@ -1,4 +1,3 @@
-// Écran d'attente du lecteur : contenu à lire pendant la préparation (Précédemment, résumé, casting).
 import { describe, expect, it } from 'vitest';
 import { clipText, loadContextOf, type LoadContextInput } from '../src/player/loadContext';
 

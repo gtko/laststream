@@ -1,9 +1,6 @@
 import { UserApiError } from './userApi';
 import { t } from '../i18n';
 
-/* Messages d'erreur lisibles du parrainage, des bibliothèques partagées et des salons (testés). */
-
-/** Message lisible d'une erreur de l'API sociale. */
 export function socialErrorText(err: unknown): string {
   if (!(err instanceof UserApiError)) return t('Une erreur est survenue.');
   switch (err.code) {

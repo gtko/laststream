@@ -1,6 +1,3 @@
-// Reprise synchronisée entre appareils : trames temps réel du profil (ownSync), cache de l'utilisateur mis à jour en direct,
-// relecture du compte au retour dans l'app, et proposition de rejoindre la position d'un autre appareil quand le lecteur est en pause.
-// Jsdom, aucun réseau réel : le compte lastAddon est simulé.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { dispatchOwnSync, onOwnSync, parseOwnSync, type OwnProgress } from '../src/data/ownSync';
 import { applyOwnSync, createPuller, FOREGROUND_GAP_MS, REMOTE_PROGRESS_EVENT, startProgressSync, type ProgressSyncDeps } from '../src/data/progressSync';
@@ -41,7 +38,6 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-/** Compte simulé : continue vide, écritures acceptées ; compte les relectures de « continue ». */
 function fakeAccount() {
   const acc = { continueReads: 0 };
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
@@ -240,7 +236,6 @@ describe('relecture du compte au retour dans l’app', () => {
     advance(FOREGROUND_GAP_MS);
     every.mock.calls[0]![0]();
     expect(d.pull).toHaveBeenCalledTimes(4);
-    // Trame reçue : passe par le store actif (local ici, sans applyRemoteProgress) sans erreur.
     expect(dispatchOwnSync({ t: 'progress', item: remoteItem() })).toBe(true);
   });
 });

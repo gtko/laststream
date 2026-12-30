@@ -1,4 +1,3 @@
-// Sentry hors du démarrage : erreurs et messages des premières secondes gardés puis rejoués par le client chargé plus tard.
 import { describe, expect, it, vi } from 'vitest';
 import { armSentry } from '../src/observability/sentry';
 import { reportMessage } from '../src/data/monitor';
@@ -17,7 +16,7 @@ describe('Sentry chargé après le démarrage', () => {
     const live = vi.fn();
     const startSentry = vi.fn((_dsn: string, _env: string, _rel: string | undefined, _early: unknown[]) => live as never);
     armSentry('https://k@o1.ingest.sentry.io/1', async () => ({ startSentry }), (cb) => { run = cb; });
-    expect(startSentry).not.toHaveBeenCalled(); // rien chargé tant que le navigateur n'a pas soufflé
+    expect(startSentry).not.toHaveBeenCalled();
     window.dispatchEvent(new ErrorEvent('error', { error: new Error('tôt'), message: 'tôt' }));
     reportMessage('update_blocked', { level: 'warning' });
     for (let i = 0; i < 40; i++) reportMessage('boucle');
@@ -26,7 +25,6 @@ describe('Sentry chargé après le démarrage', () => {
     const early = startSentry.mock.calls[0]![3];
     expect(early).toHaveLength(1);
     expect((early[0] as Error).message).toBe('tôt');
-    // Messages : celui du test précédent (hors ligne), puis update_blocked, plafond de 20 malgré la boucle.
     expect(live).toHaveBeenCalledTimes(20);
     expect(live.mock.calls[1]).toEqual(['update_blocked', { level: 'warning' }]);
     reportMessage('après');

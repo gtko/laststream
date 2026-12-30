@@ -1,4 +1,3 @@
-// Couleur par personnage du karaoké (LAST-1729) : noms en tête et tirets de dialogue.
 import { describe, expect, it } from 'vitest';
 import { cueTurns, speakerSlots } from '../src/karaoke/speakers';
 import { createSmoothClock } from '../src/karaoke/view';

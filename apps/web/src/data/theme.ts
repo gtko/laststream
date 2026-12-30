@@ -1,4 +1,3 @@
-/** Thèmes : même format de stockage que l'application précédente (`laststream.theme` = JSON {id, accent}). */
 import { t } from '../i18n';
 import { DEFAULT_PALETTE_ID, MAX_CUSTOM_PALETTES, PALETTES, paletteTokens, sanitizePalette, type PaletteDef } from './palettes';
 
@@ -43,7 +42,7 @@ export function readTheme(): Theme {
     try {
       parsed = JSON.parse(raw);
     } catch {
-      parsed = raw; // ancienne forme : identifiant seul
+      parsed = raw;
     }
     if (typeof parsed === 'string') return resolveTheme(parsed, null);
     const rec = (parsed ?? {}) as { id?: unknown; accent?: unknown };
@@ -57,15 +56,12 @@ export function saveTheme(theme: Theme): void {
   try {
     globalThis.localStorage?.setItem(THEME_STORAGE_KEY, JSON.stringify({ id: theme.id, accent: theme.accent }));
   } catch {
-    // Stockage indisponible.
   }
 }
 
-// ---------- Ambiance (thème complet), par profil comme l'accent ----------
 const PALETTE_STORAGE_KEY = 'laststream.palette';
 const CUSTOM_STORAGE_KEY = 'laststream.palettes.custom';
 
-/** Ambiances créées ou importées par le profil (au plus 8), relues et revalidées à chaque lecture. */
 export function readCustomPalettes(): PaletteDef[] {
   try {
     const list: unknown = JSON.parse(globalThis.localStorage?.getItem(CUSTOM_STORAGE_KEY) ?? '[]');
@@ -81,11 +77,9 @@ export function saveCustomPalettes(list: readonly unknown[]): void {
   try {
     globalThis.localStorage?.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(clean.map(({ name, colors, fontTitle, credit }) => ({ name, colors, fontTitle, credit }))));
   } catch {
-    // Stockage indisponible.
   }
 }
 
-/** Ajoute ou remplace (même nom) une ambiance personnelle ; la plus récente en premier. */
 export function upsertCustomPalette(p: PaletteDef): void {
   saveCustomPalettes([p, ...readCustomPalettes().filter((x) => x.id !== p.id)]);
 }
@@ -94,7 +88,6 @@ export function removeCustomPalette(id: string): void {
   saveCustomPalettes(readCustomPalettes().filter((x) => x.id !== id));
 }
 
-/** Ambiance par identifiant, intégrées puis personnelles ; inconnue : Laststream. */
 export function findPalette(id: unknown): PaletteDef {
   return PALETTES.find((p) => p.id === id) ?? readCustomPalettes().find((p) => p.id === id) ?? PALETTES[0];
 }
@@ -111,18 +104,15 @@ export function savePalette(id: string): void {
   try {
     globalThis.localStorage?.setItem(PALETTE_STORAGE_KEY, findPalette(id).id);
   } catch {
-    // Stockage indisponible.
   }
 }
 
-/** Accent réellement affiché : celui de l'ambiance pour « Du thème », sinon le choix de l'utilisateur. */
 const effectiveAccent = (theme: Theme, palette: PaletteDef): string =>
   theme.id === DEFAULT_THEME_ID ? palette.colors.accent : theme.accent.toLowerCase();
 
 const STYLE_ID = 'ls-theme';
 const loadedFonts = new Set<string>();
 
-/** Police de titre d'une ambiance : feuille Google Fonts chargée une fois, à la demande. */
 function loadFont(family: string): void {
   if (loadedFonts.has(family) || typeof document === 'undefined') return;
   loadedFonts.add(family);
@@ -132,11 +122,6 @@ function loadFont(family: string): void {
   document.head.appendChild(link);
 }
 
-/**
- * Applique ambiance et accent. Les jetons vont dans une feuille <style id="ls-theme"> (et non en style en ligne) :
- * la teinte du film (ui/tint.js) pose --bg en ligne par-dessus et la retire sans effacer l'ambiance.
- * Ambiance et accent par défaut : rien n'est posé, la feuille de style fait foi.
- */
 export function applyTheme(theme: Theme, root: HTMLElement = document.documentElement, palette: PaletteDef = readPalette()): void {
   const doc = root.ownerDocument;
   let el = doc.getElementById(STYLE_ID);

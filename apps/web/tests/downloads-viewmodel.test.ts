@@ -1,4 +1,3 @@
-// Présentation des téléchargements (ODY-204) : fonctions pures, textes français, aucune URL dans les messages.
 import { describe, expect, it } from 'vitest';
 import type { DownloadErrorCode, DownloadItem, SpaceInfo } from '../src/downloads/types';
 import { buttonState, errorMessage, formatBytes, gauge, itemPercent, itemSubtitle } from '../src/downloads/viewModel';

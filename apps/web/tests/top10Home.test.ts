@@ -2,15 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-/**
- * Top 10 de l'accueil servi par lastAddon (route /lt/top10) : « Top 10 aujourd'hui » (films et séries mêlés, fenêtre
- * `day`), rangs des tuiles (listes de la semaine, puis du jour). Aucun contrôle de disponibilité côté client sur ces listes.
- */
-
 const BASE = 'http://localhost:7000';
 const TODAY = new Date().toISOString().slice(0, 10);
 
-/** Titre de la tendance du jour (films et séries mêlés, `media_type` donné par TMDB). */
 const dayEntry = (id: number, media_type: 'movie' | 'tv') => ({
   id,
   media_type,
@@ -24,10 +18,8 @@ const dayEntry = (id: number, media_type: 'movie' | 'tv') => ({
   genre_ids: [18],
 });
 
-/** Une série de la semaine (films et séries listés séparément). */
 const weekEntry = (id: number, media_type: 'movie' | 'tv') => ({ ...dayEntry(id, media_type), release_date: '2020-01-01', first_air_date: '2020-01-01' });
 
-/** Tendance du jour : 653 (série, aussi dans le Top 10 de la semaine) puis 700 à 710 en alternance. */
 const DAY = [dayEntry(653, 'tv'), ...Array.from({ length: 11 }, (_, i) => dayEntry(700 + i, i % 2 ? 'tv' : 'movie'))];
 const WEEK_MOVIES = Array.from({ length: 10 }, (_, i) => weekEntry(600 + i, 'movie'));
 const WEEK_TV = Array.from({ length: 10 }, (_, i) => weekEntry(650 + i, 'tv'));
@@ -47,7 +39,6 @@ function mockFetch(url: string): Response {
   }
   if (u.pathname.endsWith('/lt/top10/movie')) return json({ page, raw: WEEK_MOVIES.length, results: page === 1 ? WEEK_MOVIES : [] });
   if (u.pathname.endsWith('/lt/top10/tv')) return json({ page, raw: WEEK_TV.length, results: page === 1 ? WEEK_TV : [] });
-  // Tendances de la semaine (« Pour bien commencer », héros) : vides, pour isoler les listes testées.
   if (u.pathname.includes('/lt/tmdb/trending/')) return json({ page, results: [] });
   return json({ error: 'not_found' }, 404);
 }
@@ -57,7 +48,6 @@ describe('Top 10 de l’accueil : listes servies par lastAddon', () => {
   let state: typeof import('../src/ui/state')['state'];
 
   beforeAll(async () => {
-    // Les modules de l'interface lisent le squelette HTML à l'import : même squelette que le test de fumée.
     const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
     document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
     localStorage.setItem('laststream.lastaddon', JSON.stringify({ base: BASE, config: 'CFG_top10' }));
@@ -78,11 +68,11 @@ describe('Top 10 de l’accueil : listes servies par lastAddon', () => {
   });
 
   it('badges : rang de la liste de la semaine d’abord, puis rang du jour pour les autres titres', () => {
-    expect(state.topBadge.get('tv:653')).toBe(4); // 4e des séries de la semaine (et 1er du jour)
+    expect(state.topBadge.get('tv:653')).toBe(4);
     expect(state.topBadge.get('movie:600')).toBe(1);
     expect(state.topBadge.get('movie:604')).toBe(5);
-    expect(state.topBadge.get('movie:700')).toBe(2); // 2e du jour, absent de la semaine
-    expect(state.topBadge.has('movie:710')).toBe(false); // au-delà du dixième du jour
+    expect(state.topBadge.get('movie:700')).toBe(2);
+    expect(state.topBadge.has('movie:710')).toBe(false);
   });
 
   it('l’accueil ne retient que le Top 10 du jour (titres déjà affichés), pas ceux de la semaine', () => {

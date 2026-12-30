@@ -1,4 +1,3 @@
-// Filmographie du panneau « Qui est à l'écran ? » : rôles d'acteur, sans plateaux ni apparitions, les plus connus d'abord.
 import { describe, expect, it, vi } from 'vitest';
 
 const tmdb = vi.fn();

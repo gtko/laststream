@@ -1,4 +1,3 @@
-// Annonces publiques : GET {base}/announcements sans authentification ni X-Profile-Id, même lorsqu'une session est ouverte.
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { fetchPublicAnnouncements } from '../src/data/announcements';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';

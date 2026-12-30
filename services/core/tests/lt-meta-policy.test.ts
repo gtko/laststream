@@ -18,9 +18,7 @@ import {
 
 const HOUR = 3600e3;
 const DAY = 24 * HOUR;
-/** Minuit UTC : les dates AAAA-MM-JJ tombent exactement sur des multiples de jours. */
 const NOW = Date.parse('2026-10-24T00:00:00Z');
-/** Date AAAA-MM-JJ décalée de `days` jours par rapport à NOW (négatif : dans le passé). */
 const dayAt = (days: number): string => new Date(NOW + days * DAY).toISOString().slice(0, 10);
 
 const movie = (releaseDate: string | null | undefined): Subject => ({ kind: 'movie', releaseDate });
@@ -77,7 +75,6 @@ describe('clés R2', () => {
 });
 
 describe('films sortis', () => {
-  // [couche, jours depuis la sortie, durée attendue en jours]
   it.each<[MetaLayer, number, number]>([
     ['base', 0, 7],
     ['base', 89, 7],
@@ -100,7 +97,6 @@ describe('films sortis', () => {
 });
 
 describe('films non sortis', () => {
-  // [couche, sortie dans n jours, durée attendue en jours]
   it.each<[MetaLayer, number, number]>([
     ['base', 1, 2],
     ['l10n', 1, 2],
@@ -138,7 +134,6 @@ describe('films non sortis', () => {
 });
 
 describe('séries en cours', () => {
-  // [prochain épisode, durée attendue de la base en ms]
   it.each<[string, number]>([
     [dayAt(0), 6 * HOUR],
     [dayAt(-3), 6 * HOUR],

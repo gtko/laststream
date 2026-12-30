@@ -1,6 +1,3 @@
-/* « Précédemment » (ui/previously.js) : chargé avec le module, hors du démarrage. */
-
-/* ---------- Encart de la fiche série ---------- */
 .f-prev { margin-block-start: 14px; max-width: min(88vw, 620px); }
 .f-prev.is-due {
   display: grid; gap: 6px; padding: 14px 16px; border-radius: 16px;
@@ -13,7 +10,6 @@
 .f-prev-link { min-height: 40px; color: var(--muted); font-weight: 600; }
 .f-prev-link:hover, .f-prev-link:focus-visible { color: var(--text); }
 
-/* ---------- Fenêtre ---------- */
 .modal.modal-pv { width: min(720px, 100%); }
 .pv { display: flex; flex-direction: column; }
 .pv-head {

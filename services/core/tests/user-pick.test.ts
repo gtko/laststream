@@ -54,7 +54,6 @@ describe('choisir à plusieurs (séance de swipe du foyer)', () => {
     const sid = open.body.session!.id;
     expect(open.body.session!.members.map((m) => m.name)).toEqual(['Greg']);
 
-    // Léa voit la séance et la rejoint.
     const seen = await request<PickBody>(app, 'GET', path(lea), { token });
     expect(seen.body.session?.id).toBe(sid);
     expect(seen.body.session?.joined).toBe(false);
@@ -66,7 +65,6 @@ describe('choisir à plusieurs (séance de swipe du foyer)', () => {
     expect(after.body.session?.mine).toEqual({ 'movie:1': 0, 'movie:2': 1 });
     expect(after.body.session?.members.map((m) => m.voted)).toEqual([2, 2]);
 
-    // Un troisième participant (qui vote sans rejoindre) : plus de match tant qu'il n'a pas gardé, mais un « presque ».
     const three = await request<PickBody>(app, 'POST', path(tom, `/${sid}/votes`), { token, body: { votes: [{ k: 'movie:2', v: 0 }] } });
     expect(three.body.session?.matches).toEqual([]);
     expect(three.body.session?.near).toEqual(['movie:2']);

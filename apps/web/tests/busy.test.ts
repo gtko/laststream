@@ -31,7 +31,7 @@ describe('runOnce (ODY-237)', () => {
     expect(btn.getAttribute('aria-busy')).toBe('true');
     expect(btn.getAttribute('aria-disabled')).toBe('true');
     expect(btn.classList.contains('is-busy')).toBe(true);
-    expect(btn.disabled).toBe(false); // reste focusable (télécommande)
+    expect(btn.disabled).toBe(false);
     expect(runOnce('play', fn, { el: btn })).toBeUndefined();
     expect(runOnce('play', fn, { el: btn })).toBeUndefined();
     expect(fn).toHaveBeenCalledTimes(1);
@@ -81,7 +81,7 @@ describe('runOnce (ODY-237)', () => {
 
   it('lecture : le double clic est ignoré, mais réappuyer après le délai relance (le lecteur a pu être fermé entre-temps)', () => {
     const btn = document.createElement('button');
-    const launch = vi.fn(() => { void new Promise(() => {}); }); // la recherche de sources n'est pas attendue
+    const launch = vi.fn(() => { void new Promise(() => {}); });
     runOnce('play', launch, { el: btn, cooldown: PLAY_COOLDOWN_MS });
     runOnce('play', launch, { el: btn, cooldown: PLAY_COOLDOWN_MS });
     expect(launch).toHaveBeenCalledTimes(1);

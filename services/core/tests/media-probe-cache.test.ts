@@ -10,7 +10,6 @@ import type { MediaProbe } from '../src/media/probe.js';
 
 const PROBE: MediaProbe = { container: 'mkv', audio: [{ lang: 'fr', codec: 'EAC3', channels: 6 }], subtitles: [] };
 
-/** Horloge pilotable par le test. */
 function clock(start = 1_000_000) {
   let current = start;
   return {

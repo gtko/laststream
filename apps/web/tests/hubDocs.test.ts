@@ -1,4 +1,3 @@
-// Page Documentaires : rangées préparées en parallèle, affichées dans l'ordre, tuiles absentes retirées après coup.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -10,7 +9,6 @@ vi.mock('../src/data/lt', async (orig) => {
   let n = 0;
   return {
     ...real,
-    // Chaque rangée reçoit ses propres titres anciens (pas de contrôle « film récent »).
     tmdb: vi.fn(async () => {
       const base = 1000 + 100 * n++;
       return { results: Array.from({ length: 20 }, (_, i) => ({ id: base + i, title: 'Doc ' + (base + i), poster_path: '/p.jpg', genre_ids: [99], vote_count: 500, release_date: '2010-01-01' })) };

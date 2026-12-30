@@ -1,5 +1,4 @@
 // @vitest-environment node
-// Socle Android (ODY-200) : magasin et transfert du plugin natif `LaststreamDownloads`, simulés en mémoire (pas de Capacitor).
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const cap = vi.hoisted(() => ({ native: true, platform: 'android', available: true, throws: false }));
@@ -37,12 +36,10 @@ const SOURCE = { copies: [{ infoHash: 'a'.repeat(40) }] };
 const until = (fn: () => void | Promise<void>) => vi.waitFor(fn, { timeout: 5000, interval: 5 });
 const fromBase64 = (data: string): Uint8Array => Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
 
-/** Erreur telle que la lève le plugin : un `code`, et parfois un message (qui peut citer une URL). */
 function nativeErr(code: string, message: string = code): Error {
   return Object.assign(new Error(message), { code });
 }
 
-/** Attend une erreur du socle et la renvoie ; échoue si la promesse se résout. */
 async function failure(p: Promise<unknown>): Promise<DownloadError> {
   try {
     await p;
@@ -53,7 +50,6 @@ async function failure(p: Promise<unknown>): Promise<DownloadError> {
   throw new Error('aucune erreur levée');
 }
 
-/** Plugin simulé : fichiers en mémoire, écouteurs réels (pour vérifier leur retrait), chaque méthode est un espion. */
 function fakeNative() {
   const files = new Map<string, Uint8Array>();
   const finalized = new Set<string>();
@@ -73,11 +69,8 @@ function fakeNative() {
 
   return {
     listeners,
-    /** Contenu actuel du fichier, ou undefined. */
     read: (id: string): Uint8Array | undefined => files.get(id),
-    /** Simule l'écriture native : le fichier atteint `len` octets. */
     fill: resize,
-    /** Émet un évènement `progress` à tous les écouteurs. */
     emit: (id: string, p: Omit<NativeDownloadProgress, 'id'>): void => {
       for (const fn of [...listeners]) fn({ id, ...p });
     },
@@ -131,7 +124,6 @@ const NO_SINK: DownloadSink = {
   close: async () => undefined,
 };
 
-/** Appel de transfert avec des paramètres par défaut, surchargés au besoin. */
 function call(transfer: TransferFn, over: Partial<TransferParams> = {}): Promise<TransferProgress> {
   return transfer(
     { http: NO_HTTP, sink: NO_SINK, url: URL_LINK, chunkSize: 8, signal: new AbortController().signal, onProgress: () => undefined, ...over },

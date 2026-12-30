@@ -1,5 +1,3 @@
-// Console d'administration, espace Plateforme : chargement, rendu et liaison de chaque section (sources, performance, caches,
-// tâches) avec une console factice : tests de fournisseurs, choix de la période, purge d'un cache, relance de la tâche TV.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as api from '../src/data/adminApi';
 import { platformSections } from '../src/ui/admin/platform';
@@ -42,7 +40,6 @@ function makeCtx() {
   return ctx;
 }
 
-/** Charge la section, l'affiche dans un conteneur et la lie à la console factice. */
 async function mount(id: string) {
   const ctx = makeCtx();
   const sec = section(id);

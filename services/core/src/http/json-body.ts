@@ -1,7 +1,6 @@
 import type { MiddlewareHandler } from 'hono';
 import type { AppEnv } from './app-env.js';
 
-/** Erreur HTTP 4xx levée par un middleware : l'application la rend en réponse générique, sans contenu. */
 class HttpError extends Error {
   constructor(readonly status: number) {
     super(`HTTP ${status}`);
@@ -9,20 +8,17 @@ class HttpError extends Error {
   }
 }
 
-/** Taille maximale par défaut du corps JSON : 64 ko. */
 export const DEFAULT_JSON_LIMIT = 64 * 1024;
 
 function isJsonContentType(header: string | undefined): boolean {
   return header !== undefined && /^\s*application\/json\s*(;|$)/i.test(header);
 }
 
-/** Jeu de caractères déclaré : utf-8 (ou absent) accepté, tout autre refusé (415). */
 function charsetSupported(header: string): boolean {
   const match = /;\s*charset\s*=\s*"?([^";\s]+)"?/i.exec(header);
   return match === null || /^utf-?8$/i.test(match[1] ?? '');
 }
 
-/** Lit le corps en s'arrêtant (413) dès que `limit` octets sont dépassés. */
 async function readLimited(request: Request, limit: number): Promise<Uint8Array> {
   const declared = Number(request.headers.get('content-length'));
   if (request.headers.has('content-length') && Number.isFinite(declared) && declared > limit) throw new HttpError(413);
@@ -49,11 +45,6 @@ async function readLimited(request: Request, limit: number): Promise<Uint8Array>
   return out;
 }
 
-/**
- * Corps JSON des requêtes `Content-Type: application/json`, rangé dans `c.var.body`. Mêmes règles que le parseur
- * d'Express : objet ou tableau seulement (400 sinon), corps vide = `{}`, plafond `limit` octets (413), jeu de
- * caractères autre qu'utf-8 (415). Les autres types de contenu laissent `body` indéfini.
- */
 export function jsonBody(limit: number = DEFAULT_JSON_LIMIT): MiddlewareHandler<AppEnv> {
   return async (c, next) => {
     const request = c.req.raw;

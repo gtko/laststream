@@ -1,22 +1,3 @@
-/**
- * Sonde média distante : lit l'en-tête d'un fichier (requêtes Range) pour en extraire les pistes audio et de
- * sous-titres, sans télécharger le fichier. Conteneurs : MKV/WebM (EBML) et MP4/MOV (ftyp).
- *
- * Requêtes :
- * 1. bytes=0-(rangeBytes-1) : en-tête. Si MKV, lecture complète. Si MP4 et moov absent de cette zone, une seule
- *    requête complémentaire : le moov est lu à l'offset exact qu'indique la chaîne des boîtes (fin de la boîte
- *    qui dépasse la zone), sur tailBytes octets. Le moov tronqué en début de zone est relu à partir de son offset.
- *
- * Sécurité : les requêtes passent par fetchBytes (schéma http(s), au plus MAX_REDIRECTS) avec un agent au DNS épinglé :
- * une adresse non publique, y compris atteinte par rebinding, est refusée à la connexion. Une redirection n'est suivie
- * que vers le même hôte ; un autre hôte arrête la sonde (null) avant tout appel à ce nouvel hôte, sans passer par la
- * garde de débridage (le rappel onCrossHostRedirect signale l'hôte d'origine). Les URL ne sont jamais journalisées
- * ni incluses dans les erreurs.
- *
- * Limite : un serveur qui ignore l'en-tête Range renvoie 200 avec le fichier entier ; au-delà de la taille lue,
- * la sonde échoue (null) plutôt que de tout télécharger.
- */
-
 import { platform, type OutboundDispatcher } from '../platform/index.js';
 import { CrossHostRedirectError, type FetchFn, fetchBytes } from '../sources/http.js';
 import { type MkvProbe, isEbml, parseMkv } from './ebml.js';
@@ -31,24 +12,14 @@ import {
   normalizeLanguageTag,
 } from './tracks.js';
 
-/** Options de la sonde. Toutes optionnelles. */
 export interface ProbeOptions {
-  /** Fetch injectable (défaut : fetch global, résolu à chaque appel). */
   fetch?: FetchFn;
-  /** Taille de la première lecture (en-tête), en octets. Défaut : 3 Mo. */
   rangeBytes?: number;
-  /** Taille de la lecture de moov quand elle est nécessaire, en octets. Défaut : 2 Mo. */
   tailBytes?: number;
-  /** Délai par requête, en millisecondes. Défaut : 4000. */
   timeoutMs?: number;
-  /**
-   * Appelé quand une redirection quitte l'hôte de l'URL sondée : la sonde rend null sans contacter le nouvel hôte.
-   * Reçoit le nom d'hôte d'origine. Un rappel qui lève une exception n'a aucun effet sur le résultat.
-   */
   onCrossHostRedirect?: (host: string) => void;
 }
 
-/** Résultat d'une sonde réussie. */
 export interface MediaProbe {
   container: 'mkv' | 'mp4';
   audio: AudioTrack[];
@@ -60,7 +31,6 @@ const DEFAULT_RANGE_BYTES = 3_000_000;
 const DEFAULT_TAIL_BYTES = 2_000_000;
 const DEFAULT_TIMEOUT_MS = 4000;
 
-/** Agent au DNS épinglé, créé à la première sonde. */
 let agent: OutboundDispatcher | undefined;
 
 function probeDispatcher(): OutboundDispatcher | undefined {
@@ -68,7 +38,6 @@ function probeDispatcher(): OutboundDispatcher | undefined {
   return agent;
 }
 
-/** Lit les octets [start, start + length) de l'URL. Refuse tout statut qui ne garantit pas l'offset demandé. */
 async function readRange(
   fetchFn: FetchFn,
   url: string,
@@ -87,7 +56,6 @@ async function readRange(
   return Buffer.from(result.bytes.buffer, result.bytes.byteOffset, result.bytes.byteLength);
 }
 
-/** Pistes MKV vers pistes audio et sous-titres. Renvoie null si aucune piste n'a été lue. */
 function fromMkv(probe: MkvProbe): MediaProbe | null {
   if (probe.tracks.length === 0) return null;
   const audio: AudioTrack[] = [];
@@ -112,7 +80,6 @@ function fromMkv(probe: MkvProbe): MediaProbe | null {
   return withDuration({ container: 'mkv', audio, subtitles }, probe.durationSec);
 }
 
-/** Infos moov vers pistes audio et sous-titres. Renvoie null si aucune piste n'a été lue. */
 function fromMp4(info: Mp4Info): MediaProbe | null {
   if (info.tracks.length === 0) return null;
   const audio: AudioTrack[] = [];
@@ -131,10 +98,6 @@ function withDuration(probe: Omit<MediaProbe, 'durationSec'>, durationSec: numbe
   return durationSec === undefined ? probe : { ...probe, durationSec };
 }
 
-/**
- * Lit le moov d'un MP4. Renvoie undefined si le moov est introuvable. Une seule requête complémentaire au plus
- * pour le cas « moov en fin de fichier ».
- */
 async function readMp4Info(
   read: (start: number, length: number) => Promise<Buffer>,
   head: Buffer,
@@ -143,7 +106,6 @@ async function readMp4Info(
   const scan = scanTopLevelBoxes(head);
   if (scan.moov !== undefined) {
     if (scan.moov.complete) return parseMoov(head.subarray(scan.moov.offset));
-    // moov commencé dans l'en-tête mais coupé : on relit la boîte depuis son offset.
     const length = scan.moov.size > 0 ? Math.min(scan.moov.size, tailBytes) : tailBytes;
     return parseMoov(await read(scan.moov.offset, length));
   }
@@ -154,10 +116,6 @@ async function readMp4Info(
   return parseMoov(tail.subarray(tailScan.moov.offset - scan.nextOffset));
 }
 
-/**
- * Sonde un fichier média distant à partir de son URL. Renvoie null en cas d'échec (format non reconnu, réseau,
- * délai, plage non servie, cible non publique, aucune piste lue). Ne lève jamais d'exception.
- */
 export async function probeMedia(url: string, options: ProbeOptions = {}): Promise<MediaProbe | null> {
   const fetchFn = options.fetch ?? fetch;
   const rangeBytes = options.rangeBytes ?? DEFAULT_RANGE_BYTES;
@@ -177,11 +135,9 @@ export async function probeMedia(url: string, options: ProbeOptions = {}): Promi
   }
 }
 
-/** Signale l'hôte d'origine d'une sonde arrêtée par une redirection. Ne lève jamais. */
 function notifyCrossHost(options: ProbeOptions, url: string): void {
   try {
     options.onCrossHostRedirect?.(new URL(url).hostname);
   } catch {
-    // Rappel en échec ou URL invalide : sans effet sur le résultat de la sonde.
   }
 }

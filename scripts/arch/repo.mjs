@@ -1,7 +1,3 @@
-// Outils communs aux gardes d'architecture : lecture du dépôt, périmètre du code source, cliquets.
-// Mise à jour des listes d'exceptions (uniquement pour RETIRER des entrées obsolètes ou créer un nouveau cliquet) :
-//   ARCH_UPDATE_BASELINES=1 node --test --test-concurrency=1 scripts/arch/*.test.mjs
-// En PR, ratchet-shrink-only.mjs refuse toute entrée ajoutée ou tout plafond relevé.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,7 +7,6 @@ import { assertExactRatchet, walkFiles } from './helpers.mjs';
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-/** Lanceur d'un binaire de node_modules/.bin. Sous Windows, bun installe des .exe et npm des .cmd : on prend celui qui existe. */
 export function nodeBin(dir, name) {
   const bin = path.join(dir, 'node_modules', '.bin', name);
   if (process.platform !== 'win32') return bin;
@@ -24,7 +19,6 @@ const UPDATE = process.env.ARCH_UPDATE_BASELINES === '1';
 
 const fileCache = new Map();
 
-/** @param {string} relPath */
 export function readRepoFile(relPath) {
   let content = fileCache.get(relPath);
   if (content === undefined) {
@@ -38,7 +32,6 @@ export function loadBaselines() {
   return JSON.parse(fs.readFileSync(BASELINES_PATH, 'utf8'));
 }
 
-/** @param {string} key @param {unknown} value */
 function writeBaseline(key, value) {
   const all = loadBaselines();
   all[key] = value;
@@ -46,26 +39,12 @@ function writeBaseline(key, value) {
   fs.writeFileSync(BASELINES_PATH, `${JSON.stringify(sorted, null, 2)}\n`);
 }
 
-/**
- * Cliquet exact sur une liste : aucune nouvelle entrée, et toute entrée qui ne se reproduit plus doit être retirée.
- * @param {string} key clé dans baselines.json
- * @param {string} label message d'erreur
- * @param {Iterable<string>} actual
- */
 export function listRatchet(key, label, actual) {
   const sorted = [...new Set(actual)].sort();
   if (UPDATE) return writeBaseline(key, sorted);
   assertExactRatchet({ label, actual: sorted, baseline: loadBaselines()[key] ?? [] });
 }
 
-/**
- * Cliquet à plafonds : chaque entrée a une valeur (taille, nombre d'erreurs…) qui ne peut pas monter.
- * Une entrée absente de la base doit valoir au plus `max` ; une entrée revenue sous `max` doit être retirée.
- * @param {string} key
- * @param {string} label
- * @param {Record<string, number>} actual
- * @param {{ max?: number, hint?: string }} [opts]
- */
 export function ceilingRatchet(key, label, actual, { max = 0, hint = '' } = {}) {
   const over = Object.fromEntries(Object.entries(actual).filter(([, v]) => v > max).sort(([a], [b]) => a.localeCompare(b)));
   if (UPDATE) return writeBaseline(key, over);
@@ -82,7 +61,6 @@ export function ceilingRatchet(key, label, actual, { max = 0, hint = '' } = {}) 
   assert.deepEqual(problems, [], `${label} :\n${problems.join('\n')}`);
 }
 
-// Périmètre « code source » (hors tests, déclarations et code archivé).
 export const SOURCE_ROOTS = ['apps/web/src', 'services/core/src', 'services/edge/src', 'packages/protocol/src', 'apps/site/src'];
 export const TEST_ROOTS = ['apps/web', 'services/core', 'services/edge', 'packages/protocol', 'apps/site'];
 const TEST_FILE_RE = /\.(test|spec)\.[cm]?[jt]sx?$/;
@@ -103,13 +81,6 @@ export function testFiles() {
   return testCache;
 }
 
-/**
- * Plancher : une mesure (nombre de scénarios e2e, de tests de propriétés…) ne peut pas descendre sous sa valeur
- * enregistrée dans baselines.json (« floors »). En mode mise à jour, le plancher monte à la valeur actuelle.
- * @param {string} name
- * @param {number} actual
- * @param {string} label
- */
 export function floorRatchet(name, actual, label) {
   const floors = loadBaselines().floors ?? {};
   if (UPDATE) return writeBaseline('floors', { ...floors, [name]: Math.max(actual, floors[name] ?? 0) });

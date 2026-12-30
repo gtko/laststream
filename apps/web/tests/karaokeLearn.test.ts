@@ -48,10 +48,10 @@ describe('révisions espacées', () => {
   const DAY = 86400e3;
   it('apprentissage puis intervalles croissants', () => {
     let s = newSrs(0);
-    s = schedule(s, 2, 0); // 10 min
+    s = schedule(s, 2, 0);
     expect(s.interval).toBe(0);
     expect(s.due).toBe(10 * 60e3);
-    s = schedule(s, 2, s.due); // 1 jour
+    s = schedule(s, 2, s.due);
     expect(s.interval).toBe(1);
     s = schedule(s, 2, s.due);
     expect(s.interval).toBe(3);

@@ -1,4 +1,3 @@
-// Épisodes filler et récap d'anime : marquage, enchaînement, « prochain non vu », badge et réglage (ODY-302).
 import { beforeEach, describe, expect, it } from 'vitest';
 import { applyFillers, autoNextEpisode, fillerKinds, firstUnseen, type EpisodeInfo } from '../src/player/episodes';
 import { episodesHtml } from '../src/player/panels';
@@ -9,7 +8,6 @@ const ep = (episode: number, extra: Partial<EpisodeInfo> = {}): EpisodeInfo => (
   episode, name: 'É' + episode, runtime: null, overview: '', still: '', airDate: '2020-01-01', aired: true, playable: true, ...extra,
 });
 
-/** Saison 1 : 1 canon, 2-3 filler, 4 canon ; saison 2 : 1 récap, 2 canon. */
 const series = (): Map<number, EpisodeInfo[]> => {
   const eps = new Map<number, EpisodeInfo[]>([[1, [ep(1), ep(2), ep(3), ep(4)]], [2, [ep(1), ep(2)]]]);
   applyFillers(eps, { fillers: [

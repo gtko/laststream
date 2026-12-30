@@ -1,7 +1,5 @@
 name: Core CI
 
-# Serveur lastaddon-core (services/core). Se declenche aussi quand le protocole partage (packages/protocol) change.
-
 on:
   push:
     branches: [main]
@@ -17,13 +15,10 @@ defaults:
   run:
     working-directory: services/core
 
-# PR : un nouveau push annule le run en cours. main : le run en cours va au bout, seul le plus récent en attente est conservé.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# Runners hébergés par GitHub (ubuntu-latest) : machine neuve à chaque job, cache npm de setup-node.
-# Suites complètes sur chaque PR comme sur main : main part en release chaque matin, une PR ne teste pas que ses fichiers.
 jobs:
   test:
     name: Typecheck, lint, knip, tests Node
@@ -52,14 +47,12 @@ jobs:
 
       - run: npm run knip
 
-      # Tests média réels (ffmpeg avec chromaprint) : exigés, jamais ignorés. ubuntu-latest ne fournit plus ffmpeg.
       - name: Installer ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
 
       - name: Suite complète (avec couverture)
         run: npm test -- --coverage
 
-      # Concept 7 : au moins 90 % des lignes modifiées par la PR sont exécutées par les tests.
       - name: Couverture des lignes modifiées
         if: github.event_name == 'pull_request'
         working-directory: .
@@ -91,8 +84,6 @@ jobs:
       - name: Suite Workers complète
         run: npm run test:workers
 
-  # Concept 9 : tests de mutation (Stryker) sur les fichiers du cœur pur (engine/, parse/) modifiés par la PR.
-  # Chaque fichier doit garder au moins son score enregistré dans scripts/arch/baselines.json (nouveau fichier : 80 %).
   mutation:
     name: Tests de mutation (cœur modifié)
     if: github.event_name == 'pull_request'
@@ -121,9 +112,6 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: node scripts/arch/mutation-pr.mjs "origin/$BASE_REF"
 
-  # Concept 10 : TLC explore tous les états des modèles TLA+ (services/core/spec/) et prouve leurs invariants.
-  # tla2tools.jar épinglé (version + SHA-256) ; Java est préinstallé sur ubuntu-latest.
-  # Version stable seulement : la release v1.8.0 de tlaplus est une préversion reconstruite chaque nuit (empreinte changeante).
   formal:
     name: Preuve formelle (TLA+ / TLC)
     runs-on: ubuntu-latest

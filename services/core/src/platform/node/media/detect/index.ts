@@ -4,24 +4,17 @@ import { analyzeEpisode, type AnalyzeDeps, type EpisodeRef, type Outcome } from 
 import { defaultLocalPolicy, type LocalUrlPolicy } from '../../../../lt/detect/media-url.js';
 import { locateTools, type MediaTools } from './tools.js';
 
-/** Débit maximal : jobs démarrés par minute. */
 const MAX_JOBS_PER_MINUTE = 2;
-/** Appariements d'épisodes tentés par saison au plus (ensuite, seule l'empreinte de référence sert). */
 const MAX_PAIRINGS = 2;
-/** Durée de vie d'une URL de média rapportée (le lecteur la renouvelle à chaque lecture). */
 const MEDIA_TTL_MS = 6 * 3600e3;
 const MAX_MEDIA = 500;
 const MAX_QUEUE = 20;
-/** Délai avant de réanalyser un épisode dont la dernière analyse n'a rien donné. */
 const RETRY_AFTER_MS = 6 * 3600e3;
 export interface AutoDetectOptions {
-  /** Binaires ffmpeg/ffprobe (tests) ; sinon localisés à la demande. */
   tools?: MediaTools | (() => Promise<MediaTools | undefined>);
-  /** URL locales autorisées en plus des adresses publiques (défaut : le serveur de streaming 127.0.0.1:11470). */
   allowLocal?: LocalUrlPolicy;
   now?: () => Date;
   byteBudget?: number;
-  /** Désactive la détection (LASTADDON_SKIP_DETECT=0). */
   disabled?: boolean;
 }
 
@@ -33,17 +26,13 @@ interface Report {
 
 interface ReportResult {
   queued: boolean;
-  /** Raison de l'absence de job : disabled, no_ffmpeg, known, retry_later, rate_limited, queue_full. */
   reason?: string;
 }
 
 export interface AutoDetector {
   report(report: Report): Promise<ReportResult>;
-  /** Vrai si un job de cet épisode est en attente ou en cours. */
   analyzing(target: SkipTarget): boolean;
-  /** Origine des binaires utilisés (diagnostic), si localisés. */
   toolsOrigin(): string | undefined;
-  /** Attend la fin des jobs en cours (tests, arrêt). */
   idle(): Promise<void>;
   close(): Promise<void>;
 }
@@ -62,10 +51,6 @@ interface Attempt {
 const keyOf = (imdbId: string, season: number, episode: number): string => `${imdbId}:${season}:${episode}`;
 const seasonOf = (imdbId: string, season: number): string => `${imdbId}:${season}`;
 
-/**
- * File d'analyse en arrière-plan : un job à la fois, au plus MAX_JOBS_PER_MINUTE démarrages par minute. Les URL de
- * média rapportées restent en mémoire seulement (jamais en base, jamais dans les journaux).
- */
 export function createAutoDetector(openStore: () => SkipRepo, options: AutoDetectOptions = {}): AutoDetector {
   const now = options.now ?? (() => new Date());
   const allowLocal = options.allowLocal ?? defaultLocalPolicy;
@@ -171,7 +156,6 @@ export function createAutoDetector(openStore: () => SkipRepo, options: AutoDetec
     const last = attempts.get(key);
     const job: EpisodeRef = { imdbId, season, episode, type, url: input.url, duration: input.duration };
     if (last !== undefined) {
-      // « waiting » : relancé dès qu'un épisode voisin est connu ; les autres issues attendent le délai de reprise.
       const retry = last.outcome === 'waiting' ? siblingsOf(job).length > 0 : time - last.at > RETRY_AFTER_MS;
       if (!retry) return { queued: false, reason: 'retry_later' };
     }

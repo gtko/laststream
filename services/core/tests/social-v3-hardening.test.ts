@@ -6,11 +6,6 @@ import { type RunningApp, startApp } from './lt-harness.js';
 import { as, type Acting, befriend, type Cast, castOf, type ErrorBodyV2, HOOK_TIMEOUT_MS, type Persona } from './social-v2-harness.js';
 import { request } from './user-harness.js';
 
-/**
- * Durcissement social v3 : identité retirée sans résidu, blocage dans les groupes, vues minimales des inconnus, groupes à
- * propriétaire, limites de débit persistantes, liens publics (expiration, suppression), images TMDB strictes, salons.
- */
-
 interface Emitted {
   pids: string[];
   event: SocialEvent;
@@ -95,21 +90,17 @@ async function makeGroup(owner: Persona = cast.alice, members: Persona[] = [cast
   return res.body.group?.id ?? '';
 }
 
-/** Événements reçus par un profil (pid) : types dans l'ordre. */
 const eventsFor = (pid: string): string[] => emitted.filter((entry) => entry.pids.includes(pid)).map((entry) => entry.event.t);
 
 describe('1. identité retirée (passage en enfant) sans résidu', () => {
   it('profil avec activité, lien public, liste, éléments ajoutés chez les autres et groupe : passage en enfant 200, tout disparaît', async () => {
     await befriend(app, cast.bob, cast.carol);
-    // Liste de bob avec un élément (activité « listed ») et lien public de bob.
     const ownList = await as<{ id: string }>(app, cast.bob, 'POST', '/user/social/lists', { body: { name: 'À voir', members: [cast.alice.pid] } });
     expect(ownList.status).toBe(201);
     expect((await as(app, cast.bob, 'POST', `/user/social/lists/${ownList.body.id}/items`, { body: { type: 'movie', tmdbId: 603, title: 'Matrix' } })).status).toBe(201);
     expect((await as(app, cast.bob, 'POST', '/user/social/share-links', { body: { ...MATRIX, withInvite: false } })).status).toBe(201);
-    // Liste d'alice où bob ajoute un élément.
     const aliceList = await as<{ id: string }>(app, cast.alice, 'POST', '/user/social/lists', { body: { name: 'Alice', members: [cast.bob.pid] } });
     expect((await as(app, cast.bob, 'POST', `/user/social/lists/${aliceList.body.id}/items`, { body: { type: 'movie', tmdbId: 604, title: 'Reloaded' } })).status).toBe(201);
-    // Groupe créé par bob avec alice et carol.
     const groupId = await makeGroup(cast.bob, [cast.alice, cast.carol]);
 
     const kid = await as<ErrorBodyV2>(app, cast.bob, 'PATCH', `/user/profiles/${cast.bob.profile}`, { body: { isKid: true } });
@@ -119,7 +110,6 @@ describe('1. identité retirée (passage en enfant) sans résidu', () => {
     expect(list.body.items).toEqual([]);
     expect(list.body.members.map((m) => m.pid)).toEqual([cast.alice.pid]);
     expect((await as(app, cast.alice, 'GET', `/user/social/lists/${ownList.body.id}`)).status).toBe(404);
-    // Le groupe survit, la propriété passe à un membre restant.
     const group = await groupOf(cast.alice, groupId);
     expect([cast.alice.pid, cast.carol.pid]).toContain(group?.group?.ownerPid);
     expect(group?.group?.members.map((m) => m.pid)).toEqual([cast.carol.pid]);
@@ -138,19 +128,16 @@ describe('2. blocage dans les groupes', () => {
     const fromAlice = await textTo(cast.alice, conv, 'de alice');
     expect([fromCarol.status, fromBob.status, fromAlice.status]).toEqual([201, 201, 201]);
 
-    // Messages : bob et carol ne voient pas ceux de l'autre, alice voit tout.
     expect((await messagesOf(cast.bob, conv)).body.messages.map((m) => m.body)).toEqual(['de bob', 'de alice']);
     expect((await messagesOf(cast.carol, conv)).body.messages.map((m) => m.body)).toEqual(['de carol', 'de alice']);
     expect((await messagesOf(cast.alice, conv)).body.messages.map((m) => m.body)).toEqual(['de carol', 'de bob', 'de alice']);
 
-    // WS : bob n'a reçu que les messages de bob... et d'alice, jamais celui de carol.
     const messageEvents = emitted.filter((entry) => entry.event.t === 'message');
     const toBob = messageEvents.filter((entry) => entry.pids.includes(cast.bob.pid)).map((entry) => (entry.event as { message: Msg }).message.body);
     const toCarol = messageEvents.filter((entry) => entry.pids.includes(cast.carol.pid)).map((entry) => (entry.event as { message: Msg }).message.body);
     expect(toBob).toEqual(['de alice']);
     expect(toCarol).toEqual(['de alice']);
 
-    // Réaction, frappe et sondage de carol : bob ne reçoit rien.
     emitted.length = 0;
     const reacted = await as(app, cast.carol, 'POST', `/user/social/conv/${conv}/messages/${fromAlice.body.message.id}/reactions`, { body: { emoji: '👍' } });
     expect(reacted.status).toBe(200);
@@ -159,11 +146,9 @@ describe('2. blocage dans les groupes', () => {
     expect(poll.status).toBe(201);
     expect(eventsFor(cast.bob.pid)).toEqual([]);
     expect(eventsFor(cast.alice.pid).sort()).toEqual(['message', 'reaction', 'typing']);
-    // Bob ne peut pas voter sur le sondage de carol (introuvable pour lui).
     const vote = await as<ErrorBodyV2>(app, cast.bob, 'POST', `/user/social/conv/${conv}/polls/${poll.body.message.id}/vote`, { body: { optionId: 'x' } });
     expect(vote.status).toBe(404);
 
-    // Personne n'est retiré du groupe.
     expect((await groupOf(cast.alice, id))?.group?.members.map((m) => m.pid).sort()).toEqual([cast.bob.pid, cast.carol.pid].sort());
     expect(await groupOf(cast.bob, id)).toBeDefined();
     expect(await groupOf(cast.carol, id)).toBeDefined();
@@ -187,7 +172,6 @@ describe('3. membre de groupe ni ami ni foyer : vue minimale', () => {
     expect(seenByBob).not.toHaveProperty('customStatus');
     expect(seenByBob?.household).toBe(false);
 
-    // Témoin : une amie (alice) voit la présence réelle de carol.
     const seenByAlice = (await groupOf(cast.alice, id))?.group?.members.find((m) => m.pid === cast.carol.pid);
     expect(seenByAlice?.status).not.toBe('offline');
     expect(seenByAlice).toHaveProperty('watching');
@@ -206,12 +190,10 @@ describe('4. groupes : propriétaire', () => {
     }
     expect((await updateGroup(cast.alice, id, { name: 'Neuf' })).status).toBe(200);
 
-    // Bob (rejoint au même instant que carol) : l'ordre est celui des pids ; le plus ancien est le premier de (joined_at, pid).
     expect((await leaveGroup(cast.alice, id)).status).toBe(204);
     const oldest = [cast.bob.pid, cast.carol.pid].sort()[0];
     const survivor = oldest === cast.bob.pid ? cast.bob : cast.carol;
     expect((await groupOf(survivor, id))?.group?.ownerPid).toBe(oldest);
-    // Le nouveau propriétaire modifie le groupe, l'autre non.
     expect((await updateGroup(survivor, id, { name: 'Repris' })).status).toBe(200);
   });
 
@@ -224,7 +206,6 @@ describe('4. groupes : propriétaire', () => {
     expect(refused.body.issues).toEqual([cast.bob.pid]);
     expect((await prefs(cast.bob, 'friends')).status).toBe(200);
 
-    // Ajout : carol quitte, puis n'accepte plus les messages d'alice.
     const id = await makeGroup();
     expect((await leaveGroup(cast.carol, id)).status).toBe(204);
     expect((await prefs(cast.carol, 'household')).status).toBe(200);
@@ -233,7 +214,6 @@ describe('4. groupes : propriétaire', () => {
     expect(byPrefs.body.error).toBe('not_allowed');
     expect(byPrefs.body.issues).toEqual([cast.carol.pid]);
 
-    // Blocage : carol bloque alice, l'ajout reste refusé.
     expect((await prefs(cast.carol, 'friends')).status).toBe(200);
     expect((await block(cast.carol, cast.alice)).status).toBe(204);
     const byBlock = await updateGroup(cast.alice, id, { add: [cast.carol.pid] });
@@ -264,13 +244,11 @@ describe('5. limites de débit persistantes', () => {
     expect(limited.status).toBe(429);
     expect(limited.body.error).toBe('rate_limited');
     at(60_001);
-    // Après la minute : 👍 est retiré (60 bascules, paires) ; on pose 6 emojis distincts puis un 7e.
     const emojis = ['👍', '😂', '😮', '😢', '🙏', '🔥'];
     for (const emoji of emojis) expect((await react(emoji)).status).toBe(200);
     const seventh = await react('🎉');
     expect(seventh.status).toBe(409);
     expect(seventh.body.error).toBe('too_many_reactions');
-    // Retirer un emoji existant reste permis.
     expect((await react('🔥')).status).toBe(200);
   });
 
@@ -283,7 +261,6 @@ describe('5. limites de débit persistantes', () => {
     expect(limited.body.error).toBe('rate_limited');
     at(61_000);
     emitted.length = 0;
-    // Hors fenêtre de dédoublonnage (60 s) mais toujours dans les 10 minutes : limite atteinte, aucun événement.
     expect((await join()).status).toBe(429);
     expect(emitted).toHaveLength(0);
     at(600_001);
@@ -410,7 +387,6 @@ describe('8. liens publics : expiration, suppression, liste, en-têtes', () => {
     expect(mine.body.links[0]?.expired).toBe(false);
     expect((await as(app, cast.bob, 'GET', '/user/social/share-links')).body).toEqual({ links: [] });
 
-    // Un autre profil ne peut pas supprimer.
     expect((await as<ErrorBodyV2>(app, cast.bob, 'DELETE', `/user/social/share-links/${first.body.code}`)).status).toBe(404);
     expect((await request(app, 'GET', `/user/social/share-links/${first.body.code}`)).status).toBe(200);
     expect((await as(app, cast.alice, 'DELETE', `/user/social/share-links/${first.body.code}`)).status).toBe(204);
@@ -470,7 +446,6 @@ describe('10. /conv/* : invitation de salon réservée à /party/:id/invite', ()
 describe('11. frappe et réactions en DM : messagesFrom et blocage', () => {
   it('messagesFrom du destinataire respecté (403 not_allowed), blocage = profil introuvable', async () => {
     const sent = await textTo(cast.alice, `dm:${cast.bob.pid}`, 'salut');
-    // La frappe est limitée à une notification par tiers de seconde et par conversation (horloge simulée : on l'avance).
     let tick = 0;
     const typing = (who: Acting, peer: Persona) => {
       tick += 1000;
@@ -491,7 +466,6 @@ describe('11. frappe et réactions en DM : messagesFrom et blocage', () => {
     expect(noReaction.body.error).toBe('not_allowed');
     expect(eventsFor(cast.bob.pid)).toEqual([]);
 
-    // Le sens inverse reste permis : alice accepte les messages de ses amis.
     expect((await typing(cast.bob, cast.alice)).status).toBe(204);
 
     expect((await as(app, cast.bob, 'PUT', '/user/social/prefs', { body: { messagesFrom: 'friends' } })).status).toBe(200);

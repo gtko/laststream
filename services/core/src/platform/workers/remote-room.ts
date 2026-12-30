@@ -7,28 +7,18 @@ import { refusedSocket } from '../../party/refuse.js';
 import { logRefusal } from '../../rate-limit-shared.js';
 import { createSlidingWindow } from '../../ws-limits.js';
 
-/** Constructeur de paires WebSocket de l'exécution Workers (non déclaré par les types retenus ici). */
 declare const WebSocketPair: new () => { 0: CfWebSocket; 1: CfWebSocket };
 
 const WS_OPEN = 1;
-/** Ménage quotidien : téléphones inactifs, appairage abandonné. */
 const SWEEP_MS = 24 * 3_600_000;
-/** Activité notée au plus une fois par période (évite une écriture par commande). */
 const SEEN_STEP_MS = 10 * 60_000;
-/** Trames par connexion sur 10 s : un doigt rapide sur les flèches reste loin de ce plafond. */
 const FRAMES_PER_WINDOW = 120;
 const FRAME_WINDOW_MS = 10_000;
 
 type Attachment = Role & { connId: string };
 
-/**
- * Appairage écran ↔ téléphones (LAST-1690) : un Durable Object par appairage, WebSocket avec l'API d'hibernation. Le DO
- * relaie les commandes vérifiées des téléphones vers l'écran, et l'état de lecture de l'écran vers les téléphones ; la
- * logique d'appairage vit dans src/remote/core.ts.
- */
 export class RemoteRoom extends DurableObject {
   private data: PairData | undefined;
-  /** Dernier état publié par l'écran (mémoire seule : l'écran le republie quand un téléphone arrive). */
   private lastState: Record<string, unknown> | null = null;
   private readonly frames = createSlidingWindow(FRAMES_PER_WINDOW, FRAME_WINDOW_MS);
 
@@ -38,8 +28,6 @@ export class RemoteRoom extends DurableObject {
       this.data = await this.ctx.storage.get<PairData>('pair');
     });
   }
-
-  // Appels RPC du Worker
 
   async init(accountId: string, screenToken: string): Promise<'ok' | 'exists'> {
     if (this.data !== undefined) return 'exists';
@@ -54,12 +42,9 @@ export class RemoteRoom extends DurableObject {
     if (data === undefined || pairExpired(data, Date.now())) return { ok: false, reason: 'not_found' };
     const result = claim(data, key, name, Date.now());
     await this.save();
-    // L'écran affiche le nouveau téléphone (et retire le QR code, devenu inutile).
     if (result.ok) this.notifyScreen();
     return result;
   }
-
-  // WebSocket
 
   async fetch(request: Request): Promise<Response> {
     const data = this.data;
@@ -68,7 +53,6 @@ export class RemoteRoom extends DurableObject {
     const role = authenticate(data, request.headers.get(REMOTE_TOKEN_HEADER) ?? '', now);
     if (role === undefined) return refusedSocket(REMOTE_CLOSE.unauthorized, 'unauthorized');
 
-    // Une nouvelle connexion remplace la précédente du même écran ou du même téléphone.
     for (const old of this.sockets()) {
       const a = old.deserializeAttachment() as Attachment | null;
       if (a !== null && a.role === role.role && (role.role === 'screen' || (a.role === 'remote' && a.rid === role.rid))) old.close(REMOTE_CLOSE.replaced, 'replaced');
@@ -132,7 +116,6 @@ export class RemoteRoom extends DurableObject {
             await this.save();
           }
           break;
-        // Réponse « Parcourir » : au seul téléphone qui l'a demandée.
         case 'data': for (const r of this.sockets()) if (isRemoteOf(r.deserializeAttachment() as Attachment | null, m.rid)) this.send(r, { t: 'data', d: m.d }); break;
         case 'revoke':
           await this.revoke(m.rid === '' ? [] : [m.rid]);
@@ -143,7 +126,6 @@ export class RemoteRoom extends DurableObject {
       }
       return;
     }
-    // Téléphone dont le jeton a été retiré entre-temps : la connexion se ferme.
     const entry = data.remotes[a.rid];
     if (entry === undefined) {
       ws.close(REMOTE_CLOSE.revoked, 'revoked');
@@ -168,7 +150,6 @@ export class RemoteRoom extends DurableObject {
     try {
       ws.close(code === 1005 || code === 1006 ? 1000 : code, reason);
     } catch {
-      // déjà fermée
     }
     this.disconnected(ws);
   }
@@ -190,7 +171,6 @@ export class RemoteRoom extends DurableObject {
     }
   }
 
-  /** Ménage : appairage abandonné effacé, téléphones inactifs retirés. */
   async alarm(): Promise<void> {
     const data = this.data;
     if (data === undefined) return;
@@ -207,8 +187,6 @@ export class RemoteRoom extends DurableObject {
     }
     await this.ctx.storage.setAlarm(now + SWEEP_MS);
   }
-
-  // Outils
 
   private async revoke(rids: readonly string[]): Promise<void> {
     const data = this.data;
@@ -262,7 +240,6 @@ export class RemoteRoom extends DurableObject {
     try {
       ws.send(JSON.stringify(msg));
     } catch {
-      // socket en cours de fermeture
     }
   }
 }

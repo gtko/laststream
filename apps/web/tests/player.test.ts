@@ -132,14 +132,11 @@ describe('pistes audio et sous-titres', () => {
   });
 
   it('sous-titres par défaut selon le mode et la langue de l’audio', () => {
-    // Audio français + mode auto : seulement les « forcés ».
     expect(pickDefaultSubtitle(tracks.subtitles, 'fr', 'fr', 'auto')).toBe(1);
-    // Audio anglais : sous-titres français complets.
     expect(pickDefaultSubtitle(tracks.subtitles, 'fr', 'en', 'auto')).toBe(0);
     expect(pickDefaultSubtitle(tracks.subtitles, 'fr', 'fr', 'always')).toBe(0);
     expect(pickDefaultSubtitle(tracks.subtitles, 'fr', 'en', 'off')).toBe(-1);
     expect(pickDefaultSubtitle(tracks.subtitles, 'de', 'en', 'auto')).toBe(-1);
-    // Les pistes image (PGS) ne sont jamais choisies.
     expect(pickDefaultSubtitle([tracks.subtitles[2]] as SubtitleTrack[], 'en', 'fr', 'auto')).toBe(-1);
   });
 });
@@ -166,10 +163,8 @@ describe('sous-titres : lecture et affichage', () => {
     expect(activeCue(cues, 2)?.text).toContain('Bonjour');
     expect(activeCue(cues, 4)).toBeNull();
     expect(activeCue(cues, 5.5)?.text).toContain('Deuxième');
-    // Sous-titres retardés de 2 s : la première cue apparaît à 3 s.
     expect(activeCue(cues, 2, 2)).toBeNull();
     expect(activeCue(cues, 3.5, 2)?.text).toContain('Bonjour');
-    // Avancés de 1 s.
     expect(activeCue(cues, 0.5, -1)?.text).toContain('Bonjour');
   });
 
@@ -225,7 +220,6 @@ describe('segments de saut', () => {
 
   it('carte épisode suivant dès le générique, compte à rebours selon le réglage', () => {
     expect(nextEpisodeCard(segs, 2000, 2600, true, true).show).toBe(false);
-    // Proposée dès le générique, compte à rebours seulement dans les 10 dernières secondes.
     expect(nextEpisodeCard(segs, 2400, 2600, true, true)).toEqual({ show: true, countdown: null, ratio: 0 });
     expect(nextEpisodeCard(segs, 2589, 2600, true, true).countdown).toBe(null);
     expect(nextEpisodeCard(segs, 2590, 2600, true, true)).toEqual({ show: true, countdown: 10, ratio: 1 });
@@ -233,7 +227,6 @@ describe('segments de saut', () => {
     expect(nextEpisodeCard(segs, 2600, 2600, true, true).countdown).toBe(0);
     expect(nextEpisodeCard(segs, 2410, 2600, true, false)).toEqual({ show: true, countdown: null, ratio: 0 });
     expect(nextEpisodeCard(segs, 2410, 2600, false, true).show).toBe(false);
-    // Scène post-générique : la carte s'affiche mais le compte à rebours attend la fin de la scène.
     const withPost = [...segs, { kind: 'postcredits' as const, start: 2500, end: 2560 }];
     expect(nextEpisodeCard(withPost, 2450, 2600, true, true)).toEqual({ show: true, countdown: null, ratio: 0 });
     expect(nextEpisodeCard(withPost, 2562, 2600, true, true).countdown).toBe(null);
@@ -245,15 +238,13 @@ describe('segments de saut', () => {
   });
 
   it('générique retenu seulement s’il est fiable et dans les derniers 15 % (4 min au plus)', () => {
-    const D = 1436; // épisode de 24 min
+    const D = 1436;
     const credits = (start: number, extra: Record<string, unknown> = {}) => normalizeSkip({ segments: [{ kind: 'credits', start, end: start + 90, ...extra }] });
     expect(creditsStart(credits(1338), D)).toBe(1338);
-    // « mixed-ed » aberrant à 224 s : ignoré, retour aux 25 dernières secondes.
     expect(creditsStart(credits(224), D)).toBe(D - 25);
     expect(creditsStart(credits(1338, { inferred: true }), D)).toBe(D - 25);
     expect(creditsStart(credits(1338, { confidence: 0.4 }), D)).toBe(D - 25);
     expect(creditsStart(credits(1338, { confidence: 0.8 }), D)).toBe(1338);
-    // Film de 2 h : fenêtre de 4 min, pas 15 % (18 min).
     expect(creditsStart(credits(6000), 7200)).toBe(7175);
     expect(creditsStart(credits(6990), 7200)).toBe(6990);
     expect(nextEpisodeCard(credits(224), 300, D, true, true).show).toBe(false);
@@ -262,18 +253,16 @@ describe('segments de saut', () => {
   });
 
   it('repère sûr ou posé à la main : générique long accepté (30 %, 12 min au plus)', () => {
-    const D = 2535; // épisode de 42 min, générique illustré de 8 min
+    const D = 2535;
     const credits = (extra: Record<string, unknown> = {}) => [{ kind: 'credits' as const, start: 2055, end: D, ...extra }];
     expect(creditsStart(credits({ confidence: 0.8 }), D)).toBe(D - 25);
     expect(creditsStart(credits({ confidence: 0.95 }), D)).toBe(2055);
     expect(creditsStart(credits({ own: true }), D)).toBe(2055);
-    // Même sûr, un générique à mi-épisode reste écarté.
     expect(creditsStart([{ kind: 'credits', start: 1300, end: D, own: true }], D)).toBe(D - 25);
   });
 
   it('la barre ne grise pas un générique que le lecteur écarte', () => {
     const D = 2535;
-    // Générique annoncé 11 min avant la fin par une base externe : ni carte, ni repère sur la barre.
     expect(chapterMarks([{ kind: 'credits', start: 1850, end: D }], D)).toEqual([]);
     expect(chapterMarks([{ kind: 'credits', start: 2400, end: D, inferred: true }], D)).toEqual([]);
     expect(chapterMarks([{ kind: 'credits', start: 2400, end: D }], D)).toHaveLength(1);
@@ -344,10 +333,10 @@ describe('progression', () => {
 describe('failover', () => {
   const mk = (over: Record<string, unknown>) => ({ url: 'https://x/' + Math.random(), laststream: { resolution: '1080p', height: 1080, source: 'WEB-DL', codec: 'AVC', hdr: [], languages: ['fr'], cached: true, score: 50, estBitrateKbps: 5000, ...over } });
   const views = toSourceViews([
-    mk({ score: 90 }), // 0 : en cours
-    mk({ score: 80, languages: ['en'] }), // 1 : autre langue
-    mk({ score: 70 }), // 2 : même copie
-    mk({ score: 60, resolution: '720p' }), // 3 : même langue, autre qualité
+    mk({ score: 90 }),
+    mk({ score: 80, languages: ['en'] }),
+    mk({ score: 70 }),
+    mk({ score: 60, resolution: '720p' }),
   ] as never);
 
   it('copies équivalentes d’abord, puis même langue, puis le reste ; jamais une source déjà essayée', () => {
@@ -360,12 +349,12 @@ describe('failover', () => {
     const w = new StallWatch(0);
     expect(w.tick(1000, 1, false)).toBe('ok');
     expect(w.tick(2000, 2, false)).toBe('ok');
-    expect(w.tick(16_000, 2, false)).toBe('ok'); // 14 s sans progrès
+    expect(w.tick(16_000, 2, false)).toBe('ok');
     expect(w.tick(17_100, 2, false)).toBe('stalled');
     const p = new StallWatch(0);
     p.tick(1000, 5, false);
     expect(p.tick(60_000, 5, true)).toBe('ok');
-    expect(p.tick(70_000, 5, false)).toBe('ok'); // la mesure repart après la pause
+    expect(p.tick(70_000, 5, false)).toBe('ok');
   });
 
   it('démarrage trop long', () => {
@@ -385,8 +374,8 @@ describe('failover', () => {
     const w = new StallWatch(0);
     w.tick(1000, 10, false, 10);
     expect(w.tick(5000, 10, false, 20)).toBe('ok');
-    expect(w.tick(20_000, 10, false, 40)).toBe('ok'); // position figée depuis 19 s, mais le cache avance
-    expect(w.tick(40_000, 10, false, 40)).toBe('stalled'); // cache figé depuis 20 s
+    expect(w.tick(20_000, 10, false, 40)).toBe('ok');
+    expect(w.tick(40_000, 10, false, 40)).toBe('stalled');
   });
 
   it('cache connu mais figé : blocage à 15 s, comme sans cache', () => {
@@ -417,16 +406,15 @@ describe('failover', () => {
     w.tick(1000, 1, false);
     w.tick(2000, 2, false);
     expect(w.stableFor(5000)).toBe(4000);
-    w.tick(3000, 2, false); // position figée à ce relevé : interruption
+    w.tick(3000, 2, false);
     expect(w.stableFor(3000)).toBe(0);
     w.tick(4000, 3, false);
-    expect(w.tick(10_000, 3, true)).toBe('ok'); // pause
+    expect(w.tick(10_000, 3, true)).toBe('ok');
     expect(w.stableFor(10_000)).toBe(6000);
   });
 });
 
 describe('lien lent : réouverture (SlowLinkWatch)', () => {
-  /** Relevés à 1 Hz de `from` à `to` (secondes), tampon actif ou non, cache inconnu, lecture à 10 s. */
   const feed = (w: SlowLinkWatch, from: number, to: number, buffering: boolean): ('ok' | 'reopen')[] => {
     const out: ('ok' | 'reopen')[] = [];
     for (let s = from; s <= to; s++) out.push(w.tick(s * 1000, 10, buffering, false, null));
@@ -446,8 +434,8 @@ describe('lien lent : réouverture (SlowLinkWatch)', () => {
   it('20 s de tampon cumulés dans la fenêtre : réouverture, même en un seul épisode', () => {
     const w = new SlowLinkWatch();
     w.reset(0);
-    expect(feed(w, 61, 80, true)).not.toContain('reopen'); // 19 s
-    expect(feed(w, 81, 81, true)).toEqual(['reopen']); // 20 s
+    expect(feed(w, 61, 80, true)).not.toContain('reopen');
+    expect(feed(w, 81, 81, true)).toEqual(['reopen']);
   });
 
   it('un relevé de tampon isolé ne compte pas, ni comme épisode ni comme durée', () => {
@@ -459,7 +447,7 @@ describe('lien lent : réouverture (SlowLinkWatch)', () => {
   it('démarrage : 60 s ignorées, le tampon de cette période ne compte pas', () => {
     const w = new SlowLinkWatch();
     w.reset(0);
-    expect(feed(w, 1, 59, true)).not.toContain('reopen'); // tampon continu, mais ignoré
+    expect(feed(w, 1, 59, true)).not.toContain('reopen');
     expect(feed(w, 60, 62, true)).toEqual(['ok', 'ok', 'ok']);
   });
 
@@ -473,18 +461,18 @@ describe('lien lent : réouverture (SlowLinkWatch)', () => {
     expect(feed(w, 105, 105, false)).toEqual(['ok']);
     expect(feed(w, 106, 107, true)).toEqual(['ok', 'ok']);
     expect(feed(w, 108, 109, false)).toEqual(['ok', 'ok']);
-    expect(feed(w, 110, 111, true)).toEqual(['ok', 'ok']); // 1er épisode compté
+    expect(feed(w, 110, 111, true)).toEqual(['ok', 'ok']);
     expect(feed(w, 112, 119, false)).not.toContain('reopen');
-    expect(feed(w, 120, 121, true)).toEqual(['ok', 'ok']); // 2e
+    expect(feed(w, 120, 121, true)).toEqual(['ok', 'ok']);
     expect(feed(w, 122, 129, false)).not.toContain('reopen');
-    expect(feed(w, 130, 131, true)).toEqual(['ok', 'reopen']); // 3e
+    expect(feed(w, 130, 131, true)).toEqual(['ok', 'reopen']);
   });
 
   it('pause ou fin (idle) : rien ne compte, même avec du tampon', () => {
     const w = new SlowLinkWatch();
     w.reset(0);
     for (let s = 61; s <= 120; s++) expect(w.tick(s * 1000, 10, true, true, null)).toBe('ok');
-    expect(feed(w, 121, 122, true)).toEqual(['ok', 'ok']); // un seul épisode depuis la reprise
+    expect(feed(w, 121, 122, true)).toEqual(['ok', 'ok']);
   });
 
   it('deux réouvertures séparées d’au moins 90 s', () => {
@@ -494,14 +482,14 @@ describe('lien lent : réouverture (SlowLinkWatch)', () => {
     expect(feed(w, 63, 69, false)).not.toContain('reopen');
     expect(feed(w, 70, 71, true)).toEqual(['ok', 'ok']);
     expect(feed(w, 72, 79, false)).not.toContain('reopen');
-    expect(feed(w, 80, 81, true)).toEqual(['ok', 'reopen']); // 1re à 81 s, sur 3 épisodes
+    expect(feed(w, 80, 81, true)).toEqual(['ok', 'reopen']);
     w.reset(81_000);
     expect(feed(w, 142, 143, true)).toEqual(['ok', 'ok']);
     expect(feed(w, 144, 149, false)).not.toContain('reopen');
     expect(feed(w, 150, 151, true)).toEqual(['ok', 'ok']);
     expect(feed(w, 152, 157, false)).not.toContain('reopen');
-    expect(feed(w, 158, 159, true)).toEqual(['ok', 'ok']); // 3 épisodes, mais délai de 90 s
-    expect(feed(w, 160, 171, false)).toEqual([...Array(11).fill('ok'), 'reopen']); // 2e à 171 s = 81 s + 90 s
+    expect(feed(w, 158, 159, true)).toEqual(['ok', 'ok']);
+    expect(feed(w, 160, 171, false)).toEqual([...Array(11).fill('ok'), 'reopen']);
   });
 
   describe('critère préventif (réserve courte et cache qui n’avance pas)', () => {
@@ -551,15 +539,15 @@ describe('lien lent : réouverture (SlowLinkWatch)', () => {
   it('épisodes plus vieux que 5 min oubliés', () => {
     const w = new SlowLinkWatch();
     w.reset(0);
-    expect(feed(w, 61, 62, true)).toEqual(['ok', 'ok']); // A
+    expect(feed(w, 61, 62, true)).toEqual(['ok', 'ok']);
     expect(feed(w, 63, 69, false)).not.toContain('reopen');
-    expect(feed(w, 70, 71, true)).toEqual(['ok', 'ok']); // B
+    expect(feed(w, 70, 71, true)).toEqual(['ok', 'ok']);
     expect(feed(w, 72, 72, false)).toEqual(['ok']);
-    expect(feed(w, 400, 401, true)).toEqual(['ok', 'ok']); // A et B ont plus de 5 min : oubliés, C seul
+    expect(feed(w, 400, 401, true)).toEqual(['ok', 'ok']);
     expect(feed(w, 402, 409, false)).not.toContain('reopen');
-    expect(feed(w, 410, 411, true)).toEqual(['ok', 'ok']); // C et D
+    expect(feed(w, 410, 411, true)).toEqual(['ok', 'ok']);
     expect(feed(w, 412, 419, false)).not.toContain('reopen');
-    expect(feed(w, 420, 421, true)).toEqual(['ok', 'reopen']); // C, D et E
+    expect(feed(w, 420, 421, true)).toEqual(['ok', 'reopen']);
   });
 });
 
@@ -603,7 +591,6 @@ describe('clavier', () => {
     expect(keyToAction('f', ctx, { ctrl: true })).toBeNull();
     expect(keyToAction('f', { ...ctx, typing: true })).toBeNull();
     expect(keyToAction('Escape', { ...ctx, typing: true })).toEqual({ type: 'back' });
-    // Espace met en pause même quand un bouton du lecteur a le focus (il ne réduit plus l'écran par erreur).
     expect(keyToAction(' ', ctx)).toEqual({ type: 'toggle-play' });
   });
 

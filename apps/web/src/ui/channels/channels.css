@@ -1,7 +1,4 @@
-/* Chaînes YouTube et Twitch (LAST-1738) : chargé avec les modules de channels/, jamais au démarrage. */
-
-/* ---------- Cartes 16:9 (accueil, Ma liste) ---------- */
-.ch-row { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 0 8px; scrollbar-width: none;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(4px, var(--ring-room)) max(8px, var(--ring-room)); margin-block: calc(4px - max(4px, var(--ring-room))) calc(8px - max(8px, var(--ring-room))); padding-inline: var(--ring-room) var(--ring-room); margin-inline: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); scroll-padding-inline: var(--ring-room); }
+.ch-row { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 0 8px; scrollbar-width: none; padding-block: max(4px, var(--ring-room)) max(8px, var(--ring-room)); margin-block: calc(4px - max(4px, var(--ring-room))) calc(8px - max(8px, var(--ring-room))); padding-inline: var(--ring-room) var(--ring-room); margin-inline: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); scroll-padding-inline: var(--ring-room); }
 .ch-row::-webkit-scrollbar { display: none; }
 .ch-card { flex: 0 0 300px; width: 300px; display: flex; flex-direction: column; gap: 8px; color: var(--text); text-decoration: none; scroll-snap-align: start; position: relative; }
 .ch-card.is-live { flex-basis: 360px; width: 360px; }
@@ -22,7 +19,6 @@
 .ch-later { position: absolute; top: 8px; inset-inline-end: 8px; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(var(--shade-rgb), .62); color: var(--text-hi); z-index: 1; }
 .ch-later svg { width: 18px; height: 18px; }
 .ch-later[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
-/* Vu / pas vu : pastille « VU » et image assombrie, barre rouge des vidéos entamées, coche visible au survol (toujours au doigt). */
 .ch-badge.is-seen { top: 10px; inset-inline-start: 10px; display: inline-flex; align-items: center; gap: 4px; }
 .ch-badge.is-seen svg { width: 13px; height: 13px; }
 .ch-card.is-seen .ch-thumb img { opacity: .55; }
@@ -44,7 +40,6 @@
   .ch-tv-btn { margin-inline-start: 0; }
 }
 
-/* ---------- Page « Mes chaînes » (#/chaines) ---------- */
 .ch-page { max-width: 1100px; margin: 0 auto; padding: 24px var(--gutter) 64px; display: flex; flex-direction: column; gap: 28px; }
 .ch-page h1 { font-family: var(--ff-title); font-size: 30px; margin: 0; }
 .ch-lead { margin: 6px 0 0; color: var(--muted); max-width: 70ch; line-height: 1.5; }
@@ -67,7 +62,6 @@
 .ch-file { position: relative; overflow: hidden; }
 .ch-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 
-/* ---------- Lecteur (#/video/yt/…, #/live/tw/…) ---------- */
 .ch-watch { position: fixed; inset: 0; z-index: 80; background: var(--shade); display: flex; color: var(--text); }
 .ch-stage { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .ch-frame { flex: 1; min-height: 0; position: relative; }
@@ -90,7 +84,6 @@
   .ch-chat { width: auto; height: 42vh; border-inline-start: 0; border-top: 1px solid var(--line); }
 }
 
-/* ---------- Mode TV (#/chaines/tv) ---------- */
 .ch-tv { position: fixed; inset: 0; z-index: 80; background: var(--shade); color: var(--text); overflow: hidden; }
 .ch-tv .ch-frame { position: absolute; inset: 0; }
 .ch-tv-ui { position: absolute; inset: 0; pointer-events: none; transition: opacity .4s ease; background: linear-gradient(90deg, rgba(var(--bg-rgb), .88) 0%, rgba(var(--bg-rgb), .4) 24%, rgba(var(--bg-rgb), 0) 40%), linear-gradient(0deg, rgba(var(--bg-rgb), .92) 0%, rgba(var(--bg-rgb), 0) 42%); }
@@ -118,7 +111,6 @@
   .ch-tv-keys, .ch-tv-next { display: none; }
 }
 
-/* ---------- Bandeau « en direct » ---------- */
 .ch-toast { position: fixed; z-index: 90; top: 16px; inset-inline-end: 16px; width: min(380px, calc(100vw - 32px)); display: flex; gap: 12px; padding: 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line-2); box-shadow: 0 18px 40px rgba(var(--shade-rgb), .5); color: var(--text); }
 .ch-toast img { width: 112px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; flex: none; }
 .ch-toast-t { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -126,7 +118,6 @@
 .ch-toast-t span { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ch-toast-a { display: flex; gap: 8px; margin-top: 4px; }
 
-/* ---------- Espace Streaming (#/streaming, streaming.js) : classes st-* ---------- */
 .f-top.has-tabs + .ch-page { padding-top: 100px; }
 .st-page { display: flex; flex-direction: column; gap: 34px; padding: var(--page-top) 0 96px; outline: none; }
 .st-pad, .st-sec, .st-head { padding: 0 var(--gutter); }
@@ -143,7 +134,6 @@
 .st-more { min-height: 48px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
 .st-more:empty { min-height: 1px; padding: 0; }
 
-/* Prochaines diffusions (upcoming.ts) */
 .ch-badge.is-when { top: 10px; inset-inline-start: 10px; display: inline-flex; align-items: center; gap: 5px; background: var(--accent); color: var(--on-accent); }
 .ch-badge.is-when svg { width: 13px; height: 13px; }
 .ch-up-bg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 45%, var(--line-2), var(--surface) 72%); }
@@ -151,7 +141,6 @@
 .ch-card.is-upcoming:hover .ch-up-ava, .ch-card.is-upcoming:focus-visible .ch-up-ava { transform: scale(1.06); }
 .ch-up-ava { transition: transform var(--m-med, .25s) ease; }
 
-/* Live mis en avant */
 .st-hero { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); margin: 0 var(--gutter); border-radius: 22px; overflow: hidden; border: 1px solid var(--line-2); background: var(--surface); }
 .st-hero-media { position: relative; display: block; aspect-ratio: 16 / 9; background: var(--raise); }
 .st-hero-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -164,8 +153,7 @@
 .st-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .st-hint { margin: 0; color: var(--dim); font-size: 13px; }
 
-/* Tes chaînes : pastilles */
-.st-avas { display: flex; gap: 14px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(2px, var(--ring-room)) max(8px, var(--ring-room)); margin-block: calc(2px - max(2px, var(--ring-room))) calc(8px - max(8px, var(--ring-room))); padding-inline: var(--ring-room) var(--ring-room); margin-inline: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); scroll-padding-inline: var(--ring-room); }
+.st-avas { display: flex; gap: 14px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; padding-block: max(2px, var(--ring-room)) max(8px, var(--ring-room)); margin-block: calc(2px - max(2px, var(--ring-room))) calc(8px - max(8px, var(--ring-room))); padding-inline: var(--ring-room) var(--ring-room); margin-inline: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); scroll-padding-inline: var(--ring-room); }
 .st-avas::-webkit-scrollbar { display: none; }
 .st-ava-b { flex: none; width: 84px; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--text); text-decoration: none; }
 .st-ring { display: flex; padding: 3px; border-radius: 50%; border: 2px solid transparent; }
@@ -174,7 +162,6 @@
 .st-plus { background: var(--surface); border: 1px dashed var(--input-border); color: var(--text); }
 .st-plus svg { width: 22px; height: 22px; }
 .st-ava-n { max-width: 84px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* Pastille bouton (chaîne hors direct) : filtre « Nouvelles vidéos » ; la chaîne choisie est cerclée de l'accent. */
 button.st-ava-b { padding: 0; background: none; border: 0; font: inherit; cursor: pointer; border-radius: 12px; }
 button.st-ava-b:hover .st-ring { border-color: var(--line-2); }
 .st-ava-b[aria-pressed="true"] .st-ring { border-color: var(--accent); }
@@ -184,12 +171,9 @@ button.st-ava-b:hover .st-ring { border-color: var(--line-2); }
 [data-device="tv"] .st-ava-b { transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 [data-device="tv"] .st-ava-b:focus-visible { transform: scale(1.1); }
 [data-device="tv"] .st-ava-b:focus-visible .st-ava-n { color: var(--text); }
-/* TV : vignettes sans petits boutons (horloge, vu : « À regarder plus tard » reste dans le lecteur), bloc Mode TV réduit
-   à son titre et son bouton (les six chaînes ouvraient toutes le même mode TV). */
 [data-device="tv"] .ch-card > :is(.ch-later, .ch-seen) { display: none; }
 [data-device="tv"] .st-tv-list { display: none; }
 
-/* Bloc mode TV */
 .st-tv { display: flex; flex-direction: column; gap: 18px; margin: 0 var(--gutter); padding: 28px 30px; border-radius: 22px; background: var(--surface); border: 1px solid var(--line-2); }
 .st-tv-top { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
 .st-tv-top > div { flex: 1 1 320px; }
@@ -211,7 +195,6 @@ button.st-ava-b:hover .st-ring { border-color: var(--line-2); }
 .st-void.is-compact p { flex: 1 1 360px; }
 .st-void.is-compact .st-actions { margin: 0; }
 
-/* État vide illustré (voidHTML, streaming.js) : cartes fantômes en éventail + picto en pastille, centré. */
 .st-void { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding-block: clamp(24px, 8vh, 80px); }
 .st-void h2 { margin: 8px 0 0; font-family: var(--ff-title); font-size: clamp(22px, 2.4vw, 28px); letter-spacing: -0.01em; }
 .st-void p { margin: 0; max-width: 46ch; color: var(--muted); line-height: 1.55; }
@@ -243,7 +226,6 @@ button.st-ava-b:hover .st-ring { border-color: var(--line-2); }
   .st-tv { margin: 0 var(--gutter); padding: 22px 18px; }
 }
 
-/* Mes chaînes : recherche et découverte (thèmes YouTube, lives Twitch en français) */
 .ch-search-f { position: relative; flex: 1 1 260px; min-width: 0; display: flex; }
 .ch-search-f .set-input { flex: 1; min-width: 0; }
 .ch-search-i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--dim); pointer-events: none; }
@@ -268,10 +250,8 @@ button.st-ava-b:hover .st-ring { border-color: var(--line-2); }
 .ch-hit .btn.is-on { color: var(--soft); }
 @media (max-width: 600px) { .ch-hits { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* Lecteurs YouTube et Twitch habillés comme le lecteur des films (classes lp-* de player.css) */
 .ch-lp { z-index: 80; }
 .ch-lp .ch-frame { position: absolute; inset: 0; }
-/* Capte souris et clics au-dessus de l'iframe (contrôles YouTube masqués) ; coin bas droit laissé libre pour « Passer l'annonce ». */
 .ch-catch { position: absolute; inset: 0; z-index: 1; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 170px), calc(100% - 300px) calc(100% - 170px), calc(100% - 300px) 100%, 0 100%); cursor: pointer; }
 .ch-lp:not(.is-ui) .ch-catch { cursor: none; }
 .ch-lp.is-fallback .ch-catch, .ch-lp.is-fallback .lp-bottom, .ch-lp.is-fallback .lp-center { display: none; }
@@ -281,17 +261,13 @@ button.st-ava-b:hover .st-ring { border-color: var(--line-2); }
 .ch-lp .lp-center .lp-btn svg { width: 40px; height: 40px; }
 .ch-lp:not(.is-paused):not(.is-ui) .lp-center { opacity: 0; }
 .ch-lp a.lp-btn { color: var(--text); }
-/* YouTube : la vidéo commence sous notre barre du haut (bande noire), pour que le titre et les pastilles que YouTube pose
-   en haut de son lecteur (début, pause) ne passent plus sous nos boutons ; notre titre, en double, n'est plus affiché. */
 .ch-lp.ch-yt { background: rgb(var(--shade-rgb)); }
 .ch-lp.ch-yt .ch-frame, .ch-lp.ch-yt .ch-catch { top: 92px; }
 .ch-lp.ch-yt::before { display: none; }
 .ch-lp.ch-yt .lp-top { height: 92px; padding-block: 0; background: rgb(var(--shade-rgb)); }
 .ch-lp.ch-yt .lp-heading { visibility: hidden; }
-/* TV : pas de bulles de raccourcis clavier, ni volume (la télécommande l'a), ni plein écran (l'app l'est déjà). */
 [data-device="tv"] .ch-lp .lp-btn[data-tip]::after { display: none; }
 [data-device="tv"] .ch-lp :is(.lp-vslider, [data-yt="full"]) { display: none; }
-/* Twitch : seule la barre du haut est à nous ; la zone du haut la réveille au survol. */
 .ch-live .ch-lp { position: relative; inset: auto; flex: 1; min-width: 0; min-height: 0; }
 .ch-live .ch-lp::after { display: none; }
 .ch-wake { position: absolute; top: 0; left: 0; right: 0; height: 96px; z-index: 3; }

@@ -1,6 +1,3 @@
-// Montage et démontage répétés des vues qui arment une minuterie ou des écouteurs sur window / document (LAST-134) : après
-// chaque démontage, aucune minuterie reste active et le nombre d'écouteurs encore actifs sur window et document ne croît pas.
-// Jsdom, horloge simulée, aucun réseau réel.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -30,15 +27,12 @@ beforeAll(async () => {
   banners = await import('../src/ui/update-banner');
 });
 
-/** Écouteurs ajoutés pendant le test sur window ou document, avec leur signal éventuel. */
 type Watched = { target: EventTarget; type: string; listener: unknown; capture: boolean; signal?: AbortSignal };
 let watched: Watched[] = [];
 let unwatch: Array<() => void> = [];
 
-/** Écouteurs encore actifs sur window et document : retirés explicitement, ou dont le signal est annulé, ils ne comptent plus. */
 const activeWindowDocListeners = () => watched.filter((w) => !w.signal?.aborted).length;
 
-/** Espionne addEventListener / removeEventListener d'une cible (propre à l'objet ou hérité) ; renvoie de quoi rétablir. */
 function watchTarget(target: EventTarget): () => void {
   const hadOwn = Object.prototype.hasOwnProperty.call(target, 'addEventListener');
   const origAdd = target.addEventListener;
@@ -106,7 +100,7 @@ describe('vues à minuterie ou à écouteurs : montage et démontage répétés'
     for (let i = 0; i < CYCLES; i++) {
       home.startHomeLive();
       expect(vi.getTimerCount()).toBe(timers + 1);
-      expect(activeWindowDocListeners()).toBe(3); // resume, visibilitychange, focus
+      expect(activeWindowDocListeners()).toBe(3);
       home.stopHomeLive();
       expect(vi.getTimerCount()).toBe(timers);
       expect(activeWindowDocListeners()).toBe(0);
@@ -130,8 +124,8 @@ describe('vues à minuterie ou à écouteurs : montage et démontage répétés'
         active: true, current: 'a-1', fetchBuild: async () => 'b-2', apply: () => undefined, isBusy: () => false,
         now: () => Date.now(), firstDelay: 0,
       })!;
-      expect(vi.getTimerCount()).toBe(timers + 2); // premier contrôle et contrôle périodique
-      expect(activeWindowDocListeners()).toBe(6); // 4 d'activité sur window, fullscreenchange et visibilitychange
+      expect(vi.getTimerCount()).toBe(timers + 2);
+      expect(activeWindowDocListeners()).toBe(6);
       await vi.advanceTimersByTimeAsync(0);
       expect(document.querySelector('.uiupd-banner')).not.toBeNull();
       ui.destroy();
@@ -148,7 +142,7 @@ describe('vues à minuterie ou à écouteurs : montage et démontage répétés'
       active: true, current: 'a-1', fetchBuild: () => new Promise<string>((resolve) => { answer = resolve; }),
       apply: () => undefined, isBusy: () => false, now: () => Date.now(), firstDelay: 0,
     })!;
-    await vi.advanceTimersByTimeAsync(0); // le premier contrôle part et attend la réponse du réseau
+    await vi.advanceTimersByTimeAsync(0);
     ui.destroy();
     answer('b-2');
     await vi.advanceTimersByTimeAsync(0);

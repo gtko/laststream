@@ -1,8 +1,3 @@
-/* Édition du profil social (Social v3, lot F2) : page #/social/profile, version bureau (formulaire à deux colonnes + aperçu
- * « Ce que voient tes amis ») et version Android (< 768 px : page défilante, lignes à feuille de choix). Les données viennent
- * du store (socialStore : loadProfile, saveProfile, rerollTag, loadPrefs, savePrefs, setStatus) ; l'avatar passe par le studio
- * d'avatars existant et par la route des profils (auth.saveProfile). Tout texte venu de l'utilisateur ou du serveur est posé
- * avec textContent. Le brouillon et ses différences sont dans socialProfileModel.js. */
 import '../styles/socialProfile.css';
 import { auth, isKidProfile, isServerMode, saveProfile as saveAuthProfile } from '../data/auth';
 import { tmdb, type Json } from '../data/lt';
@@ -26,7 +21,6 @@ const POSTER_BGS = ['#3a2a1c', '#1f3b5c', '#5c1f2e', '#1f4a3a', '#3b2a5c', '#5c4
 const TAG_COOLDOWN_NOTE = tr('Changer de tag : une fois par mois, tes amis restent tes amis.');
 const MOBILE_Q = '(max-width: 767px)';
 
-/** Réglages à choix : desktop = segments, Android = ligne qui ouvre une feuille. */
 const CHOICES = [
   { key: 'activityVisibility', label: tr('Qui voit ce que je regarde'), mLabel: tr('Ce que je regarde'), mSub: tr('Visible par') },
   { key: 'watchWith', label: tr('« Regarder avec moi »'), mSub: tr('Quand un ami me rejoint') },
@@ -34,7 +28,6 @@ const CHOICES = [
   { key: 'messagesFrom', label: tr('Qui peut m’écrire'), mLabel: tr('Qui peut m’écrire') },
 ];
 const PLAYBACK = { key: 'playbackSocial', label: tr('Social pendant la lecture'), mSub: tr('Bulles, notes, emojis, présence'), hint: tr('Mode cinéma : ni bulles, ni notes, ni emojis, ni présence. Tout attend la fin du film.') };
-/** Interrupteurs : chemin dans les préférences. */
 const TOG = {
   history: { path: ['historyVisible'], label: tr('Historique récent visible'), sub: tr('Les 20 derniers titres terminés') },
   spoiler: { path: ['antiSpoiler'], label: tr('Anti-spoiler'), sub: tr('Masquer les notes des amis au-delà de ma position'), mSub: tr('Masquer les notes au-delà de ma position') },
@@ -51,7 +44,6 @@ const getPath = (obj: Json, path: string[]) => path.reduce((o: Json, k: string) 
 const setPath = (obj: Json, path: string[], v: Json) => { path.slice(0, -1).reduce((o: Json, k: string) => o[k], obj)[path[path.length - 1]] = v; };
 const labelOf = (list: Json[], v: Json) => (list.find((x: Json) => x[0] === v) || [])[1] || '';
 
-/** Crée un élément : attrs { class, text, on: { click }, … autres → setAttribute }, puis enfants (nœuds ou texte). */
 function h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, Json> = {}, ...kids: Json[]): HTMLElementTagNameMap[K] {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -69,7 +61,7 @@ const SVG: Record<string, string> = {
   reroll: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg>',
   copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
 };
-const icon = (name: string, cls = 'spf-ic') => { const s = h('span', { class: cls, 'aria-hidden': 'true' }); s.innerHTML = SVG[name] || (ICON as Record<string, string>)[name] || ''; return s; }; // eslint-disable-line laststream/no-html-sink -- icônes SVG constantes du module
+const icon = (name: string, cls = 'spf-ic') => { const s = h('span', { class: cls, 'aria-hidden': 'true' }); s.innerHTML = SVG[name] || (ICON as Record<string, string>)[name] || ''; return s; }; // eslint-disable-line laststream/no-html-sink
 const btn = (cls: string, text: string, fn: () => void, extra = {}) => h('button', { type: 'button', class: cls, text, on: { click: fn }, ...extra });
 const plain = (obj: Json) => (obj ? JSON.parse(JSON.stringify(obj)) : obj);
 
@@ -83,10 +75,8 @@ function errorText(e: unknown) {
   return tr('Le serveur ne répond pas. Réessaie dans un instant.');
 }
 
-/** Initiale d'un nom pour l'avatar sans illustration. */
 const initialOf = (name: string) => (String(name || '?').trim().slice(0, 1) || '?').toUpperCase();
 
-/** Pastille d'avatar (initiale sur la couleur, illustration posée par hydrateAvatars). */
 function avatarEl(cls: string, name: string, avatar: string | null, color: string) {
   const el = h('span', { class: cls, text: initialOf(name) });
   el.style.backgroundColor = color;
@@ -95,17 +85,11 @@ function avatarEl(cls: string, name: string, avatar: string | null, color: strin
 }
 
 const IMG = (size: string, p: Json) => safeTmdbImage(p, size) || '';
-/** `background-image` sûr : seule une image TMDB validée y entre (jamais une URL brute du serveur). */
 const bgOf = (size: string, p: Json, pre = '') => { const u = cssUrl(IMG(size, p)); return u ? pre + u : ''; };
 const posterBg = (f: Json) => POSTER_BGS[Math.abs(Number(f.tmdbId) || 0) % POSTER_BGS.length];
 
-/**
- * Monte l'éditeur dans `root` avec les données déjà chargées.
- * deps : { profile, prefs, status, onBack() } ; renvoie { destroy, draft, save, isDirty } pour les tests.
- */
 export function mountProfileEditor(root: HTMLElement, deps: Json) {
   let profile = deps.profile;
-  // Même source que la sidebar et le chat (store.me) ; le profil local ne sert que si le store n'a pas encore de « moi ».
   const baseAvatar = store.myAvatar() || (auth.profile ? auth.profile.avatar : null);
   let base = makeDraft(profile, deps.prefs, deps.status, baseAvatar);
   let draft = cloneDraft(base);
@@ -129,11 +113,8 @@ export function mountProfileEditor(root: HTMLElement, deps: Json) {
   const paint = (...names: string[]) => { for (const n of names) if (dyn[n]) dyn[n](); };
   const touched = () => { formError = ''; paint('head', 'preview', 'banner', 'favs'); };
 
-  /** Zone repeinte à la demande : container + fonction de rendu. */
   const zone = (name: string, el: HTMLElement, render: () => Json) => { dyn[name] = () => { el.replaceChildren(...([] as Json[]).concat(render()).filter(Boolean)); }; dyn[name](); return el; };
 
-  // ---------- Contrôles ----------
-  /** Interrupteur (role switch) lié à un chemin de préférence. */
   function toggle(t: Json) {
     const el = h('button', { type: 'button', class: 'spf-tg', role: 'switch', 'aria-label': t.aria || t.label });
     const sync = () => { const on = getPath(draft.prefs, t.path) === true; el.setAttribute('aria-checked', String(on)); el.classList.toggle('off', !on); };
@@ -145,7 +126,6 @@ export function mountProfileEditor(root: HTMLElement, deps: Json) {
     h('div', { class: 'spf-t' }, h('div', { text: t.label }), (mobile ? t.mSub || t.sub : t.sub) ? h('div', { text: mobile ? t.mSub || t.sub : t.sub }) : null),
     toggle(t));
 
-  /** Segments (bureau) : radiogroup, flèches gauche/droite. */
   function seg(def: Json, choices: Json[], label: string) {
     const group = h('div', { class: 'spf-seg', role: 'radiogroup', 'aria-label': label });
     const bs = choices.map(([v, text]) => h('button', { type: 'button', class: 'spf-segb', role: 'radio', text, 'data-v': v }));
@@ -165,7 +145,6 @@ export function mountProfileEditor(root: HTMLElement, deps: Json) {
     return group;
   }
 
-  /** Feuille de choix (Android) : liste d'options radio en bas de l'écran. */
   function openSheet(title: string, choices: Json[], current: string, onPick: (v: Json) => void) {
     const prev = document.activeElement as HTMLElement | null;
     const close = () => { sheet.remove(); document.removeEventListener('keydown', onKey, true); if (prev && prev.isConnected) prev.focus(); };
@@ -180,7 +159,6 @@ export function mountProfileEditor(root: HTMLElement, deps: Json) {
     (opts.find((o: Json) => o.classList.contains('on')) || opts[0]).focus();
   }
 
-  /** Réglage à choix : segments (bureau) ou ligne + feuille (Android). */
   function choice(def: Json) {
     const choices = PREF_CHOICES[def.key];
     const acc = { get: (): Json => draft.prefs[def.key], set: (v: Json) => { draft.prefs[def.key] = v; } };
@@ -195,7 +173,6 @@ export function mountProfileEditor(root: HTMLElement, deps: Json) {
     return row;
   }
 
-  // ---------- Hooks du studio et sélecteur de titre ----------
   function pickAvatar() {
     openAvatarStudio({
       profile: { id: pid, name: draft.name.trim() }, kid: false, current: draft.avatar, color: draft.avatarColor,
@@ -203,7 +180,6 @@ export function mountProfileEditor(root: HTMLElement, deps: Json) {
     });
   }
 
-  /** Fenêtre de recherche d'un titre TMDB (bannière ou favori) : `onPick(media)`. */
   function openTitlePicker(titleText: string, onPick: (v: Json) => void, needBackdrop: boolean) {
     const prev = document.activeElement as HTMLElement | null;
     let token = 0;
@@ -251,7 +227,6 @@ export function mountProfileEditor(root: HTMLElement, deps: Json) {
     input.focus();
   }
 
-  // ---------- Identité ----------
   const nameInput = h('input', { id: 'spf-nm', class: 'spf-fi', maxlength: '24', autocomplete: 'off', 'aria-describedby': 'spf-nm-err' });
   nameInput.value = draft.name;
   nameInput.addEventListener('input', () => { draft.name = nameInput.value; delete fieldErrors.name; nameErr.hidden = true; paint('copy'); touched(); });
@@ -323,14 +298,13 @@ export function mountProfileEditor(root: HTMLElement, deps: Json) {
     } catch (e) {
       if (e instanceof UserApiError && e.code === 'tag_cooldown') {
         toast(tr('Tu as déjà changé de tag ce mois-ci.'));
-        try { profile = await store.loadProfile(); } catch { /* on garde l'ancien état */ }
+        try { profile = await store.loadProfile(); } catch {}
       } else toast(errorText(e));
     }
     busy = false;
     paint('tag', 'tagnote', 'copy', 'preview');
   }
 
-  // ---------- Statut ----------
   let emojiOpen = false;
   const stInput = h('input', { id: 'spf-st', class: 'spf-fi', maxlength: '80', autocomplete: 'off', placeholder: tr('Un mot sur ce que tu fais'), 'aria-label': tr('Message de statut') });
   stInput.value = draft.statusText;
@@ -359,7 +333,6 @@ export function mountProfileEditor(root: HTMLElement, deps: Json) {
   });
   const statusErr = h('div', { class: 'spf-err', role: 'alert', hidden: true });
 
-  // ---------- Bannière et favoris ----------
   const bannerEl0 = h('div', { class: 'spf-bn' });
   const posRow = h('div', { class: 'spf-pos', hidden: true });
   const bannerBox = zone('banner', bannerEl0, () => {
@@ -378,17 +351,12 @@ export function mountProfileEditor(root: HTMLElement, deps: Json) {
   });
   enablePan(bannerEl0);
 
-  /** Cadrage de la bannière : curseur vertical + « Recentrer » (le glissé sur l'image passe par enablePan). */
   function posControls() {
     const rng = h('input', { type: 'range', class: 'spf-range', min: 0, max: 100, step: 1, value: bannerPosY(draft.banner), 'aria-label': tr('Position verticale de la bannière') });
     rng.addEventListener('input', () => setPosY(Number(rng.value)));
     return [h('span', { class: 'spf-pos-l', text: tr('Cadrage') }), rng, h('span', { class: 'spf-pos-v', text: bannerPosY(draft.banner) + ' %' }),
       btn('spf-chip', tr('Recentrer'), () => setPosY(50), { 'aria-label': tr('Recentrer la bannière') })];
   }
-  /**
-   * Règle le cadrage sans repeindre la zone (sinon le curseur ou le glissé en cours seraient coupés) : le brouillon, les
-   * éléments visibles et l'aperçu suivent. 50 (centre) n'est pas stocké.
-   */
   function setPosY(y: number) {
     if (!draft.banner) return;
     const v = bannerPosY({ posY: y });
@@ -405,14 +373,13 @@ export function mountProfileEditor(root: HTMLElement, deps: Json) {
     formError = '';
     paint('head', 'preview');
   }
-  /** Glisser l'image pour la cadrer (souris ou doigt) ; les boutons posés sur l'image gardent leur clic. */
   function enablePan(el: HTMLElement) {
     el.addEventListener('pointerdown', (e: Json) => {
       if (!draft.banner || !draft.banner.backdrop || (e.button && e.button !== 0) || (e.target.closest && e.target.closest('button'))) return;
       const r = el.getBoundingClientRect();
       const y0 = e.clientY;
       const p0 = bannerPosY(draft.banner);
-      try { el.setPointerCapture(e.pointerId); } catch { /* pas de capture : le glissé suit tant que le pointeur reste dessus */ }
+      try { el.setPointerCapture(e.pointerId); } catch {}
       el.classList.add('is-pan');
       const end = () => { el.classList.remove('is-pan'); for (const t of ['pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']) el.removeEventListener(t, t === 'pointermove' ? move : end); };
       const move = (ev: Json) => {
@@ -460,7 +427,6 @@ export function mountProfileEditor(root: HTMLElement, deps: Json) {
     t.addEventListener('keydown', (e) => {
       if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); moveFav(i, i - 1); } else if (e.altKey && e.key === 'ArrowRight') { e.preventDefault(); moveFav(i, i + 1); } else if (e.key === 'Delete') { e.preventDefault(); draft.favorites = draft.favorites.filter((_, k) => k !== i); touched(); } else if (e.key === 'Escape' && reorderIdx !== -1) { reorderIdx = -1; paint('favs'); }
     });
-    // Appui long : mode réordonner (flèches visibles). Glisser-déposer au bureau.
     t.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; clearTimeout(pressTimer); pressTimer = window.setTimeout(() => { reorderIdx = i; paint('favs'); }, 450); });
     for (const ev of ['pointerup', 'pointercancel', 'pointerleave', 'pointermove']) t.addEventListener(ev, () => clearTimeout(pressTimer));
     t.addEventListener('dragstart', (e) => { dragFrom = i; if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)); } });
@@ -471,7 +437,6 @@ export function mountProfileEditor(root: HTMLElement, deps: Json) {
   }
   const favsErr = h('div', { class: 'spf-err', role: 'alert', hidden: true });
 
-  // ---------- Aperçu (bureau) ----------
   const previewBox = zone('preview', h('aside', { class: 'spf-prev', 'aria-label': tr('Aperçu de ton profil') }), () => {
     const pres = PRESENCE.find((p) => p[0] === draft.presence) || PRESENCE[0];
     const name = draft.name.trim() || profile.handle.name;
@@ -499,7 +464,6 @@ export function mountProfileEditor(root: HTMLElement, deps: Json) {
     ];
   });
 
-  // ---------- En-tête ----------
   const goBack = () => {
     if (dirty() && !window.confirm(tr('Quitter sans enregistrer tes modifications ?'))) return;
     deps.onBack();
@@ -536,7 +500,6 @@ export function mountProfileEditor(root: HTMLElement, deps: Json) {
       : [back, h('h1', { class: 'spf-h1', text: tr('Mon profil social') }), dirtyNote, cancelBtn, saveBtn];
   });
 
-  // ---------- Enregistrement ----------
   async function save() {
     if (busy) return;
     const errors = validateDraft(draft);
@@ -584,7 +547,6 @@ export function mountProfileEditor(root: HTMLElement, deps: Json) {
     paint('swatches', 'avatar', 'avclear', 'emoji', 'expiry', 'presence', 'banner', 'favs', 'prefs', 'preview', 'tag', 'tagnote', 'copy', 'head');
   }
 
-  // ---------- Assemblage ----------
   const prefsZone = zone('prefs', h('div', { class: 'spf-prefs' }), () => (mobile ? mobilePrefs() : desktopPrefs()));
   function desktopPrefs() {
     return [
@@ -610,7 +572,6 @@ export function mountProfileEditor(root: HTMLElement, deps: Json) {
   const bioField = h('div', {}, h('label', { class: 'spf-lb', for: 'spf-bio' }, tr('Bio') + ' ', bioCount), bioInput);
   const identityRows = [h('div', { class: 'spf-nt' }, nameField, tagField), tagNote, copyBtn, bioField];
   const statusRows = [presence, h('div', {}, h('label', { class: 'spf-lb', for: 'spf-st', text: tr('Statut personnalisé') }), h('div', { class: 'spf-row spf-nowrap' }, emojiBtn, stInput), statusErr, expiry)];
-  // « Mes notes » (ODY-221) : la même liste que la fiche d'un ami, pour mon propre pid, avec Modifier / Supprimer.
   let notesCount = profile.stats ? profile.stats.notes : null;
   const notesLabel = () => tr('Mes notes') + (notesCount === null ? '' : ' · ' + notesCount);
   const notesHost = h('div', { class: 'spf-notes', id: 'spf-notes', hidden: true });
@@ -654,7 +615,6 @@ export function mountProfileEditor(root: HTMLElement, deps: Json) {
         }
         return b ? [tr('Bannière : {title}', { title: String(b.title) }), ' ', btn('spf-chip spf-chip--sm', tr('Retirer'), () => { draft.banner = null; touched(); })] : tr('Aucune bannière');
       }));
-    // La bannière du héros se repeint avec la zone 'banner' (même source).
     const baseBanner = dyn.banner;
     dyn.banner = () => { baseBanner(); paint('herocap'); };
     page.append(head, bannerHero, posRow,
@@ -669,7 +629,6 @@ export function mountProfileEditor(root: HTMLElement, deps: Json) {
   }
   page.prepend(errLine);
   page.append(h('div', { class: 'spf-foot' }, tr('Les profils enfants n’ont pas de profil social.')));
-  // Le bouton « Désactiver mon profil social » est masqué : le contrat S1/S2 n'a pas de route de désactivation (voir rapport F2).
   head.after(errLine);
   paint('head');
 
@@ -696,7 +655,6 @@ export function mountProfileEditor(root: HTMLElement, deps: Json) {
 
 let current: ReturnType<typeof mountProfileEditor> | null = null;
 
-/** Page #/social/profile : charge profil et préférences, puis monte le formulaire. */
 export async function showSocialProfile() {
   if (current) { current.destroy(); current = null; }
   uiState.kind = 'socialprofile';

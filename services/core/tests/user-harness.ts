@@ -1,6 +1,5 @@
 import type { RunningApp } from './lt-harness.js';
 
-/** Mot de passe de test (jamais un secret réel). */
 export const PASSWORD = 'mot-de-passe-test-1';
 
 export interface Reply<T> {
@@ -13,11 +12,9 @@ export interface RequestOptions {
   token?: string;
   body?: unknown;
   headers?: Record<string, string>;
-  /** Corps brut (ex. JSON invalide). */
   raw?: string;
 }
 
-/** Requête HTTP vers l'application de test. Le corps est typé par l'appelant (aucune validation ici). */
 export async function request<T = unknown>(app: RunningApp, method: string, path: string, options: RequestOptions = {}): Promise<Reply<T>> {
   const headers: Record<string, string> = { ...options.headers };
   if (options.token !== undefined) headers.authorization = `Bearer ${options.token}`;
@@ -45,17 +42,12 @@ export interface ErrorBody {
   issues?: string[];
 }
 
-/** Connexion d'un compte existant : renvoie le jeton de session. */
 export async function loginAs(app: RunningApp, username: string, password: string = PASSWORD): Promise<string> {
   const res = await request<LoginBody>(app, 'POST', '/user/login', { body: { username, password } });
   if (res.status !== 200) throw new Error(`connexion de test refusée (${res.status})`);
   return res.body.token;
 }
 
-/**
- * Crée un profil comme le fait l'app : le premier est libre, les suivants passent par le profil principal
- * (X-Profile-Id), dont le jeton de PIN peut être fourni.
- */
 export async function createProfileVia<T = { id: string }>(
   app: RunningApp,
   token: string,

@@ -3,7 +3,6 @@ import { alignWords, ctcAlign, fillGaps, parseTokens, plainWord, tokenize } from
 
 const TOKENS = parseTokens(['<unk> 0', '▁he 1', 'llo 2', '▁wor 3', 'ld 4', '▁c 5', 'a 6', 'fe 7', '▁t 8', 'w 9', 'o 10', 's 11'].join('\n'));
 
-/** Sortie de modèle factice : le jeton `tok` est sûr à la trame `f`, le vide partout ailleurs (classe 12). */
 function fake(frames: number, marks: Array<[number, number]>): Float32Array {
   const C = 13;
   const lp = new Float32Array(frames * C).fill(-8);

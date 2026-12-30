@@ -1,9 +1,3 @@
-/* Connexions WebRTC directes entre invités, signalées par le salon (`{type:'rtc',to,data}` avec `data.m === 'mesh'`).
- * Le serveur pose lui-même l'identifiant de l'émetteur (`from`) et refuse tout type hors hello, offer, answer, ice, ou toute
- * signalisation de maillage qui ne soit pas entre deux invités.
- * Protocole : n'importe quel côté peut envoyer `hello` ; le pair d'identifiant le plus petit crée l'offre et le DataChannel
- * « mesh » (pas de collision d'offres) ; l'autre répond. Un invité répond seulement aux pairs admis par `allow`. */
-
 import { buildIceServers, parseSignal, type PeerOptions, type RelaySignal, type SignalTransport } from '../peer';
 import type { ChannelLike } from '../protocol';
 
@@ -11,7 +5,6 @@ const MESH_CHANNEL_LABEL = 'mesh';
 const MESH_CONNECT_TIMEOUT_MS = 12_000;
 const MAX_PENDING_ICE = 32;
 
-/** Transport de maillage au-dessus d'un transport de salon : étiquette `m:'mesh'` en émission, filtre en réception. */
 export function meshTransport(base: SignalTransport): SignalTransport {
   return {
     send(to, data): void {
@@ -25,19 +18,14 @@ export function meshTransport(base: SignalTransport): SignalTransport {
   };
 }
 
-/** Ce que le maillage attend d'une couche de connexion entre pairs (le vrai WebRTC, ou un faux en mémoire pour les tests). */
 export interface PeerConnector {
-  /** Ouvre la liaison avec ce pair ; rejette en cas d'échec ou de délai. */
   connect(peerId: string): Promise<ChannelLike>;
-  /** Liaison ouverte à l'initiative d'un pair admis. */
   onIncoming(cb: (peerId: string, channel: ChannelLike) => void): () => void;
-  /** Ferme la liaison en cours de négociation avec ce pair (le canal ouvert reste à la charge de l'appelant). */
   abort(peerId: string): void;
   close(): void;
 }
 
 export interface RtcConnectorOptions extends PeerOptions {
-  /** Pairs admis (invités du salon, non bannis, capacité restante). Refus par défaut. */
   allow: (peerId: string) => boolean;
   timeoutMs?: number;
 }
@@ -50,10 +38,8 @@ interface Session {
   resolve: (c: ChannelLike) => void;
   reject: (e: Error) => void;
   timer: ReturnType<typeof setTimeout> | null;
-  /** Créée par un pair (pas par `connect`) : le canal ouvert est annoncé par `onIncoming`. */
   incoming: boolean;
   settled: boolean;
-  /** Négociation abandonnée (délai, échec, fermeture) : plus rien à envoyer. */
   failed: boolean;
   pendingIce: number;
 }
@@ -129,7 +115,6 @@ export class RtcConnector implements PeerConnector {
     sess.reject(new Error('unavailable'));
   }
 
-  /** Canal ouvert : la session est terminée, le canal appartient à l'appelant (le pc reste lié à lui). */
   private open(sess: Session, channel: ChannelLike): void {
     if (sess.settled) return;
     sess.settled = true;
@@ -174,9 +159,9 @@ export class RtcConnector implements PeerConnector {
       if (this.self < from) {
         if (!sess.pc) await this.offer(sess);
       } else if (!sess.pc && !sess.incoming) {
-        return; // notre hello est déjà parti : on attend son offre
+        return;
       } else if (!sess.pc) {
-        this.signaling.send(from, { t: 'hello' }); // le plus petit crée l'offre : on lui dit de la faire
+        this.signaling.send(from, { t: 'hello' });
       }
       return;
     }
@@ -197,7 +182,6 @@ export class RtcConnector implements PeerConnector {
         await sess.remote.promise;
         await sess.pc.addIceCandidate(s.candidate).catch(() => undefined);
       } catch {
-        /* session fermée avant la description distante */
       } finally {
         sess.pendingIce -= 1;
       }

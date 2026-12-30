@@ -30,7 +30,6 @@ beforeEach(async () => {
   app = await startApp({ fetch: mockUpstream({}).fetch });
   await request(app, 'POST', '/user/register', { body: { username: 'alice', password: PASSWORD } });
   token = await loginAs(app, 'alice');
-  // Le premier profil (sans PIN) est le principal : c'est lui qui crée les suivants.
   openId = (await createProfileVia(app, token, { name: 'Libre' })).body.id;
   protectedId = (await createProfileVia(app, token, { name: 'Protégé', pin: PIN })).body.id;
 });
@@ -56,7 +55,6 @@ async function unlockToken(): Promise<string> {
   return (res.body as UnlockBody).token;
 }
 
-/** Appels de données d'un profil : chacun doit exiger le jeton de profil quand le profil est protégé. */
 function dataCalls(id: string): { name: string; method: string; path: string; body?: unknown }[] {
   return [
     { name: 'library GET', method: 'GET', path: `/user/profiles/${id}/library` },
@@ -101,7 +99,6 @@ describe('PIN : blocage après 5 échecs', () => {
     setClock(T0 + 4 * 60_000);
     expect((await unlock(PIN)).status).toBe(429);
     expect((await unlock(WRONG)).status).toBe(429);
-    // Après le blocage, une nouvelle série repart de zéro : un échec donne 403, pas 429.
     setClock(T0 + LOCK_MS + 1000);
     expect((await unlock(WRONG)).status).toBe(403);
   });
@@ -111,7 +108,6 @@ describe('PIN : blocage après 5 échecs', () => {
     for (let attempt = 0; attempt < 5; attempt += 1) await unlock(WRONG);
     setClock(T0 + LOCK_MS + 1000);
     expect((await unlock(PIN)).status).toBe(200);
-    // Le succès a remis le compteur à zéro : quatre échecs ne bloquent plus.
     for (let attempt = 0; attempt < 4; attempt += 1) expect((await unlock(WRONG)).status).toBe(403);
   });
 

@@ -6,9 +6,6 @@ import { parseDebridUrl } from './debrid/hosts';
 import { getLaststream, type Lang, type LastStreamInfo, type Resolution, type Stream } from '../data/stream';
 import { t as tr } from '../i18n';
 
-/* Fiche détaillée d'une source : transforme un stream lastAddon (objet `laststream` + indices Stremio) en
- * données d'affichage prêtes à l'emploi pour le sélecteur de sources. Fonctions pures, testées. */
-
 export interface Origin {
   kind: 'addon';
   name: string;
@@ -21,19 +18,15 @@ interface LangBadge {
 }
 
 export interface SourceView {
-  /** Position dans la liste reçue (change à chaque réponse d'addon : identifiant stable = `sourceKeyOf`). */
   index: number;
   stream: Stream;
   info: LastStreamInfo | null;
   group: QualityGroupKey;
   resolution: Resolution;
-  /** Badge de qualité : 4K, 1080p, 720p, SD… */
   quality: string;
-  /** REMUX, BluRay, WEB-DL… (vide si inconnu). */
   sourceType: string;
   codec: string;
   hdr: string[];
-  /** « TrueHD Atmos 7.1 » (vide si inconnu). */
   audio: string;
   langs: LangBadge[];
   hasFrench: boolean;
@@ -46,7 +39,6 @@ export interface SourceView {
   seeders: number | null;
   peers: number | null;
   copies: number;
-  /** Où la source a été trouvée (addons Stremio) ; vide si inconnu. */
   origins: Origin[];
   trackers: string[];
   filename: string;
@@ -54,24 +46,15 @@ export interface SourceView {
   status: SourceStatus;
   statusLabel: string;
   provider: string;
-  /** Lisible : lien HTTP(S) (débridé ou direct), ou source « client » à débrider sur l'appareil. Jamais de lecture torrent. */
   playable: boolean;
-  /** Torrent livré sans lien (`behaviorHints.lastDebrid = "client"`) : débridé sur l'appareil par debridClient. */
   client: boolean;
-  /** Source trouvée par l'appareil lui-même (addon que lastAddon n'a pas pu joindre) : affichée « via ton appareil ». */
   viaDevice: boolean;
-  /** Fournisseurs qui l'ont en cache (renseigné par `applyVerdicts`), dans l'ordre de priorité. */
   debridBy: string[];
-  /** Indice « lecture navigateur incertaine » (HEVC, REMUX, DTS/TrueHD). */
   notWebReady: boolean;
   score: number;
-  /** Lecture directe dans le navigateur, conversion nécessaire, ou inconnu (renseigné par `withWebPlayback`). */
   web: WebPlayback;
-  /** Nature de la conversion quand `web` vaut `convert` : audio seulement (léger) ou vidéo (réencodage lent). */
   convert: 'audio' | 'video' | null;
-  /** Web sans serveur de streaming : le son est décodé par l'app (`app`) ou ne peut pas l'être (`unsupported`, DTS / TrueHD). */
   appAudio: AppAudio;
-  /** Extension du conteneur que le navigateur ne lit pas (renseigné par `withWebPlayback`), sinon chaîne vide. */
   badContainer: string;
 }
 
@@ -97,7 +80,6 @@ function sourceTypeLabel(raw: string): string {
   return t;
 }
 
-/** Puces HDR normalisées : DV, HDR10+, HDR10, HDR, HLG (sans doublon, ordre d'importance). */
 export function hdrChips(raw: readonly string[]): string[] {
   const out = new Set<string>();
   for (const h of raw) {
@@ -126,7 +108,6 @@ const AUDIO_PATTERNS: Array<[RegExp, string]> = [
   [/mp3/i, 'MP3'],
 ];
 
-/** Audio lisible : « TrueHD Atmos 7.1 », « DDP 5.1 »… à partir des champs lastAddon ou, à défaut, d'un texte libre. */
 export function audioLabel(audio: readonly string[] | undefined, channels: string | undefined, fallbackText = ''): string {
   const parts: string[] = [];
   const joined = (audio ?? []).join(' ');
@@ -171,7 +152,6 @@ function providerOf(info: LastStreamInfo | null, text: string): string {
   return names[k] ?? found;
 }
 
-/** Hôtes des trackers d'un stream torrent (`sources: ['tracker:udp://x:80', …]`). */
 export function trackerHosts(sources: unknown): string[] {
   if (!Array.isArray(sources)) return [];
   const hosts = new Set<string>();
@@ -180,16 +160,11 @@ export function trackerHosts(sources: unknown): string[] {
     try {
       hosts.add(new URL(s.slice(8)).hostname);
     } catch {
-      /* tracker illisible */
     }
   }
   return [...hosts];
 }
 
-/**
- * Origines d'une source : `laststream.origins`, à défaut la première ligne du nom du stream
- * (« Lumio\n1080p »). Sans doublon (casse ignorée).
- */
 export function originsOf(info: LastStreamInfo | null, stream: Stream): Origin[] {
   let list: Origin[] = [];
   if (info?.origins?.length) list = info.origins.map((o) => ({ ...o }));
@@ -201,16 +176,9 @@ export function originsOf(info: LastStreamInfo | null, stream: Stream): Origin[]
   return list.filter((o) => { const k = o.name.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
 }
 
-/**
- * Clé stable d'une source, indépendante de sa position (`index` change à chaque réponse d'addon) : torrent `h:<infoHash>:<fileIdx>`,
- * lien débridé lastAddon `r:<fichier>|<taille>` (le jeton change avec les copies), sinon lien `u:<origine+chemin>` (jamais la requête : elle porte les clés du débrideur) avec le nom du fichier et l'addon,
- * qui distinguent les sources d'un même lien.
- */
 export function sourceKeyOf(v: SourceView): string {
   const hash = (v.stream.infoHash ?? '').toLowerCase();
   if (hash) return 'h:' + hash + ':' + (v.stream.fileIdx ?? '');
-  // Lien débridé lastAddon : le jeton signé encode la liste des copies (il change quand un addon en ajoute une) ; la release se
-  // reconnaît à son fichier et sa taille. Sans taille connue (absente ou 0), deux fichiers de même nom se confondraient : clé `u:`.
   if (isDebridUrl(v.stream.url) && v.filename && v.sizeBytes > 0) return 'r:' + v.filename.toLowerCase() + '|' + v.sizeBytes;
   const addon = (v.origins[0]?.name ?? '').toLowerCase();
   let link = '';
@@ -218,12 +186,10 @@ export function sourceKeyOf(v: SourceView): string {
     const u = new URL(typeof v.stream.url === 'string' ? v.stream.url : '');
     link = u.origin + u.pathname;
   } catch {
-    /* sans lien lisible */
   }
   return (link ? 'u:' + link : 'x:') + '|' + v.filename + '|' + addon;
 }
 
-/** « C411 » ; « C411 +2 » quand il y en a davantage que `max`. */
 export function originSummary(origins: readonly Origin[], max = 2): string {
   if (!origins.length) return '';
   const shown = origins.slice(0, max).map((o) => o.name).join(', ');
@@ -247,33 +213,21 @@ function statusLabelOf(status: SourceStatus): string {
   }
 }
 
-/** Lien HTTP(S) lisible. Une source sans lien (torrent : infoHash seul) n'est jamais lue : pas de moteur torrent. */
 const hasHttpUrl = (s: Stream): boolean => typeof s.url === 'string' && /^https?:\/\//i.test(s.url);
 
-/** Lien de lecture débridée de lastAddon : `/play/c/<jeton>` ou `/play/<infoHash>` (résolu par AllDebrid à la demande). */
 export const isDebridUrl = (url: unknown): boolean => typeof url === 'string' && /\/play\/(c\/[^/?#]+|[0-9a-f]{40})/i.test(url);
 
-/** Source torrent sans lien, à débrider sur l'appareil (lastAddon ne contacte jamais le débrideur). */
 export const isClientStream = (s: Stream): boolean => s.behaviorHints?.lastDebrid === 'client' && typeof s.infoHash === 'string' && !hasHttpUrl(s);
 
-/**
- * Lien débridé : hôte d'un débrideur connu, lien `/play` de lastAddon, torrent à débrider sur l'appareil, ou addon qui le signale
- * (`laststream.provider`). Un lien HTTP ordinaire n'est jamais « débridé », même si son nom cite un débrideur.
- */
 export function isDebridLink(stream: Stream, info: LastStreamInfo | null): boolean {
   const url = typeof stream.url === 'string' ? stream.url : '';
   return (url !== '' && (parseDebridUrl(url) !== null || isDebridUrl(url))) || isClientStream(stream) || !!info?.provider;
 }
 
-/**
- * Politique « débrideur obligatoire » : ne garde que les sources à lien HTTP(S), plus les sources « client » quand un débrideur
- * est configuré sur l'appareil (`clientOk`) ; les autres torrents sont masqués.
- */
 export function playableStreams<T extends Stream>(streams: readonly T[], clientOk = false): T[] {
   return streams.filter((s) => hasHttpUrl(s) || (clientOk && isClientStream(s)));
 }
 
-/** Copies à débrider et épisode visé, lus de `laststream.client` (repli : le hash et le fichier du stream). */
 export function clientCopiesOf(s: Stream): { copies: Array<{ infoHash: string; fileIdx?: number; filename?: string; size?: number }>; season?: number; episode?: number } {
   const raw = (s.laststream as { client?: { copies?: unknown; season?: unknown; episode?: unknown } } | undefined)?.client;
   const copies: Array<{ infoHash: string; fileIdx?: number; filename?: string; size?: number }> = [];
@@ -305,10 +259,6 @@ export function clientCopiesOf(s: Stream): { copies: Array<{ infoHash: string; f
 
 const PROVIDER_NAMES: Record<string, string> = { alldebrid: 'AllDebrid', torbox: 'TorBox', realdebrid: tr('Real-Debrid') };
 
-/**
- * Statut d'après les verdicts de cache combinés (hash → { cached, by }) : « En cache » si au moins un fournisseur l'a, sinon
- * « À la demande ». Les sources non « client » restent inchangées.
- */
 export function applyVerdicts(views: readonly SourceView[], verdicts: ReadonlyMap<string, { cached: boolean | undefined; by: readonly string[] }>): SourceView[] {
   return views.map((v) => {
     if (!v.client) return v;
@@ -333,11 +283,9 @@ export function toSourceView(stream: Stream, index: number, all: readonly Stream
   const hints = stream.behaviorHints ?? {};
   const text = [stream.name, stream.title, stream.description, hints.filename].filter((x): x is string => typeof x === 'string').join(' ');
   const group = getQualityGroupKey(stream);
-  // lastAddon ne connaît pas encore 1440p (« unknown ») : le groupe le détecte dans le nom de la release.
   const resolution: Resolution = group === '1440p' ? '1440p' : info?.resolution ?? (/2160|4k|uhd/i.test(text) ? '2160p' : /1080/.test(text) ? '1080p' : /720/.test(text) ? '720p' : 'unknown');
   const client = isClientStream(stream);
   const debrid = isDebridLink(stream, info);
-  // « Débridé » seulement pour un lien de débrideur : un lien HTTP direct reste « Lien direct », jamais « en cache ».
   const provider = debrid ? providerOf(info, text) || (client ? tr('Débrideur') : isDebridUrl(stream.url) ? 'AllDebrid' : tr('Débrideur')) : '';
   const cached = debrid && info?.cached === true;
   const status: SourceStatus = !debrid ? 'direct' : cached ? 'cached' : 'uncached';
@@ -395,19 +343,16 @@ export function toSourceViews(streams: readonly Stream[]): SourceView[] {
   return streams.map((s, i) => toSourceView(s, i, streams));
 }
 
-/** Signature de « même copie » : qualité, source, codec et langues (taille ignorée). Sert au failover. */
 export function copySignature(v: SourceView): string {
   const i = v.info;
   if (!i) return 'x:' + v.index;
   return [i.resolution, i.source, i.codec, [...i.languages].sort().join('+')].join('|');
 }
 
-/** Renseigne `web` d'après les capacités réelles du navigateur ; `null` (coque Windows) : inconnu partout. */
 export function withWebPlayback(views: readonly SourceView[], caps: MediaCaps | null, opts: { appAudio?: boolean } = {}): SourceView[] {
   return views.map((v) => {
     if (!caps) return { ...v, web: 'unknown' as const, convert: null, appAudio: null, badContainer: '' };
     const c = conversionOf(v.stream, v.info, caps);
-    // `appAudio` : seulement sans serveur de streaming (le serveur, s'il existe, convertit le son lui-même).
     const appAudio: AppAudio = opts.appAudio ? appAudioOf(v.stream, v.info, caps) : null;
     return { ...v, web: webPlayback(v.stream, v.info, caps), convert: c === 'audio' || c === 'video' ? c : null, appAudio, badContainer: unreadableContainer(v.stream, v.info, caps) };
   });

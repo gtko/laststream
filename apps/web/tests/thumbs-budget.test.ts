@@ -1,6 +1,4 @@
 // @vitest-environment node
-/* Budget d'arrière-plan des miniatures locales : clé de cache stable, calcul au repos, pause pendant le tamponnage,
- * annulation sans reste, codec non pris en charge sans bruit. Démuxeur réel (fixture MP4), décodeur WebCodecs simulé. */
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -9,11 +7,9 @@ import {
 } from '../src/thumbs';
 import { ThumbFeed } from '../src/player/thumbfeed';
 
-/** Adresses factices : aucune URL débridée réelle. */
 const SOURCE = { url: 'https://debrid.example.test/d/fake-link.mp4' };
 const mp4 = (): Uint8Array => new Uint8Array(readFileSync(new URL('./fixtures/h264.mp4', import.meta.url)));
 
-/** Serveur de plages en miniature : sert la plage demandée (en-tête Range) du fichier, avec Content-Range. */
 function rangeServer(file: Uint8Array, calls: string[]): FetchFn {
   return async (url, init) => {
     calls.push(url);
@@ -26,16 +22,15 @@ function rangeServer(file: Uint8Array, calls: string[]): FetchFn {
   };
 }
 
-/** WebCodecs simulé : compte les décodeurs créés ; `supported` pilote isConfigSupported. */
 function webCodecs(supported = true): { env: CodecEnv; probe: { created: number } } {
   const probe = { created: 0 };
   class Decoder {
     constructor(private readonly init: { output: (f: { displayWidth: number; displayHeight: number; close(): void }) => void }) { probe.created += 1; }
     static isConfigSupported(): Promise<{ supported: boolean }> { return Promise.resolve({ supported }); }
-    configure(): void { /* rien */ }
-    decode(): void { /* rien */ }
+    configure(): void {}
+    decode(): void {}
     flush(): Promise<void> { this.init.output({ displayWidth: 320, displayHeight: 180, close: () => undefined }); return Promise.resolve(); }
-    close(): void { /* rien */ }
+    close(): void {}
   }
   class Chunk { constructor(init: object) { Object.assign(this, init); } }
   class Canvas {
@@ -57,7 +52,6 @@ function makeFeed(extra: Partial<LocalFeedOptions> = {}, codecs = webCodecs()) {
   return { feed, calls, probe: codecs.probe };
 }
 
-/** Planification immédiate (la tranche part tout de suite). */
 const runNow: ScheduleFn = (run) => { run(); return () => undefined; };
 const tick = (): Promise<void> => new Promise((resolve) => { setTimeout(resolve, 0); });
 

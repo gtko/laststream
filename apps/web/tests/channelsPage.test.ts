@@ -1,5 +1,3 @@
-// Pages des chaînes (ui/channels/page) : « Mes chaînes » (suivre, onglets, import), live Twitch avec chat masquable,
-// mode TV (chaînes, enchaînement, télécommande) et vidéo YouTube dans le lecteur officiel (API IFrame simulée).
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';

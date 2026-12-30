@@ -1,10 +1,7 @@
-/* Scènes sensibles (LAST-1736) : réglage du profil, floutées sur l'appareil pendant la lecture. Désactivé par défaut.
- * Module à part (chargé avec le lecteur et les réglages) : rien au démarrage de l'app, la synchro ne copie que le JSON brut. */
 import { getSensitiveRaw, setSensitiveRaw } from './prefs';
 
 export const SENSITIVE_CATEGORIES = ['nudity', 'suggestive', 'blood', 'monster'] as const;
 export type SensitiveCategory = (typeof SENSITIVE_CATEGORIES)[number];
-/** `blur` : image floutée ; `hide` : écran noir. */
 type SensitiveMode = 'blur' | 'hide';
 export interface SensitivePrefs { categories: SensitiveCategory[]; mode: SensitiveMode }
 

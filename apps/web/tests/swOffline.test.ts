@@ -1,6 +1,3 @@
-// Service worker public/ls-sw.js : l'app reste ouvrable sans connexion. Page gardée et resservie hors ligne, fichiers de
-// l'app copiés (sauf modèles lourds), fichiers signalés par la page copiés, API jamais touchée. Exécuté dans un faux
-// environnement de service worker (vm) avec un faux CacheStorage et un faux fetch.
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -48,7 +45,6 @@ function boot(net: { online: boolean; html: string }) {
     clients: { claim: async () => undefined },
     registration: {},
   };
-  // Request relatif à l'origine du service worker, comme dans un navigateur.
   const SwRequest = function (u: string) { return { url: new URL(u, ORIGIN).href }; };
   vm.runInNewContext(SRC, { self, caches, fetch: (u: string | Request) => env.fetch(u), Response, Request: SwRequest, URL, setTimeout, clearTimeout, console });
   const waits: Promise<unknown>[] = [];

@@ -16,12 +16,6 @@ import java.net.URLEncoder
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 
-/**
- * `CapacitorHttp` natif (requête hors de la WebView : ni CORS ni blocage du contenu mixte), avec les options et la
- * réponse du plugin de Capacitor : `{url, method, headers, params, data, responseType, connectTimeout, readTimeout,
- * disableRedirects}` → `{status, headers, url, data}`. `data` : base64 pour `arraybuffer` / `blob`, texte pour `text`,
- * JSON décodé si le serveur répond en JSON, sinon texte. Un statut d'erreur HTTP résout ; seule une erreur réseau rejette.
- */
 @CapacitorPlugin(name = "CapacitorHttp")
 class HttpPlugin : Plugin() {
     @PluginMethod fun request(call: PluginCall) = run(call, null)
@@ -107,7 +101,6 @@ internal object HttpRequest {
 
     private fun enc(s: String): String = URLEncoder.encode(s, "UTF-8")
 
-    /** JSON → texte JSON ; formulaire urlencodé → `k=v&…` ; le reste tel quel. */
     internal fun encodeBody(data: Any?, contentType: String?): String {
         val type = contentType?.lowercase() ?: ""
         return when {

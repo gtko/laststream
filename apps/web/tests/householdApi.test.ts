@@ -6,8 +6,6 @@ import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { reloadSession, setActiveProfile, setSession } from '../src/data/session';
 import { UserApiError } from '../src/data/userApi';
 
-/* Client des invitations au foyer : chemins, en-têtes (compte, profil acteur, anonyme) et codes d'erreur propagés. */
-
 const BASE = 'http://srv.test';
 const SESSION_TOKEN = 'tok-session-' + 'z'.repeat(24);
 const TOKEN = 'aZ0_-'.repeat(8) + 'aZ0_';

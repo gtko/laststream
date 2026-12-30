@@ -1,22 +1,13 @@
-/* Contenu des étapes du parcours d'accueil (« Premiers pas ») : textes, gestes à faire, vidéo de démonstration et
- * élément de l'interface à montrer (« Montre-moi où »). Les vidéos sont de vrais enregistrements de l'app (mode démo,
- * apps/web/scripts/onboarding-videos/record.mjs), dans public/onboarding/<langue>/<étape>.mp4. */
 import type { StepId } from '../data/onboardingCore';
 import { getLocale, t as tr } from '../i18n';
 
 export interface StepContent {
   id: StepId;
-  /** Titre court (liste des étapes, carte de l'accueil). */
   label: string;
-  /** Titre de l'étape ouverte. */
   title: string;
-  /** Pourquoi le faire, en une phrase. */
   why: string;
-  /** Les gestes, dans l'ordre. */
   howto: string[];
-  /** Bouton qui mène à l'endroit (absent : rien à montrer). */
   go?: string;
-  /** Fichier de la vidéo (sans extension), absent : illustration animée. */
   video?: string;
 }
 
@@ -59,12 +50,10 @@ export function stepContents(): StepContent[] {
   ];
 }
 
-/** Langue des vidéos : français pour le français, anglais sinon (l'interface filmée est dans cette langue). */
 export function videoLang(locale: string = getLocale()): 'fr' | 'en' {
   return locale.toLowerCase().startsWith('fr') ? 'fr' : 'en';
 }
 
-/** Adresse de la vidéo d'une étape, et de son image d'attente. */
 export function videoUrl(name: string, lang: 'fr' | 'en' = videoLang()): { src: string; poster: string } {
   const base = '/onboarding/' + lang + '/' + name;
   return { src: base + '.mp4', poster: base + '.jpg' };

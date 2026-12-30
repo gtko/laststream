@@ -1,41 +1,23 @@
-/**
- * Santé des fournisseurs (appels sortants) à partir des lignes horaires UTC de providers.ts : taux de succès sur 24 h,
- * latence p95 estimée sur l'histogramme des appels réussis, sparkline de 24 points (taux de succès par heure), date du
- * dernier échec et statut. Fonction pure : même résultat en mémoire et dans le Durable Object.
- */
-
 import { quantile } from './core.js';
 import { HOUR_MS, healthWindowStart, hourOf, isProvider, PROVIDERS, type ProviderHourRow, type ProviderName } from './providers.js';
 
-/** Fenêtre des taux, de la latence et du statut : 24 heures UTC, heure courante incluse (= nombre de points de la sparkline). */
 export const HEALTH_WINDOW_HOURS = 24;
-/** Taux de succès à partir duquel le statut est « ok » (fraction). */
 const OK_RATE = 0.98;
-/** Taux de succès à partir duquel le statut est « degraded » ; en dessous : « down ». */
 const DEGRADED_RATE = 0.9;
-/** Appels minimum sur la fenêtre pour qu'un fournisseur puisse être déclaré « down ». */
 export const DOWN_MIN_CALLS = 5;
 
 export type ProviderStatus = 'ok' | 'degraded' | 'down' | 'unknown';
 
 export interface ProviderHealth {
-  /** Taux de succès sur 24 h (fraction de 0 à 1, 3 décimales) ; null sans appel. */
   successRate: number | null;
-  /** Latence p95 estimée (ms) des appels réussis sur 24 h ; null sans appel réussi. */
   p95: number | null;
-  /** 24 points : taux de succès de chaque heure UTC, de la plus ancienne à l'heure courante ; null sans appel. */
   spark: (number | null)[];
-  /** Dernier échec (ISO 8601) sur la rétention ; null sans échec. */
   lastFailureAt: string | null;
   status: ProviderStatus;
 }
 
 const round3 = (value: number): number => Math.round(value * 1000) / 1000;
 
-/**
- * Statut d'après les appels réussis et les échecs de la fenêtre : ok (>= 98 %), degraded (90 à 98 %), down (< 90 %, avec
- * au moins DOWN_MIN_CALLS appels ; en dessous, degraded), unknown (aucun appel).
- */
 export function providerStatus(ok: number, fail: number): ProviderStatus {
   const calls = ok + fail;
   if (calls === 0) return 'unknown';
@@ -45,7 +27,6 @@ export function providerStatus(ok: number, fail: number): ProviderStatus {
   return calls >= DOWN_MIN_CALLS ? 'down' : 'degraded';
 }
 
-/** Santé d'un fournisseur à partir de ses lignes horaires (déjà filtrées sur la rétention). */
 function healthOf(rows: readonly ProviderHourRow[], now: number): ProviderHealth {
   const current = hourOf(now);
   const windowStart = current - (HEALTH_WINDOW_HOURS - 1) * HOUR_MS;
@@ -82,10 +63,6 @@ function healthOf(rows: readonly ProviderHourRow[], now: number): ProviderHealth
   };
 }
 
-/**
- * Santé de chaque fournisseur de la liste fixe (PROVIDERS) à l'instant `now`. Un fournisseur sans ligne a le statut
- * unknown, des taux null et une sparkline de 24 valeurs null.
- */
 export function buildProviderHealth(rows: readonly ProviderHourRow[], now: number): Record<ProviderName, ProviderHealth> {
   const from = healthWindowStart(now);
   const to = hourOf(now);

@@ -1,6 +1,3 @@
-/* Écran #/downloads (ODY-204) : jauge d'espace, téléchargements en cours et terminés, bandeaux hors ligne, erreur et web.
- * Un seul abonnement par visite (libéré par teardownDownloads, appelé par le routeur) ; la liste n'est redessinée que si
- * l'ensemble des identifiants ou des états change, sinon l'avancement est mis à jour en place (largeur, aria-valuenow). */
 import { downloadDestination, getDownloads, getSpace, persistStorage, platformAvailability, subscribeDownloads } from '../downloads/service';
 import { getWebDestination, setWebDestination } from '../downloads/settings';
 import { errorMessage, formatBytes, gauge, itemPercent, itemSubtitle } from '../downloads/viewModel';
@@ -28,22 +25,18 @@ import { IMG } from './constants';
 import '../styles/downloads-page.css';
 import type { Json } from '../data/lt';
 
-/** Téléchargement tel que le gestionnaire le publie (lu par downloadBtn.ts). */
 type Item = Json;
-/** État de la visite de l'écran. */
 type Visit = {
   unsub: (() => void) | null; items: Item[]; sig: string; loaded: boolean; spaceAt: number; spaceTimer: number; space: Json; token: number;
   persisted: boolean | null; folder: string | null; tick: number; meter: SpeedMeter; location: string | null; reveal: boolean | null;
 };
 
 const SPACE_EVERY_MS = 2000;
-/** Mesure du débit et du graphe : une fois par seconde tant que l'écran est ouvert. */
 const TICK_MS = 1000;
 const GRAPH_W = 300;
 const GRAPH_H = 96;
 
 const isvg = (d: string) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
-/** Icônes des téléchargements, plus celles propres à cet écran (file, dossier). */
 const IC: Record<string, string> = {
   ...DL_ICON,
   up: isvg('<path d="M6 15l6-6 6 6"/>'),
@@ -51,18 +44,14 @@ const IC: Record<string, string> = {
   folder: isvg('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
 };
 
-/** Fanart des titres (clé → URL, ou '' quand il n'y en a pas), gardé pour la session. */
 const backdrops = new Map<string, string>();
 
-/** Valeur échappée pour un sélecteur d'attribut entre guillemets (jsdom n'a pas `CSS.escape`). */
 const attr = (s: string) => String(s).replace(/["\\]/g, '\\$&');
 
-/** État de la visite en cours ; remis à zéro par teardownDownloads. */
 const v: Visit = { unsub: null, items: [], sig: '', loaded: false, spaceAt: 0, spaceTimer: 0, space: null, token: 0, persisted: null, folder: null,
   tick: 0, meter: new SpeedMeter(), location: null, reveal: null };
 
 const online = () => (typeof navigator === 'undefined' || navigator.onLine !== false);
-/** Vue TV (ODY-234) : mêmes données, rangées navigables à la télécommande (groupes data-nav) et indication des touches. */
 const tvNav = () => (isTvDevice() ? ' data-nav' : '');
 const isWeb = () => !isAndroidApp() && !isShellEnvironment();
 const isSafariLike = () => {
@@ -70,7 +59,6 @@ const isSafariLike = () => {
   return /iPad|iPhone|iPod/.test(ua) || (/Safari\//.test(ua) && !/Chrome|Chromium|CriOS|Edg|Android/.test(ua));
 };
 
-// ---------- Rendu ----------
 function posterHTML(item: Item) {
   const it = state.byKey && state.byKey.get(item.metaId);
   const name = itemName(item);
@@ -88,13 +76,11 @@ const pillBtn = (cls: string, act: string, label: string, icon: string, ring?: b
     '" stroke-dashoffset="' + (RING * (1 - (pct || 0) / 100)).toFixed(2) + '"/></svg>' : '') + '<span class="dl-ic">' + IC[icon] + '</span></button>';
 const iconBtn = (act: string, label: string, icon: string, disabled = false) => '<button type="button" class="dl-ibtn" data-dl-act="' + act + '" aria-label="' + esc(label) + '"' + (disabled ? ' disabled' : '') + '>' + IC[icon] + '</button>';
 
-/** Message d'erreur : dans le navigateur, celui qui explique la cause propre au web (CORS, navigation privée…). */
 const errText = (item: Item) => {
   const code = item.error ? item.error.code : 'resolve_failed';
   return isWeb() ? webDownloadErrorMessage(code) : errorMessage(code);
 };
 
-/** Fiche de la copie : qualité, langues, source (addon ou débrideur) et nom du fichier, quand on les connaît. */
 function copyInfo(item: Item) {
   const src = item.source || {};
   const ref = src.ref;
@@ -106,7 +92,6 @@ function copyInfo(item: Item) {
   return { quality: src.quality || '', langs, source, filename, size };
 }
 
-/** Sous-titre d'une ligne : avancement et qualité ; pour un terminé, date de fin, taille et qualité. */
 function rowSub(item: Item) {
   const info = copyInfo(item);
   if (item.state === 'done') return [tr('Terminé {when}', { when: whenLabel(item.updatedAt) }), info.size ? formatBytes(info.size) : '', info.quality].filter(Boolean).join(' · ');
@@ -117,7 +102,6 @@ const chip = (text: string, cls = '') => (text ? '<span class="dl-chip' + (cls ?
 
 const timeFmt = () => new Intl.DateTimeFormat(intlLocale(), { hour: '2-digit', minute: '2-digit' });
 const dayFmt = () => new Intl.DateTimeFormat(intlLocale(), { day: 'numeric', month: 'short' });
-/** « aujourd’hui à 20:41 », « hier à 08:02 », « 28 nov. à 22:15 ». */
 function whenLabel(ts: number) {
   if (!ts) return '—';
   const d = new Date(ts);
@@ -129,7 +113,6 @@ function whenLabel(ts: number) {
   return tr('{day} à {time}', { day: dayFmt().format(d), time });
 }
 
-/** Emplacement des fichiers, en clair : chemin de la coque, dossier choisi sur le web, ou stockage de l'app. */
 function locationLabel() {
   if (isShellEnvironment()) return v.location || tr('Dossier de téléchargement de l’app');
   if (isAndroidApp()) return tr('Mémoire de l’appareil (dossier privé de l’app)');
@@ -140,7 +123,6 @@ function locationLabel() {
 const revealBtn = () => (isShellEnvironment() && v.reveal !== false
   ? '<button type="button" class="btn btn-ghost btn-sm dl-reveal" data-dl-act="reveal">' + IC.folder + '<span>' + tr('Ouvrir le dossier') + '</span></button>' : '');
 
-/** Fanart du titre : celui du catalogue s'il est connu, sinon demandé une fois à TMDB (en ligne) puis posé sans redessin. */
 function heroBackdrop(item: Item) {
   const key = item.metaId;
   if (backdrops.has(key)) return backdrops.get(key);
@@ -167,7 +149,6 @@ function heroBackdrop(item: Item) {
   return '';
 }
 
-/** Le téléchargement mis en avant : le premier en cours, sinon le premier de la file qui n'est pas en échec. */
 function heroOf(queue: Item[]) {
   return queue.find((it) => it.state === 'running') || queue.find((it) => it.state === 'paused' || it.state === 'pending') || null;
 }
@@ -231,7 +212,6 @@ function rowHTML(item: Item, off: boolean, pos?: { first: boolean; last: boolean
   else if (s === 'error') acts = pillBtn('is-error', 'error', tr('Erreur : {label}, réessayer ou voir le détail', { label }), 'alert') + iconBtn('remove', tr('Supprimer {label}', { label }), 'x');
   else acts = '<button type="button" class="btn btn-ghost btn-sm dl-play" data-dl-act="play" aria-label="' + esc(tr('Lire {label}', { label })) + '">' + DL_ICON.play + '<span>' + tr('Lire') + '</span></button>' +
     '<button type="button" class="dl-ibtn dl-more" data-dl-act="more" aria-haspopup="dialog" aria-label="' + esc(tr('Plus d’actions pour {label}', { label })) + '">' + DL_ICON.more + '</button>';
-  // Place dans la file : monter / descendre (bureau, TV) ; l'ordre décide du prochain téléchargement lancé.
   const order = pos ? '<div class="dl-order" role="group" aria-label="' + esc(tr('Place de {label} dans la file', { label })) + '">' +
     iconBtn('up', tr('Monter {label} dans la file', { label }), 'up', pos.first) + iconBtn('down', tr('Descendre {label} dans la file', { label }), 'down', pos.last) + '</div>' : '';
   const sub = rowSub(item);
@@ -262,7 +242,6 @@ function bannersHTML(items: Item[]) {
   return out.join('');
 }
 
-/** Navigateur web : où vont les téléchargements (LAST-498). « Sur cet appareil » par défaut, dossier choisi sur Chrome/Edge. */
 function destinationCardHTML() {
   const dest = getWebDestination();
   const opt = (value: string, title: string, sub: string) => '<button type="button" class="dl-opt" role="radio" aria-checked="' + (dest === value) + '" data-dl-act="dest-' + value + '">' +
@@ -333,7 +312,6 @@ function stateHTML(icon: string, title: string, text: string, action = '') {
     (action ? '<div data-nav>' + action + '</div>' : '') + '</div>';
 }
 
-/** Signature de la liste : redessin complet seulement si elle change. */
 const signature = (items: Item[]) => items.map((it) => it.id + ':' + it.state + (it.error ? ':' + it.error.code : '')).join('|') + '|' + online() + '|' + v.persisted + '|' + v.folder + '|' + downloadDestination() +
   '|' + v.location + '|' + v.reveal;
 
@@ -343,27 +321,22 @@ function renderList() {
   if (!body) return;
   const items = visibleItems(v.items);
   v.sig = signature(items);
-  // Le focus est rendu au même geste de la même ligne après redessin (clavier, télécommande).
   const a = document.activeElement as HTMLElement | null;
   const keep = a && body.contains(a) ? { row: a.closest<HTMLElement>('[data-dl-row]')?.dataset.dlRow, act: a.dataset.dlAct } : null;
-  const keepHead = a && head && head.contains(a) ? a.dataset.dlAct : null; // l'en-tête est redessiné aussi : son focus est rendu
+  const keepHead = a && head && head.contains(a) ? a.dataset.dlAct : null;
   const off = !online();
   const queue = items.filter((it: Item) => it.state !== 'done');
   const hero = heroOf(queue);
   const rest = queue.filter((it: Item) => it !== hero);
-  // Historique : le plus récent d'abord.
   const done = items.filter((it: Item) => it.state === 'done').sort((x: Item, y: Item) => y.updatedAt - x.updatedAt);
-  // Web « Sur cet appareil » sans téléchargement dans l'app : la jauge de l'espace de l'app ne dit rien d'utile.
   const space = isWeb() && downloadDestination() === 'device' && !items.length ? '' : spaceCardHTML();
-  // Ordre de lecture (et de la télécommande) : bannière, file, historique, puis espace et réglages du stockage.
-  body.innerHTML = bannersHTML(items) + (hero ? heroHTML(hero, off) : '') + // eslint-disable-line laststream/no-html-sink -- gabarits de l’écran, textes échappés par esc()
+  body.innerHTML = bannersHTML(items) + (hero ? heroHTML(hero, off) : '') + // eslint-disable-line laststream/no-html-sink
     (items.length ? section('dl-s-run', tr('File d’attente'), rest, off, queue.length > 1 ? queue : null) +
       section('dl-s-done', off ? tr('Disponibles hors connexion') : tr('Terminés'), done, off) + space : space + emptyHTML()) + webCardsHTML();
-  if (head) head.innerHTML = headActionsHTML(items); // eslint-disable-line laststream/no-html-sink -- gabarits de l’écran, textes échappés par esc()
+  if (head) head.innerHTML = headActionsHTML(items); // eslint-disable-line laststream/no-html-sink
   paintSpace();
   paintLive();
   if (isTvDevice() && !body.contains(document.activeElement)) {
-    // Télécommande : le focus arrive sur la première action, sinon les flèches n'ont aucun point de départ.
     const first = body.querySelector<HTMLElement>('[data-dl-row] [data-dl-act]') || body.querySelector<HTMLElement>('[data-nav] button, [data-nav] a[href]');
     if (first) first.focus({ preventScroll: true });
   }
@@ -378,7 +351,6 @@ function renderList() {
   }
 }
 
-/** Avancement en place : barres, anneaux et sous-titres, sans toucher au reste. */
 function updateInPlace() {
   visibleItems(v.items).forEach((item: Item) => {
     if (item.state !== 'running' && item.state !== 'paused') return;
@@ -403,7 +375,6 @@ function updateInPlace() {
   });
 }
 
-/** Mesure du débit (une fois par seconde) : octets reçus par les téléchargements en cours. */
 function tick() {
   const active = new Map();
   for (const it of visibleItems(v.items)) if (it.state === 'running') active.set(it.id, it.bytesDone || 0);
@@ -413,7 +384,6 @@ function tick() {
 
 const setText = (el: Element | null, text: string) => { if (el && el.textContent !== text) el.textContent = text; };
 
-/** Débit, temps restant et graphe : mis à jour en place, sans redessin. */
 function paintLive() {
   const hero = detailEl.querySelector<HTMLElement>('[data-dl-hero]');
   const items = visibleItems(v.items);
@@ -434,7 +404,6 @@ function paintLive() {
       setText(graph.querySelector('[data-dl-graph-peak]'), formatSpeed(v.meter.peak()));
     }
   }
-  // Autres téléchargements en cours (deux à la fois par défaut) : débit à côté de l'avancement.
   detailEl.querySelectorAll('.dl-row [data-dl-speed]').forEach((el) => {
     const id = el.closest<HTMLElement>('[data-dl-row]')?.dataset.dlRow;
     const rate = id ? v.meter.rate(id) : null;
@@ -464,12 +433,11 @@ function paintSpace() {
   bar.classList.toggle('is-full', g.level === 'full');
   note.hidden = g.level === 'ok';
   note.className = 'dl-space-n is-' + g.level;
-  note.innerHTML = g.level === 'full' // eslint-disable-line laststream/no-html-sink -- gabarits de l’écran, textes échappés par esc()
+  note.innerHTML = g.level === 'full' // eslint-disable-line laststream/no-html-sink
     ? DL_ICON.alert + '<span>' + tr('Espace plein : les téléchargements sont arrêtés.') + '</span><button type="button" class="dl-link" data-dl-act="space-full">' + tr('Libérer de l’espace') + '</button>'
     : g.level === 'warn' ? DL_ICON.alert + '<span>' + tr('Bientôt plein : plus de 90 % de ta limite est utilisé.') + '</span>' : '';
 }
 
-/** Espace relu au plus toutes les 2 s, et seulement sur cet écran. */
 function refreshSpace(force = false) {
   const now = Date.now();
   const wait = SPACE_EVERY_MS - (now - v.spaceAt);
@@ -496,7 +464,6 @@ function onItems(items: readonly Item[] | null) {
 
 const onNet = () => { if (v.loaded && state.kind === 'downloads') renderList(); };
 
-// ---------- Cycle de vie ----------
 export function teardownDownloads() {
   teardownDownloadControls();
   closeSheet();
@@ -522,11 +489,11 @@ export async function showDownloads() {
   const token = v.token;
   const av = platformAvailability();
   if (!av.ok) {
-    detailEl.innerHTML = shell(stateHTML('block', tr('Téléchargements indisponibles'), av.reason)); // eslint-disable-line laststream/no-html-sink -- gabarits de l’écran, textes échappés par esc()
+    detailEl.innerHTML = shell(stateHTML('block', tr('Téléchargements indisponibles'), av.reason)); // eslint-disable-line laststream/no-html-sink
     focusTitle();
     return;
   }
-  detailEl.innerHTML = shell(loadingHTML()); // eslint-disable-line laststream/no-html-sink -- gabarits de l’écran, textes échappés par esc()
+  detailEl.innerHTML = shell(loadingHTML()); // eslint-disable-line laststream/no-html-sink
   focusTitle();
   window.addEventListener('online', onNet);
   window.addEventListener('offline', onNet);
@@ -535,7 +502,7 @@ export async function showDownloads() {
   if (token !== v.token) return;
   if (!m) {
     const body = detailEl.querySelector('[data-dl-body]');
-    if (body) body.innerHTML = stateHTML('alert', tr('Les téléchargements n’ont pas pu être chargés'), tr('Le stockage de l’appareil ne répond pas. Réessaie dans un instant.'), // eslint-disable-line laststream/no-html-sink -- gabarits de l’écran, textes échappés par esc()
+    if (body) body.innerHTML = stateHTML('alert', tr('Les téléchargements n’ont pas pu être chargés'), tr('Le stockage de l’appareil ne répond pas. Réessaie dans un instant.'), // eslint-disable-line laststream/no-html-sink
       '<button type="button" class="btn btn-primary" data-dl-act="reload">' + tr('Réessayer') + '</button>');
     return;
   }
@@ -551,7 +518,7 @@ export async function showDownloads() {
   v.loaded = true;
   v.tick = window.setInterval(tick, TICK_MS);
   v.unsub = subscribeDownloads(onItems);
-  if (!v.sig) renderList(); // la liste courante a déjà été reçue par onItems avant v.loaded : premier rendu
+  if (!v.sig) renderList();
   refreshSpace(true);
 }
 
@@ -569,7 +536,7 @@ function confirmAll(opener: Element) {
     cls: 'is-center',
     opener,
     render: (body: HTMLElement, close: () => void) => {
-      body.innerHTML = '<p class="dl-sheet-p">' + esc(items.length + (items.length > 1 ? ' ' + tr('titres seront effacés') : ' ' + tr('titre sera effacé')) + ' ' + tr('de cet appareil.')) + '</p>' + // eslint-disable-line laststream/no-html-sink -- gabarits de l’écran, textes échappés par esc()
+      body.innerHTML = '<p class="dl-sheet-p">' + esc(items.length + (items.length > 1 ? ' ' + tr('titres seront effacés') : ' ' + tr('titre sera effacé')) + ' ' + tr('de cet appareil.')) + '</p>' + // eslint-disable-line laststream/no-html-sink
         '<div class="dl-sheet-acts"><button type="button" class="btn dl-btn-d" data-dl-yes>' + tr('Tout supprimer') + '</button><button type="button" class="btn btn-ghost" data-dl-close>' + tr('Annuler') + '</button></div>';
       body.querySelector('[data-dl-yes]')!.addEventListener('click', async () => {
         close();
@@ -582,7 +549,6 @@ function confirmAll(opener: Element) {
   });
 }
 
-// ---------- Gestes (délégués, limités à la page) ----------
 detailEl.addEventListener('click', async (e) => {
   const t = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-dl-act]') : null;
   if (!t || !t.closest('.dl-page')) return;
@@ -645,7 +611,6 @@ detailEl.addEventListener('click', async (e) => {
   else if (act === 'up' || act === 'down') {
     const m = await getDownloads();
     if (m && moveInQueue(m, item.id, act === 'up' ? -1 : 1)) {
-      // Le focus suit la ligne déplacée ; à une extrémité, il passe sur l'autre flèche.
       await new Promise((r) => setTimeout(r, 0));
       const row = detailEl.querySelector('[data-dl-row="' + attr(item.id) + '"]');
       const btn = row && (row.querySelector<HTMLElement>('[data-dl-act="' + act + '"]:not([disabled])') || row.querySelector<HTMLElement>('.dl-order button:not([disabled])'));

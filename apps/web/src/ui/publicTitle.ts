@@ -1,6 +1,3 @@
-/* Social v3 (lot F4) : page publique d'un lien de partage (#/t/<code>, ou /t/<code> servi par le Worker), sans session :
- * la fiche recommandée, le mot de l'ami, « Ouvrir dans Laststream » et, si le lien porte une invitation, « Créer un compte avec
- * l'invitation » (inscription existante, ?invite=<code>). Jamais la position ni la bibliothèque de l'ami, sauf « ce moment ». */
 import '../styles/share.css';
 import { getShareLink } from '../data/socialV3Api';
 import type { ShareLinkView } from '../data/socialV3Api';
@@ -23,15 +20,13 @@ function errorText(e: HttpErr) {
   return tr('Ce lien ne peut pas s’afficher pour le moment.');
 }
 
-/** Adresse de base de l'application (sans le chemin /t/<code>). */
 function appBase() {
   return location.origin + location.pathname.replace(/\/t\/[^/]*\/?$/, '/');
 }
 
-/** Ouvre la fiche dans l'application : rechargement pour repartir de la connexion normale (session et profil). */
 function openInApp(view: ShareLinkView) {
   const target = appBase() + M.ficheHash(view.type, view.tmdbId);
-  try { history.replaceState(null, '', target); } catch { /* adresse inchangée */ }
+  try { history.replaceState(null, '', target); } catch {}
   location.reload();
 }
 
@@ -102,7 +97,6 @@ export function showShareLink(code: string) {
       const msg = h('div', 'pt-err', null, { role: 'alert' });
       msg.append(h('p', null, errorText(e)));
       if (e && e.status === 410) msg.append(h('p', 'pt-hint', tr('Les liens de partage sont valables 30 jours : demande à la personne de t’en envoyer un nouveau.')));
-      // Un lien introuvable ou expiré ne reviendra pas : pas de bouton « Réessayer ».
       if (!e || (e.status !== 404 && e.status !== 410)) {
         const retry = h('button', 'btn btn-primary', tr('Réessayer'), { type: 'button' });
         retry.addEventListener('click', load);

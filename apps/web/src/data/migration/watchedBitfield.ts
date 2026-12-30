@@ -1,11 +1,5 @@
-/* Champ « watched » d'un titre de la bibliothèque Stremio : `<id de l'épisode ancre>:<longueur>:<base64(zlib(bits))>`.
- * Le bit i vaut 1 si le i-ème épisode est vu, les épisodes étant triés par saison, numéro puis date de sortie (comme
- * stremio-watched-bitfield). L'ancre recale les bits quand la liste d'épisodes a changé depuis l'écriture (épisodes ajoutés
- * avant elle). Module sans réseau : la liste des épisodes est fournie par l'appelant. */
-
 import type { EpisodeRef } from './types';
 
-/** Épisode tel que listé par Cinemeta (`videos` de la fiche) : `id` du type `tt123:1:2`. */
 export interface BitfieldVideo {
   id: string;
   season?: number;
@@ -15,7 +9,6 @@ export interface BitfieldVideo {
 
 export type Inflate = (bytes: Uint8Array) => Promise<Uint8Array>;
 
-/** Décompression zlib par l'API du navigateur (« deflate » y désigne le format zlib). */
 export const browserInflate: Inflate = async (bytes) => {
   const stream = (new Response(bytes as BodyInit).body as ReadableStream<BufferSource>).pipeThrough(new DecompressionStream('deflate'));
   return new Uint8Array(await new Response(stream).arrayBuffer());
@@ -34,7 +27,6 @@ const order = (v: BitfieldVideo): [number, number, number] => [
   v.released ? Date.parse(v.released) || Number.MIN_SAFE_INTEGER : Number.MIN_SAFE_INTEGER,
 ];
 
-/** Épisodes dans l'ordre du champ « watched » de Stremio. */
 export function sortVideos(videos: readonly BitfieldVideo[]): BitfieldVideo[] {
   return [...videos].sort((a, b) => {
     const x = order(a);
@@ -43,10 +35,6 @@ export function sortVideos(videos: readonly BitfieldVideo[]): BitfieldVideo[] {
   });
 }
 
-/**
- * Épisodes vus (hors saison 0) d'après le champ « watched ». Vide si le champ est illisible ou si l'ancre n'est plus dans la
- * liste (comme Stremio, qui repart alors de zéro). Lève seulement si la décompression échoue.
- */
 export async function decodeWatched(serialized: string, videos: readonly BitfieldVideo[], inflate: Inflate = browserInflate): Promise<EpisodeRef[]> {
   const parts = serialized.split(':');
   if (parts.length < 3) return [];

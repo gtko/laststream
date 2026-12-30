@@ -3,8 +3,6 @@ import type { SocialEvent } from '../src/user/social-v2-events.js';
 import { LIVE_PONG_FRAME, liveEnvelopes, liveFrame, parseLiveClientFrame, SOCIAL_LIVE_MAX_FRAME_CHARS } from '../src/user/social-v2-live.js';
 import type { FriendRequestView, FriendView, MessageView, NoteView } from '../src/user/social-v2-store.js';
 
-/** Diffusion pure du flux temps réel social : formes JSON du contrat, audience, invisible, trames client. */
-
 const BOB_PID = 'BBBBBBBBBBBBBBBB';
 const ALICE_PID = 'AAAAAAAAAAAAAAAA';
 
@@ -48,7 +46,6 @@ const note: NoteView = {
   createdAt: 1_700_000_000_900,
 };
 
-/** Trame JSON parsée pour la destination `pid` (une seule attendue). */
 function frameFor(pid: string, event: SocialEvent): Record<string, unknown> {
   const found = liveEnvelopes([pid], event);
   expect(found).toHaveLength(1);

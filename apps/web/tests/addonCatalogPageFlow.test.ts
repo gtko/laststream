@@ -1,5 +1,3 @@
-// Page d'un catalogue d'addon (#/addon/<slug>/<type>/<catalogue>) ouverte par le routeur : grille et compteur, tri local,
-// genre, recherche, catalogue « recherche seule », erreur avec « Réessayer », catalogue vide, catalogue retiré.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -46,7 +44,6 @@ beforeAll(async () => {
   routes = await import('../src/ui/addonRoutes');
 });
 
-/** Ouvre le catalogue « Top » de l'addon par le routeur. */
 async function openCatalog(extra: AddonCatalogEntry['catalogs'][number]['extra']) {
   ac.setAddonCatalog(KEY, entry(extra));
   location.hash = '#/';

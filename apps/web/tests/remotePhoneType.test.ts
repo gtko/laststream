@@ -1,4 +1,3 @@
-// Téléphone télécommande, onglet « Saisie » : la TV demande un texte, le téléphone l'écrit en direct puis valide.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanInput } from '../src/remote/phoneType';
 
@@ -12,7 +11,7 @@ class FakeSocket {
   constructor(public url: string) { FakeSocket.last = this; }
   send(raw: string): void { this.sent.push(JSON.parse(raw).c); }
   push(m: object): void { this.onmessage?.({ data: JSON.stringify(m) }); }
-  close(): void { /* rien */ }
+  close(): void {}
 }
 
 const ID = 'A'.repeat(22);
@@ -68,7 +67,6 @@ describe('page du téléphone : onglet Saisie', () => {
     vi.advanceTimersByTime(200);
     expect(ws.sent).toEqual([{ a: 'text', v: 'K7Q2', n: 7, go: false }]);
 
-    // Même demande republiée (état toutes les secondes) : rien ne bouge, le texte tapé reste.
     ws.push({ t: 'state', s: { player: null, input: { n: 7, label: 'Code', kind: 'url', value: 'K7' } } });
     expect(field.value).toBe('K7Q2');
 

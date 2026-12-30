@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-/* Télécommande LG (webOS, LAST-1643) : détection, touche Retour (Échap puis règle du retour Android, double appui pour
- * quitter sur l'accueil) et touches média renvoyées sous leur nom standard. */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 const layers = { open: false };
@@ -22,7 +20,6 @@ const { state } = await import('../src/ui/state');
 const { toast } = await import('../src/ui/dom');
 const { leavePlayer } = await import('../src/player/sessionLoader');
 
-/** Touche de la télécommande, avec son keyCode LG. */
 function press(keyCode: number, key = 'Unidentified') {
   const ev = new KeyboardEvent('keydown', { key, keyCode, bubbles: true, cancelable: true });
   document.body.dispatchEvent(ev);
@@ -120,7 +117,6 @@ describe('startWebOsKeys', () => {
     vi.advanceTimersByTime(1000);
     press(WEBOS_BACK);
     expect(platformBack).toHaveBeenCalledTimes(1);
-    // Trop tard : on prévient à nouveau au lieu de quitter.
     press(WEBOS_BACK);
     vi.advanceTimersByTime(5000);
     press(WEBOS_BACK);

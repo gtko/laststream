@@ -1,4 +1,3 @@
-// Message de capacités de décodage (invité -> hôte, trame 7) : encodage, décodage, masques et réception par le lien hôte.
 import { describe, expect, it, vi } from 'vitest';
 import { RangeServer } from './host';
 import { memoryChannelPair } from './memory';
@@ -16,8 +15,8 @@ describe('message de capacités : trame', () => {
 
   it('décodage : même masque, et trame malformée rejetée', () => {
     expect(decodeFrame(encodeCaps(17))).toEqual({ t: 'caps', mask: 17 });
-    expect(decodeFrame(new Uint8Array([7, 0, 0, 0, 1, 0, 0, 0, 0]))).toBeNull(); // identifiant non nul
-    expect(decodeFrame(new Uint8Array([7, 0, 0, 0, 0, 0, 0, 0]))).toBeNull(); // trop courte
+    expect(decodeFrame(new Uint8Array([7, 0, 0, 0, 1, 0, 0, 0, 0]))).toBeNull();
+    expect(decodeFrame(new Uint8Array([7, 0, 0, 0, 0, 0, 0, 0]))).toBeNull();
   });
 
   it('refuse un masque hors bornes à l’encodage', () => {

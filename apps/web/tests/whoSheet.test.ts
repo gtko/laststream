@@ -1,4 +1,3 @@
-// « Qui est à l'écran ? » : un titre de la filmographie s'ouvre en fenêtre par-dessus le film en pause (LAST-1718).
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../src/faces/recognize', () => ({ prepare: async () => {}, FrameProtectedError: class extends Error {} }));

@@ -1,5 +1,3 @@
-// Lecture d'une scène culte dans la fenêtre (#/scenes) : choix d'une copie 1080p légère lisible ici, lien préparé, <video>
-// calé sur la scène et mis en pause à la fin ; échecs signalés. Chargement des sources et lien simulés.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SourceView } from '../src/sources/info';
 import { pickLightSource, previewDeps, resetPreviewCache, startScenePreview } from '../src/ui/scenePreview';
@@ -20,7 +18,6 @@ describe('choix de la copie', () => {
     expect(pickLightSource([vo, multi, vf, fallback], 'fr')?.filename).toBe('vf');
     expect(pickLightSource([vo, multi, fallback], 'fr')?.filename).toBe('multi');
     expect(pickLightSource([vo, multi], 'en')?.filename).toBe('vo');
-    // La langue passe avant la légèreté.
     expect(pickLightSource([vo, view({ filename: 'vf-hevc', info: info(['fr']), codec: 'hevc' })], 'fr')?.filename).toBe('vf-hevc');
   });
 
@@ -35,7 +32,6 @@ describe('choix de la copie', () => {
     expect(pickLightSource([heavy, hevc, convert, uncached, notPlayable, lighter720, light])?.filename).toBe('light');
     expect(pickLightSource([heavy, lighter720])?.filename).toBe('heavy');
     expect(pickLightSource([lighter720, view({ filename: 'unknown-web', web: 'unknown', sizeBytes: 1e8 })])?.filename).toBe('720');
-    // Plus de copie légère : n'importe quelle copie prête que le plein écran lirait (son à convertir d'abord écarté).
     expect(pickLightSource([convert, hevc])?.filename).toBe('x265');
     expect(pickLightSource([convert])?.filename).toBe('conv');
     expect(pickLightSource([uncached, notPlayable])).toBeNull();
@@ -326,7 +322,6 @@ describe('préparation d’avance (enchaînement des scènes)', () => {
     expect(ev.playing).not.toHaveBeenCalled();
     expect(pause).toHaveBeenCalled();
     expect(v.currentTime).toBe(100);
-    // La fin de la scène ne compte pas tant qu'elle n'est pas lancée.
     v.currentTime = 170;
     v.dispatchEvent(new Event('timeupdate'));
     expect(ev.end).not.toHaveBeenCalled();

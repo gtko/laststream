@@ -1,7 +1,3 @@
-/* Swipe « Garder ou passer » (LAST-1693) : une carte plein cadre avec la bande-annonce en fond, muette.
- * Seul : les titres gardés se départagent ensuite en duel. À plusieurs (#/choisir/ensemble) : la pile est partagée par
- * les profils du compte (téléphones du foyer), match quand tout le monde garde le même titre.
- * Commandes : glisser la carte (toucher, souris), boutons, ou clavier / télécommande : ◀ passer, ▶ garder, OK fiche. */
 import { buildDeck, endPick, filtersLabel, fromCard, getPick, joinPick, openPick, votePick } from '../data/pick';
 import type { PickFilters, PickTitle } from '../data/pick';
 import type { Json } from '../data/lt';
@@ -26,20 +22,17 @@ const TRAILER_DELAY_MS = 700;
 const SWIPE_PX = 90;
 const OUT_MS = REDUCE ? 0 : 260;
 
-/** Partie en cours : gardée au retour d'une fiche (#/choisir/swipe rouvert), remise à zéro par une nouvelle sélection. */
 type PickSession = NonNullable<Awaited<ReturnType<typeof getPick>>>;
 interface SwipeState { shared: boolean; key: string; deck: PickTitle[]; i: number; kept: PickTitle[]; session: PickSession | null; seen: Set<string>; sound?: boolean }
 interface Trailer { iframe: HTMLIFrameElement; vo: boolean; unguard: (() => void) | null }
 interface SwipeView { poll: number; trailerTimer: number; trailer: Trailer | null; busy: boolean }
 let sw: SwipeState | null = null;
-/** Vue affichée : jeton, minuteries, écouteurs (libérés par teardownSwipe). */
 let view: SwipeView | null = null;
 
 const go = (hash: string) => { location.hash = hash; };
 const pf = () => filters() as PickFilters;
 const filtersKey = () => JSON.stringify(filters());
 
-/** Nouvelle partie seul (depuis les réglages) : la pile en cours est oubliée. */
 export const resetSwipe = () => { if (sw && !sw.shared) sw = null; };
 
 export function teardownSwipe() {
@@ -59,7 +52,7 @@ export async function showSwipe(shared: boolean) {
   if (shared && !pid) { go('#/choisir'); return; }
   const reuse = sw && sw.shared === shared && (shared || sw.key === filtersKey()) && !(shared && !sw.session);
   if (!reuse) {
-    // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
+    // eslint-disable-next-line laststream/no-html-sink
     detailEl.innerHTML = topBar(false) + '<article class="pk-sw is-loading" aria-busy="true"><div class="pk-stage"><div class="pk-card pk-card-sk"></div></div>' +
       '<p class="pk-wait" role="status">' + t('On prépare ta pile…') + '</p></article>';
     try {
@@ -67,7 +60,7 @@ export async function showSwipe(shared: boolean) {
     } catch (e) {
       if (view !== my) return;
       sw = null;
-      // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
+      // eslint-disable-next-line laststream/no-html-sink
       detailEl.innerHTML = topBar(false) + '<article class="pk-sw"><div class="state" role="alert"><p>' + t('La pile n’a pas pu être préparée.') + '</p>' +
         '<div class="f-actions"><button type="button" class="btn btn-primary" data-pk-retry>' + t('Réessayer') + '</button><a href="#/choisir" data-go class="btn btn-ghost">' + t('Changer de sélection') + '</a></div></div></article>';
       detailEl.querySelector('[data-pk-retry]')?.addEventListener('click', () => showSwipe(shared));
@@ -82,7 +75,6 @@ export async function showSwipe(shared: boolean) {
   if (sw!.shared) my.poll = window.setInterval(poll, POLL_MS);
 }
 
-/** Séance du foyer : reprend celle qui est ouverte (rejointe au besoin), sinon en ouvre une avec une pile neuve. */
 async function startShared(pid: string) {
   let s = await getPick(pid);
   if (s && !s.joined) s = await joinPick(pid, s.id);
@@ -101,9 +93,6 @@ function fromSession(s: PickSession): SwipeState {
   return { shared: true, key: '', deck, i: i < 0 ? deck.length : i, kept: deck.filter((c) => s.mine[c.key] === 1), session: s, seen: new Set(s.matches) };
 }
 
-// ---------- Rendu ----------
-
-/** Partie en cours, là où elle existe forcément (rendu, votes). */
 const swNow = () => sw!;
 const cur = (): PickTitle | null => (sw && sw.i < sw.deck.length ? sw.deck[sw.i] : null);
 
@@ -125,7 +114,7 @@ function render() {
   const sw = swNow();
   const s = sw.session;
   const label = filtersLabel(s ? s.filters : pf());
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
+  // eslint-disable-next-line laststream/no-html-sink
   detailEl.innerHTML = topBar(false) +
     '<article class="pk-sw' + (sw.shared ? ' is-shared' : '') + '" aria-labelledby="pk-sw-title">' +
     '<header class="pk-sw-head"><div><h1 class="pk-sw-title" id="pk-sw-title" tabindex="-1">' + (sw.shared ? t('À plusieurs') : t('Garder ou passer')) + '</h1>' +
@@ -158,7 +147,7 @@ function paintStage() {
   const count = detailEl.querySelector('#pk-count');
   if (count) count.textContent = t('{n} sur {total}', { n: Math.min(sw.i + 1, sw.deck.length), total: sw.deck.length });
   if (!it) {
-    // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
+    // eslint-disable-next-line laststream/no-html-sink
     stage.innerHTML = endHTML();
     if (acts) acts.hidden = true;
     detailEl.querySelector('.pk-keys')?.setAttribute('hidden', '');
@@ -167,7 +156,7 @@ function paintStage() {
     return;
   }
   const next = sw.deck[sw.i + 1];
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
+  // eslint-disable-next-line laststream/no-html-sink
   stage.innerHTML = (next ? cardHTML(next, true) : '') + cardHTML(it, false);
   const card = stage.querySelector<HTMLElement>('[data-pk-card]');
   bindDrag(card);
@@ -183,7 +172,7 @@ function paintStage() {
     if (ov && !it.overview && d.overview) ov.textContent = d.overview;
     if (d.trailer) my!.trailerTimer = window.setTimeout(() => startTrailer(card, d), TRAILER_DELAY_MS);
   });
-  if (next) void getDetail(next); // détail du suivant en avance : la carte suivante s'affiche complète
+  if (next) void getDetail(next);
 }
 
 function endHTML() {
@@ -211,7 +200,6 @@ function posterLink(it: PickTitle, extra?: string) {
     (it.posterPath ? '<img src="' + esc(IMG('w185', it.posterPath)) + '" alt="" loading="lazy">' : '') + '<span>' + esc(it.name) + '</span>' + (extra || '') + '</a>';
 }
 
-/** Bas de page : titres gardés (seul) ou matchs du foyer (à plusieurs). */
 function paintSide() {
   const sw = swNow();
   const box = detailEl.querySelector('#pk-kept');
@@ -221,13 +209,13 @@ function paintSide() {
       const byKey = new Map(sw.deck.map((c) => [c.key, c]));
       const matches = s ? s.matches.map((k) => byKey.get(k)).filter((x): x is PickTitle => !!x) : [];
       const near = s ? s.near.map((k) => byKey.get(k)).filter((x): x is PickTitle => !!x) : [];
-      // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
+      // eslint-disable-next-line laststream/no-html-sink
       box.innerHTML = matches.length || near.length
         ? (matches.length ? '<h2 class="pk-h">' + t('Vos matchs') + '</h2><div class="pk-minis" data-nav>' + matches.map((x) => posterLink(x)).join('') + '</div>' : '') +
           (near.length ? '<h2 class="pk-h">' + t('Presque : un seul n’a pas gardé') + '</h2><div class="pk-minis" data-nav>' + near.map((x) => posterLink(x)).join('') + '</div>' : '')
         : '';
     } else {
-      // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
+      // eslint-disable-next-line laststream/no-html-sink
       box.innerHTML = sw.kept.length
         ? '<h2 class="pk-h">' + t('Gardés ({n})', { n: sw.kept.length }) + '</h2><div class="pk-minis" data-nav>' + sw.kept.map((x) => posterLink(x)).join('') +
           (sw.kept.length > 1 && cur() ? '<button type="button" class="pk-mini pk-mini-duel" data-pk-duel>' + t('Les départager') + '</button>' : '') + '</div>'
@@ -236,7 +224,7 @@ function paintSide() {
   }
   const mem = detailEl.querySelector('#pk-members');
   if (mem && sw.session) {
-    // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
+    // eslint-disable-next-line laststream/no-html-sink
     mem.innerHTML = sw.session.members.map((m) =>
       '<span class="pk-member" title="' + esc(t('{name} : {n} sur {total}', { name: m.name, n: m.voted, total: sw.deck.length })) + '">' +
       '<span class="pf-av pk-av"' + avatarAttrs(m.avatar, m.avatarColor || '#ff5a36') + '>' + esc((m.name || '?').slice(0, 1).toUpperCase()) + '</span>' +
@@ -245,13 +233,11 @@ function paintSide() {
   }
 }
 
-// ---------- Bande-annonce ----------
-
 function startTrailer(card: HTMLElement, d: Json) {
   if (!view || REDUCE || STILL || !trailersAllowed() || !card.isConnected) return;
   const slot = card.querySelector('[data-pk-vid]');
   if (!slot) return;
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
+  // eslint-disable-next-line laststream/no-html-sink
   slot.innerHTML = '<iframe title="' + t('Bande-annonce') + '" tabindex="-1" allow="autoplay; encrypted-media" src="' + esc(ambientSrc(d.trailer, true)) + '"></iframe>';
   const iframe = slot.querySelector('iframe')!;
   noCaptions(iframe);
@@ -284,11 +270,9 @@ function stopTrailer() {
   if (soundBtn) soundBtn.hidden = true;
   if (!tr) return;
   if (tr.unguard) tr.unguard();
-  try { postYT(tr.iframe, 'pauseVideo'); } catch (_) { /* déjà fermée */ }
+  try { postYT(tr.iframe, 'pauseVideo'); } catch (_) {}
   tr.iframe.remove();
 }
-
-// ---------- Votes ----------
 
 function vote(v: 0 | 1) {
   const sw = swNow();
@@ -314,7 +298,7 @@ function vote(v: 0 | 1) {
       });
   }
   setTimeout(() => {
-    if (view !== my || swNow() !== sw) return; // partie fermée (ended) ou remplacée pendant l'animation
+    if (view !== my || swNow() !== sw) return;
     my!.busy = false;
     paintStage();
     paintSide();
@@ -327,7 +311,7 @@ function applySession(s: PickSession) {
   const fresh = s.matches.filter((k) => !sw.seen.has(k));
   fresh.forEach((k) => sw.seen.add(k));
   paintSide();
-  if (!cur()) paintStage(); // fin de pile : « tout le monde a fini » se met à jour
+  if (!cur()) paintStage();
   if (fresh.length) showMatch(fresh[fresh.length - 1]);
 }
 
@@ -350,20 +334,19 @@ function ended() {
   const stage = detailEl.querySelector('#pk-stage');
   detailEl.querySelector('#pk-acts')?.setAttribute('hidden', '');
   if (stage) {
-    // eslint-disable-next-line laststream/no-html-sink -- gabarit local : libellés traduits du catalogue
+    // eslint-disable-next-line laststream/no-html-sink
     stage.innerHTML = '<div class="pk-end" data-nav><h2>' + t('La séance est terminée') + '</h2><p>' + t('Quelqu’un l’a fermée ou en a lancé une autre.') + '</p>' +
       '<div class="f-actions"><a href="#/choisir" data-go class="btn btn-primary">' + t('Retour') + '</a></div></div>';
     stage.querySelector('a')?.focus({ preventScroll: true });
   }
 }
 
-/** « C'est un match ! » : le titre que tout le monde a gardé. */
 function showMatch(key: string) {
   const box = detailEl.querySelector<HTMLElement>('#pk-match');
   const it = sw && sw.deck.find((c) => c.key === key);
   if (!box || !it) return;
   const names = sw!.session ? sw!.session.members.map((m) => m.name).join(', ') : '';
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
+  // eslint-disable-next-line laststream/no-html-sink
   box.innerHTML = '<div class="pk-match-in" role="alertdialog" aria-modal="true" aria-labelledby="pk-match-t" data-nav>' +
     (it.backdropPath || it.posterPath ? '<img src="' + esc(IMG('w780', it.backdropPath || it.posterPath)) + '" alt="">' : '') +
     '<p class="pk-match-k">' + t('C’est un match !') + '</p><h2 id="pk-match-t">' + esc(it.name) + '</h2>' +
@@ -383,8 +366,6 @@ function closeMatch() {
   paintStage();
   return true;
 }
-
-// ---------- Gestes et commandes ----------
 
 function bindDrag(card: HTMLElement | null) {
   if (!card) return;
@@ -465,7 +446,6 @@ detailEl.addEventListener('click', (e) => {
     const pid = profileId();
     const done = () => {
       if (renew) {
-        // Nouvelle pile avec les filtres de la séance : la sélection locale les reprend.
         if (s) Object.assign(sel, { media: s.filters.media, mood: s.filters.mood || '', length: s.filters.length || '' });
         sw = null;
         teardownSwipe();
@@ -473,6 +453,6 @@ detailEl.addEventListener('click', (e) => {
       } else { sw = null; go('#/choisir'); }
     };
     if (!s) { done(); return; }
-    endPick(pid, s.id).catch(() => { /* déjà fermée */ }).then(done);
+    endPick(pid, s.id).catch(() => {}).then(done);
   }
 });

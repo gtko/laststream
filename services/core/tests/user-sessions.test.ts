@@ -89,11 +89,9 @@ describe('sessions : user-agent et dernière activité (store)', () => {
     expect(store.accountForSession('h1', at(1))?.id).toBe('a1');
     expect(sessionRow(db, 'h1')?.last_seen_at).toBe(Date.parse(at(1)));
 
-    // Quatre minutes plus tard : aucune écriture (la valeur reste celle de la minute 1).
     expect(store.accountForSession('h1', at(5))?.id).toBe('a1');
     expect(sessionRow(db, 'h1')?.last_seen_at).toBe(Date.parse(at(1)));
 
-    // Cinq minutes écoulées : la dernière activité est mise à jour.
     expect(store.accountForSession('h1', at(6))?.id).toBe('a1');
     expect(sessionRow(db, 'h1')?.last_seen_at).toBe(Date.parse(at(6)));
   });

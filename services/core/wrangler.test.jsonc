@@ -1,5 +1,4 @@
 {
-  // Configuration des tests Workers (vitest.workers.config.ts) : même Worker, ressources locales simulées par Miniflare.
   "name": "lastaddon-core-test",
   "main": "src/worker.ts",
   "compatibility_date": "2026-08-01",
@@ -29,7 +28,6 @@
     { "name": "AUTH_LIMITER_USER", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } }
   ],
   "vars": {
-    // Valeurs de test, jamais des secrets réels.
     "LASTADDON_SECRET": "lt-test-secret-with-more-than-32-chars",
     "ADMIN_SECRET": "admin-test-secret-with-more-than-32-chars",
     "LASTADDON_PUBLIC": "1",

@@ -1,5 +1,3 @@
-// Forum des membres : accueil (stats, recherche, séances, salons en direct), catégorie, nouveau sujet, sujet (réactions,
-// citation, modification, suppression, signalement, modération, séance) et page de modération. API du forum simulée.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => {
@@ -189,7 +187,6 @@ describe('forum : sujet', () => {
     await tick();
     expect(h.detail.textContent).toContain('références Sentry');
     expect($$('.fo-post')).toHaveLength(2);
-    // Réaction existante puis palette
     ($('.fo-react') as HTMLElement).click();
     await tick();
     expect(A.react).toHaveBeenCalledWith('p1', '👍', true);
@@ -197,10 +194,8 @@ describe('forum : sujet', () => {
     ($('.fo-pal') as HTMLElement).click();
     await tick();
     expect(A.react).toHaveBeenCalledTimes(2);
-    // Citer : le texte arrive dans la réponse
     btn('Citer').click();
     expect(($('.fo-reply .fo-ta') as HTMLTextAreaElement).value).toContain('Ça plante');
-    // Modifier mon message
     const mine = $('#p-p2');
     btn('Modifier', mine).click();
     const editor = mine.querySelector('.fo-compose') as HTMLFormElement;
@@ -209,12 +204,10 @@ describe('forum : sujet', () => {
     await tick();
     expect(A.editPost).toHaveBeenCalledWith('p2', 'Corrigé');
     expect(mine.textContent).toContain('Corrigé');
-    // Signaler le message de Léa
     btn('Signaler', $('#p-p1')).click();
     (document.querySelector('.cvd-veil input[value="spam"]') as HTMLInputElement).dispatchEvent(new Event('change'));
     await confirmDialog();
     expect(A.report).toHaveBeenCalledWith('p1', 'spam', undefined);
-    // Masquer (refusé) puis exclure l'autrice
     btn('Masquer', $('#p-p1')).click();
     await tick();
     expect(h.toast).toHaveBeenCalledWith('Action réservée.');
@@ -222,7 +215,6 @@ describe('forum : sujet', () => {
     (document.querySelector('.cvd-veil input[value="30"]') as HTMLInputElement).dispatchEvent(new Event('change'));
     await confirmDialog();
     expect(A.ban).toHaveBeenCalledWith('a1', 30, undefined);
-    // Supprimer : deux appuis
     const del = btn('Supprimer', $('#p-p2'));
     del.click();
     expect(del.textContent).toBe('Confirmer la suppression');
@@ -230,22 +222,18 @@ describe('forum : sujet', () => {
     await tick();
     expect(A.deletePost).toHaveBeenCalledWith('p2');
     expect($('#p-p2').textContent).toContain('supprimé par son auteur');
-    // Messages suivants
     btn('Messages suivants').click();
     await tick();
     expect($$('.fo-post')).toHaveLength(3);
-    // Répondre
     const reply = $('.fo-reply .fo-compose') as HTMLFormElement;
     (reply.querySelector('.fo-ta') as HTMLTextAreaElement).value = 'Merci';
     reply.requestSubmit();
     await tick();
     expect(A.reply).toHaveBeenCalledWith('t1', 'Merci');
     expect($('#p-p4')).not.toBeNull();
-    // Ouvrir le salon de la séance
     btn('Ouvrir le salon').click();
     await tick();
     expect(h.go).toHaveBeenCalledWith('#/party/room7');
-    // Barre de l'équipe : épingle
     btn('Épingler').click();
     await tick();
     expect(A.setTopic).toHaveBeenCalledWith('t2', { pinned: true });

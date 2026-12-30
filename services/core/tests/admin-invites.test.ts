@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- corps JSON de tests */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { type AdminRig, inviteAndRegister, type Member, PASSWORD, request, startAdmin } from './admin-harness.js';
 
@@ -9,7 +9,6 @@ async function idOf(rig: AdminRig, username: string): Promise<string> {
   return found.id;
 }
 
-/** Tous les codes d'invitation visibles par leurs titulaires : aucun ne doit apparaître dans une réponse d'administration. */
 async function allCodes(rig: AdminRig, members: Member[]): Promise<string[]> {
   const codes: string[] = [];
   for (const member of members) {
@@ -26,7 +25,6 @@ describe('/admin : invitations', () => {
 
   beforeEach(async () => {
     rig = await startAdmin();
-    // alice (propriétaire) invite bob ; bob invite carol. Chacun a 4 liens : un utilisé, trois libres.
     bob = await inviteAndRegister(rig.app, rig.owner, 'bob');
     carol = await inviteAndRegister(rig.app, bob, 'carol');
   });
@@ -164,7 +162,6 @@ describe('/admin : invitations', () => {
     const free = (await request<{ invites: any[] }>(rig.app, 'GET', '/user/invites', { token: rig.owner.token })).body.invites.find((invite) => invite.state === 'free');
     expect((await rig.call('DELETE', `/admin/invites/${free.id}`, { elevation: await rig.elevate() })).status).toBe(204);
 
-    // Quota 4 -> 2 : deux liens libres en trop, supprimés ; le lien utilisé et le lien révoqué restent.
     expect((await request(rig.app, 'PUT', '/user/accounts/alice/invite-quota', { token: rig.owner.token, body: { quota: 2 } })).status).toBe(200);
     const listed = (await request<{ quota: number; invites: any[] }>(rig.app, 'GET', '/user/invites', { token: rig.owner.token })).body;
     expect(listed.invites.map((invite) => invite.state).sort()).toEqual(['revoked', 'used']);
