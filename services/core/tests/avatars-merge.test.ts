@@ -127,7 +127,6 @@ describe('merge.mjs : assemblage des lots', () => {
     expect(readFileSync(join(out, 'i', 'lol', 'ahri.webp'))).toEqual(Buffer.concat([IMAGE, Buffer.from('lol/ahri')]));
 
     const generated = readFileSync(tsFile, 'utf8');
-    expect(generated).toContain('généré par scripts/avatars/merge.mjs');
     expect(generated).toMatch(/ALL_AVATAR_COLLECTIONS[\s\S]*'dicebear-lorelei',[\s\S]*'lol',/);
     const kidSection = generated.slice(generated.indexOf('KID_AVATAR_COLLECTIONS'));
     expect(kidSection).toContain("'dicebear-lorelei',");

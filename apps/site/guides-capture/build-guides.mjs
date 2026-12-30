@@ -15,7 +15,6 @@ const homeUrl = (lang) => (lang === 'fr' ? '/' : '/en/');
 function head(lang, { title, description, url, image, imageAlt, alternates, jsonLd }) {
   const u = UI[lang];
   return `<!doctype html>
-<!-- Page générée par guides-capture/build-guides.mjs (texte : guides-content.mjs) : modifier la source, pas ce fichier. -->
 <html lang="${lang}">
 <head>
 <meta charset="utf-8">

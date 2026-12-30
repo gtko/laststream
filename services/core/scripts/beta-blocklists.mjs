@@ -24,13 +24,8 @@ const asns = [
 ].sort((a, b) => a - b);
 if (domains.length < 1000 || asns.length < 200) throw new Error(`listes trop courtes (${domains.length} domaines, ${asns.length} AS)`);
 
-const out = `// Fichier généré par scripts/beta-blocklists.mjs le ${new Date().toISOString().slice(0, 10)} : ne pas modifier à la main.
-// Sources : disposable-email-domains (CC0) et X4BNet/lists_vpn (numéros d'AS des hébergeurs et VPN).
+const out = `export const DISPOSABLE_DOMAINS = ${JSON.stringify(domains.join('\n'))};
 
-/** Domaines d'adresses jetables (${domains.length}), séparés par des sauts de ligne. */
-export const DISPOSABLE_DOMAINS = ${JSON.stringify(domains.join('\n'))};
-
-/** Numéros d'AS d'hébergeurs, de centres de données et de VPN (${asns.length}). */
 export const HOSTING_ASNS: readonly number[] = ${JSON.stringify(asns)};
 `;
 const target = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'beta', 'blocklists.generated.ts');

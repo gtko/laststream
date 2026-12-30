@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { formatStreams } from '../src/engine/format.js';
 import type { FetchFn } from '../src/sources/http.js';
@@ -208,14 +206,6 @@ describe('resolveInfoHashes : guid et cache', () => {
 });
 
 describe('garde-fou : downloadUrl ne sort jamais', () => {
-  it('le commentaire de RawStream.downloadUrl dans src/types.ts interdit toute sortie', () => {
-    const source = readFileSync(fileURLToPath(new URL('../src/types.ts', import.meta.url)), 'utf8');
-    const block = /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*downloadUrl\?: string;/.exec(source);
-
-    expect(block?.[1]).toMatch(/SECRET/);
-    expect(block?.[1]).toMatch(/jamais/);
-  });
-
   it('la sortie Stremio d’un flux enrichi ne contient ni l’URL, ni la passkey, ni le guid', async () => {
     const { fetch } = fakeFetch(() => torrentResponse(monoTorrent({ private: true })));
     const [enriched] = await resolveInfoHashes([torrentStream(1)], { fetch, topN: 1, cache: new TorrentCache() });

@@ -206,15 +206,10 @@ export function renderCollectionsTs(collections) {
     .map((collection) => collection.id)
     .sort();
   const list = (values) => values.map((value) => `  '${value}',`).join('\n');
-  return `// Fichier généré par scripts/avatars/merge.mjs : ne pas modifier à la main.
-// Identifiants des collections d'avatars (\`col:<colId>:<charId>\`) : toutes celles publiées, et celles autorisées aux profils enfants.
-
-/** Toutes les collections publiées (catalogue : /avatars/catalog.json). */
-export const ALL_AVATAR_COLLECTIONS: ReadonlySet<string> = new Set<string>([
+  return `export const ALL_AVATAR_COLLECTIONS: ReadonlySet<string> = new Set<string>([
 ${list(ids)}
 ]);
 
-/** Collections autorisées aux profils enfants (\`kid: true\` dans le catalogue). */
 export const KID_AVATAR_COLLECTIONS: ReadonlySet<string> = new Set<string>([
 ${list(kidIds)}
 ]);

@@ -251,8 +251,8 @@ function langMenu(group, langs, current, all) {
   const items = langs.map((l) => '<li><a href="' + localized(group.en, l.code) + '" hreflang="' + l.code + '" lang="' + l.code + '"' +
     (l.code === current ? ' aria-current="page"' : '') + '>' + esc(all.find((x) => x.code === l.code).name) + '</a></li>').join('');
   const label = current && current !== 'fr' && current !== 'en' ? current.toUpperCase() : '+';
-  return '<!-- langues:début (scripts/i18n-site.mjs) --><details class="lang-more"><summary' + (label !== '+' ? ' aria-current="page"' : '') +
-    '><span aria-hidden="true">' + esc(label) + '</span><span class="sr-only">Languages</span></summary><ul>' + items + '</ul></details><!-- langues:fin -->';
+  return '<details class="lang-more"><summary' + (label !== '+' ? ' aria-current="page"' : '') +
+    '><span aria-hidden="true">' + esc(label) + '</span><span class="sr-only">Languages</span></summary><ul>' + items + '</ul></details>';
 }
 
 function langScript(group, langs, current) {
@@ -269,14 +269,14 @@ function langScript(group, langs, current) {
     'var p=s?[s]:(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]);' +
     "for(var i=0;i<p.length;i++){var t=pick(p[i]);if(t==='fr')return;if(t){location.replace('/'+t+R+location.search+location.hash);return}}" +
     "location.replace('/en'+R+location.search+location.hash)}catch(_){}})();";
-  return '<!-- langue-auto:début (scripts/i18n-site.mjs) --><script>' + js + '</script><!-- langue-auto:fin -->';
+  return '<script data-langue-auto>' + js + '</script>';
 }
 
 function applyShared(html, group, langs, current, all) {
-  html = html.replace(/<!-- langue-auto:début[\s\S]*?<!-- langue-auto:fin -->\n?/g, '');
+  html = html.replace(/<script data-langue-auto>[\s\S]*?<\/script>\n?/g, '');
   html = html.replace('</head>', langScript(group, langs, current) + '\n</head>');
   html = html.replace(/(<link rel="alternate" hreflang="[^"]+" href="[^"]*">\n?)+/, alternates(group, langs) + '\n');
-  html = html.replace(/<!-- langues:début[\s\S]*?<!-- langues:fin -->/g, '');
+  html = html.replace(/<details class="lang-more">[\s\S]*?<\/details>/g, '');
   html = html.replace(/(<nav class="lang"[^>]*>[\s\S]*?)(\s*<\/nav>)/, (m, a, b) => a + langMenu(group, langs, current, all) + b);
   return orderLangNav(html, current);
 }
