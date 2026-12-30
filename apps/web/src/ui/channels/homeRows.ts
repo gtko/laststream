@@ -6,6 +6,7 @@ import { avatarHTML, liveCardHTML, videoCardHTML } from './cards';
 import { getChannels, loadChannels, loadFeed, onChannelsChange } from '../../data/channels';
 import { channelsOn } from '../../data/flags';
 import { t as tr } from '../../i18n';
+import { settleBlock } from '../homeGhost';
 import { esc } from '../util';
 import type { Feed } from '../../data/channels';
 
@@ -83,7 +84,7 @@ export function mountChannelRows() {
   const slot = document.getElementById('chan-slot');
   if (!slot || !channelsOn()) return;
   void paint(slot, false);
-  void loadChannels().then(() => { if (slot.isConnected) void paint(slot, false); });
+  void loadChannels().then(() => (slot.isConnected ? paint(slot, false) : undefined)).catch(() => undefined).finally(() => settleBlock('chan'));
   unsub?.();
   unsub = onChannelsChange(() => { const s = document.getElementById('chan-slot'); if (s) void paint(s, true); });
   clearInterval(timer);

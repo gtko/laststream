@@ -15,6 +15,7 @@ import { filterAvailable } from './avail';
 import { listOf, register, toItem } from './catalog';
 import { addDays, isReleasedItem, releasedParams, todayStr } from './dates';
 import { row } from './fragments';
+import { settleBlock } from './homeGhost';
 import { observeTiles, posterCard, upCard } from './tiles';
 import { state } from './state';
 import { esc } from './util';
@@ -54,7 +55,7 @@ function whenNear(el: Element, run: () => void) {
 
 /** Pose les deux blocs dans leurs emplacements (#ed-slot, #wk-slot) de l'accueil affiché. */
 export function mountHomeEditorial() {
-  void renderUpcoming();
+  void renderUpcoming().finally(() => settleBlock('up'));
   if (isKidProfile()) return;
   // Emplacements posés ici plutôt que dans home.js (budget de démarrage) : après l'encart, avant « Prochainement ».
   const slot = (id: string, anchor: string, where: 'after' | 'before') => {
@@ -65,8 +66,8 @@ export function mountHomeEditorial() {
   };
   const ed = slot('ed-slot', 'promo-slot', 'after');
   const wk = slot('wk-slot', 'up-slot', 'before');
-  if (ed) whenNear(ed, () => { void renderEditorial(ed); });
-  if (wk) whenNear(wk, () => { void renderWeek(wk); });
+  if (ed) whenNear(ed, () => { void renderEditorial(ed).catch(() => undefined).finally(() => settleBlock('ed')); });
+  if (wk) whenNear(wk, () => { void renderWeek(wk).catch(() => undefined).finally(() => settleBlock('wk')); });
 }
 
 /* ---------- La sélection de la semaine ---------- */
