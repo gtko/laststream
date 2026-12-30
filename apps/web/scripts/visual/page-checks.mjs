@@ -1,3 +1,7 @@
+export function stylesheetsLoaded() {
+  return [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => !link.href.startsWith(location.origin) || link.sheet);
+}
+
 export function brokenStylesheets() {
   const out = [];
   for (const link of document.querySelectorAll('link[rel="stylesheet"]')) {
