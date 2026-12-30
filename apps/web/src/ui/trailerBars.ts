@@ -51,7 +51,7 @@ function readFrame(key: string, name: string): Promise<number | null> {
 
 const known = new Map<string, Promise<number>>();
 
-export function trailerZoom(key: string): Promise<number> {
+function trailerZoom(key: string): Promise<number> {
   let zoom = known.get(key);
   if (!zoom) {
     zoom = Promise.all(FRAMES.map((name) => readFrame(key, name))).then(zoomFor);
