@@ -501,7 +501,6 @@
     "apps/web/src/ui/tvControls.ts": 2,
     "apps/web/src/ui/tvPanels.ts": 4,
     "apps/web/src/ui/update-banner.ts": 2,
-    "apps/web/src/ui/viewMorph.ts": 1,
     "packages/protocol/src/dialog.ts": 4,
     "packages/protocol/src/language.ts": 1,
     "packages/protocol/src/scrub.ts": 1,

@@ -15,6 +15,7 @@
 
 import '../styles/motion.css'; // après les feuilles du démarrage : elle les complète
 import { motionHooks } from './motionHooks';
+import { initFicheZoom } from './ficheZoom';
 import { initViewMorph } from './viewMorph';
 import './prefetch'; // zéro écran blanc : fiches et pages préchargées au survol (actif aussi sur TV)
 import './tint'; // couleurs qui suivent le film (actif aussi sur TV)
@@ -298,7 +299,7 @@ function contentOf(el: HTMLElement): Element[] {
 
 /** Écran qui s'ouvre : fondu court (opacité seule : un `transform` déplacerait les barres fixes de la page). */
 export function enterView(el: HTMLElement | null | undefined) {
-  if (!motionOn() || !el || root.classList.contains('is-morphing')) return; // transition partagée en cours (viewMorph.js)
+  if (!motionOn() || !el || root.classList.contains('is-morphing')) return;
   for (const part of contentOf(el)) part.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: EASE_STD });
 }
 
@@ -361,4 +362,5 @@ export function navProgress() {
 motionHooks.enterView = enterView;
 motionHooks.returnView = returnView;
 motionHooks.navProgress = navProgress;
+initFicheZoom(motionOn);
 initViewMorph(motionOn);
