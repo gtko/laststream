@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { HERO_QUIET, QUIET_GAP_PX, ficheQuietSetup, ficheQuietStop, quietGlide } from '../src/ui/ficheQuiet';
+import { HERO_QUIET, QUIET_GAP_PX, QUIET_PAIR_SCALE, ficheQuietSetup, ficheQuietStop, quietGlide } from '../src/ui/ficheQuiet';
 
 // jsdom n'a pas de mise en page : offsetLeft/offsetTop/offsetHeight sont simulés (les rects, eux, ne servent plus).
 const offs = (el: HTMLElement, o: { left: number; top: number; height: number }) => {
@@ -167,5 +167,50 @@ describe('accueil : logo de la mise en avant vers Lecture', () => {
     const zone = document.createElement('div');
     zone.innerHTML = '<div class="hero-content"><h1 class="hero-title">T</h1></div>';
     expect(quietGlide(zone, HERO_QUIET)).toBeNull();
+  });
+});
+
+describe('accueil : Lecture aligné sur le logo réduit pendant la bande-annonce', () => {
+  beforeEach(() => mm(false));
+  afterEach(() => { document.body.innerHTML = ''; vi.unstubAllGlobals(); });
+
+  const mount = (rtl = false) => {
+    const zone = document.createElement('div');
+    zone.className = 'hero-slide';
+    zone.innerHTML = '<div class="hero-content"><h1 class="hero-title">T</h1>' +
+      '<div class="hero-actions"><button class="btn btn-primary">Lecture</button></div></div>';
+    document.body.appendChild(zone);
+    const box = zone.querySelector('.hero-content') as HTMLElement;
+    const play = zone.querySelector('.btn-primary') as HTMLElement;
+    if (rtl) box.style.direction = 'rtl';
+    offs(box, { left: 900, top: 200, height: 400 });
+    offs(play, { left: 940, top: 500, height: 48 });
+    offs(zone.querySelector('.hero-title') as HTMLElement, { left: 64, top: 430, height: 170 });
+    Object.defineProperty(box, 'offsetWidth', { value: 400 });
+    Object.defineProperty(play, 'offsetWidth', { value: 180 });
+    return { zone, play };
+  };
+
+  it('bord droit du bloc, milieu du bouton à hauteur du milieu du logo réduit', () => {
+    const { zone, play } = mount();
+    const stop = quietGlide(zone, HERO_QUIET);
+    expect(play.style.getPropertyValue('--f-bx')).toBe('180px');
+    expect(play.style.getPropertyValue('--f-by')).toBe(600 - (170 * QUIET_PAIR_SCALE) / 2 - 524 + 'px');
+    stop!();
+    expect(play.style.getPropertyValue('--f-bx')).toBe('');
+    expect(play.style.getPropertyValue('--f-by')).toBe('');
+  });
+
+  it('langue de droite à gauche : bord gauche du bloc', () => {
+    const { zone, play } = mount(true);
+    quietGlide(zone, HERO_QUIET);
+    expect(play.style.getPropertyValue('--f-bx')).toBe('-40px');
+  });
+
+  it('la fiche ne déplace pas son bouton', () => {
+    const { zone, play } = build(true);
+    ficheQuietSetup(zone);
+    expect(play.style.getPropertyValue('--f-bx')).toBe('');
+    ficheQuietStop();
   });
 });

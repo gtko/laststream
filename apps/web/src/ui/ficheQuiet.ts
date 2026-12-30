@@ -15,11 +15,13 @@ const REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
 const SETTLE_MS = 600;
 
 /** Fiche : titre, bouton principal (Lecture, ou « Me prévenir » d'un titre pas encore jouable) et bloc d'infos. */
-interface QuietSel { title: string; anchor: string; box: string }
+interface QuietSel { title: string; anchor: string; box: string; pair?: boolean }
 
 const FICHE: QuietSel = { title: '.f-info .f-title', anchor: '.f-actions > .btn-primary', box: '.f-info' };
 /** Diapositive de l'accueil. */
-export const HERO_QUIET: QuietSel = { title: '.hero-title', anchor: '.hero-actions > .btn-primary', box: '.hero-content' };
+export const HERO_QUIET: QuietSel = { title: '.hero-title', anchor: '.hero-actions > .btn-primary', box: '.hero-content', pair: true };
+
+export const QUIET_PAIR_SCALE = 0.5;
 
 let ctl: (() => void) | null = null;
 
@@ -38,6 +40,14 @@ function quietOffset(title: HTMLElement, anchor: HTMLElement) {
   const t = pagePos(title);
   const a = pagePos(anchor);
   return { dx: a.x - t.x, dy: Math.max(0, a.y - QUIET_GAP_PX - ringRoom(anchor) - (t.y + title.offsetHeight)) };
+}
+
+function pairOffset(title: HTMLElement, anchor: HTMLElement, box: HTMLElement) {
+  const t = pagePos(title);
+  const a = pagePos(anchor);
+  const b = pagePos(box);
+  const dx = getComputedStyle(box).direction === 'rtl' ? b.x - a.x : b.x + box.offsetWidth - a.x - anchor.offsetWidth;
+  return { dx, dy: t.y + title.offsetHeight * (1 - QUIET_PAIR_SCALE / 2) - a.y - anchor.offsetHeight / 2 };
 }
 
 /**
@@ -60,6 +70,10 @@ export function quietGlide(zone: Element | null | undefined, sel: QuietSel): (()
     const { dx, dy } = quietOffset(t, a);
     t.style.setProperty('--f-qx', px(dx));
     t.style.setProperty('--f-qy', px(dy));
+    if (!sel.pair) return;
+    const pair = pairOffset(t, a, box as HTMLElement);
+    a.style.setProperty('--f-bx', px(pair.dx));
+    a.style.setProperty('--f-by', px(pair.dy));
   };
   const quiet = () => z.classList.contains(QUIET_CLASS);
   const settle = (on?: boolean) => {
@@ -105,6 +119,9 @@ export function quietGlide(zone: Element | null | undefined, sel: QuietSel): (()
     mo.disconnect();
     if (ro) ro.disconnect();
     clearTimeout(timer);
+    const a = z.querySelector<HTMLElement>(sel.anchor);
+    a?.style.removeProperty('--f-bx');
+    a?.style.removeProperty('--f-by');
     const t = title();
     if (t) {
       t.style.removeProperty('--f-qx');
