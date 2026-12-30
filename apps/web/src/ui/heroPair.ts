@@ -1,4 +1,5 @@
 import './heroPair.css';
+import { fillBars } from './trailerBars';
 
 export const PAIR_SCALE = 0.5;
 
@@ -40,4 +41,10 @@ export function heroPair(slide: Element): () => void {
     btn?.style.removeProperty('--f-bx');
     btn?.style.removeProperty('--f-by');
   };
+}
+
+export function heroStage(slide: Element, iframe: HTMLIFrameElement, key: string, refit: () => void): () => void {
+  const unpair = heroPair(slide);
+  const unfill = fillBars(iframe, key, refit);
+  return () => { unpair(); unfill(); };
 }

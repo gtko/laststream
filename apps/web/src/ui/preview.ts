@@ -269,13 +269,14 @@ export function noCaptions(iframe: HTMLIFrameElement, once = false) {
 export function fitPreview(p: { media: Element; iframe: HTMLIFrameElement }) {
   const media = p.media as HTMLElement;
   const w0 = media.offsetWidth;
-  const h0 = media.offsetHeight;
+  const h0 = p.iframe.parentElement?.offsetHeight || media.offsetHeight;
   if (!w0 || !h0) return;
   const k = 1.12; // léger débordement : masque les barres YouTube
+  const fill = Number(p.iframe.dataset.fill) || 0;
   let w = w0 * k;
   let h = (w * 9) / 16;
-  if (h < h0 * k) {
-    h = h0 * k;
+  if (h < h0 * Math.max(k, fill)) {
+    h = h0 * Math.max(k, fill);
     w = (h * 16) / 9;
   }
   const s = p.iframe.style;
@@ -285,7 +286,7 @@ export function fitPreview(p: { media: Element; iframe: HTMLIFrameElement }) {
   // Mise en avant muette (bloc au format 16:9) : centrée, les bandes noires des bandes-annonces au format cinéma se coupent
   // à parts égales. Avec le son (mode cinéma) et ailleurs, ancrée en bas : les sous-titres (bas de l'image) restent
   // visibles, le débordement se coupe en haut.
-  const center = media.classList.contains('hero-bg') && !media.closest('.is-cinema');
+  const center = fill > 1 || media.classList.contains('hero-bg') && !media.closest('.is-cinema');
   s.top = (center ? (h0 - h) / 2 : h0 - h) + 'px';
 }
 
@@ -311,9 +312,9 @@ export function stopPreview() {
  */
 const previewBlocked = () => state.inDetail || !trailersAllowed() || document.documentElement.classList.contains('tv-peek-on');
 
-function pairHero(p: Preview) {
+function pairHero(p: Preview, key: string) {
   const slide = p.media.closest('.hero-slide');
-  if (slide) import('./heroPair').then((m) => { if (state.preview === p) p.unpair = m.heroPair(slide); }, () => {});
+  if (slide) import('./heroPair').then((m) => { if (state.preview === p) p.unpair = m.heroStage(slide, p.iframe, key, () => fitPreview(p)); }, () => {});
 }
 
 export async function startPreview(media: MediaEl) {
@@ -359,7 +360,7 @@ export async function startPreview(media: MediaEl) {
   p.iframe = iframe;
   noCaptions(iframe);
   state.preview = p;
-  pairHero(p);
+  pairHero(p, d.trailer);
   const ro = new ResizeObserver(() => fitPreview(p));
   p.ro = ro;
   ro.observe(media);
