@@ -1,5 +1,13 @@
 # Laststream natif (Kotlin, Compose Multiplatform)
 
+> **Archivée le 30 décembre 2026.** L'app n'est plus développée, plus construite automatiquement et plus jointe aux
+> releases. Dernière version publiée : v1.0.263. Les apps maintenues sont le web (`apps/web`) et Tauri (`apps/tauri`).
+> Le code est gardé quelques mois, au cas où : ne pas le supprimer sans l'accord de Grégoire.
+>
+> - Vérifier qu'elle compile encore : `gh workflow run native-ci.yml --repo gtko/laststream --ref main`.
+> - La reprendre : remettre les déclencheurs `pull_request` et `push` de `.github/workflows/native-ci.yml` (visibles dans
+>   l'historique du fichier), puis mettre la variable de dépôt `NATIVE_APP_RELEASE` à `true` pour la joindre à nouveau aux releases.
+
 Une seule base de code et une seule interface pour Android téléphone, Android TV, Windows, macOS et Linux.
 La version navigateur reste l'app web TypeScript (apps/web), qui sera allégée aux fonctions de base.
 
