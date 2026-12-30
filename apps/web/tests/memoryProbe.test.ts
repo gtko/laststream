@@ -21,11 +21,11 @@ describe('indicateur de mémoire du lecteur (ODY-239)', () => {
 
   it('signale une croissance continue du tas, pas un tas simplement gros', () => {
     const w = new MemoryWatch();
-    expect(w.suspicious(memorySnapshot({}, perf(900)))).toBe(false); // premier relevé : référence
+    expect(w.suspicious(memorySnapshot({}, perf(900)))).toBe(false);
     expect(w.growthMb(memorySnapshot({}, perf(950)))).toBe(50);
     expect(w.suspicious(memorySnapshot({}, perf(900 + HEAP_GROWTH_WARN_MB - 1)))).toBe(false);
     expect(w.suspicious(memorySnapshot({}, perf(900 + HEAP_GROWTH_WARN_MB)))).toBe(true);
-    w.reset(); // nouvelle session : nouvelle référence
+    w.reset();
     expect(w.suspicious(memorySnapshot({}, perf(2000)))).toBe(false);
   });
 

@@ -1,6 +1,3 @@
-// Propriétaire des téléchargements (ODY-231) : une 401 suivie d'une reconnexion au même compte garde les fichiers ; un autre compte
-// (ou le même pseudo sur un autre serveur) ne les voit ni ne les lit : ils sont effacés, et la lecture hors ligne est bloquée
-// dès la connexion. L'index est partagé par tout le fichier (il survit aux rechargements simulés) ; aucun OPFS ni Capacitor réel.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../src/data/userApi';
 import { signIn, signOut } from '../src/data/auth';
@@ -77,7 +74,6 @@ const waitingTransfer: TransferFn = (p) => {
   });
 };
 
-/** Connexion puis attente de la fin de l'éventuelle purge de propriétaire. */
 async function login(name: string): Promise<void> {
   await signIn(name, 'pw');
   await vi.waitFor(() => expect(isPurgePending()).toBe(false));
@@ -105,7 +101,7 @@ describe('même compte', () => {
     await login('Alice');
     await requestDownload(MOVIE);
     await vi.waitFor(() => expect(transfers).toHaveLength(1));
-    await signOut(true); // 401 silencieuse : ni marqueur ni purge
+    await signOut(true);
     expect(isPurgePending()).toBe(false);
     await login('alice');
     expect(isPurgePending()).toBe(false);
@@ -124,7 +120,6 @@ describe('autre compte', () => {
 
     const pending = signIn('bob', 'pw');
     await pending;
-    // Avant même la fin de la purge : lecture hors ligne bloquée et liste masquée.
     expect(isPurgePending()).toBe(true);
     expect(await offlineSourceFor('web', { key: MOVIE.key })).toBeNull();
     expect(listDownloads()).toEqual([]);

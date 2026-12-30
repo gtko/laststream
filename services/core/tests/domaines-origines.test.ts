@@ -12,11 +12,6 @@ import { signTicket } from '../src/party/ticket.js';
 import { handlePartyWs } from '../src/party/ws.js';
 import { serveApp } from './serve.js';
 
-/**
- * LAST-480 : le core accepte les origines des domaines en service (app.laststream.app, core.laststream.app…) et refuse
- * l'ancienne adresse workers.dev, retirée. Les valeurs testées sont celles de wrangler.jsonc, c'est-à-dire du déploiement.
- */
-
 const SECRET = 'domaines-test-secret-with-32-chars-min!';
 const APP = 'https://app.laststream.app';
 const CORE = 'https://core.laststream.app';
@@ -25,7 +20,6 @@ const WRANGLER = fileURLToPath(new URL('../wrangler.jsonc', import.meta.url));
 const ROOM = 'room-0123456789abcdef';
 const IDENTITY = { accountId: 'compte-1', username: 'alice', avatarColor: '#aa5500' };
 
-/** Valeur d'une variable de `vars` du déploiement (wrangler.jsonc est du JSONC : lecture par expression régulière). */
 function deployedVar(name: string): string {
   const match = new RegExp(`"${name}":\\s*"([^"]*)"`).exec(readFileSync(WRANGLER, 'utf8'));
   if (match === null) throw new Error(`${name} absente de wrangler.jsonc`);
@@ -34,7 +28,6 @@ function deployedVar(name: string): string {
 
 const servers: Server[] = [];
 
-/** Serveur de l'application avec LASTADDON_ALLOWED_ORIGINS tel que déployé (lu à la construction de l'application). */
 async function listenDeployed(): Promise<string> {
   vi.stubEnv('LASTADDON_ALLOWED_ORIGINS', deployedVar('LASTADDON_ALLOWED_ORIGINS'));
   const server = serveApp(createApp({ secret: SECRET, allowPlain: false }));
@@ -78,7 +71,6 @@ describe('WebSocket /party : vérification d origine avec la configuration dépl
   const party = { room: () => ({ fetch: () => Promise.resolve(new Response(null, { status: 204 })) }) } as unknown as PartyBackend;
   const IP = '10.20.0.1';
 
-  /** Mise à niveau vers le salon, avec un ticket frais (valide 60 s) et l'origine donnée. */
   const upgrade = (origin: string): Request => {
     const { ticket } = signTicket(ROOM, IDENTITY, Date.now(), SECRET);
     return new Request(`${CORE}/party/${ROOM}/ws?ticket=${encodeURIComponent(ticket)}`, {

@@ -1,7 +1,3 @@
-/* Onglets « Ce soir », « À venir » et « Passées » de la page Ensemble (LAST-199) : soirées planifiées du profil, lues par le magasin
- * des soirées (eveningsStore.ts) et tenues à jour par les trames temps réel. Les réponses (Je viens / Peut-être / Refuser) et
- * l'ouverture du salon passent par des boutons `data-evening-act="<id>:<action>"`. Un compteur de montage protège toute réponse
- * asynchrone : changer d'onglet, de page ou de profil rend caduque une action en vol. */
 import { EVENING_FALLBACK, eveningErrorText } from '../data/eveningForm';
 import { answerEvening, findEvening, getEveningList, loadEvenings, putEvening, subscribeEvenings } from '../data/eveningsStore';
 import { openEvening, type EveningScope } from '../data/socialV3Api';
@@ -15,18 +11,13 @@ import { state } from './state';
 import { esc, rewriteKeepingFocus } from './util';
 import { t as tr } from '../i18n';
 
-/** Onglets de cette page. */
 export const EVENING_TABS = ['ce-soir', 'a-venir', 'passees'];
 type Tab = 'ce-soir' | 'a-venir' | 'passees';
 
-/** Portées lues par chaque onglet. */
 const SCOPES: Record<Tab, EveningScope[]> = { 'ce-soir': ['upcoming', 'past'], 'a-venir': ['invites', 'upcoming'], passees: ['past'] };
-/** Une soirée commencée depuis moins de 2 h reste dans « Ce soir » (l'hôte peut encore ouvrir le salon). */
 const TONIGHT_GRACE_MS = 2 * 3600 * 1000;
-/** Un onglet rouvert moins de 10 s après sa lecture n'appelle pas le serveur. */
 const MAX_AGE_MS = 10_000;
 
-/** [titre, texte] de l'état vide de chaque onglet. */
 const EMPTY: Record<Tab, [string, string]> = {
   'ce-soir': [tr('Rien de prévu ce soir'), tr('Les soirées planifiées pour ce soir apparaîtront ici, avec les réponses de tes amis.')],
   'a-venir': [tr('Aucune soirée à venir'), tr('Les prochaines soirées et les invitations en attente apparaîtront ici.')],
@@ -46,7 +37,6 @@ let hostEl: HTMLElement | null = null;
 let mountGen = 0;
 let subscribed = false;
 const busy = new Set<string>();
-/** Dernier HTML écrit par panneau : un contenu identique n'est pas réécrit (le focus clavier reste en place). */
 const lastHtml = new WeakMap<HTMLElement, string>();
 
 const startOfDay = (ts: number) => { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); };
@@ -71,7 +61,6 @@ function moreHTML(scope: EveningScope) {
 
 const section = (id: string, title: string, body: string) => '<section class="ev-sec" aria-labelledby="ev-h-' + id + '"><h2 class="ev-h" id="ev-h-' + id + '">' + esc(title) + '</h2>' + body + '</section>';
 
-/** Soirées de « Ce soir » : celles du jour à venir, plus celles commencées depuis moins de 2 h. */
 function tonight(now: number) {
   const seen = new Set<string>();
   return [...getEveningList('upcoming').items.filter((e) => isToday(e.startsAt, now)),
@@ -80,7 +69,6 @@ function tonight(now: number) {
     .sort((a, b) => a.startsAt - b.startsAt);
 }
 
-/** Contenu d'un onglet à l'instant `now`. */
 export function paneHTML(t: string, now: number = Date.now()): string {
   const scopes = SCOPES[t as Tab];
   const failed = scopes.find((s) => !getEveningList(s).loaded && getEveningList(s).error && !getEveningList(s).loading);
@@ -111,7 +99,6 @@ function paint() {
   rewriteKeepingFocus(el, html);
 }
 
-/** Monte l'onglet `t` dans `host` : état local remis à zéro, lecture des portées (cache court), affichage au fil des réponses. */
 export function mountEveningsPane(host: Element, t: string): void {
   mountGen++;
   busy.clear();

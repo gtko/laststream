@@ -23,7 +23,6 @@ interface Emitted {
 const NOW = '2026-05-01T10:00:00.000Z';
 const START = Date.parse(NOW);
 
-/** Événements émis pendant le test (gestionnaire injecté dans l'application). */
 const emitted: Emitted[] = [];
 
 let app: RunningApp;
@@ -111,7 +110,6 @@ describe('présence vue par les amis', () => {
     expect((await as(app, cast.bob, 'DELETE', '/user/social/presence')).status).toBe(204);
     expect((await viewOfFriend(cast.alice, cast.bob.pid))?.status).toBe('offline');
     expect((await as<MeBody>(app, cast.bob, 'GET', '/user/social/me')).body.status).toBe('away');
-    // Un profil jamais vu n’est pas en ligne tant qu’il n’a pas envoyé de battement.
     expect((await viewOfFriend(cast.bob, cast.alice.pid))?.status).toBe('offline');
   });
 
@@ -140,7 +138,6 @@ describe('présence vue par les amis', () => {
 
 describe('lecture figée : plus « en train de regarder » après 10 minutes', () => {
   const IDLE = 10 * 60_000;
-  /** Battements toutes les 25 s jusqu'à `until` (ms après START), position et pause donnés. */
   const beatsUntil = async (until: number, over: Record<string, unknown>): Promise<void> => {
     for (let t = Date.now() - START + 25_000; t <= until; t += 25_000) {
       vi.setSystemTime(START + t);

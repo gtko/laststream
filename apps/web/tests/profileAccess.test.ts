@@ -4,11 +4,6 @@ import { claimLocalConfig, CONFIG_OWNER_KEY } from '../src/data/configSync';
 import { reloadSession } from '../src/data/session';
 import type { Profile } from '../src/data/userStore';
 
-/*
- * Accès aux profils : gestion réservée au profil principal, verrou parental du profil enfant (code du principal,
- * 5 essais puis blocage), et config lastAddon locale jamais héritée par un autre compte.
- */
-
 const BASE = 'http://srv.test';
 const tick = (ms = 25) => new Promise((r) => setTimeout(r, ms));
 const press = (digits: string) => digits.split('').forEach((d) => (document.querySelector(`[data-pin-key="${d}"]`) as HTMLElement).click());
@@ -19,7 +14,6 @@ const profile = (id: string, extra: Partial<Profile> = {}): Profile =>
 const GOOD = '1234';
 let failures = 0;
 let calls: Array<{ method: string; url: string; headers: Record<string, string>; body: string }> = [];
-/** Config serveur par compte (réglages du profil principal). */
 const serverConfig: Record<string, string> = {};
 let currentUser = 'a';
 
@@ -75,7 +69,7 @@ describe('config lastAddon locale : jamais héritée par un autre compte', () =>
   it('claimLocalConfig : conserve pour le même compte, vide pour un autre, adopte une config sans propriétaire si demandé', () => {
     localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ base: BASE, config: 'CFG-A' }));
     reloadSettings();
-    claimLocalConfig('a', true); // sans propriétaire mémorisé (restauration de session) : la config est celle de ce compte
+    claimLocalConfig('a', true);
     expect(getSettings().config).toBe('CFG-A');
     expect(localStorage.getItem(CONFIG_OWNER_KEY)).toBe('a');
     claimLocalConfig('a');
@@ -220,12 +214,10 @@ describe('verrou parental du profil enfant', () => {
     await tick();
     expect(document.querySelector('.pin-title')).toBeNull();
     expect(document.querySelector('.pf-grid')).not.toBeNull();
-    // Le parent reconnu par son code peut gérer les profils ; « Fermer » ramène au profil enfant.
     expect(has('[data-pf-add]')).toBe(true);
     expect(has('[data-auth-close]')).toBe(true);
     (document.querySelector('[data-auth-close]') as HTMLElement).click();
     expect(a.auth.profile!.id).toBe('theo');
-    // Le code n'est jamais gardé en clair côté client.
     expect(JSON.stringify(localStorage)).not.toContain(GOOD);
   });
 

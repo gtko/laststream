@@ -4,17 +4,11 @@ import { clearCache } from '../src/data/transport';
 import { DEVICE_FETCH_TIMEOUT_MS } from '../src/sources/deviceFetch';
 import { awaitLaunchable, clearSourceCache, loadSources, recommendFor, watchSources, type LoadedSources, type SourceRequest } from '../src/sources/load';
 
-/*
- * Repli « via l'appareil » jusqu'à l'écran : le serveur ne renvoie aucun flux et un `deviceFetch`, l'appareil interroge l'addon.
- * Les flux de l'appareil doivent apparaître dans la liste (sans attendre le cache « liste vide ») et permettre le lancement.
- */
-
 const URL_B = 'https://lumio.example.test/realdebrid=SECRET-KEY-1234/stream/movie/tt0000001.json';
 const REQ: SourceRequest = { type: 'movie', id: '1', name: 'Film', key: 'movie:1', imdb: 'tt0000001' };
 const cdn = (n: number) => ({ name: 'Lumio\n1080p', title: `Film.2024.MULTi.1080p.WEB-DL.x264-GRP ${n}`, url: `https://cdn.example.test/${n}.mkv` });
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
-/** Faux lastAddon : 0 flux serveur + `deviceFetch` ; `addon(n)` répond à l'addon amont (n = rang de l'appel). */
 function fakeNetwork(addon: (call: number) => Promise<Response> | Response): { addonCalls: () => number } {
   let calls = 0;
   vi.stubGlobal('fetch', vi.fn(async (url: string) => {
@@ -31,7 +25,6 @@ function fakeNetwork(addon: (call: number) => Promise<Response> | Response): { a
   return { addonCalls: () => calls };
 }
 
-/** Surveille la liste comme le fait le sélecteur : renvoie la liste quand plus rien n'est en attente. */
 function settle(start: LoadedSources): Promise<LoadedSources> {
   if (!start.pending.length) return Promise.resolve(start);
   return new Promise<LoadedSources>((resolve, reject) => {
@@ -45,7 +38,6 @@ function settle(start: LoadedSources): Promise<LoadedSources> {
 }
 
 beforeEach(() => {
-  // jsdom n'annonce aucun codec : on se fait passer pour Chromium (H.264 lu), sans quoi la source x264 est jugée illisible (ODY-189).
   vi.stubGlobal('chrome', {});
   localStorage.clear();
   localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ base: 'http://localhost:7000', config: 'CFG' }));

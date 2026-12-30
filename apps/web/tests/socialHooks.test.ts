@@ -1,4 +1,3 @@
-// Social chargé à la demande (LAST-129) : les hooks appelés avant son arrivée sont rejoués dans l'ordre.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const toast = vi.fn();
@@ -7,7 +6,6 @@ let h: Hooks;
 let release: () => void;
 let fail: (e: Error) => void;
 
-/** Chargeur mémoïsé comme bootSocial : enregistre les hooks puis déclare le Social prêt. */
 function install(register: (h: Hooks) => void) {
   const gate = new Promise<void>((res, rej) => { release = res; fail = rej; });
   let booted: Promise<void> | null = null;

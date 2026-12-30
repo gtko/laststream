@@ -39,7 +39,6 @@ describe('« Précédemment » : résumé fait des synopsis (LAST-1724)', () => 
     );
     expect(recap?.last).toMatchObject({ season: 2, episode: 1 });
     expect(recap?.before.map((e) => [e.season, e.episode])).toEqual([[1, 2], [1, 3], [1, 4]]);
-    // La saison 1 est déjà détaillée par ses derniers épisodes : pas de « en bref » ; celle en cours jamais.
     expect(recap?.briefs).toEqual([]);
     const later = buildRecap(
       [

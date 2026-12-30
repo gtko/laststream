@@ -1,5 +1,3 @@
-// Parcours d'accueil « Premiers pas » côté app : état retenu, envois au serveur (relais PostHog), carte de l'accueil,
-// fenêtre du guide (vidéos, étapes, « Plus tard »), « Montre-moi où » et suivi des étapes (source, premier film).
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -51,7 +49,6 @@ beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   Element.prototype.scrollIntoView = () => undefined;
-  // jsdom ne calcule aucune mise en page : chaque élément a une taille.
   Element.prototype.getBoundingClientRect = function () { return { x: 10, y: 600, left: 10, top: 600, width: 120, height: 40, right: 130, bottom: 640, toJSON: () => ({}) } as DOMRect; };
   ({ auth } = await import('../src/data/auth'));
   cfg = await import('../src/data/config');

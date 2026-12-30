@@ -1,6 +1,3 @@
-// Purge à la déconnexion (ODY-204) : le marqueur posé par une déconnexion explicite fait effacer les téléchargements du compte
-// précédent AVANT toute reprise, même si la page a été rechargée. Une 401 silencieuse ne purge pas.
-// L'index est partagé par tout le fichier (il survit aux rechargements simulés, comme IndexedDB) ; aucun OPFS ni Capacitor réel.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { signOut } from '../src/data/auth';
 import type { TransferFn } from '../src/downloads/manager';
@@ -32,7 +29,6 @@ vi.mock('../src/sources/load', async (importOriginal) => {
 
 vi.mock('../src/downloads/index', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../src/downloads/index')>();
-  // Un seul index pour tout le fichier : il survit aux rechargements simulés.
   const shared = new actual.MemoryDownloadIndex();
   return { ...actual, createDownloadIndex: () => shared };
 });
@@ -42,7 +38,6 @@ vi.mock('../src/data/userApi', async (importOriginal) => {
   return { ...real, logout: vi.fn(() => Promise.resolve()) };
 });
 
-// Le spion garde le comportement réel : on compte seulement les appels de la déconnexion.
 vi.mock('../src/downloads/service', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../src/downloads/service')>();
   return { ...actual, purgeAll: vi.fn(actual.purgeAll) };
@@ -68,7 +63,6 @@ function fakeStore(): DownloadStore {
   };
 }
 
-/** Transfert qui n'aboutit jamais : il attend l'annulation. Chaque démarrage de transfert est noté. */
 const waitingTransfer: TransferFn = (p) => {
   transfers.push({ url: p.url });
   return new Promise((_, reject) => {
@@ -78,7 +72,6 @@ const waitingTransfer: TransferFn = (p) => {
 
 const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 20));
 
-/** Rechargement simulé : le gestionnaire disparaît, l'index persiste, la plateforme est enregistrée de nouveau. */
 function reload(): void {
   resetDownloadsForTests();
   registerDownloadPlatform({ store: fakeStore(), transfer: waitingTransfer });
@@ -107,7 +100,6 @@ describe('marqueur de purge au démarrage', () => {
     state.views = [viewOf(httpStream({ filename: 'a.mkv', size: GB }))];
     await requestDownload(MOVIE);
     await vi.waitFor(() => expect(transfers).toHaveLength(1));
-    // Déconnexion puis rechargement avant la fin de la purge immédiate.
     markPurgePending();
     reload();
     const m = await getDownloads();
@@ -145,7 +137,7 @@ describe('marqueur de purge au démarrage', () => {
 
 describe('le marqueur ne part qu’après la purge de l’index (ODY-233)', () => {
   it('plateforme indisponible + marqueur posé : le marqueur reste', async () => {
-    resetDownloadsForTests(); // plus de plateforme enregistrée : jsdom n'a pas de stockage
+    resetDownloadsForTests();
     markPurgePending();
     await purgeAll();
     expect(isPurgePending()).toBe(true);
@@ -165,7 +157,6 @@ describe('le marqueur ne part qu’après la purge de l’index (ODY-233)', () =
     await flush();
     expect(transfers).toEqual([]);
     expect(await createDownloadIndex().all()).toHaveLength(1);
-    // Interruption entre les deux : l'index se rétablit, le démarrage suivant le vide puis efface le marqueur.
     del.mockRestore();
     reload();
     expect((await getDownloads())?.list()).toEqual([]);

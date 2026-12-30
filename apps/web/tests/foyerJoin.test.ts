@@ -1,5 +1,3 @@
-// Invitation au foyer (#/foyer/<jeton>) : arrivée → formulaire → bienvenue, écrans d'erreur (expiré, déjà utilisé, révoqué,
-// inconnu), erreur `login_taken` sous le champ identifiant. Les appels API et la session sont simulés.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { adoptSession } from '../src/data/auth';
 import { checkHouseholdInvite, redeemHouseholdInvite, type HouseholdCheckDto } from '../src/data/householdApi';
@@ -39,14 +37,12 @@ const submit = (): void => {
   (root.querySelector('[data-fj-form]') as HTMLFormElement).dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
 };
 
-/** Monte la page avec un lien `ok` et attend l'écran d'arrivée. */
 async function arrival(check: HouseholdCheckDto = OK_CHECK): Promise<void> {
   vi.mocked(checkHouseholdInvite).mockResolvedValueOnce(check);
   mountFoyerJoin(root, TOKEN);
   await vi.waitFor(() => expect(h1()).not.toBe(''));
 }
 
-/** Ouvre le formulaire depuis l'arrivée et remplit les champs (identifiant, mot de passe, conditions). */
 function fillForm(login = 'sam@exemple.fr', password = 'correct-horse-battery'): void {
   click('[data-fj-create]');
   type('fj-login', login);
@@ -167,7 +163,6 @@ describe('invitation au foyer : envoi interrompu', () => {
     submit();
     await vi.waitFor(() => expect(redeemHouseholdInvite).toHaveBeenCalledTimes(1));
     expect((root.querySelector('[data-fj-back]') as HTMLButtonElement).disabled).toBe(true);
-    // le lien est rouvert pendant l'envoi : la page d'arrivée remplace le formulaire
     vi.mocked(checkHouseholdInvite).mockResolvedValueOnce(OK_CHECK);
     mountFoyerJoin(root, TOKEN);
     await vi.waitFor(() => expect(root.querySelector('[data-fj-create]')).not.toBeNull());

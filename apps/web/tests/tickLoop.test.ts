@@ -64,7 +64,7 @@ describe('boucle adaptative : arrêt en pause et onglet caché, reprise au play 
     ctx.paused = true;
     fast.mockClear(); slow.mockClear();
     l.sync();
-    expect(fast).toHaveBeenCalledTimes(1); // dernier relevé : l’état « pause » est vu
+    expect(fast).toHaveBeenCalledTimes(1);
     expect(slow).toHaveBeenCalledTimes(1);
     expect(l.running()).toEqual({ fast: false, slow: false });
     fast.mockClear(); slow.mockClear();
@@ -113,7 +113,7 @@ describe('boucle adaptative : arrêt en pause et onglet caché, reprise au play 
     const l = loop();
     l.sync();
     l.nudge();
-    expect(nudge).not.toHaveBeenCalled(); // la boucle d’interface tourne déjà
+    expect(nudge).not.toHaveBeenCalled();
     ctx.paused = true;
     l.sync();
     l.nudge();
@@ -128,7 +128,6 @@ describe('boucle adaptative : arrêt en pause et onglet caché, reprise au play 
     let l: ReturnType<typeof loop>;
     let reentered = false;
     slow.mockImplementation(() => {
-      // le relevé final de la boucle lente découvre un changement de contexte (reprise) et redemande un sync
       if (!reentered && ctx.paused) { reentered = true; ctx.paused = false; l.sync(); }
     });
     l = loop();

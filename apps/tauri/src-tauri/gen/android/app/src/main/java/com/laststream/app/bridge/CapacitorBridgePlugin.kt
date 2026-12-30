@@ -32,12 +32,6 @@ internal class OpenExternalArgs {
     lateinit var url: String
 }
 
-/**
- * Plugin Tauri `capacitor` : sert à l'interface web l'API des plugins Capacitor de l'app Android (voir `capacitor.js`).
- * - `call {plugin, method, options}` : appelle la méthode `@PluginMethod` du plugin ;
- * - `registerListener` / `removeListener` (hérités) : évènements `<plugin>:<évènement>` ;
- * - `openExternal {url}` : lien ouvert dans le navigateur (appelé par le Rust, `mobile.rs`).
- */
 @TauriPlugin
 class CapacitorBridgePlugin(private val activity: Activity) : Plugin(activity) {
     private val bridge = Bridge(activity as AppCompatActivity, object : Bridge.Events {
@@ -49,9 +43,7 @@ class CapacitorBridgePlugin(private val activity: Activity) : Plugin(activity) {
     })
 
     init {
-        // Lecteur unifié (LAST-1755) : mpv sous la page, piloté comme la coque PC (libVLC retiré sur Android).
         bridge.register(LaststreamMpvPlugin())
-        // Version Google Play : mises à jour par le Play Store seulement (règles de Google), proposées par son API officielle.
         if (isPlayStore) bridge.register(PlayUpdatePlugin()) else bridge.register(AppUpdatePlugin())
         bridge.register(DownloadsPlugin())
         bridge.register(DisplayPlugin())
@@ -64,16 +56,11 @@ class CapacitorBridgePlugin(private val activity: Activity) : Plugin(activity) {
     override fun load(webView: WebView) {
         bridge.webView = webView
         MpvHost.attach(activity as AppCompatActivity, webView)
-        // Le client de Tauri est posé juste après cet appel (même passage du fil principal) : le garde l'enveloppe ensuite.
         webView.post { RendererGuard.install(webView, activity) }
-        // TV : la WebView compte en dp (960×540 sur une box 1080p en xhdpi), l'interface était donc 1,33× trop grande. La page
-        // fixe alors sa largeur par <meta name="viewport" content="width=1280"> (apps/web/src/ui/device.ts), que la WebView
-        // n'applique qu'avec useWideViewPort ; loadWithOverviewMode la met à la taille de l'écran.
         if (isTelevision()) {
             webView.settings.useWideViewPort = true
             webView.settings.loadWithOverviewMode = true
         }
-        // L'interface (chargée depuis le serveur) masque alors achat et mise à jour : voir apps/web/src/data/distribution.ts.
         if (isPlayStore) {
             val ua = webView.settings.userAgentString.orEmpty()
             if (!ua.contains(STORE_UA)) webView.settings.userAgentString = "$ua $STORE_UA"
@@ -142,14 +129,11 @@ class CapacitorBridgePlugin(private val activity: Activity) : Plugin(activity) {
     override fun onConfigurationChanged(newConfig: Configuration) {}
 
     companion object {
-        /** Version distribuée par Google Play (BuildConfig.LS_STORE, -PlsStore=play). */
         val isPlayStore: Boolean get() = BuildConfig.LS_STORE == "play"
         private const val STORE_UA = "LaststreamStore/play"
 
-        /** Pont en service (tests instrumentés, activité principale). */
         @Volatile var active: Bridge? = null
 
-        /** Copie les clés de premier niveau sans sérialiser/re-parser le JSON. */
         private fun toTauriObject(src: JSONObject): TauriObject {
             val out = TauriObject()
             val it = src.keys()

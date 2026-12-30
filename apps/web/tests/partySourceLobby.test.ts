@@ -1,4 +1,3 @@
-// Source du salon (LAST-1615, lot L6) : lignes de la liste, code de langue envoyé au serveur (jamais « multi »), départ avec le choix.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildSourceRows, hostSourceLine, noSourceInRoomLanguage, sourceLanguageWarning, sourceSearchText } from '../src/party/lobbyModel';
 import { choiceReason, sourceLangCode } from '../src/party/sourceChoice';
@@ -80,7 +79,6 @@ describe('modèle de la liste', () => {
   const [fr1080, fr720, en720] = views(stream(1), stream(2, { resolution: '720p', height: 720, score: 40 }), stream(3, { resolution: '720p', height: 720, languages: ['en'], score: 30 }));
   it('lignes triées, sélection, pastilles hôte et autre langue', () => {
     const rows = buildSourceRows([en720!, fr720!, fr1080!], { selectedKey: sourceKeyOf(fr720!), hostLabel: 'VF · 720p', roomLanguage: 'fr' });
-    // La sélection ne change pas l'ordre : les lignes restent par score.
     expect(rows.map((r) => r.label)).toEqual(['VF · 1080p', 'VF · 720p', 'VO EN · 720p']);
     expect(rows.map((r) => r.selected)).toEqual([false, true, false]);
     expect(rows.map((r) => r.badge)).toEqual([null, 'host', 'other']);
@@ -94,7 +92,6 @@ describe('modèle de la liste', () => {
   it('un nouveau sondage ne déplace pas les lignes déjà affichées : les nouvelles viennent à la suite (LAST-1615)', () => {
     const o = { selectedKey: '', hostLabel: null, roomLanguage: 'fr' as const, order: [] as string[] };
     expect(buildSourceRows([fr720!, en720!], o).map((r) => r.label)).toEqual(['VF · 720p', 'VO EN · 720p']);
-    // fr1080 arrive et passerait en tête par score : il se place après les lignes déjà vues.
     expect(buildSourceRows([fr1080!, fr720!, en720!], o).map((r) => r.label)).toEqual(['VF · 720p', 'VO EN · 720p', 'VF · 1080p']);
     expect(buildSourceRows([en720!, fr1080!, fr720!], o).map((r) => r.label)).toEqual(['VF · 720p', 'VO EN · 720p', 'VF · 1080p']);
   });

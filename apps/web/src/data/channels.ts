@@ -1,7 +1,3 @@
-/* Chaînes YouTube et Twitch suivies (LAST-1738, flag PostHog « youtube-twitch »), chargé à la demande (hors démarrage).
- * La liste des chaînes suivies et les vidéos mises de côté vivent dans les réglages du profil (synchronisés entre appareils,
- * clés `channels` et `channelsLater`), avec une copie sur l'appareil pour un affichage immédiat. Les nouveautés viennent de
- * lt/channels/feed (flux RSS YouTube, lives Twitch) ; la lecture se fait dans les lecteurs officiels (voir channels/). */
 import { auth, isServerMode } from './auth';
 import { ltUrl } from './config';
 import { requestJson } from './transport';
@@ -11,17 +7,13 @@ import { applySeenSetting, SEEN_SETTING } from './videoSeen';
 export type ChannelPlatform = 'yt' | 'tw';
 
 export interface Channel {
-  /** 'yt' : identifiant UC… ; 'tw' : login Twitch en minuscules. */
   p: ChannelPlatform;
   id: string;
-  /** Nom affiché (coupé à NAME_MAX caractères). */
   n: string;
 }
 
 export interface LaterVideo {
-  /** Identifiant de la vidéo YouTube. */
   id: string;
-  /** Titre et chaîne (coupés). */
   t: string;
   c: string;
 }
@@ -66,7 +58,6 @@ export interface ResolvedChannel {
 const YT_ID = /^UC[A-Za-z0-9_-]{22}$/;
 const YT_VIDEO = /^[A-Za-z0-9_-]{11}$/;
 const TW_LOGIN = /^[a-z0-9_]{3,25}$/;
-/** Le serveur garde 4 Ko par réglage : 50 chaînes au plus (noms coupés), 25 vidéos mises de côté. */
 export const MAX_CHANNELS = 50;
 const MAX_LATER = 25;
 const NAME_MAX = 32;
@@ -81,7 +72,6 @@ const storageKey = (k: string): string => `laststream.${k}.${profileId()}`;
 export const isYoutubeVideoId = (id: string): boolean => YT_VIDEO.test(id);
 export const isTwitchLogin = (login: string): boolean => TW_LOGIN.test(login);
 
-/** Liste de chaînes propre : plateformes et identifiants valides, sans doublon, noms coupés, bornée. */
 export function cleanChannels(raw: unknown): Channel[] {
   if (!Array.isArray(raw)) return [];
   const seen = new Set<string>();
@@ -99,7 +89,6 @@ export function cleanChannels(raw: unknown): Channel[] {
   return out;
 }
 
-/** Vidéos mises de côté : identifiants valides, sans doublon, bornées. */
 export function cleanLater(raw: unknown): LaterVideo[] {
   if (!Array.isArray(raw)) return [];
   const seen = new Set<string>();
@@ -116,7 +105,6 @@ export function cleanLater(raw: unknown): LaterVideo[] {
   return out;
 }
 
-/** Coupe une liste jusqu'à ce qu'elle tienne dans un réglage du serveur (les derniers ajouts partent en dernier). */
 export function fitSetting<T>(list: T[]): T[] {
   let out = list;
   while (out.length > 0 && new TextEncoder().encode(JSON.stringify(out)).byteLength > SETTING_MAX_BYTES) out = out.slice(0, -1);
@@ -136,7 +124,6 @@ function writeLocal(k: string, value: unknown): void {
   try {
     localStorage.setItem(storageKey(k), JSON.stringify(value));
   } catch {
-    /* stockage indisponible : gardé en mémoire */
   }
 }
 
@@ -146,12 +133,11 @@ let loadedFor = '';
 let loading: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 
-/** Abonnement aux changements (chaînes suivies ou vidéos mises de côté) ; renvoie la fonction de désabonnement. */
 export function onChannelsChange(fn: () => void): () => void {
   listeners.add(fn);
   return () => listeners.delete(fn);
 }
-const notify = (): void => listeners.forEach((fn) => { try { fn(); } catch { /* écouteur fautif ignoré */ } });
+const notify = (): void => listeners.forEach((fn) => { try { fn(); } catch {} });
 
 function ensureLocal(): void {
   if (loadedFor === profileId() && channels !== null && later !== null) return;
@@ -160,19 +146,16 @@ function ensureLocal(): void {
   later = readLocal(LATER_KEY, cleanLater);
 }
 
-/** Chaînes suivies du profil (copie de l'appareil, relue sur le compte par loadChannels). */
 export function getChannels(): Channel[] {
   ensureLocal();
   return channels ?? [];
 }
 
-/** Vidéos mises de côté (« À regarder plus tard »). */
 export function getLaterVideos(): LaterVideo[] {
   ensureLocal();
   return later ?? [];
 }
 
-/** Relit les deux listes sur le compte (une fois par profil, sauf `force`). Hors ligne : la copie de l'appareil reste. */
 export function loadChannels(force = false): Promise<void> {
   ensureLocal();
   if (!isServerMode()) return Promise.resolve();
@@ -194,7 +177,6 @@ async function save(k: string, value: unknown[]): Promise<void> {
   if (isServerMode()) await api.putSettings(profileId(), { [k]: value });
 }
 
-/** Suit une chaîne (en tête de liste). Renvoie false si la liste est pleine. */
 export async function followChannel(ch: Channel): Promise<boolean> {
   const list = getChannels().filter((x) => !(x.p === ch.p && x.id === ch.id));
   if (list.length >= MAX_CHANNELS) return false;
@@ -208,7 +190,6 @@ export async function unfollowChannel(p: ChannelPlatform, id: string): Promise<v
   await save(KEY, channels);
 }
 
-/** Ajoute plusieurs chaînes d'un coup (import des abonnements). Renvoie le nombre de chaînes ajoutées. */
 export async function followMany(list: Channel[]): Promise<number> {
   const before = getChannels();
   const merged = fitSetting(cleanChannels([...before, ...list]));
@@ -219,7 +200,6 @@ export async function followMany(list: Channel[]): Promise<number> {
 
 export const isLaterVideo = (id: string): boolean => getLaterVideos().some((x) => x.id === id);
 
-/** Met une vidéo de côté, ou l'enlève si elle y est déjà. Renvoie le nouvel état. */
 export async function toggleLaterVideo(v: LaterVideo): Promise<boolean> {
   const list = getLaterVideos();
   const on = !list.some((x) => x.id === v.id);
@@ -228,17 +208,12 @@ export async function toggleLaterVideo(v: LaterVideo): Promise<boolean> {
   return on;
 }
 
-/** Retire une vidéo vue de la liste (comme les films, une fois vue elle part). */
 export async function removeLaterVideo(id: string): Promise<void> {
   if (!isLaterVideo(id)) return;
   later = getLaterVideos().filter((x) => x.id !== id);
   await save(LATER_KEY, later);
 }
 
-/**
- * Abonnements YouTube exportés par Google Takeout (subscriptions.csv : « Channel Id,Channel Url,Channel Title »).
- * Rien n'est lu sur le compte Google : le fichier reste sur l'appareil.
- */
 export function parseTakeoutCsv(csv: string): Channel[] {
   const out: Channel[] = [];
   for (const line of csv.split(/\r?\n/)) {
@@ -252,7 +227,6 @@ export function parseTakeoutCsv(csv: string): Channel[] {
 
 let feedCache: { key: string; at: number; feed: Promise<Feed> } | null = null;
 
-/** Nouveautés des chaînes suivies (gardées deux minutes). Rien de suivi : réponse vide sans appel. */
 export function loadFeed(force = false): Promise<Feed> {
   const list = getChannels();
   const yt = list.filter((c) => c.p === 'yt').map((c) => c.id);
@@ -266,12 +240,9 @@ export function loadFeed(force = false): Promise<Feed> {
   return feed;
 }
 
-/** Live ou première prévus (lt/channels/upcoming). */
 export interface UpcomingItem {
   platform: ChannelPlatform;
-  /** YouTube : identifiant de la vidéo ; Twitch : identifiant du créneau. */
   id: string;
-  /** YouTube : identifiant UC… ; Twitch : login. */
   channelId: string;
   channel: string;
   title: string;
@@ -284,7 +255,6 @@ export interface UpcomingItem {
 const UPCOMING_TTL_MS = 5 * 60e3;
 let upcomingCache: { key: string; at: number; items: Promise<UpcomingItem[]> } | null = null;
 
-/** Prochaines diffusions des chaînes suivies (7 jours), gardées 5 minutes. Rejette si le serveur ne répond pas. */
 export function loadUpcoming(): Promise<UpcomingItem[]> {
   const list = getChannels();
   const yt = list.filter((c) => c.p === 'yt').map((c) => c.id);
@@ -301,26 +271,20 @@ export function loadUpcoming(): Promise<UpcomingItem[]> {
 
 export interface VideosPage {
   videos: FeedVideo[];
-  /** Il reste des vidéos plus anciennes. */
   more: boolean;
   partial: boolean;
 }
 
-/** Onglet Vidéos : toutes les vidéos des chaînes YouTube suivies, plus récentes d'abord, à partir de `offset`. */
 export async function loadMoreVideos(offset: number): Promise<VideosPage> {
   const yt = getChannels().filter((c) => c.p === 'yt').map((c) => c.id);
   if (!yt.length) return { videos: [], more: false, partial: false };
   return requestJson<VideosPage>(ltUrl('channels/videos', { yt: yt.join(','), offset: String(offset) }), { timeoutMs: 30_000 });
 }
 
-/** Une adresse, un @pseudo ou un login devient une chaîne (nom, image). Lève si elle est introuvable. */
 export function resolveChannel(q: string, prefer: ChannelPlatform): Promise<ResolvedChannel> {
   return requestJson<ResolvedChannel>(ltUrl('channels/resolve', { q, p: prefer }), { timeoutMs: 15_000 });
 }
 
-// ---------- Avatars, recherche et découverte ----------
-
-/** Chaîne proposée par la recherche ou la découverte. */
 export interface ChannelHit {
   platform: ChannelPlatform;
   id: string;
@@ -332,11 +296,9 @@ export interface ChannelHit {
 
 export interface ChannelHits {
   hits: ChannelHit[];
-  /** Twitch est configuré sur le serveur (sinon la recherche Twitch ne répond rien). */
   twitch: boolean;
 }
 
-/** Thèmes de la découverte YouTube (identifiants compris par lt/channels/browse). */
 export const YT_THEMES = ['sciences', 'jeux', 'humour', 'cuisine', 'tech', 'histoire', 'cinema', 'musique', 'actu', 'sport'] as const;
 
 export function searchChannels(q: string, p: ChannelPlatform): Promise<ChannelHits> {
@@ -347,8 +309,6 @@ export function browseChannels(p: ChannelPlatform, cat = ''): Promise<ChannelHit
   return requestJson<ChannelHits>(ltUrl('channels/browse', p === 'tw' ? { p } : { p, cat }), { timeoutMs: 15_000 }).then((r) => { rememberAvatars(r.hits); return r; });
 }
 
-/** Avatars connus sur l'appareil (identifiant → [adresse, date]) : hors des réglages du profil, limités à 4 Ko. */
-// v3 : les images YouTube ont plus de sources sur le serveur ; les « pas d'image » gardés avant sont oubliés.
 const AVATARS_KEY = 'laststream.channelAvatars.v3';
 const AVATAR_TTL_MS = 7 * 24 * 3600e3;
 const AVATAR_RETRY_MS = 6 * 3600e3;
@@ -369,16 +329,14 @@ function avatarMap(): Record<string, [string, number]> {
 }
 
 function saveAvatars(): void {
-  try { localStorage.setItem(AVATARS_KEY, JSON.stringify(avatarMap())); } catch { /* stockage plein ou indisponible */ }
+  try { localStorage.setItem(AVATARS_KEY, JSON.stringify(avatarMap())); } catch {}
 }
 
-/** Image d'une chaîne (identifiant UC… ou login Twitch), si on la connaît. */
 export function avatarOf(id: string): string | null {
   const v = avatarMap()[id];
   return Array.isArray(v) && typeof v[0] === 'string' && v[0].startsWith('https://') ? v[0] : null;
 }
 
-/** Garde les images reçues avec des résultats de recherche ou une chaîne résolue. */
 export function rememberAvatars(list: { id: string; avatar: string | null }[]): void {
   const map = avatarMap();
   let changed = false;
@@ -388,7 +346,6 @@ export function rememberAvatars(list: { id: string; avatar: string | null }[]): 
   if (changed) saveAvatars();
 }
 
-/** Demande les images manquantes (ou vieilles d'une semaine) des chaînes suivies. Renvoie true si de nouvelles sont arrivées. */
 export function loadAvatars(): Promise<boolean> {
   if (avatarsLoading) return avatarsLoading;
   const map = avatarMap();
@@ -401,7 +358,6 @@ export function loadAvatars(): Promise<boolean> {
   avatarsLoading = requestJson<Record<string, string>>(ltUrl('channels/avatars', { yt: yt.join(','), tw: tw.join(',') }), { timeoutMs: 20_000 })
     .then((got) => {
       const list = Object.entries(got || {}).map(([id, avatar]) => ({ id, avatar }));
-      // Sans image (chaîne sans avatar, page illisible) : on réessaie dans quelques heures, pas à chaque page.
       for (const c of [...yt, ...tw]) if (!got?.[c] && !map[c]) map[c] = ['', now - AVATAR_TTL_MS + AVATAR_RETRY_MS];
       rememberAvatars(list);
       saveAvatars();
@@ -411,7 +367,6 @@ export function loadAvatars(): Promise<boolean> {
   return avatarsLoading;
 }
 
-/** Tests : oublie l'état en mémoire. */
 export function resetChannelsForTests(): void {
   upcomingCache = null;
   channels = null;

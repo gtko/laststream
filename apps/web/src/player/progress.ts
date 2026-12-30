@@ -1,5 +1,3 @@
-/* Progression de lecture : cadence d'enregistrement, reprise, seuil « vu ». Fonctions pures, testées. */
-
 const SAVE_EVERY_MS = 10_000;
 const WATCHED_RATIO = 0.9;
 const RESUME_MIN_RATIO = 0.02;
@@ -15,12 +13,10 @@ export function isWatched(position: number, duration: number): boolean {
 }
 
 export interface ResumeDecision {
-  /** Proposer « Reprendre à … » / « Recommencer ». */
   prompt: boolean;
   position: number;
 }
 
-/** Une position enregistrée entre 2 % et 95 % de la durée (et au moins 30 s) mérite une proposition de reprise. */
 export function resumeDecision(saved: { position: number; duration: number } | null | undefined, duration = saved?.duration ?? 0): ResumeDecision {
   if (!saved || !(saved.duration > 0)) return { prompt: false, position: 0 };
   const ratio = saved.position / saved.duration;
@@ -28,7 +24,6 @@ export function resumeDecision(saved: { position: number; duration: number } | n
   return { prompt: ok, position: ok ? Math.min(saved.position, Math.max(0, (duration || saved.duration) - 5)) : 0 };
 }
 
-/** 1:02:03 ou 23:14. */
 export function formatClock(sec: number): string {
   if (!Number.isFinite(sec) || sec < 0) sec = 0;
   const s = Math.floor(sec);
@@ -39,7 +34,6 @@ export function formatClock(sec: number): string {
   return (h ? h + ':' : '') + mm + ':' + String(r).padStart(2, '0');
 }
 
-/** Fin de la plage tamponnée qui contient `time` (secondes), ou `time` si rien n'est tamponné autour. */
 export function bufferedEnd(ranges: ReadonlyArray<readonly [number, number]>, time: number): number {
   for (const [s, e] of ranges) if (time >= s - 0.3 && time <= e) return e;
   return time;
@@ -47,7 +41,6 @@ export function bufferedEnd(ranges: ReadonlyArray<readonly [number, number]>, ti
 
 export interface EpisodeRef { season: number; episode: number }
 
-/** Épisode suivant dans la liste ordonnée des saisons `{season, count}` (saison 0 ignorée), ou null en fin de série. */
 export function nextEpisode(seasons: ReadonlyArray<{ season: number; count: number }>, cur: EpisodeRef): EpisodeRef | null {
   const list = seasons.filter((s) => s.season > 0 && s.count > 0).sort((a, b) => a.season - b.season);
   const i = list.findIndex((s) => s.season === cur.season);

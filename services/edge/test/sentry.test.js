@@ -9,7 +9,6 @@ import { reportBlockedDebrid, reportUnhandledError } from '../src/egress-guard.j
 const SENTRY_PUBLIC_KEY = 'cle-publique-de-test';
 const SENTRY_DSN = `https://${SENTRY_PUBLIC_KEY}@o0.ingest.sentry.io/4500000000001`;
 const SENTRY_ENVELOPE_URL = 'https://o0.ingest.sentry.io/api/4500000000001/envelope/';
-// Jeton fictif : il ne doit jamais apparaître dans les journaux ni dans l'événement Sentry.
 const TOKEN = 'jeton-de-test-42b8';
 const ANDROID = '/app/android/laststream-1700000000.apk';
 
@@ -20,7 +19,6 @@ afterEach(() => {
   console.error = realConsoleError;
 });
 
-/** Capture les lignes passées à console.error pendant le test. */
 function captureLogs() {
   const lines = [];
   console.error = (...args) => {
@@ -29,7 +27,6 @@ function captureLogs() {
   return lines;
 }
 
-/** Faux contexte d'exécution : waitUntil collecte les promesses (pending) pour pouvoir les attendre. */
 function fakeCtx() {
   const pending = [];
   return {
@@ -41,7 +38,6 @@ function fakeCtx() {
   };
 }
 
-/** Remplace le fetch global ; chaque appel est enregistré (entrée, options). */
 function fakeGlobalFetch(respond = () => new Response('ok')) {
   const calls = [];
   globalThis.fetch = async (input, init) => {
@@ -51,20 +47,17 @@ function fakeGlobalFetch(respond = () => new Response('ok')) {
   return calls;
 }
 
-/** Décode l'enveloppe Sentry (en-tête, en-tête d'élément, événement). */
 function parseEnvelope(body) {
   const [envelopeHeader, itemHeader, event] = body.trimEnd().split('\n');
   return { envelopeHeader: JSON.parse(envelopeHeader), itemHeader: JSON.parse(itemHeader), event: JSON.parse(event) };
 }
 
-/** Binding R2 en panne : toute lecture lève une exception non gérée par le handler. */
 const brokenR2 = (message = `R2 indisponible : https://bucket.example/x?token=${TOKEN}`) => ({
   get: async () => {
     throw new Error(message);
   },
 });
 
-/** Requête vers un fichier R2 dont la lecture échoue. */
 const failingRequest = () => new Request(`https://laststream.example${ANDROID}`, { headers: { 'cf-ray': 'ray-test-1' } });
 
 describe('exception non gérée : 500 JSON et rapport Sentry', () => {
@@ -210,7 +203,6 @@ describe('release au premier niveau de l’événement Sentry', () => {
 });
 
 describe('masquage des secrets dans le message envoyé à Sentry', () => {
-  /** Valeur d'exception envoyée à Sentry pour un message d'erreur donné. */
   const sentValue = async (message) => {
     captureLogs();
     const sent = fakeGlobalFetch();
@@ -247,7 +239,6 @@ describe('masquage des secrets dans le message envoyé à Sentry', () => {
 describe('configuration Wrangler', () => {
   it('wrangler.jsonc déclare le binding CF_VERSION_METADATA (release réelle au lieu de « unknown »)', () => {
     const root = dirname(dirname(fileURLToPath(import.meta.url)));
-    // Le fichier porte des commentaires « // » en début de ligne, hors JSON strict.
     const text = readFileSync(join(root, 'wrangler.jsonc'), 'utf8').replace(/^\s*\/\/.*$/gm, '');
     assert.deepEqual(JSON.parse(text).version_metadata, { binding: 'CF_VERSION_METADATA' });
   });

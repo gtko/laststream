@@ -1,4 +1,3 @@
-// Profil enfant : la page #/hidden n'est ni routée ni dessinée (comme les réglages).
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';

@@ -1,4 +1,3 @@
-// Titres masqués sur le serveur : liste paginée en mémoire, filtre de l'accueil inchangé, envois par lots, plus d'écriture homeHidden*.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { apiHiddenBackend } from '../src/data/hiddenApi';
@@ -10,7 +9,6 @@ import {
 
 const entry = (i: number, over: Partial<HiddenEntry> = {}): HiddenEntry => ({ key: `movie:${1000 + i}`, title: 'Titre ' + i, poster: '/p' + i + '.jpg', addedAt: 1700000000000 + i, ...over });
 
-/** Serveur factice : liste en mémoire, journal des appels. */
 function fakeBackend(initial: HiddenEntry[] = []) {
   const store = new Map(initial.map((e) => [e.key, e]));
   const log: Array<{ op: 'put' | 'remove'; n: number }> = [];

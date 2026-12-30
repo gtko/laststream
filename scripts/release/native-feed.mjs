@@ -1,6 +1,3 @@
-// App native Kotlin (apps/native) dans la release du jour : version du paquet Windows et flux de mise à jour intégrée.
-//   node scripts/release/native-feed.mjs windows-version 2026122250          → 2.1.35650
-//   node scripts/release/native-feed.mjs feed --version 1.0.262 --tag v1.0.262 --code 2026122250 --apk a.apk --exe b.exe
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
@@ -8,10 +5,6 @@ import { fileURLToPath } from 'node:url';
 
 const RELEASES = 'https://github.com/gtko/laststream/releases/download/';
 
-/**
- * Version MSI tirée du versionCode Android (AAAAMMJJNN) : 2.<année - 2025>.<jour de l'année * 100 + NN>. Windows compare
- * trois nombres, le dernier sous 65536 ; elle croît donc d'une release à l'autre, au-dessus des builds de CI (2.0.N).
- */
 export function windowsVersion(code) {
   const m = /^(\d{4})(\d{2})(\d{2})(\d{2})$/.exec(String(code));
   if (!m) throw new Error(`versionCode invalide : ${code} (attendu AAAAMMJJNN)`);
@@ -22,7 +15,6 @@ export function windowsVersion(code) {
   return `2.${year - 2025}.${dayOfYear * 100 + nth}`;
 }
 
-/** Flux lu par l'app (`RealAppUpdates.kt`) : `build` est comparé à la version installée. */
 export function nativeFeed({ version, tag, code, apk, exe }) {
   const entry = (build, file) => ({
     build,

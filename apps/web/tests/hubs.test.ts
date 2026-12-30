@@ -1,4 +1,3 @@
-// Pages du menu principal : Séries, Films, Documentaires (routes, rangées, profil enfant, rendu).
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -29,7 +28,6 @@ describe('rangées des pages du menu principal', () => {
     const ctx = { region: 'FR', today: '2026-10-22', month: 10, kidMaxAge: null };
     const typeOf = (id: string) => {
       const f = rowById(id)!.fetch;
-      // Classiques libres : films uniquement (lt/libres.ts).
       return f.k === 'discover' || f.k === 'top10' ? f.type : f.k === 'list' ? f.path.split('/')[0] : f.k === 'libres' ? 'movie' : '';
     };
     HUBS.films.rows.forEach((id) => expect(typeOf(id), id).toBe('movie'));
@@ -72,14 +70,14 @@ describe('page', () => {
       return 1;
     });
     const { showHub } = await import('../src/ui/hubs');
-    document.getElementById('detail')!.hidden = false; // page ouverte : le routeur affiche le détail
+    document.getElementById('detail')!.hidden = false;
     await showHub('documentaires');
     const detail = document.getElementById('detail')!;
     expect(detail.querySelector('h1')!.textContent).toBe('Documentaires');
     expect(document.title).toContain('Documentaires');
     expect(detail.querySelector('.topbar .nav > a.is-current')!.textContent).toBe('Documentaires');
     expect(detail.querySelector('#hub-rows #docs')).not.toBeNull();
-    expect(detail.querySelector('.hub-sk')).toBeNull(); // le squelette disparaît une fois chargé
+    expect(detail.querySelector('.hub-sk')).toBeNull();
   });
 
   it('un appui sur l’entrée « Films » précharge la page et le routeur l’ouvre', async () => {

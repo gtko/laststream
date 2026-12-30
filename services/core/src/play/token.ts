@@ -1,23 +1,13 @@
 import { createHmac, hkdfSync, timingSafeEqual } from 'node:crypto';
 
-/**
- * Copie portée par le jeton. Le JSON utilise des noms courts : h, i, u, f, z (copie de base), g, k, p (extensions),
- * et r, a au niveau du jeton. Une copie ancienne (sans extension) reste valide.
- *
- * Le jeton est signé, pas chiffré : son contenu est lisible par qui détient l'URL. Aucun secret n'y entre :
- * `guid` identifie un release (jamais une passkey), `url` est le lien à débrider.
- */
 export interface PlayCopy {
   infoHash?: string;
   fileIdx?: number;
   url?: string;
   filename?: string;
   size?: number;
-  /** Guid du release d'un torrent privé : clé du cache serveur des octets .torrent. Jamais l'URL ni la passkey. */
   guid?: string;
-  /** La copie `url` est un lien d'hébergeur, à débrider via AllDebrid (et non un flux direct). */
   kind?: 'hoster';
-  /** Torrent privé : ses octets (retrouvés par `guid`) sont envoyés à AllDebrid à la place du magnet. */
   privateTorrent?: true;
 }
 
@@ -25,11 +15,8 @@ export interface EncodeCopiesOptions {
   secret: string;
   season?: number;
   episode?: number;
-  /** Date de sortie du contenu (ISO 8601). Une date future refuse la lecture (not_released). */
   releasedAt?: string;
-  /** Âge minimal de la certification française (entier de 0 à 99). Refus si la limite d'âge est plus basse. */
   ageFr?: number;
-  /** Nombre maximal de copies portées (1 à 64). Défaut : 8. */
   maxCopies?: number;
 }
 
@@ -41,7 +28,6 @@ export interface DecodedCopies {
   ageFr?: number;
 }
 
-/** Contexte HKDF : la clé de signature est distincte des clés de chiffrement et de signature d'URL. */
 const HKDF_INFO = 'lastaddon/play/copies/v1';
 const TAG_BYTES = 16;
 const DEFAULT_MAX_COPIES = 8;
@@ -54,10 +40,8 @@ const MAX_FILENAME_LENGTH = 512;
 const MAX_GUID_LENGTH = 512;
 const MAX_RELEASED_AT_LENGTH = 64;
 const MAX_AGE_FR = 99;
-/** Hash v1 (40 hex) ou v2 (64 hex), insensible à la casse. */
 const INFO_HASH_PATTERN = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i;
 const BASE64URL_PATTERN = /^[A-Za-z0-9_-]+$/;
-/** Date ISO 8601 : jour seul, ou date et heure (secondes et fraction optionnelles, fuseau optionnel). */
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})?)?$/;
 
 interface CompactCopy {
@@ -84,7 +68,6 @@ function deriveKey(secret: string): Buffer {
   return Buffer.from(hkdfSync('sha256', Buffer.from(secret, 'utf8'), Buffer.alloc(0), HKDF_INFO, 32));
 }
 
-/** Tronque l'HMAC-SHA256 du corps encodé à 16 octets. */
 function tagOf(key: Buffer, encodedPayload: string): Buffer {
   return createHmac('sha256', key).update(encodedPayload, 'utf8').digest().subarray(0, TAG_BYTES);
 }
@@ -109,7 +92,6 @@ function isIsoDate(value: unknown): value is string {
   );
 }
 
-/** Forme compacte d'une copie ; les champs absents ne sont pas écrits. */
 function toCompact(copy: PlayCopy): CompactCopy {
   const compact: CompactCopy = {};
   if (copy.infoHash !== undefined) compact.h = copy.infoHash;
@@ -123,11 +105,6 @@ function toCompact(copy: PlayCopy): CompactCopy {
   return compact;
 }
 
-/**
- * Valide une copie compacte. Une copie doit porter un hash ou une URL, et chaque champ présent doit être bien formé :
- * un lien d'hébergeur (k) porte son URL, un torrent privé (p) porte son hash et son guid. Renvoie undefined sinon.
- * Sert à l'encodage (on écarte les copies inutilisables) comme au décodage.
- */
 function copyFromCompact(value: unknown): PlayCopy | undefined {
   if (!isRecord(value)) return undefined;
   const { h, i, u, f, z, g, k, p } = value;
@@ -180,11 +157,6 @@ function checkEpisodePart(value: number | undefined, name: string): void {
   }
 }
 
-/**
- * Encode la liste ordonnée des copies en jeton signé : `<payload base64url>.<tag base64url>`.
- * Les copies inutilisables (ni hash ni URL, champ mal formé) sont écartées. On garde les `maxCopies` premières,
- * puis on retire les dernières tant que le jeton dépasse 4 Ko. Lève RangeError si aucune copie ne tient.
- */
 export function encodeCopiesToken(copies: readonly PlayCopy[], options: EncodeCopiesOptions): string {
   const { secret, season, episode, releasedAt, ageFr } = options;
   const maxCopies = options.maxCopies ?? DEFAULT_MAX_COPIES;
@@ -248,10 +220,6 @@ function decodeBody(body: unknown): DecodedCopies | null {
   return result;
 }
 
-/**
- * Décode et vérifie un jeton produit par encodeCopiesToken. La signature est vérifiée avant toute lecture du contenu.
- * Renvoie null si le jeton est trop long (> 4 Ko), malformé, signé avec un autre secret, ou au contenu invalide.
- */
 export function decodeCopiesToken(token: string, secret: string): DecodedCopies | null {
   if (typeof token !== 'string' || token.length === 0 || token.length > MAX_TOKEN_LENGTH) return null;
   const dot = token.indexOf('.');

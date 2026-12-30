@@ -1,4 +1,3 @@
-// Écran de connexion : « J’ai un lien d’invitation » ouvre « Rejoindre Laststream » ; l’adresse avec une invitation l’ouvre d’emblée.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { clearSession, setSession } from '../src/data/session';
@@ -40,7 +39,6 @@ describe('écran de connexion', () => {
     expect($('#auth-form', overlay)).not.toBeNull();
     expect($('.pills', overlay)).toBeNull();
     expect($('[data-auth-mode="invite"]', overlay)!.textContent).toBe('J’ai un lien d’invitation');
-    // Pas de « Continuer sans compte » ni de note « sans compte » : la connexion est obligatoire.
     expect($('[data-auth-local]', overlay)).toBeNull();
     expect(overlay.textContent).not.toMatch(/sans compte/i);
     expect(checks).toHaveLength(0);
@@ -62,7 +60,6 @@ describe('écran de connexion', () => {
     input.dispatchEvent(new Event('paste', { bubbles: true }));
     await tick();
     expect(checks.some((c) => c.endsWith('/user/invites/check?code=Kq3abcd'))).toBe(true);
-    // Billet valide : écran « Ta place est réservée », puis « Créer mon compte » ouvre le formulaire.
     expect(overlay.textContent).toContain('Ta place est réservée.');
     expect(overlay.textContent).toContain('alice#K7QD');
     ($('[data-rf-create]', overlay) as HTMLElement).click();

@@ -1,4 +1,3 @@
-// Mode démo vitrine (LAST-1751) : films libres lisibles et faux contenus préremplis en mémoire.
 import { describe, expect, it, vi } from 'vitest';
 
 const tmdb = vi.hoisted(() => vi.fn(async (path: string) => {
@@ -21,7 +20,6 @@ describe('films libres de la démo', () => {
     expect(demoFilmFor(undefined)).toBeNull();
     expect(DEMO_FILMS[0].subs.map((s) => s.lang)).toEqual(['en', 'fr']);
     expect(demoFilmFor('movie:45745')?.subs.map((s) => s.file)).toEqual(['sintel-en.srt', 'sintel-fr.srt', 'sintel-es.srt', 'sintel-de.srt', 'sintel-it.srt']);
-    // Noms servis par /demo/media : minuscules, chiffres et tirets seulement.
     for (const f of DEMO_FILMS) for (const name of [f.file, ...f.subs.map((s) => s.file)]) expect(name).toMatch(/^[a-z0-9][a-z0-9-]{0,63}\.(mp4|srt)$/);
   });
 
@@ -40,9 +38,9 @@ describe('faux contenus', () => {
     expect(cont[0]).toMatchObject({ key: 'movie:133701', title: 'Tears of Steel', poster: '/tos.jpg', position: 255, duration: 734 });
     const lib = store.getLibrary().map((e) => e.title);
     expect(lib).toContain('Tears of Steel');
-    expect(lib).toContain('Sprite Fright'); // repli sur le titre connu quand TMDB ne répond pas
+    expect(lib).toContain('Sprite Fright');
     expect(lib).toContain('Interstellar');
-    expect(lib).not.toContain(''); // Dune, Arcane : pas de fiche, pas d'entrée vide
+    expect(lib).not.toContain('');
     expect(store.getLater().map((e) => e.title)).toEqual(['The Last of Us']);
     expect(store.getRating('movie:157336')).toBe(5);
   });

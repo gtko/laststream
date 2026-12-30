@@ -1,5 +1,3 @@
-/* Menu d'un épisode à la télécommande (OK maintenu, ui/tvHold.ts) : en TV, l'en-tête des épisodes ne garde que les
- * saisons ; les actions de saison et de série, la reprise du début, « Précédemment » et la note passent dans ce menu. */
 import { userStore } from '../data/userStore';
 import { t as tr } from '../i18n';
 import { ICON } from './icons';
@@ -7,11 +5,8 @@ import { openPreviously } from './previously';
 import { rateFromMenu } from './rate';
 import { openSources } from './sources-ui';
 
-/** Série de la fiche, telle que la donne le menu contextuel. */
 interface EpModel { key: string; id: number | string; name: string; backdropPath?: string | null }
-/** Cible « épisode » du menu contextuel. */
 export interface EpTarget { el: Element; season: number; episode: number; model: EpModel }
-/** Entrée du menu contextuel. */
 export interface MenuItem { id: string; label: string; icon: string; run: () => unknown }
 
 const play = (t: EpTarget): void => {
@@ -19,7 +14,6 @@ const play = (t: EpTarget): void => {
   openSources({ type: 'tv', id: String(m.id), name: m.name, season: t.season, episode: t.episode, key: m.key }, t.el);
 };
 
-/** Bouton de l'en-tête des épisodes (masqué en TV) à actionner depuis le menu, s'il est là. */
 const headerAction = (sel: string): HTMLElement | null => document.querySelector<HTMLElement>('#detail ' + sel);
 
 function restartItem(t: EpTarget): MenuItem[] {
@@ -52,7 +46,6 @@ function headerItems(): MenuItem[] {
   return out;
 }
 
-/** Entrées ajoutées au menu d'un épisode en TV, après celles de l'épisode lui-même. */
 export function tvEpisodeExtras(t: EpTarget): MenuItem[] {
   return [
     ...restartItem(t),

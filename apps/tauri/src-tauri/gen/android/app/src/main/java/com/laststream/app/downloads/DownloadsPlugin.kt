@@ -15,17 +15,6 @@ import java.io.File
 import java.io.IOException
 import kotlin.concurrent.thread
 
-/**
- * Téléchargements hors ligne natifs (ODY-200). Aucune méthode n'accepte un chemin : seulement un `id` (le fichier s'appelle
- * le SHA-256 de l'id dans le stockage privé de l'application). Le lien débridé est résolu côté JS, passé à `start` et n'existe
- * qu'en mémoire : jamais persisté, journalisé ni renvoyé (les rejets ne portent qu'un code de `DownloadErrorCode`).
- *
- * - `start({id, url, title, bytesTotal?, etag?, maxBytes?})` : la promesse se résout à la fin du transfert avec
- *   `{bytesDone, bytesTotal?, etag?, lastModified?}` (fichier complet, à finaliser) et se rejette avec un code
- *   (`cancelled` si annulé). Évènement `progress {id, bytesDone, bytesTotal?, etag?, lastModified?}` (environ 1 par seconde).
- * - `cancel({id})` garde le `.part` ; `size`, `truncate`, `write` (repli de contrat), `finalize`, `remove`, `usage`, `localPath`.
- * - `requestNotifications()` : permission POST_NOTIFICATIONS (API 33+), jamais bloquante pour le téléchargement.
- */
 @CapacitorPlugin(
     name = "LaststreamDownloads",
     permissions = [Permission(strings = [Manifest.permission.POST_NOTIFICATIONS], alias = "notifications")],
@@ -35,7 +24,6 @@ class DownloadsPlugin : Plugin() {
     private val files: DownloadFiles by lazy { DownloadFiles(File(context.filesDir, "downloads")) }
     private val engine: TransferEngine by lazy { TransferEngine(files) }
 
-    // La WebView peut se recharger : plus de job orphelin, le gestionnaire JS reprend.
     override fun load() { runner.cancelAll() }
 
     override fun handleOnDestroy() { runner.cancelAll() }
@@ -46,7 +34,6 @@ class DownloadsPlugin : Plugin() {
         return id
     }
 
-    /** Nombre JSON (entier ou décimal) en Long, null s'il est absent ou invalide. */
     private fun num(call: PluginCall, name: String): Long? {
         val v = call.data.opt(name)
         return if (v is Number && v.toDouble() >= 0) v.toLong() else null
@@ -125,7 +112,6 @@ class DownloadsPlugin : Plugin() {
         disk(call) { files.finalize(id); call.resolve() }
     }
 
-    /** Annule le job puis supprime `.part` et `.bin` (attend la fin du job : pas d'écriture concurrente). */
     @PluginMethod
     fun remove(call: PluginCall) {
         val id = idOf(call) ?: return
@@ -141,7 +127,6 @@ class DownloadsPlugin : Plugin() {
         call.resolve(JSObject().put("used", u.used).put("available", u.available))
     }
 
-    /** Chemin lisible par libVLC, seulement pour un fichier finalisé. */
     @PluginMethod
     fun localPath(call: PluginCall) {
         val id = idOf(call) ?: return
@@ -164,7 +149,6 @@ class DownloadsPlugin : Plugin() {
         call.resolve(JSObject().put("granted", getPermissionState("notifications") == PermissionState.GRANTED))
     }
 
-    /** Erreur disque : seulement un code, jamais le message système. */
     private inline fun disk(call: PluginCall, op: () -> Unit) {
         try {
             op()

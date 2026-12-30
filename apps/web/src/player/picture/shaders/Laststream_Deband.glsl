@@ -1,8 +1,3 @@
-// Laststream : atténue les aplats en escalier (« banding ») des ciels et fonds unis. Licence AGPL-3.0, comme le dépôt.
-// Utilisé par le navigateur seulement : la coque PC/Mac a le debanding intégré de mpv (`deband=yes`).
-// Quatre échantillons pris à une distance et un angle aléatoires : s'ils diffèrent à peine du pixel, on est dans un dégradé
-// et on prend leur moyenne ; sinon (un vrai détail), le pixel reste tel quel. Un léger tramage casse les marches restantes.
-
 //!DESC Laststream-Deband
 //!HOOK MAIN
 //!BIND HOOKED

@@ -5,8 +5,6 @@ import { SEND_FAILED, SEND_LIMIT } from '../src/player/messageBubble';
 import { CHAT_MAX_CHARS } from '../src/party/protocol';
 import type { Message } from '../src/data/socialV2Api';
 
-/* LAST-1632 : état du salon transmis au lecteur natif (membres, hôte, synchro) et réponse texte saisie dans le natif. */
-
 const client = (n: number, host: boolean, waitingWho: string[] | null = null) => ({
   participants: Array.from({ length: n }, (_, i) => ({ username: 'u' + i })),
   isHost: host,
@@ -19,7 +17,6 @@ describe('salon natif : état transmis', () => {
   it('membres (moi compris) et rôle', () => {
     expect(nativeRoomOf(client(3, true), null)).toEqual({ members: 3, host: true, sync: 'synced' });
     expect(nativeRoomOf(client(2, false), 0.2)).toEqual({ members: 2, host: false, sync: 'synced' });
-    // Liste pas encore reçue : au moins moi.
     expect(nativeRoomOf(client(0, false), null).members).toBe(1);
   });
 
@@ -29,7 +26,6 @@ describe('salon natif : état transmis', () => {
     expect(nativeRoomOf(client(2, false), -3).sync).toBe('catching');
     expect(nativeRoomOf(client(2, false), Number.NaN).sync).toBe('synced');
     expect(nativeRoomOf(client(2, false, ['léa']), 5).sync).toBe('waiting');
-    // Attente sans membre nommé : pas d'attente affichée.
     expect(nativeRoomOf(client(2, false, []), null).sync).toBe('synced');
   });
 

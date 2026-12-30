@@ -1,6 +1,3 @@
-//! Coque Tauri de Laststream (macOS, Windows, Linux ; Android dans `mobile.rs`) : même protocole que l'ancienne coque Windows (retirée du dépôt),
-//! l'interface web n'a rien à changer. Voir README.md pour l'architecture et la correspondance avec l'ancienne coque.
-
 #[cfg(desktop)]
 pub mod laststream_app;
 #[cfg(mobile)]
@@ -63,45 +60,33 @@ use crate::shell::Shell;
 #[cfg(desktop)]
 use crate::web::MAIN;
 
-/// Options de la ligne de commande de Laststream.
 #[cfg(desktop)]
 #[derive(Parser, Debug, Clone)]
 #[clap(version, about = "Laststream, le media center de toute la famille")]
 pub struct Opt {
-    /// Argument libre, ignoré (gardé pour les raccourcis créés par d'anciennes versions).
     #[clap(hide = true)]
     pub command: Option<String>,
-    /// Démarrer dans la zone de notification, fenêtre cachée.
     #[clap(long)]
     pub start_hidden: bool,
-    /// Ne pas afficher l'écran de démarrage.
     #[clap(long)]
     pub no_splash: bool,
-    /// Ouvrir les outils de développement web, même dans une version publiée.
     #[clap(long, alias = "dev-tools")]
     pub devtools: bool,
-    /// Mode développement : interface chargée depuis le service local de développement (port 11470).
     #[clap(long)]
     pub development: bool,
-    /// Charger l'interface depuis cette adresse.
     #[clap(long)]
     pub webui_url: Option<String>,
-    /// Flux de mise à jour à consulter à la place de celui de Laststream.
     #[clap(long)]
     pub autoupdater_endpoint: Option<Url>,
-    /// Aucune recherche de mise à jour (et donc aucun appel réseau pour elle).
     #[clap(long)]
     pub no_autoupdater: bool,
-    /// Réinstaller la version en cours depuis le flux de mise à jour.
     #[clap(long)]
     pub force_update: bool,
-    /// Clé partagée avec les services locaux (aléatoire si absente).
     #[clap(long, default_value = "")]
     pub server_ipc_key: String,
 }
 
 #[cfg(desktop)]
-/// Exécute `f` avec l'état de la coque, s'il existe déjà.
 pub fn with_shell<R: Runtime>(app: &AppHandle<R>, f: impl FnOnce(&Arc<Shell<R>>)) {
     if let Some(shell) = app.try_state::<Arc<Shell<R>>>() {
         f(shell.inner());
@@ -109,7 +94,6 @@ pub fn with_shell<R: Runtime>(app: &AppHandle<R>, f: impl FnOnce(&Arc<Shell<R>>)
 }
 
 #[cfg(desktop)]
-/// Quitter pour de bon (menu « Quitter », commande `quit`) : état de la fenêtre enregistré, services arrêtés.
 pub fn quit<R: Runtime>(app: &AppHandle<R>) {
     if let Some(window) = app.get_webview_window(MAIN) {
         window_state::save(&window);
@@ -123,7 +107,6 @@ pub fn quit<R: Runtime>(app: &AppHandle<R>) {
 const BRIDGE_JS: &str = include_str!("bridge.js");
 
 #[cfg(desktop)]
-/// `window.laststream_server_ipc_key` (attendu par le serveur de streaming façon Stremio), échappé comme la coque Windows.
 fn ipc_key_script(key: &str) -> String {
     let literal = serde_json::to_string(key)
         .unwrap_or_else(|_| "\"\"".into())
@@ -134,7 +117,6 @@ fn ipc_key_script(key: &str) -> String {
     format!("window.laststream_server_ipc_key = {literal};")
 }
 
-/// Point d'entrée : coque desktop, ou app Android (`mobile.rs`).
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     #[cfg(desktop)]
@@ -149,7 +131,6 @@ fn run_desktop() {
     let _sentry = sentry_report::init();
     let opt = Opt::parse();
 
-    // Clé partagée avec les services enfants (comme la coque Windows) : celle donnée, sinon une UUID v4.
     let ipc_key = if opt.server_ipc_key.is_empty() {
         uuid::Uuid::new_v4().to_string()
     } else {
@@ -163,7 +144,6 @@ fn run_desktop() {
 
     let startup_opt = opt.clone();
     models::register(tauri::Builder::default())
-        // Instance unique : un second lancement ramène la fenêtre existante au premier plan, puis s'arrête.
         .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
             window_ops::show(app);
             with_shell(app, |shell| window_ops::announce_state(shell));
@@ -174,7 +154,6 @@ fn run_desktop() {
             let handle = app.handle().clone();
             let web_tx = web::start(handle.clone());
             create_main_window(&handle, &startup_opt, &ipc_key)?;
-            // La surface vidéo se place sous la WebView de la fenêtre principale : mpv démarre après elle.
             let player = player::start(&handle, web_tx.clone());
             let shell = Shell::new(handle.clone(), web_tx, player);
             app.manage(Arc::clone(&shell));
@@ -213,12 +192,10 @@ fn create_main_window<R: Runtime>(
         .min_inner_size(WINDOW_MIN_WIDTH as f64, WINDOW_MIN_HEIGHT as f64)
         .center()
         .visible(!opt.start_hidden)
-        // Page transparente : la vidéo mpv, sous la page, apparaît là où la page ne dessine rien.
         .transparent(true)
         .devtools(devtools)
         .initialization_script(BRIDGE_JS)
         .initialization_script(ipc_key_script(ipc_key))
-        // Navigation hors de l'origine de l'interface : annulée, et ouverte dans le navigateur si c'est du http(s).
         .on_navigation(move |url| {
             let local = matches!(url.scheme(), "tauri" | "asset")
                 || url.host_str() == Some("tauri.localhost");
@@ -229,7 +206,6 @@ fn create_main_window<R: Runtime>(
             }
             allowed
         })
-        // `window.open` / cible _blank : ouvert dans le navigateur, et signal `dragdrop` comme la coque Windows.
         .on_new_window(move |url, _features| {
             if matches!(url.scheme(), "http" | "https") {
                 open::that_detached(url.as_str()).ok();
@@ -244,14 +220,12 @@ fn create_main_window<R: Runtime>(
         });
     #[cfg(target_os = "macos")]
     let builder = builder.title_bar_style(tauri::TitleBarStyle::Visible);
-    // Windows : profil WebView2 fixe, repris de la coque historique au premier lancement (connexion, réglages).
     let builder = match migrate::webview_data_dir() {
         Some(dir) => builder.data_directory(dir),
         None => builder,
     };
     let window = builder.build()?;
     if !window_state::restore(&window) {
-        // 70 % du plus petit côté de l'écran, en 16:9, au moins 1000×600.
         if let Ok(Some(monitor)) = window.current_monitor() {
             let scale = monitor.scale_factor();
             let size = monitor.size().to_logical::<f64>(scale);
@@ -268,7 +242,6 @@ fn create_main_window<R: Runtime>(
     }
     let events_app = app.clone();
     window.on_window_event(move |event| match event {
-        // Bouton Fermer : la fenêtre se cache dans la barre système.
         WindowEvent::CloseRequested { api, .. } => {
             api.prevent_close();
             with_shell(&events_app, |shell| window_ops::hide_to_tray(shell));
@@ -293,7 +266,6 @@ fn create_main_window<R: Runtime>(
 }
 
 #[cfg(desktop)]
-/// Choisit et charge l'interface : public (par défaut), URL personnalisée, mode local, `--webui-url`, `--development`.
 fn start_ui<R: Runtime>(shell: Arc<Shell<R>>, opt: Opt) {
     let explicit = opt
         .webui_url
@@ -303,8 +275,6 @@ fn start_ui<R: Runtime>(shell: Arc<Shell<R>>, opt: Opt) {
 }
 
 #[cfg(desktop)]
-/// Charge `url` dans la fenêtre principale ; son origine devient la seule écoutée. Même URL (au fragment près) :
-/// fragment puis rechargement, comme la coque Windows.
 pub fn navigate<R: Runtime>(shell: &Shell<R>, url: &str) {
     let Ok(target) = Url::parse(url) else { return };
     let Some(window) = shell.app.get_webview_window(MAIN) else {

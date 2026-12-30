@@ -1,5 +1,3 @@
-// Écran #/downloads : fanart du titre en tête lu chez TMDB, débit des autres téléchargements en cours, « Tout supprimer »
-// confirmé, choix « Où enregistrer » sur le web. Service et TMDB mockés.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';

@@ -1,4 +1,3 @@
-// Page Réglages : navigation latérale, interrupteurs, panneau « Accueil et recommandations ».
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -37,8 +36,8 @@ describe('menu et panneaux', () => {
     expect(navItems().map((i) => i.dataset.setCat)).toEqual(['playback', 'audio', 'appearance', 'home', 'family', 'sources', 'device', 'account']);
     expect(navItems().filter((i) => i.getAttribute('aria-current') === 'true').map((i) => i.dataset.setCat)).toEqual(['playback']);
     expect(shownPanels()).toEqual(['playback']);
-    expect(page().querySelector('#set-p-sources')).not.toBeNull(); // les autres panneaux restent dans la page, masqués
-    expect(page().classList.contains('is-menu')).toBe(true); // téléphone : #/settings montre d'abord le menu
+    expect(page().querySelector('#set-p-sources')).not.toBeNull();
+    expect(page().classList.contains('is-menu')).toBe(true);
     expect(page().querySelector('.set-nav')!.getAttribute('aria-label')).toBe('Catégories de réglages');
   });
 
@@ -64,7 +63,7 @@ describe('menu et panneaux', () => {
   });
 
   it('téléphone : « Réglages » dans le panneau revient au menu', async () => {
-    click(page().querySelector('#set-p-home [data-set-menu]')); // dépile l'entrée d'historique posée en quittant le menu
+    click(page().querySelector('#set-p-home [data-set-menu]'));
     await vi.waitFor(() => expect(page().classList.contains('is-menu')).toBe(true));
     expect(location.hash).toBe('#/settings');
     click(page().querySelector('[data-set-cat="playback"]'));
@@ -235,7 +234,7 @@ describe('Accueil et recommandations', () => {
     await showSettings();
     await settle(100);
     const h = page().querySelector('#set-p-home') as HTMLElement;
-    expect(h.querySelector('.hm-item')).toBeNull(); // plus de liste dans les réglages
+    expect(h.querySelector('.hm-item')).toBeNull();
     const line = h.querySelector('[data-home-hidden]') as HTMLElement;
     expect(line.querySelector('.hm-line-t')!.textContent).toBe('Titres masqués — 2 titres');
     expect(h.querySelector('[data-hidden-count]')!.textContent).toBe('2 titres');
@@ -243,7 +242,7 @@ describe('Accueil et recommandations', () => {
     expect(btn.textContent).toBe('Gérer');
     expect(btn.getAttribute('aria-label')).toBe('Gérer les titres masqués');
 
-    expect(unhideTitles(['movie:42', 'tv:7'])).toHaveLength(2); // retour à l'état vide pour les tests suivants
+    expect(unhideTitles(['movie:42', 'tv:7'])).toHaveLength(2);
     await showSettings();
     await settle(100);
     const again = page().querySelector('#set-p-home [data-home-hidden]') as HTMLElement;
@@ -255,14 +254,14 @@ describe('Accueil et recommandations', () => {
     const { bannedGenreIds } = await import('../src/data/homeFilters');
     const h = page().querySelector('#set-p-home') as HTMLElement;
     const chips = Array.from(h.querySelectorAll('[data-ban-genre]')) as HTMLElement[];
-    expect(chips.length).toBe(30); // 24 genres TMDB regroupés + 6 catégories dérivées (Anime, K-drama…)
+    expect(chips.length).toBe(30);
     expect(chips.every((c) => c.getAttribute('role') === 'checkbox' && c.getAttribute('aria-checked') === 'false')).toBe(true);
     const counter = h.querySelector('[data-genre-count]') as HTMLElement;
     const reset = h.querySelector('[data-genres-reset]') as HTMLButtonElement;
     expect(counter.textContent).toBe('Aucun genre exclu');
     expect(reset.disabled).toBe(true);
 
-    click(chips[0]!); // Action : deux identifiants TMDB, une seule puce
+    click(chips[0]!);
     click(chips[11]!);
     expect(chips[0]!.getAttribute('aria-checked')).toBe('true');
     expect(bannedGenreIds().has(28) && bannedGenreIds().has(10759)).toBe(true);
@@ -272,7 +271,7 @@ describe('Accueil et recommandations', () => {
     click(chips[11]!);
     expect(counter.textContent).toBe('1 genre exclu');
 
-    const anime = h.querySelector('[data-ban-genre="anime"]') as HTMLElement; // clé dérivée : pas un identifiant TMDB
+    const anime = h.querySelector('[data-ban-genre="anime"]') as HTMLElement;
     click(anime);
     expect(anime.getAttribute('aria-checked')).toBe('true');
     expect(bannedGenreIds().has('anime')).toBe(true);
@@ -356,19 +355,19 @@ describe('adresses #/settings/<catégorie>', () => {
     await showSettings('device');
     expect(shown()).toEqual(['device']);
     expect(view).toMatchObject({ cat: 'device', menuOnly: false, pushed: false });
-    goCategory('nulle-part'); // catégorie absente de la page : rien ne bouge
+    goCategory('nulle-part');
     expect(view.cat).toBe('device');
     expect(page().classList.contains('is-menu')).toBe(false);
     const same = page();
     await showSettings('audio', true);
     expect(page()).toBe(same);
     expect(shown()).toEqual(['audio']);
-    await showSettings('audio', true); // même catégorie : rien ne bouge
+    await showSettings('audio', true);
     expect(shown()).toEqual(['audio']);
     await showSettings('', true);
     expect(page().classList.contains('is-menu')).toBe(true);
     await showSettings('inconnue');
-    expect(shown()).toEqual(['playback']); // catégorie inconnue : la première
+    expect(shown()).toEqual(['playback']);
     expect(page()).not.toBe(same);
   });
 

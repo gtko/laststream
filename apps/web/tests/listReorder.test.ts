@@ -1,5 +1,3 @@
-// Tri à la main de « Ma liste » (ui/listReorder.js) : souris, appui long au doigt, OK maintenu à la télécommande.
-// La grille est simulée : 3 colonnes de cases 100 × 150, positions calculées d'après l'ordre dans le DOM.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const ctx = vi.hoisted(() => ({ cancelLongPress: vi.fn(), ctxTarget: vi.fn((el: Element) => ({ kind: 'title', el })), openCtx: vi.fn() }));
@@ -15,7 +13,6 @@ let grid: HTMLElement;
 let stop: () => void;
 let drops: Array<{ keys: string[]; moved: string }>;
 
-/** Position d'une case : d'après sa place parmi les cases, sans compter le décalage d'animation. */
 function slot(el: Element): { left: number; top: number } {
   const i = cellsOf(grid).indexOf(el as HTMLElement);
   return { left: (i % COLS) * W, top: Math.floor(i / COLS) * H };
@@ -100,14 +97,14 @@ describe('souris : glisser-déposer', () => {
     arm();
     const [x, y] = center('movie:1');
     pointer('pointerdown', tile('movie:1'), x, y);
-    pointer('pointermove', document, x + 3, y); // sous le seuil : rien ne bouge
+    pointer('pointermove', document, x + 3, y);
     expect(tile('movie:1').classList.contains('is-dragging')).toBe(false);
     const [tx, ty] = center('movie:3');
     const move = pointer('pointermove', document, tx, ty);
     expect(move.defaultPrevented).toBe(true);
     expect(state.reordering).toBe(true);
     expect(keysOf(grid)).toEqual(['movie:2', 'movie:3', 'movie:1', 'tv:4']);
-    pointer('pointermove', document, tx + 1, ty); // reste sur sa nouvelle case
+    pointer('pointermove', document, tx + 1, ty);
     pointer('pointerup', document, tx, ty);
     expect(drops).toEqual([{ keys: ['movie:2', 'movie:3', 'movie:1', 'tv:4'], moved: 'movie:1' }]);
     expect(state.suppressClick).toBe(true);
@@ -155,7 +152,7 @@ describe('souris : glisser-déposer', () => {
     expect(window.scrollBy).toHaveBeenCalledWith(0, expect.any(Number));
     pointer('pointermove', document, 50, 1000);
     raf.mockClear();
-    step(0); // loin des bords : plus de défilement
+    step(0);
     expect(raf).not.toHaveBeenCalled();
     pointer('pointerup', document, 50, 1000);
     raf.mockRestore();
@@ -250,7 +247,7 @@ describe('télécommande : OK maintenu', () => {
     vi.advanceTimersByTime(HOLD_KEY_MS);
     expect(tile('movie:1').classList.contains('is-lifted')).toBe(true);
     expect(document.querySelector('.lib-reorder-live')?.textContent).toContain('Affiche soulevée');
-    key('keydown', 'Enter', tile('movie:1'), { repeat: true }); // OK toujours enfoncé
+    key('keydown', 'Enter', tile('movie:1'), { repeat: true });
     key('keyup', 'Enter', tile('movie:1'));
     expect(click).not.toHaveBeenCalled();
     const right = key('keydown', 'ArrowRight', tile('movie:1'));
@@ -259,7 +256,7 @@ describe('télécommande : OK maintenu', () => {
     expect(document.querySelector('.lib-reorder-live')?.textContent).toBe('Position 2 sur 5');
     key('keydown', 'ArrowDown', tile('movie:1'));
     expect(keysOf(grid)).toEqual(['movie:2', 'movie:3', 'movie:4', 'movie:5', 'movie:1']);
-    key('keydown', 'ArrowDown', tile('movie:1')); // dernière ligne : ne bouge plus
+    key('keydown', 'ArrowDown', tile('movie:1'));
     key('keydown', 'Enter', tile('movie:1'));
     expect(drops).toEqual([{ keys: ['movie:2', 'movie:3', 'movie:4', 'movie:5', 'movie:1'], moved: 'movie:1' }]);
     expect(document.querySelector('.lib-reorder-live')?.textContent).toBe('Affiche posée en position 5 sur 5');

@@ -1,5 +1,3 @@
-// Carte « Importer depuis une autre app » : repli/dépli, Plex (autorisation, serveur, historique), erreur Stremio,
-// import interrompu, copie du rapport, étape des addons et addons déjà importés.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MigrationBundle } from '../src/data/migration/types';
 
@@ -70,7 +68,7 @@ describe('carte de migration : parcours', () => {
     click('[data-mg-plex-auth]');
     await vi.advanceTimersByTimeAsync(0);
     expect(open).toHaveBeenCalledWith('https://plex.test/auth', '_blank', 'noopener');
-    expect(q('a[href="https://plex.test/auth"]')).not.toBeNull(); // « Rouvrir la page » pendant l’attente
+    expect(q('a[href="https://plex.test/auth"]')).not.toBeNull();
     await vi.advanceTimersByTimeAsync(2100);
     const radios = [...detail.querySelectorAll<HTMLInputElement>('input[name=server]')];
     expect(radios).toHaveLength(2);
@@ -104,7 +102,6 @@ describe('carte de migration : parcours', () => {
     q<HTMLFormElement>('#mg-plex').requestSubmit();
     await vi.advanceTimersByTimeAsync(0);
     vi.useRealTimers();
-    // Décocher « Vus » : seuls les addons restent à importer.
     q<HTMLInputElement>('[data-mg-cat="watched"]').click();
     expect(q<HTMLButtonElement>('[data-mg-run]').disabled).toBe(true);
     q<HTMLInputElement>('[data-mg-addons-on]').click();
@@ -114,7 +111,6 @@ describe('carte de migration : parcours', () => {
     q<HTMLInputElement>('[data-mg-addon="https://a.test/manifest.json"]').click();
     expect(q<HTMLButtonElement>('[data-mg-run]').disabled).toBe(true);
     q<HTMLInputElement>('[data-mg-cat="watched"]').click();
-    // Première tentative coupée : l’import passe en pause avec la raison.
     runJobMock.mockRejectedValueOnce(new Error('coupure'));
     click('[data-mg-run]');
     await settle();

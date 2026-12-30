@@ -4,7 +4,6 @@ import { reportUnhandledError } from '../observability/report.js';
 import type { AppEnv } from './app-env.js';
 import { sendJson } from './respond.js';
 
-/** Types de contenu dont l'ETag est calculé (réponses construites en mémoire, comme `res.send` d'Express). */
 const ETAG_TYPES = /^(application\/json|text\/|application\/vnd\.apple\.mpegurl)/i;
 
 function weakTag(value: string): string {
@@ -16,10 +15,6 @@ function conditionMatches(header: string, etag: string): boolean {
   return header.split(',').some((candidate) => weakTag(candidate) === weakTag(etag));
 }
 
-/**
- * ETag faible sur les réponses GET/HEAD 200 construites en mémoire (JSON, texte), et 304 si le client le
- * présente (If-None-Match) : même contrat qu'Express. Les flux et les fichiers statiques ne sont pas touchés.
- */
 export function etag(): MiddlewareHandler<AppEnv> {
   return async (c, next) => {
     await next();
@@ -46,7 +41,6 @@ export function etag(): MiddlewareHandler<AppEnv> {
   };
 }
 
-/** Erreur 4xx du parseur de corps (400, 413, 415…) ou erreur interne : réponse générique, sans contenu. */
 export const errorHandler: ErrorHandler<AppEnv> = (err, c) => {
   c.header('Cache-Control', 'no-store');
   const status = typeof err === 'object' && err !== null && 'status' in err ? (err as { status: unknown }).status : undefined;
@@ -63,7 +57,6 @@ function escapeHtml(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-/** 404 des routes inconnues : même page minimale que le gestionnaire par défaut d'Express. */
 export const notFound: NotFoundHandler<AppEnv> = (c) => {
   const body = `<!DOCTYPE html>
 <html lang="en">

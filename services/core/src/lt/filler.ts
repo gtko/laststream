@@ -3,7 +3,6 @@ import { LtError, type LtContext, ltRequest, recordAt, thirdPartyOf, TTL } from 
 import { type SeriesEpisode, type SeriesServices, seriesEpisodes } from './episodes.js';
 import { armEntries, type ArmEntry } from './skip.js';
 
-/** Nature d'un épisode hors trame principale : filler (épisode bouche-trou) ou récap (résumé des épisodes précédents). */
 type FillerKind = 'filler' | 'recap';
 
 interface FillerEpisode {
@@ -16,39 +15,30 @@ interface FillersResponse {
   fillers: FillerEpisode[];
 }
 
-/** Résultat interne : `degraded` (un service en panne, liste peut-être incomplète) n'est jamais renvoyé au client. */
 export interface FillersResult extends FillersResponse {
   degraded: boolean;
 }
 
-/** Numéros d'épisodes MAL marqués filler ou récap par Jikan. */
 interface MalFillers {
   filler: number[];
   recap: number[];
 }
 
 const JIKAN_BASE = 'https://api.jikan.moe/v4';
-/** Pages Jikan lues au plus (100 épisodes par page) : couvre les séries les plus longues sans boucle infinie. */
 const MAX_PAGES = 20;
 const IMDB_PREFIX = /^(tt\d{5,12}):/;
 
-/**
- * Débit Jikan (3 requêtes/s, 60/min) : pause entre deux pages, puis un seul nouvel essai sur 429 après Retry-After
- * (1 s sans en-tête, 3 s au plus). Modifiable par les tests pour ne pas attendre en temps réel.
- */
 export const jikanTiming = { pageGapMs: 400, retryDefaultMs: 1000, retryMaxMs: 3000 };
 
 const num = (value: unknown): number | undefined => (typeof value === 'number' && Number.isInteger(value) ? value : undefined);
 const pause = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Attente avant le nouvel essai d'un 429 : Retry-After en secondes, sinon le délai par défaut, plafonnée. */
 function retryDelay(headers: Headers): number {
   const seconds = Number(headers.get('retry-after'));
   const ms = Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : jikanTiming.retryDefaultMs;
   return Math.min(ms, jikanTiming.retryMaxMs);
 }
 
-/** Page Jikan en JSON ; un 429 est retenté une fois. Autre statut non 2xx ou JSON invalide : LtError. */
 async function jikanPage(ctx: LtContext, url: string): Promise<unknown> {
   let res = await ltRequest(ctx, url);
   if (res.status === 429) {
@@ -63,7 +53,6 @@ async function jikanPage(ctx: LtContext, url: string): Promise<unknown> {
   }
 }
 
-/** Épisodes filler et récap d'une fiche MAL (Jikan v4, pages lues à la suite). Cache KV 7 jours, 6 h si aucun. */
 async function malFillers(ctx: LtContext, malId: number): Promise<MalFillers> {
   return ctx.state.cache.get<MalFillers>(
     `jikan:fillers:${malId}`,
@@ -77,7 +66,6 @@ async function malFillers(ctx: LtContext, malId: number): Promise<MalFillers> {
         for (const entry of data) {
           const n = num(entry.mal_id);
           if (n === undefined) continue;
-          // Un épisode à la fois récap et filler compte comme récap.
           if (entry.recap === true) result.recap.push(n);
           else if (entry.filler === true) result.filler.push(n);
         }
@@ -89,7 +77,6 @@ async function malFillers(ctx: LtContext, malId: number): Promise<MalFillers> {
   );
 }
 
-/** Identifiant IMDb de la série, déduit du préfixe de l'identifiant de flux d'un épisode. */
 function imdbOf(episodes: readonly SeriesEpisode[]): string | undefined {
   for (const e of episodes) {
     const match = e.streamId === undefined ? null : IMDB_PREFIX.exec(e.streamId);
@@ -98,17 +85,11 @@ function imdbOf(episodes: readonly SeriesEpisode[]): string | undefined {
   return undefined;
 }
 
-/** Fiche MAL et recherche de l'épisode canonique correspondant à un numéro d'épisode MAL. */
 interface MalTarget {
   mal: number;
   find: (n: number) => SeriesEpisode | undefined;
 }
 
-/**
- * Fiches MAL à lire : une fiche unique sans saison (séries longues, numéro absolu), sinon une par saison TMDB (numéro
- * d'épisode TMDB). Une saison TMDB couverte par plusieurs fiches (anime en deux cours) est ignorée : la numérotation
- * MAL de chaque cours repart de 1 et ne se rattache pas sans ambiguïté aux épisodes TMDB.
- */
 function malTargets(entries: readonly ArmEntry[], episodes: readonly SeriesEpisode[]): MalTarget[] {
   const withMal = entries.filter((entry) => entry.mal !== undefined);
   const single = withMal.length === 1 && withMal[0]?.tmdbSeason === undefined ? withMal[0] : undefined;
@@ -124,21 +105,11 @@ function malTargets(entries: readonly ArmEntry[], episodes: readonly SeriesEpiso
   });
 }
 
-/**
- * Fiches MAL d'une structure renumérotée (numérotation MAL) : chaque épisode porte sa fiche et son numéro MAL, y compris
- * quand une saison est partagée entre plusieurs fiches (anime en plusieurs cours).
- */
 function numberedTargets(episodes: readonly SeriesEpisode[]): MalTarget[] {
   const ids = [...new Set(episodes.map((e) => e.mal).filter((id): id is number => id !== undefined))];
   return ids.map((mal) => ({ mal, find: (n) => episodes.find((e) => e.mal === mal && e.malEpisode === n) }));
 }
 
-/**
- * Épisodes filler et récap d'une série, dans la numérotation canonique de /series/:tmdbId/episodes. Anime en
- * numérotation MAL : fiches MAL lues dans la structure. Sinon : correspondance IMDb → MAL par ARM. Série inconnue de
- * MAL : liste vide. Panne d'ARM ou d'une fiche Jikan : les autres fiches sont gardées et le résultat est marqué
- * `degraded`.
- */
 export async function seriesFillers(
   ctx: LtContext,
   svc: SeriesServices,

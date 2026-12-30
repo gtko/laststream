@@ -4,8 +4,6 @@ import { openUserDb, wrapSqlite } from '../src/platform/node/user-db.js';
 import { migrate } from '../src/user/migrations.js';
 import { SocialV2Store } from '../src/user/social-v2-store.js';
 
-/** Réconciliations de fusion testées contre SQLite Node directement (hors runtime Workers) : migrations, titre d'activité. */
-
 describe('migrations : le payload de partage n a plus de table propre', () => {
   it('message_payloads n existe plus ; les colonnes de messages portent le contenu', () => {
     const db = wrapSqlite(new DatabaseSync(':memory:'));
@@ -45,4 +43,3 @@ describe('titre vide complété depuis meta_index', () => {
     expect(store.recordActivity(ALICE, 'started', { type: 'movie', tmdbId: 999 }, {}, NOW)?.media.title).toBe('');
   });
 });
-

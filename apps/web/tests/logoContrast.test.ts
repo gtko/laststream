@@ -1,4 +1,3 @@
-// Logos de titre noirs sur fond sombre (ex. « Jour noir ») : mesure de la luminance et classe à poser.
 import { describe, expect, it } from 'vitest';
 import { opaqueLuminance, probeUrl, toneOf } from '../src/ui/logoContrast';
 
@@ -68,12 +67,12 @@ describe('logoContrast dans la page', () => {
     expect(light.className).toBe('logo-img');
     expect(broken.className).toBe('logo-img');
     expect(other.className).toBe('avatar');
-    dark.dispatchEvent(new Event('load')); // même logo rechargé : pas de seconde mesure
-    const again = mk('noir.png'); // autre élément, même adresse : résultat gardé
+    dark.dispatchEvent(new Event('load'));
+    const again = mk('noir.png');
     await new Promise((r) => setTimeout(r, 0));
     expect(again.classList.contains('logo-dark')).toBe(true);
     expect(probes.filter((p) => p.endsWith('noir.png'))).toEqual(['https://image.tmdb.org/t/p/w185/noir.png']);
-    getCtx.mockImplementation((() => null) as never); // pas de canevas 2D : logo laissé tel quel
+    getCtx.mockImplementation((() => null) as never);
     const noCtx = mk('autre.png');
     await new Promise((r) => setTimeout(r, 0));
     expect(noCtx.className).toBe('logo-img');

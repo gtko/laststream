@@ -1,5 +1,3 @@
-// Web « Sur cet appareil » (LAST-498), côté interface : sans File System Access, l'onglet s'ouvre pendant le clic (avant que le
-// lien soit débridé), puis il est dirigé vers le lien ; un échec de résolution referme l'onglet. Aucun réseau.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({
@@ -49,7 +47,7 @@ describe('saveToDevice (navigateur sans choix de dossier)', () => {
     expect(h.order).toEqual(['open', 'resolve']);
     expect(w.replace).toHaveBeenCalledWith('https://abc.debrid.it/dl/x/Dune.mkv');
     expect(h.toasts.join(' ')).toContain('navigateur');
-    expect(h.toasts.join(' ')).not.toContain('debrid.it'); // aucun lien affiché
+    expect(h.toasts.join(' ')).not.toContain('debrid.it');
   });
 
   it('résolution impossible : l’onglet d’attente est refermé, message traduit', async () => {

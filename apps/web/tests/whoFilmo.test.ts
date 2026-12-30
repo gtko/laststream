@@ -1,4 +1,3 @@
-// « Qui est à l'écran ? » : la filmographie s'affiche dans le panneau, sans quitter le film (LAST-1706).
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../src/faces/recognize', () => ({ prepare: async () => {}, FrameProtectedError: class extends Error {} }));
@@ -51,7 +50,7 @@ describe('filmographie dans le panneau', () => {
     const rows = root.querySelectorAll('.lp-who-work-row');
     expect(rows.length).toBe(3);
     expect(rows[0]!.classList.contains('is-current')).toBe(true);
-    expect(rows[0]!.querySelector('.lp-who-later')).toBeNull(); // pas « plus tard » pour le titre qu'on regarde
+    expect(rows[0]!.querySelector('.lp-who-later')).toBeNull();
     expect(h.person).not.toHaveBeenCalled();
   });
 
@@ -73,7 +72,7 @@ describe('filmographie dans le panneau', () => {
     await flush();
     expect(root.querySelector('.lp-who-card .lp-who-name')!.textContent).toBe('Bob');
     expect(boxes[1]!.classList.contains('is-sel')).toBe(true);
-    expect(root.querySelectorAll('.lp-who-face')[1]).toBe(boxes[1]); // cadres pas redessinés sous la souris
+    expect(root.querySelectorAll('.lp-who-face')[1]).toBe(boxes[1]);
     expect(h.works).toHaveBeenCalledTimes(2);
     expect(root.querySelectorAll('.lp-who-work-row').length).toBe(1);
   });

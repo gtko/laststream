@@ -1,14 +1,11 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- messages JSON dynamiques du protocole des salons */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { exports as workerExports } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
-
-/** Signalement d'un message dans un salon réel (WebSocket) : il alimente la file d'administration, qui le traite. */
 
 const worker = (workerExports as unknown as { default: { fetch(input: string, init?: RequestInit): Promise<Response> } }).default;
 const PASSWORD = 'mot-de-passe-test-1';
 let ipCounter = 0;
 
-/** Profil de chaque jeton : l'administration exige X-Profile-Id (profil administrateur du propriétaire). */
 const profileOf = new Map<string, string>();
 
 async function api<T = any>(method: string, path: string, options: { token?: string; body?: unknown; headers?: Record<string, string> } = {}): Promise<{ status: number; body: T }> {
@@ -90,7 +87,6 @@ describe('signalements de salon -> administration', () => {
     const host = await join(bob, roomId);
     const guest = await join(carol, roomId);
 
-    // Annuaire d'administration : le salon actif (privé compris) est listé.
     const rooms = await api<{ rooms: any[] }>('GET', '/admin/party/rooms', { token: owner.token });
     expect(rooms.body.rooms).toEqual([expect.objectContaining({ id: roomId, host: 'bob', visibility: 'private' })]);
 
@@ -99,7 +95,6 @@ describe('signalements de salon -> administration', () => {
     guest.send({ t: 'report', messageId: line.line.id, reason: 'spam' });
     await guest.next((m) => m.t === 'reported');
 
-    // File d'administration alimentée au moment du signalement.
     let reports: any[] = [];
     for (let attempt = 0; attempt < 20 && reports.length === 0; attempt += 1) {
       reports = (await api<{ reports: any[] }>('GET', '/admin/party/reports', { token: owner.token })).body.reports;
@@ -108,14 +103,12 @@ describe('signalements de salon -> administration', () => {
     expect(reports).toEqual([expect.objectContaining({ roomId, by: 'carol', against: 'bob', reason: 'spam', status: 'open', text: 'message à signaler' })]);
     expect(reports[0].againstId).toEqual(expect.any(String));
 
-    // Suppression du message : le salon prévient ses participants et l'historique le perd.
     const deleted = await api('POST', `/admin/party/reports/${reports[0].id}/action`, { token: owner.token, body: { action: 'delete' } });
     expect(deleted.status).toBe(200);
     expect((await guest.next((m) => m.t === 'removed')).messageId).toBe(line.line.id);
     const reportsInRoom = await api<{ reports: any[] }>('GET', `/party/${roomId}/reports`, { token: owner.token });
     expect(reportsInRoom.body.reports).toEqual([]);
 
-    // Fermeture forcée : élévation exigée.
     expect((await api('DELETE', `/admin/party/rooms/${roomId}`, { token: owner.token })).status).toBe(403);
     const elevation = (await api<{ token: string }>('POST', '/admin/elevate', { token: owner.token, body: { password: PASSWORD } })).body.token;
     expect((await api('DELETE', `/admin/party/rooms/${roomId}`, { token: owner.token, headers: { 'x-admin-elevation': elevation } })).status).toBe(204);

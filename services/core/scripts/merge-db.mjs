@@ -1,19 +1,4 @@
 #!/usr/bin/env node
-/**
- * Fusionne les données utilisateur d'une base lastAddon « source » (sauvegarde) dans la base « active », sans perte.
- *
- * Usage : node scripts/merge-db.mjs --active <laststream.db> --source <laststream.db> [--dry-run]
- *   --dry-run : exécute toute la fusion dans une transaction annulée et affiche les compteurs (rien n'est écrit).
- * Le service doit être arrêté avant une vraie fusion, et la base active sauvegardée.
- *
- * Règles : comptes (par nom d'utilisateur) et profils (par id, sinon par compte + nom) ajoutés s'ils manquent, mots de
- * passe et PIN de la base active inchangés ; progression par (profil, type, titre, saison, épisode) à updated_at le
- * plus récent ; bibliothèque, suivis, notes, masqués : union, doublon = ligne la plus récente (égalité : source) ;
- * réglages : filtres d'accueil (homeHidden / homeGenres / homeCompleted) = union logique redécoupée en morceaux de
- * 3500 octets (logique de laststream-app src/data/homeFilters.ts), autres clés : absentes d'un côté = ajoutées,
- * différentes = valeur de la source (modifiée plus récemment, aucun horodatage disponible) ; sessions non expirées = union.
- * Aucun secret n'est affiché.
- */
 import { DatabaseSync } from 'node:sqlite';
 import { existsSync } from 'node:fs';
 
@@ -65,7 +50,6 @@ const ts = (s) => {
   return Number.isNaN(n) ? 0 : n;
 };
 
-/** Fusionne des lignes par clé ; `newer(srcRow, actRow)` vrai = la source remplace la ligne active. */
 function mergeRows(table, keyCols, cols, mapRow, newer) {
   const sel = active.prepare(`SELECT ${cols.join(', ')} FROM ${table}`).all();
   const index = new Map(sel.map((r) => [keyCols.map((c) => r[c]).join('\u0000'), r]));
@@ -87,7 +71,6 @@ function mergeRows(table, keyCols, cols, mapRow, newer) {
 
 active.exec('BEGIN IMMEDIATE');
 try {
-  // ---- Comptes : correspondance par nom d'utilisateur.
   const actAcc = new Map(active.prepare('SELECT id, username FROM accounts').all().map((r) => [r.username, r.id]));
   const accMap = new Map();
   for (const a of source.prepare('SELECT * FROM accounts').all()) {
@@ -101,7 +84,6 @@ try {
     }
   }
 
-  // ---- Profils : même id, sinon (compte, nom).
   const actProf = active.prepare('SELECT * FROM profiles').all();
   const profMap = new Map();
   for (const p of source.prepare('SELECT * FROM profiles').all()) {
@@ -127,7 +109,6 @@ try {
     return pid ? { ...row, profile_id: pid } : null;
   };
 
-  // ---- Sessions : union des non expirées.
   const now = Date.now();
   const actTok = new Set(active.prepare('SELECT token_hash FROM sessions').all().map((r) => r.token_hash));
   for (const s of source.prepare('SELECT * FROM sessions').all()) {
@@ -140,7 +121,6 @@ try {
     }
   }
 
-  // ---- Bibliothèque, progression, suivis, notes, masqués.
   const later = (field) => (a, b) => ts(a[field]) >= ts(b[field]);
   mergeRows('library_items', ['profile_id', 'type', 'title_ref'], ['profile_id', 'type', 'title_ref', 'tmdb_id', 'imdb_id', 'title', 'poster', 'added_at', 'removed'], mapProfile, later('added_at'));
   mergeRows('progress', ['profile_id', 'type', 'title_ref', 'season', 'episode'], ['profile_id', 'type', 'title_ref', 'tmdb_id', 'imdb_id', 'season', 'episode', 'position_sec', 'duration_sec', 'updated_at', 'finished'], mapProfile, (a, b) => ts(a.updated_at) > ts(b.updated_at));
@@ -148,7 +128,6 @@ try {
   mergeRows('ratings', ['profile_id', 'type', 'title_ref'], ['profile_id', 'type', 'title_ref', 'tmdb_id', 'imdb_id', 'title', 'rating', 'rated_at'], mapProfile, later('rated_at'));
   mergeRows('continue_hidden', ['profile_id', 'type', 'title_ref'], ['profile_id', 'type', 'title_ref', 'hidden_at'], mapProfile, later('hidden_at'));
 
-  // ---- Segments de saut (vides aujourd'hui) : union par (imdb, saison, épisode, type, début, fin).
   if (stats.skip_segments.source > 0) {
     const have = new Set(active.prepare('SELECT imdb_id, season, episode, kind, "start", "end" FROM skip_segments').all().map((r) => [r.imdb_id, r.season, r.episode, r.kind, r.start, r.end].join('|')));
     const ins = active.prepare('INSERT INTO skip_segments (imdb_id, season, episode, kind, "start", "end", duration, votes_up, votes_down, source, created_at, confidence, method) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
@@ -165,7 +144,6 @@ try {
     for (const r of source.prepare('SELECT * FROM skip_fingerprints').all()) stats.skip_fingerprints.added += Number(ins.run(r.imdb_id, r.season, r.kind, r.method, r.fp, r.created_at).changes);
   }
 
-  // ---- Réglages par profil.
   const readSettings = (db, pid) => Object.fromEntries(db.prepare('SELECT key, value FROM settings WHERE profile_id = ?').all(pid).map((r) => [r.key, JSON.parse(r.value)]));
   const readChunks = (s, name) => {
     const n = s[name];
@@ -183,7 +161,6 @@ try {
     const act = readSettings(active, actPid);
     const label = source.prepare('SELECT name FROM profiles WHERE id = ?').get(srcPid).name;
 
-    // Filtres d'accueil : union logique puis redécoupage.
     const hasHome = (s) => ['homeGenres', 'homeHidden', 'homeCompleted'].some((k) => s[k] !== undefined && s[k] !== null);
     if (hasHome(src) || hasHome(act)) {
       const hidden = new Map();
@@ -210,7 +187,6 @@ try {
       stats.settings.replaced++;
     }
 
-    // Autres réglages : groupes atomiques (clé + clé<n> pour les listes découpées, ex. aiRecs / aiRecs0).
     const groupOf = (k, all) => {
       const m = /^(.*?)\d+$/.exec(k);
       return m && typeof all[m[1]] === 'number' ? m[1] : k;
@@ -238,7 +214,6 @@ try {
     }
   }
 
-  // ---- Contrôles avant validation.
   const integrity = active.prepare('PRAGMA integrity_check').get();
   const fk = active.prepare('PRAGMA foreign_key_check').all();
   const after = Object.fromEntries(TABLES.map((t) => [t, count(active, t)]));
@@ -265,7 +240,6 @@ try {
   try {
     active.exec('ROLLBACK');
   } catch {
-    // transaction déjà terminée
   }
   console.error("Échec, rien n'est écrit :", err.message);
   process.exitCode = 1;

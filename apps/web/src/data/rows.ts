@@ -2,31 +2,21 @@ import { pad2 } from './format';
 import { certLteFor } from './kid';
 import { t } from '../i18n';
 
-/*
- * Registre des rangées de l'accueil (style Netflix) : chaque rangée est une définition (identifiant, titre, forme de tuile,
- * source TMDB, rangée réservée aux enfants ou aux adultes, saison). L'interface les charge à la demande, dans l'ordre.
- */
-
 type RowKind = 'poster' | 'landscape' | 'top10' | 'logoCard';
 export type Params = Record<string, string>;
 
 export interface RowCtx {
   region: string;
-  /** AAAA-MM-JJ. */
   today: string;
-  /** 1 à 12. */
   month: number;
-  /** Âge maximal du profil enfant, null pour un profil adulte. */
   kidMaxAge: number | null;
 }
 
 type Fetcher =
   | { k: 'discover'; type: 'movie' | 'tv'; params: (c: RowCtx) => Params }
   | { k: 'list'; path: string; type?: 'movie' | 'tv' }
-  /** Top 10 : tendances de la semaine filtrées côté serveur (titres disponibles dans la région, lt/top10.ts). */
   | { k: 'top10'; type: 'movie' | 'tv' }
   | { k: 'collections'; ids: number[] }
-  /** Classiques libres : films libres de droits partout, servis par lastAddon (lt/libres.ts), lisibles sans aucune source. */
   | { k: 'libres' }
   | { k: 'provider'; slug: string; type: 'movie' | 'tv' | 'both'; params?: (c: RowCtx) => Params }
   | { k: 'because'; source: 'watched' | 'rated'; index: number }
@@ -37,45 +27,32 @@ export interface RowDef {
   title: string;
   kind: RowKind;
   fetch: Fetcher;
-  /** Rangée du profil enfant (sinon adulte). */
   kid?: boolean;
-  /** Rubrique que le parent peut activer ou non (profil enfant). */
   section?: string;
-  /** Paramètres TMDB hors liste blanche historique : la rangée n'apparaît que si le serveur les applique. */
   needs?: string[];
   when?: (c: RowCtx) => boolean;
   minItems?: number;
-  /** Pas de lien « Tout voir ». */
   noBrowse?: boolean;
-  /** Rangée de titres à venir : exemptée de la règle « déjà sorti ». */
   upcoming?: boolean;
-  /** Films uniquement en salle (« Au cinéma en ce moment »). */
   cinema?: boolean;
-  /** Documentaires : un titre n'est affiché que si une extension en propose une copie (data/docsAvail.ts). */
   docs?: boolean;
 }
 
 export const MIN_ITEMS = 8;
 
-/** Genres « bruit » : actualités (10763), talk-shows (10767) et téléréalité (10764). */
 const NOISE_GENRES: readonly number[] = [10763, 10767, 10764];
-/** Votes minimum pour une rangée générique : films 200, séries 100. */
 const MIN_VOTES = { movie: 200, tv: 100 } as const;
 
-/** Un titre de liste générique est écarté s'il relève du bruit (sauf rangée dédiée) ou s'il a trop peu de votes. */
 export function passesQuality(item: { type: 'movie' | 'tv'; genreIds?: number[]; votes?: number }): boolean {
   if ((item.genreIds ?? []).some((g) => NOISE_GENRES.includes(g))) return false;
   return item.votes === undefined || item.votes >= MIN_VOTES[item.type];
 }
 
-/** Premier titre de `candidates` pas déjà utilisé comme graine d'une autre rangée personnalisée. */
 export function pickSeed<T extends { key: string }>(candidates: T[], used: ReadonlySet<string>): T | undefined {
   return candidates.find((c) => !used.has(c.key));
 }
 export const ROW_MAX = 20;
-/** Rangée de documentaires : 12 titres suffisent, chacun coûte une vérification auprès des extensions. */
 export const DOCS_ROW_MAX = 12;
-/** Un titre apparaît au plus deux fois sur la page. */
 const MAX_REPEAT = 2;
 
 export function makeCtx(region: string, kidMaxAge: number | null, now = new Date()): RowCtx {
@@ -84,7 +61,6 @@ export function makeCtx(region: string, kidMaxAge: number | null, now = new Date
 
 const daysAgo = (today: string, n: number): string => new Date(Date.parse(today) - n * 864e5).toISOString().slice(0, 10);
 const POP: Params = { sort_by: 'popularity.desc', include_adult: 'false' };
-/** Disponible dans le pays : fournisseur (abonnement, gratuit, publicité, location ou achat) dans la région. */
 const AVAIL = (c: RowCtx): Params => ({ watch_region: c.region, with_watch_monetization_types: 'flatrate|free|ads|rent|buy' });
 
 const movie = (id: string, title: string, params: (c: RowCtx) => Params, extra: Partial<RowDef> = {}): RowDef =>
@@ -94,12 +70,10 @@ const tv = (id: string, title: string, params: (c: RowCtx) => Params, extra: Par
 const list = (id: string, title: string, path: string, extra: Partial<RowDef> = {}): RowDef =>
   ({ id, title, kind: 'poster', fetch: { k: 'list', path }, ...extra });
 
-/** Rangées de documentaires : titres vérifiés auprès des extensions, rangée affichée dès 6 titres disponibles. */
 const DOCS: Partial<RowDef> = { docs: true, minItems: 6 };
 
 const inMonths = (...months: number[]) => (c: RowCtx): boolean => months.includes(c.month);
 
-/** Rangées du profil adulte, dans l'ordre d'affichage (après les rangées fixes du haut de l'accueil). */
 export const ADULT_ROWS: RowDef[] = [
   { ...movie('films', t('Films populaires'), () => ({})) },
   { ...tv('series', t('Séries populaires'), () => ({})) },
@@ -157,7 +131,6 @@ export const ADULT_ROWS: RowDef[] = [
   { id: 'person-2', title: '', kind: 'poster', fetch: { k: 'person', index: 2 } },
 ];
 
-/** Base des requêtes enfant : certification du pays (borne = âge du profil) et genres jeunesse. */
 export function kidBase(c: RowCtx, type: 'movie' | 'tv', genres?: string, maxAge?: number): Params {
   const p: Params = { include_adult: 'false', certification_country: c.region, with_genres: genres ?? (type === 'tv' ? '10762|16|10751' : '16|10751'), sort_by: 'popularity.desc' };
   const lte = certLteFor(c.region, maxAge ?? c.kidMaxAge ?? 12);
@@ -172,7 +145,6 @@ const ktv = (id: string, title: string, section: string, extra: (c: RowCtx) => P
 const company = (id: string, title: string, companyId: string): RowDef =>
   kmovie(id, title, 'disney', () => ({ with_companies: companyId, 'vote_count.gte': '200' }), '16|10751|12|14', { needs: ['with_companies'] });
 
-/** Rangées du profil enfant. Chaque rangée appartient à une rubrique que le parent peut désactiver. */
 export const KID_ROWS: RowDef[] = [
   kmovie('dessins', t('Dessins animés'), 'dessins', () => ({}), '16'),
   kmovie('famille', t('Films en famille'), 'famille', () => ({}), '10751'),
@@ -199,7 +171,6 @@ export const KID_ROWS: RowDef[] = [
   { id: 'kid-netflix', title: t('Netflix jeunesse'), kind: 'landscape', kid: true, section: 'plateformes', fetch: { k: 'provider', slug: 'netflix', type: 'both' } },
 ];
 
-/** Pages du menu principal (Films, Séries, Documentaires) : rangées propres à la page, absentes de l'accueil. */
 const HUB_EXTRA_ROWS: RowDef[] = [
   { ...tv('tv-drama', t('Séries dramatiques'), () => ({ with_genres: '18' })) },
   { ...tv('tv-crime', t('Séries policières'), () => ({ with_genres: '80' })) },
@@ -215,7 +186,6 @@ const HUB_EXTRA_ROWS: RowDef[] = [
 
 export type HubId = 'films' | 'series' | 'documentaires';
 
-/** Rangées de chaque page du menu principal, dans l'ordre d'affichage. */
 export const HUBS: Record<HubId, { title: string; rows: readonly string[] }> = {
   films: { title: t('Films'), rows: ['films', 'top-films', 'cinema', 'libres', 'critics', 'blockbusters', 'fr-cinema', 'action', 'comedy', 'drama', 'thrillers', 'scifi', 'horror', 'gems'] },
   series: { title: t('Séries'), rows: ['series', 'top-series', 'fr-series', 'tv-drama', 'tv-crime', 'tv-comedy', 'tv-scifi', 'ended', 'miniseries', 'korean', 'anime'] },
@@ -224,16 +194,11 @@ export const HUBS: Record<HubId, { title: string; rows: readonly string[] }> = {
 
 export const rowById = (id: string): RowDef | undefined => [...ADULT_ROWS, ...KID_ROWS, ...HUB_EXTRA_ROWS].find((r) => r.id === id);
 
-/** Rangées à afficher pour le profil, dans l'ordre (saison et rubriques autorisées appliquées). */
 export function activeRows(c: RowCtx, kid: boolean, sectionOk: (id: string) => boolean): RowDef[] {
   const pool = kid ? KID_ROWS : ADULT_ROWS;
   return pool.filter((r) => (!r.when || r.when(c)) && (!kid || !r.section || sectionOk(r.section)));
 }
 
-/**
- * Sondes : requête avec une valeur impossible pour vérifier que lastAddon applique le paramètre.
- * mode « empty » : aucun résultat attendu ; « lowTop » : le premier résultat (tri par votes) a au plus 5 votes.
- */
 export const PROBES: Record<string, { type: 'movie' | 'tv'; params: Params; mode: 'empty' | 'lowTop' }> = {
   with_keywords: { type: 'movie', params: { with_keywords: '999999999' }, mode: 'empty' },
   with_companies: { type: 'movie', params: { with_companies: '999999999' }, mode: 'empty' },
@@ -246,10 +211,6 @@ export const PROBES: Record<string, { type: 'movie' | 'tv'; params: Params; mode
   with_status: { type: 'tv', params: { with_status: '9' }, mode: 'empty' },
 };
 
-/**
- * Ajoute un titre aux compteurs d'apparition ; faux s'il est déjà sur la page MAX_REPEAT fois.
- * Les rangées appellent `canShow` pour filtrer puis `commit` pour les titres réellement affichés.
- */
 export class Appearances {
   private counts = new Map<string, number>();
   canShow(key: string): boolean {
@@ -263,23 +224,15 @@ export class Appearances {
   }
 }
 
-/** Nombre de titres du Top 10 (numérotés 1 à 10, sans trou même quand le filtre en retire). */
 export const TOP_COUNT = 10;
-/** Pages de la source lues au plus pour compléter une rangée dont le filtre a retiré des titres. */
 export const ROW_PAGES_MAX = 3;
 
-/** Une page de rangée : `raw` titres reçus de la source (0 : fin de la source), `items` titres retenus. */
 export interface RowPage<T> {
   title: string;
   raw: number;
   items: T[];
 }
 
-/**
- * Remplit une rangée jusqu'à `want` titres en lisant les pages suivantes quand le filtre en a retiré (au plus `maxPages`).
- * `load` renvoie null si la rangée n'existe pas ; `accept` filtre chaque lot (disponibilité, répétitions…) et reçoit le
- * nombre de titres qui manquent encore (inutile d'en vérifier plus).
- */
 export async function fillRow<T extends { key: string }>(
   load: (page: number) => Promise<RowPage<T> | null>,
   want: number,
@@ -301,7 +254,6 @@ export async function fillRow<T extends { key: string }>(
   return { title, items: out.slice(0, want) };
 }
 
-/** Rang (1 à 10) de chaque titre d'un Top 10 : le rang suit l'ordre d'affichage après filtrage. */
 export function rankTop<T>(items: readonly T[]): Array<{ item: T; rank: number }> {
   return items.slice(0, TOP_COUNT).map((item, i) => ({ item, rank: i + 1 }));
 }

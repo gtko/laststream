@@ -7,11 +7,6 @@ import { openUserDb } from '../src/platform/node/user-db.js';
 import { type EveningView, EveningStore, type SeriesRuleInput } from '../src/user/social-evenings-store.js';
 import { SocialV2Store } from '../src/user/social-v2-store.js';
 
-/**
- * Soirées planifiées au niveau du store (LAST-198, lot L1a) : CRUD, droits, ami seulement, blocage, plafonds, détachement,
- * rappels idempotents, récurrence (sortie, arrêt, occurrence modifiée qui survit), purge et cascade de la migration 34.
- */
-
 const NOW = Date.parse('2026-05-01T10:00:00.000Z');
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -26,10 +21,8 @@ const ERIC = 'ERICPIDAAAAAAAAA';
 const FRANK = 'FRANKPIDAAAAAAAA';
 const KIDP = 'KIDPIDAAAAAAAAAA';
 const GHOST = 'GHOSTPIDAAAAAAAA';
-/** Vingt amis supplémentaires, pour tester le plafond d'invités. */
 const FRIENDS = Array.from({ length: 20 }, (_, i) => `F${String(i).padStart(3, '0')}PIDAAAAAAAAA`);
 
-/** Mardi 5 mai 2026 à 20:00 à Paris (18:00 UTC) : première occurrence des séries de test. */
 const ANCHOR = Date.parse('2026-05-05T18:00:00.000Z');
 const PARIS_TUESDAY: SeriesRuleInput = { tz: 'Europe/Paris', weekday: 2, localTime: '20:00', interval: 1, untilAt: null };
 
@@ -46,7 +39,6 @@ function account(db: Db, id: string, username: string): void {
   db.prepare("INSERT INTO accounts (id, username, password_hash, is_owner, created_at) VALUES (?, ?, 'h', 0, '2026-01-01')").run(id, username);
 }
 
-/** Lien entre deux profils : `accepted` (ami), `pending` (demande en attente). */
 function link(db: Db, a: string, b: string, status: 'accepted' | 'pending' = 'accepted'): void {
   const [low, high] = a < b ? [a, b] : [b, a];
   db.prepare('INSERT INTO profile_friendships (low_pid, high_pid, requested_by, status, created_at) VALUES (?, ?, ?, ?, ?)').run(low, high, a, status, NOW);
@@ -80,12 +72,10 @@ function seeded() {
   link(db, ALICE, ERIC);
   link(db, ALICE, KIDP);
   link(db, ALICE, DAVE, 'pending');
-  // Eric est bloqué par Alice (le lien d'amitié existe encore : seul le blocage compte).
   db.prepare('INSERT INTO blocks (blocker_pid, blocked_pid, created_at) VALUES (?, ?, ?)').run(ALICE, ERIC, NOW);
   return { db, store: new EveningStore(db), social: new SocialV2Store(db) };
 }
 
-/** Soirée attendue : échoue si le résultat n'est pas `ok`. */
 function evOf(outcome: { result: string; evening?: EveningView | null }): EveningView {
   expect(outcome.result).toBe('ok');
   if (!outcome.evening) throw new Error('soirée absente du résultat');
@@ -363,7 +353,6 @@ describe('soirées : modification et récurrence', () => {
     if (listed.result !== 'ok') throw new Error('liste refusée');
     const special = listed.items.find((item) => item.id === second.id);
     expect(special).toMatchObject({ title: 'Spécial', startsAt: ANCHOR + 7 * DAY, overridden: true });
-    // Les occurrences non modifiées suivent la nouvelle heure (21:00 à Paris, 19:00 UTC) et le nouveau titre.
     const regenerated = listed.items.filter((item) => !item.overridden).map((item) => item.startsAt);
     expect(regenerated).toEqual([0, 1, 2, 3].map((k) => ANCHOR + 60 * MIN + k * 7 * DAY));
     expect(listed.items.filter((item) => !item.overridden).every((item) => item.title === 'Mardi soir')).toBe(true);
@@ -377,7 +366,6 @@ describe('soirées : modification et récurrence', () => {
     const carol = store.list(CAROL, { scope: 'upcoming', limit: 50 }, NOW);
     expect(carol.result === 'ok' ? carol.items.length : -1).toBe(4);
 
-    // Huit jours plus tard, la fenêtre se régénère : Bob n'y figure pas, Carol y reste.
     store.tick(NOW + 8 * DAY);
     const later = store.list(ALICE, { scope: 'upcoming', limit: 50 }, NOW + 8 * DAY);
     if (later.result !== 'ok') throw new Error('liste refusée');
@@ -464,14 +452,12 @@ describe('soirées : détachement, purge et cascade', () => {
     const bobSeries = evOf(store.create(BOB, { tz: 'Europe/Paris', title: 'Série Bob', startsAt: ANCHOR, guests: [ALICE], series: PARIS_TUESDAY }, NOW));
     const earlier = evOf(store.create(ALICE, { tz: 'Europe/Paris', title: 'Hier', startsAt: NOW + HOUR, guests: [BOB] }, NOW));
 
-    // Détachement à 1 h 30 : la soirée de 1 h est commencée, celles de 2 h et 3 h sont à venir.
     const removed = store.detach(ALICE, BOB, NOW + 90 * MIN);
     expect(removed.map((gone) => gone.eveningId)).toContain(earlier.id);
 
     expect(store.get(BOB, aliceEvening.id)).toEqual({ result: 'evening_not_found' });
     expect(store.get(ALICE, bobEvening.id)).toEqual({ result: 'evening_not_found' });
     expect(store.get(ALICE, bobSeries.id)).toEqual({ result: 'evening_not_found' });
-    // Une soirée déjà commencée n'est plus un accès toléré : le bloqué ne la voit plus non plus.
     expect(store.get(BOB, earlier.id)).toEqual({ result: 'evening_not_found' });
     expect(store.get(ALICE, earlier.id)).toMatchObject({ result: 'ok' });
   });
@@ -485,7 +471,6 @@ describe('soirées : détachement, purge et cascade', () => {
     store.purgeProfile(BOB);
 
     expect(store.get(ALICE, hosted.id)).toEqual({ result: 'evening_not_found' });
-    // La soirée d'Alice reste, sans Bob : Carol y est toujours invitée.
     expect(guestPids(evOf(store.get(ALICE, invited.id)))).toEqual([ALICE, CAROL].sort());
     const remaining = store.list(ALICE, { scope: 'upcoming', limit: 50 }, NOW);
     expect(remaining.result === 'ok' ? remaining.items.map((item) => item.id) : []).toEqual([invited.id]);
@@ -515,7 +500,6 @@ describe('soirées : détachement, purge et cascade', () => {
 });
 
 describe('soirées : trames de rappel et minuterie Node', () => {
-  /** Planificateur manuel : `every` garde la tâche, le test la déclenche. */
   function manualScheduler(): { scheduler: Scheduler; run: () => Promise<void>; stopped: () => boolean } {
     let task: (() => void | Promise<void>) | undefined;
     let stopped = false;
@@ -541,7 +525,6 @@ describe('soirées : trames de rappel et minuterie Node', () => {
       { pids: [ALICE, BOB].sort(), event: { t: 'evening', event: { type: 'evening_reminder', eveningId: kept.id, title: 'Rappel', startsAt: NOW + 20 * MIN, tz: 'Europe/Paris' } } },
     ]);
     expect(frames[0]?.pids).not.toContain(CAROL);
-    // Idempotence : un second tick au même instant n'en renvoie aucune.
     expect(reminderFrames(store.tick(NOW + 6 * MIN))).toEqual([]);
   });
 
@@ -561,7 +544,6 @@ describe('soirées : trames de rappel et minuterie Node', () => {
     stop();
     expect(manual.stopped()).toBe(true);
 
-    // Base jamais créée (Node) : le tick ne l'ouvre pas.
     let opened = false;
     const idle = manualScheduler();
     startEveningTicker(deps as never, { hasData: () => false, socialEvenings: () => ((opened = true), repo) } as unknown as UserBackend, idle.scheduler);
@@ -591,18 +573,15 @@ describe('soirées : corrections de review (LAST-198)', () => {
     store.tick(NOW + 1000);
     store.tick(NOW + 2000);
 
-    // Une seule soirée par créneau : rien à l'heure d'origine, la déplacée à sa nouvelle heure, trois autres inchangées.
     expect(rowsAt(db, origin)).toBe(0);
     expect(rowsAt(db, movedAt)).toBe(1);
     expect(upcoming(store, BOB, NOW + 2000).map((item) => item.startsAt)).toEqual([ANCHOR, movedAt, ANCHOR + 14 * DAY, ANCHOR + 21 * DAY]);
     expect(upcoming(store, BOB, NOW + 2000).filter((item) => item.id === second.id)).toHaveLength(1);
 
-    // Un seul rappel pour le créneau : aucun à l'heure d'origine, un seul à la nouvelle, jamais un second.
     expect(store.tick(origin - 10 * MIN).effects.map((effect) => effect.event.startsAt)).toEqual([]);
     const reminders = store.tick(movedAt - 10 * MIN).effects;
     expect(reminders.map((effect) => effect.event.eveningId)).toEqual([second.id]);
     expect(store.tick(movedAt - 9 * MIN).effects).toEqual([]);
-    // Le créneau d'origine reste réservé même une fois la soirée passée.
     expect(rowsAt(db, origin)).toBe(0);
   });
 
@@ -622,10 +601,8 @@ describe('soirées : corrections de review (LAST-198)', () => {
     const { store } = seeded();
     evOf(store.create(ALICE, { tz: 'Europe/Paris', title: 'Mardi', startsAt: ANCHOR, guests: [], series: PARIS_TUESDAY }, NOW));
     for (const item of upcoming(store, ALICE, NOW)) expect(store.cancel(ALICE, item.id, 'occurrence', NOW)).toEqual({ result: 'ok' });
-    // Toutes annulées : plus de rappel, mais la fenêtre doit se refaire quand la première passera.
     expect(store.tick(NOW + 1000).nextWake).toBe(ANCHOR);
     expect(store.wakeAt(NOW + 1000)).toBe(ANCHOR);
-    // Témoin : une série arrêtée n'attend plus rien.
     const { store: other } = seeded();
     const created = evOf(other.create(ALICE, { tz: 'Europe/Paris', title: 'Mardi', startsAt: ANCHOR, guests: [], series: PARIS_TUESDAY }, NOW));
     expect(other.stop(ALICE, created.id, NOW)).toEqual({ result: 'ok' });
@@ -648,7 +625,6 @@ describe('soirées : corrections de review (LAST-198)', () => {
     expect(ids).toContain(opened.id);
     expect(ids).not.toContain(plain.id);
     expect(ids).not.toContain(first.id);
-    // Les occurrences retirées sont signalées pour prévenir leurs invités (l'hôte et Bob, pas l'occurrence au salon ouvert).
     const removed = updated.result === 'ok' ? (updated.removed ?? []) : [];
     expect(removed.map((gone) => gone.eveningId).sort()).toEqual([first.id, plain.id, items[3]?.id ?? ''].sort());
     expect(removed[0]?.pids.sort()).toEqual([ALICE, BOB].sort());
@@ -661,20 +637,17 @@ describe('soirées : corrections de review (LAST-198)', () => {
     expect(store.attachParty(live.id, 'PARTY-LIVE')).toBe('PARTY-LIVE');
     expect(social.blockProfile(ALICE, FRANK, NOW + 3 * HOUR)).toMatchObject({ result: 'ok' });
 
-    // Défense en profondeur : même avant tout detach, le bloqué ne lit plus la soirée de l'hôte ni ne la liste.
     const now = NOW + 3 * HOUR;
     expect(store.get(FRANK, live.id)).toEqual({ result: 'evening_not_found' });
     expect(store.list(FRANK, { scope: 'past', limit: 50 }, now)).toMatchObject({ result: 'ok', items: [] });
     expect(store.get(BOB, live.id)).toMatchObject({ result: 'ok', evening: { partyId: 'PARTY-LIVE' } });
 
     const removed = store.detach(ALICE, FRANK, now);
-    // La soirée commencée depuis moins de 2 h est signalée ; la passée de 2 h (hors fenêtre) est retirée sans trame.
     expect(removed.map((gone) => gone.eveningId)).toEqual([live.id]);
     expect(store.get(FRANK, live.id)).toEqual({ result: 'evening_not_found' });
     expect(store.get(FRANK, past.id)).toEqual({ result: 'evening_not_found' });
     expect(guestPids(evOf(store.get(ALICE, live.id)))).not.toContain(FRANK);
     expect(guestPids(evOf(store.get(ALICE, past.id)))).not.toContain(FRANK);
-    // Témoin : Bob garde les deux soirées, salon compris.
     expect(store.get(BOB, past.id)).toMatchObject({ result: 'ok' });
     expect(store.list(BOB, { scope: 'past', limit: 50 }, now)).toMatchObject({ result: 'ok', items: expect.arrayContaining([expect.objectContaining({ id: past.id })]) });
   });

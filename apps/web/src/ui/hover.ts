@@ -1,4 +1,3 @@
-/* Port du prototype (voir tools/port-prototype.mjs). */
 import { followBtn } from './follows';
 import { tmdbVoteFallback } from '../data/ratingSummary';
 import { recoSignal } from '../data/recoApi';
@@ -23,7 +22,6 @@ import type { Json } from '../data/lt';
 
 type Timer = ReturnType<typeof setTimeout>;
 type Stop = () => void;
-/** État de la carte de survol (une seule à la fois). */
 interface HoverState {
   openTimer: Timer | null;
   closeTimer: Timer | null;
@@ -83,7 +81,6 @@ export function hoverMeta(it: Json, d: Json) {
   return parts.join(' <span class="hc-dot">·</span> ');
 }
 
-/** Ferme la carte de survol et l'aperçu du haut de l'écran. */
 export function closeHover() {
   closeCard();
   if (peek) peek.close();
@@ -103,13 +100,12 @@ function closeCard() {
   if (hv.el) {
     const el = hv.el;
     hv.el = null;
-    el.remove(); // retire aussi l'iframe : la vidéo s'arrête
+    el.remove();
   }
   hv.tile = null;
   hv.key = '';
 }
 
-/** Position de la tuile hors zoom de survol (transform) : le zoom ne doit pas faire croire que la page a bougé. */
 export function layoutPos(tile: HTMLElement) {
   const p = tile.offsetParent;
   if (!p) { const r = tile.getBoundingClientRect(); return { left: r.left, top: r.top }; }
@@ -127,9 +123,7 @@ export function placeHover(el: HTMLElement, anchor: Element) {
   el.style.top = top + 'px';
 }
 
-/** L'aperçu du haut de l'écran prend la place de la carte quand il peut s'ouvrir (toujours en mode TV) ; vrai dans ce cas. */
 function openInPeek(tile: HTMLElement, key: string, it: Json): boolean {
-  // Mode TV : seul l'aperçu du haut existe ; pas la place pour lui (vignette trop haute) → rien, pas de carte de survol.
   if (!peek || !peek.open(tile)) {
     if (document.documentElement.dataset.device !== 'tv') return false;
     closeHover();
@@ -138,7 +132,7 @@ function openInPeek(tile: HTMLElement, key: string, it: Json): boolean {
   closeCard();
   recoSignal('trailer', key);
   hv.tile = tile;
-  hv.key = key; // bouton Lecture de l'aperçu (requestFrom)
+  hv.key = key;
   state.ficheName = it.name;
   return true;
 }
@@ -180,25 +174,25 @@ export function openHover(tile: HTMLElement) {
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-label', tr('Aperçu : {name}', { name: it.name }));
   const src = it.backdrop || it.poster;
-  el.innerHTML = cardHTML(it, key, src); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
+  el.innerHTML = cardHTML(it, key, src); // eslint-disable-line laststream/no-html-sink
   document.body.appendChild(el);
   hv.el = el;
   placeHover(el, anchor);
   requestAnimationFrame(() => el.classList.add('is-on'));
   sharpen(el, src);
-  state.ficheName = it.name; // nom affiché dans le tiroir « Sources »
+  state.ficheName = it.name;
 
   getDetail(it, { ratings: true }).then((d: Json) => {
     const card = hv.el;
     if (token !== hv.token || !card || !d) return;
     const title = card.querySelector('.hc-title');
-    if (d.logo && title) title.innerHTML = '<img class="hc-logo logo-img" src="' + esc(d.logo) + '" alt="' + esc(it.name) + '" data-logo="' + esc(it.name) + '">'; // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
+    if (d.logo && title) title.innerHTML = '<img class="hc-logo logo-img" src="' + esc(d.logo) + '" alt="' + esc(it.name) + '" data-logo="' + esc(it.name) + '">'; // eslint-disable-line laststream/no-html-sink
     if (d.cinemaSince) { const pl = card.querySelector('.hc-play'); if (pl) pl.remove(); }
     const rates = card.querySelector<HTMLElement>('.hc-rates');
-    const fb = tmdbVoteFallback(d.vote, d.votes); // même repli que la fiche
-    if (rates) { rates.innerHTML = summaryChip(d.ratings, fb); if (!rates.innerHTML) rates.hidden = true; } // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
+    const fb = tmdbVoteFallback(d.vote, d.votes);
+    if (rates) { rates.innerHTML = summaryChip(d.ratings, fb); if (!rates.innerHTML) rates.hidden = true; } // eslint-disable-line laststream/no-html-sink
     const meta = card.querySelector('.hc-meta');
-    if (meta) meta.innerHTML = hoverMeta(it, d); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
+    if (meta) meta.innerHTML = hoverMeta(it, d); // eslint-disable-line laststream/no-html-sink
     const ov = card.querySelector<HTMLElement>('.hc-ov');
     if (ov && ov.hidden && d.overview) { ov.textContent = d.overview; ov.hidden = false; }
     if (d.trailer) {
@@ -211,7 +205,7 @@ export function openHover(tile: HTMLElement) {
       }
       if (!REDUCE && !STILL && ambientOn()) {
         const vbox = card.querySelector('.hc-video') as HTMLElement;
-        vbox.innerHTML = '<iframe title="' + tr('Aperçu vidéo sans son') + '" tabindex="-1" allow="autoplay; encrypted-media" src="' + esc(clipSrc(d.trailer)) + '"></iframe>'; // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
+        vbox.innerHTML = '<iframe title="' + tr('Aperçu vidéo sans son') + '" tabindex="-1" allow="autoplay; encrypted-media" src="' + esc(clipSrc(d.trailer)) + '"></iframe>'; // eslint-disable-line laststream/no-html-sink
         const fr = vbox.querySelector('iframe') as HTMLIFrameElement;
         noCaptions(fr);
         const reveal = () => whenPlaying(fr, () => {
@@ -224,13 +218,11 @@ export function openHover(tile: HTMLElement) {
           if (token !== hv.token) return;
           postYT(fr, 'mute');
           postYT(fr, 'playVideo');
-          // Affichée seulement une fois la lecture lancée et les surimpressions YouTube (titre, boutons) disparues.
           hv.unplay = reveal();
           hv.untime = watchTime(fr, (time, duration) => paintBar(card, clipProgress(time, duration)));
           hv.unfade = textFade(card, fr);
           loopClip(fr);
         }, { once: true });
-        // Vidéo indisponible : candidate suivante ; plus aucune, l'aperçu et le bouton son disparaissent.
         hv.unguard = guardAmbient(fr, d, d.trailer, {
           srcFor: clipSrc,
           onSwap: (next) => {
@@ -292,7 +284,7 @@ document.addEventListener('click', (e) => {
 
 export function hoverTileOf(target: EventTarget | null): HTMLElement | null {
   if (!(target instanceof Element)) return null;
-  if (target.closest('.t-more, .t-remove')) return null; // ✕ et ••• : pas d'aperçu de la carte (ODY-177)
+  if (target.closest('.t-more, .t-remove')) return null;
   const t = target.closest<HTMLElement>('[data-tile]');
   return t && t.dataset.tile && !t.closest('.ctxmenu') ? t : null;
 }
@@ -300,26 +292,22 @@ export function hoverTileOf(target: EventTarget | null): HTMLElement | null {
 export function scheduleHover(tile: HTMLElement, ms: number) {
   clearTimeout(hv.openTimer ?? undefined);
   clearTimeout(hv.closeTimer ?? undefined);
-  // Intention : TMDB et MDBList ne partent qu'après un survol stable (500 ms), avant même l'ouverture de la carte.
   hv.intent.arm(() => prefetchHover(tile));
   hv.openTimer = setTimeout(() => {
     hv.openTimer = null;
     if ((state.dragRow && state.dragRow.moved) || state.reordering) return;
     if (!tile.isConnected) return;
-    if (tile.classList.contains('is-icon-hover')) { scheduleHover(tile, ms); return; } // souris sur ✕ / ••• : pas d'aperçu
+    if (tile.classList.contains('is-icon-hover')) { scheduleHover(tile, ms); return; }
     openHover(tile);
   }, ms);
 }
 
-/** Données de la carte de survol (détail TMDB et notes MDBList), demandées après l'intention ; la carte les réutilise. */
 function prefetchHover(tile: HTMLElement) {
   if (!tile.isConnected || (state.dragRow && state.dragRow.moved) || state.reordering || !(modal as HTMLElement).hidden || !(playerEl as HTMLElement).hidden || state.ctxMenu) return;
   const it = state.byKey.get(tile.dataset.tile);
   if (it) getDetail(it, { ratings: true }).catch(() => null);
 }
 
-// ✕ et ••• : la carte perd son survol (classe is-icon-hover : zoom, ▶, liseré) tant que la souris reste sur l'icône. Sans le
-// zoom, l'icône se décale de quelques pixels et la souris peut se retrouver à côté : la zone de l'icône zoomée est gardée.
 let iconHold: { card: Element; icon: Element; rect: DOMRect } | null = null;
 function releaseIconHold() {
   if (iconHold) iconHold.card.classList.remove('is-icon-hover');
@@ -347,7 +335,6 @@ document.addEventListener('pointerover', (e) => {
   if (e.pointerType !== 'mouse' || !finePointer() || !(e.target instanceof Element)) return;
   if (inPeek(e.target)) { clearTimeout(hv.closeTimer ?? undefined); hv.closeTimer = null; return; }
   if (e.target.closest('#hovercard')) {
-    // La mise en page a changé sous l'aperçu (rangée insérée, image chargée) : il ne désigne plus la bonne tuile.
     if (hv.tile && hv.anchor) {
       const r = layoutPos(hv.tile);
       if (!hv.tile.isConnected || Math.abs(r.left - hv.anchor.left) + Math.abs(r.top - hv.anchor.top) > 6) { closeHover(); return; }
@@ -360,7 +347,6 @@ document.addEventListener('pointerover', (e) => {
   if (tile) {
     if ((hv.el || peekOpen()) && hv.tile === tile) { clearTimeout(hv.closeTimer ?? undefined); hv.closeTimer = null; return; }
     if (hv.tile === tile && hv.openTimer) return;
-    // Affiche d'une autre rangée : l'aperçu du haut s'efface, il reviendra après le temps d'arrêt habituel.
     const browsing = !!hv.el;
     if (browsing || (peekOpen() && peek && !peek.follows(tile))) closeHover();
     hv.tile = tile;
@@ -384,7 +370,6 @@ document.addEventListener('pointerdown', (e) => {
 });
 window.addEventListener('scroll', () => { releaseIconHold(); if (hv.el || hv.openTimer || peekOpen()) closeHover(); }, { passive: true });
 document.addEventListener('focusin', (e) => {
-  // Mode TV (même forcé sur un ordinateur) : l'aperçu en haut de l'écran (ui/tvPeek.ts) remplace la carte.
   if (!finePointer() || document.documentElement.dataset.device === 'tv') return;
   const tile = hoverTileOf(e.target);
   if (!tile || !tile.matches(':focus-visible')) return;
@@ -396,8 +381,6 @@ document.addEventListener('focusin', (e) => {
 document.addEventListener('focusout', (e) => {
   if (hoverTileOf(e.target) && !(e.relatedTarget instanceof Element && e.relatedTarget.closest('#hovercard, #tv-peek'))) closeHover();
 });
-// Clic sur la carte agrandie (hors boutons) : même effet qu'un clic sur la tuile — reprendre la lecture pour une
-// carte « Reprendre », sinon ouvrir la fiche.
 document.addEventListener('click', (e) => {
   if (!(e.target instanceof Element)) return;
   const card = e.target.closest('#hovercard, #tv-peek');

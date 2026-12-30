@@ -1,5 +1,3 @@
-/* Traduction des textes figés de index.html (lecteur TV, fenêtre modale…), une fois au démarrage (src/boot.ts) :
- * nœuds de texte et attributs dont la valeur est une clé du catalogue. Les textes produits par le code passent par t(). */
 import { getLocale, SOURCE_LOCALE, t } from './index';
 
 const ATTRS = ['aria-label', 'data-tip', 'title', 'placeholder', 'alt'];

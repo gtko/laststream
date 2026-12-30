@@ -1,7 +1,3 @@
-// Laststream : débruitage doux des vieux films (filtre bilatéral 5×5). Licence AGPL-3.0, comme le dépôt.
-// Écrit au format des shaders utilisateur de mpv : la coque PC/Mac le donne à mpv, le navigateur l'exécute en WebGL2.
-// Un bilatéral lisse les pixels voisins de couleur proche (bruit, grain fin) et garde les bords nets.
-
 //!DESC Laststream-Film-Denoise
 //!HOOK MAIN
 //!BIND HOOKED

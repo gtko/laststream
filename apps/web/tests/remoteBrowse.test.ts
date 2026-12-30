@@ -1,4 +1,3 @@
-// Télécommande, « Parcourir » côté écran : rangées lues sur l'accueil affiché, recherche, fiche courte, ouverture.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const tmdb = vi.fn();
@@ -36,7 +35,7 @@ describe('Parcourir côté écran', () => {
 
   it('rangées de l’accueil affiché : titres, tuiles sans doublon, noms du catalogue', () => {
     byKey.set('movie:1', { key: 'movie:1', type: 'movie', id: 1, name: 'Dune', posterPath: '/d.jpg', year: '2021' });
-    // eslint-disable-next-line laststream/no-html-sink -- gabarit de test
+    // eslint-disable-next-line laststream/no-html-sink
     document.body.innerHTML =
       '<section class="row-section"><h2 class="row-title">Top 10</h2>' +
       '<div data-tile="movie:1"></div><div data-tile="movie:1"></div><div data-tile="tv:2"><img src="https://image.tmdb.org/t/p/w342/t.jpg"><span class="card-title">Arcane</span></div><div data-tile="person:3"></div></section>' +

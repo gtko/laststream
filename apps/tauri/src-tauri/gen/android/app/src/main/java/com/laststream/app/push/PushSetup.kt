@@ -7,11 +7,6 @@ import android.os.Build
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
 
-/**
- * Notifications push (LAST-1701) : Firebase sans google-services.json. Les identifiants publics de l'app (projet, appId,
- * clé d'API, expéditeur) viennent du serveur Laststream (GET /user/profiles/:id/push) : l'app les garde ici et initialise
- * Firebase à chaque démarrage du processus (LaststreamApp), y compris quand FCM réveille l'app fermée pour un message.
- */
 object PushSetup {
     private const val PREFS = "laststream.push"
     const val CHANNEL_ID = "laststream.news"
@@ -36,7 +31,6 @@ object PushSetup {
         return Config(projectId, appId, apiKey, senderId)
     }
 
-    /** Initialise Firebase avec la configuration gardée (ou `config`) ; false si aucune n'est connue. Idempotent. */
     @Synchronized
     fun ensure(context: Context, config: Config? = null): Boolean {
         if (FirebaseApp.getApps(context).isNotEmpty()) return true
@@ -57,7 +51,6 @@ object PushSetup {
         }
     }
 
-    /** Canal des notifications de Laststream (récap du mois, et les suivantes). */
     fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT < 26) return
         val manager = context.getSystemService(NotificationManager::class.java) ?: return

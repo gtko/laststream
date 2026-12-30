@@ -1,10 +1,3 @@
-/**
- * Gabarit commun des e-mails transactionnels (LAST-1744) : bandeau d'affiches avec le logo, titre, encart (clé),
- * bouton, étapes, puis les mentions. HTML en tableaux et styles en ligne pour Gmail, Outlook et Apple Mail, fond
- * sombre déclaré (pas d'inversion en mode sombre). Les images sont servies par le site public.
- */
-
-/** Images du gabarit, servies par le site (apps/site/public/assets/email/). */
 const ASSETS = 'https://laststream.app/assets/email';
 
 const FONT = "'Inter',-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
@@ -19,20 +12,15 @@ const escapeHtml = (s: string): string => s.replace(/[&<>"']/g, (ch) => `&#${ch.
 
 export interface BrandedEmail {
   lang: string;
-  /** Texte d'aperçu affiché après l'objet dans la boîte de réception. */
   preheader: string;
   eyebrow: string;
   title: string;
-  /** Seconde ligne du titre, en couleur. */
   titleAccent?: string;
   intro: string;
-  /** Encart mis en avant (la clé d'invitation). */
   highlight?: { label: string; value: string; note?: string };
   button: { label: string; href: string };
   steps?: { heading: string; items: Array<{ title: string; text: string }> };
-  /** Lien de secours sous le bouton. */
   fallback: { label: string; href: string };
-  /** Mentions de bas de page, en petit (texte brut). */
   notes: string[];
 }
 
@@ -58,7 +46,6 @@ function step(n: number, title: string, text: string): string {
   );
 }
 
-/** Rend l'e-mail en HTML complet (document autonome). */
 export function renderBrandedEmail(e: BrandedEmail): string {
   const title =
     escapeHtml(e.title) + (e.titleAccent === undefined ? '' : `<br><span style="color:${ACCENT}">${escapeHtml(e.titleAccent)}</span>`);

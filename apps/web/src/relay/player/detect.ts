@@ -1,7 +1,6 @@
 import { DECODE_CAPS, type DecodeCap } from '../protocol';
 import type { AudioTrackInfo, SupportResult, VideoTrackInfo } from './types';
 
-/** Sous-ensemble de WebCodecs utilisé ici ; injectable pour les tests. */
 export interface CodecEnv {
   VideoDecoder?: { isConfigSupported(config: VideoDecoderConfig): Promise<{ supported?: boolean }> };
   AudioDecoder?: { isConfigSupported(config: AudioDecoderConfig): Promise<{ supported?: boolean }> };
@@ -27,7 +26,6 @@ const LABELS: Record<string, string> = {
   eac3: 'E-AC-3',
 };
 
-/** Libellé lisible d'un codec (nom court mediabunny). */
 export function codecLabel(codec: string): string {
   return LABELS[codec] ?? (codec ? codec.toUpperCase() : 'inconnu');
 }
@@ -42,15 +40,10 @@ async function isSupported(probe: () => Promise<{ supported?: boolean }>): Promi
   try {
     return (await probe()).supported === true;
   } catch {
-    // Configuration refusée (TypeError) : équivalent à « non décodable ».
     return false;
   }
 }
 
-/**
- * Vérifie que le navigateur peut décoder les pistes du fichier (WebCodecs).
- * Renvoie `{ok: true}` si tout est décodable, sinon la raison et le codec en cause, en français.
- */
 export async function checkSupport(tracks: TrackSet, env: CodecEnv = defaultCodecEnv()): Promise<SupportResult> {
   if (!tracks.video && !tracks.audio) return fail('Aucune piste audio ou vidéo lisible dans ce fichier.', '');
 
@@ -91,7 +84,6 @@ export async function checkSupport(tracks: TrackSet, env: CodecEnv = defaultCode
   return { ok: true, reason: null, codec: null };
 }
 
-/** Codes WebCodecs sondés par capacité vidéo : la capacité est vraie si l'un d'eux est accepté. */
 const VIDEO_PROBES: Partial<Record<DecodeCap, readonly string[]>> = {
   h264: ['avc1.640028', 'avc1.42E01E'],
   hevc: ['hvc1.1.6.L93.B0', 'hev1.1.6.L93.B0'],
@@ -99,7 +91,6 @@ const VIDEO_PROBES: Partial<Record<DecodeCap, readonly string[]>> = {
   vp9: ['vp09.00.10.08'],
 };
 
-/** Codes WebCodecs sondés par capacité audio (AC-3 et E-AC-3 : ceux de WebCodecs, puis le repli). */
 const AUDIO_PROBES: Partial<Record<DecodeCap, readonly string[]>> = {
   aac: ['mp4a.40.2'],
   opus: ['opus'],
@@ -109,10 +100,6 @@ const AUDIO_PROBES: Partial<Record<DecodeCap, readonly string[]>> = {
   eac3: ['ec-3'],
 };
 
-/**
- * Repli AC-3 / E-AC-3 : décodeur wasm de @mediabunny/ac3, chargé à la demande. Sa présence se réduit à celle de WebAssembly
- * (le module n'est pas téléchargé pour cette sonde).
- */
 export const ac3FallbackAvailable = (): boolean => typeof WebAssembly === 'object' && typeof WebAssembly.instantiate === 'function';
 
 async function probeCap(cap: DecodeCap, env: CodecEnv, ac3Fallback: () => boolean): Promise<boolean> {
@@ -134,10 +121,6 @@ async function probeCap(cap: DecodeCap, env: CodecEnv, ac3Fallback: () => boolea
   return (cap === 'ac3' || cap === 'eac3') && ac3Fallback();
 }
 
-/**
- * Capacités de décodage de ce navigateur, dans l'ordre de DECODE_CAPS. Ne sonde que des codecs génériques (jamais un
- * fichier, ni une URL) : le résultat ne contient aucune donnée personnelle.
- */
 export async function detectDecodeCaps(env: CodecEnv = defaultCodecEnv(), ac3Fallback: () => boolean = ac3FallbackAvailable): Promise<DecodeCap[]> {
   const out: DecodeCap[] = [];
   for (const cap of DECODE_CAPS) {

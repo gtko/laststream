@@ -10,8 +10,6 @@ import {
   stateOf,
 } from '../src/user/device-login/core.js';
 
-/** Connexion par QR code : code affiché, saisie tolérante, état d'une demande (cœur pur). */
-
 const bytesArb = fc.uint8Array({ minLength: CODE_LENGTH, maxLength: CODE_LENGTH });
 
 describe('code de connexion', () => {

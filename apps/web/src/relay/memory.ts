@@ -1,9 +1,5 @@
 import type { ChannelEvent, ChannelLike } from './protocol';
 
-/* Canal en mémoire qui imite un RTCDataChannel : tampon `bufferedAmount` décompté à la livraison, événement
- * `bufferedamountlow` émis au franchissement du seuil (comme le navigateur), livraison asynchrone dans l'ordre, réception
- * en ArrayBuffer. Sert aux tests de l'hôte et de l'invité ; l'application ne l'utilise jamais. */
-
 type Listener = (ev: { data?: unknown }) => void;
 
 export class MemoryChannel implements ChannelLike {
@@ -12,11 +8,8 @@ export class MemoryChannel implements ChannelLike {
   bufferedAmount = 0;
   bufferedAmountLowThreshold = 0;
   binaryType = 'arraybuffer';
-  /** Plus fort tampon observé côté émission (contrôle de flux). */
   peakBuffered = 0;
-  /** Nombre d'événements `bufferedamountlow` émis. */
   lowEvents = 0;
-  /** Nombre de messages envoyés. */
   sent = 0;
   peer: MemoryChannel | null = null;
   private readonly listeners = new Map<ChannelEvent, Set<Listener>>();
@@ -72,7 +65,6 @@ export class MemoryChannel implements ChannelLike {
   }
 }
 
-/** Deux extrémités reliées : ce qu'une extrémité envoie, l'autre le reçoit. */
 export function memoryChannelPair(latencyMs = 0): [MemoryChannel, MemoryChannel] {
   const a = new MemoryChannel(latencyMs);
   const b = new MemoryChannel(latencyMs);

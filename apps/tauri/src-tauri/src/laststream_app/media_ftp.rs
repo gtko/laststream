@@ -1,10 +1,3 @@
-//! Partages FTP d'un NAS ou d'une box (LAST-1677), lus par l'app ordinateur :
-//!  - `media-ftp-set` : enregistre le partage en mémoire (hôte, port, identifiant, mot de passe, dossier de départ) ;
-//!  - `media-ftp-scan` : liste les vidéos et le contenu des .nfo, comme un dossier ;
-//!  - lecture : le serveur local relaie `/<jeton>/ftp/<id>/<chemin>` vers le partage, plage comprise (REST).
-//!
-//! Le mot de passe reste dans la page et dans la mémoire de l'app, jamais dans une adresse ni un journal.
-
 use std::collections::HashMap;
 use std::io::{self, Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
@@ -32,7 +25,6 @@ pub struct FtpRemote {
     pub port: u16,
     pub user: String,
     pub pass: String,
-    /// Dossier de départ, toujours `/…/` (commence et finit par `/`).
     pub root: String,
 }
 
@@ -41,7 +33,6 @@ fn remotes() -> &'static Mutex<HashMap<String, FtpRemote>> {
     REMOTES.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
-/// Dossier saisi → `/…/`. Refuse `..` et les caractères de contrôle.
 pub fn normalize_root(path: &str) -> Option<String> {
     let parts: Vec<&str> = path
         .split('/')
@@ -60,7 +51,6 @@ pub fn normalize_root(path: &str) -> Option<String> {
     })
 }
 
-/// Enregistre (ou remplace) un partage. Hôte : nom ou adresse IP, sans schéma ni chemin.
 pub fn set_ftp(id: &str, host: &str, port: u16, user: &str, pass: &str, path: &str) -> bool {
     let host = host.trim();
     let id_ok = !id.is_empty()
@@ -100,7 +90,6 @@ fn remote(id: &str) -> Option<FtpRemote> {
         .cloned()
 }
 
-/// Connexion, identification (anonyme sans identifiant) et mode binaire.
 fn connect(r: &FtpRemote) -> io::Result<FtpStream> {
     let addr = (r.host.as_str(), r.port)
         .to_socket_addrs()?
@@ -120,7 +109,6 @@ fn connect(r: &FtpRemote) -> io::Result<FtpStream> {
     Ok(ftp)
 }
 
-/// Ligne de `LIST` (formats Unix et DOS) → nom, dossier ?, taille.
 pub fn parse_line(line: &str) -> Option<(String, bool, u64)> {
     let entry = FtpEntry::try_from(line).ok()?;
     let name = entry.name().to_owned();
@@ -139,7 +127,6 @@ fn skipped(name: &str) -> bool {
         )
 }
 
-/// Vidéos du partage (chemins relatifs `p`, taille `s`) et contenu des .nfo.
 pub fn scan(r: &FtpRemote) -> io::Result<(Vec<Value>, serde_json::Map<String, Value>)> {
     let mut ftp = connect(r)?;
     let mut files = Vec::new();
@@ -154,7 +141,6 @@ pub fn scan(r: &FtpRemote) -> io::Result<(Vec<Value>, serde_json::Map<String, Va
         let dir = format!("{}{}", r.root, rel_dir);
         let lines = match ftp.list(Some(&dir)) {
             Ok(lines) => lines,
-            // Le dossier de départ doit se lire ; un sous-dossier illisible n'arrête pas la lecture.
             Err(_) if depth > 0 => continue,
             Err(_) => return Err(io::Error::new(io::ErrorKind::NotFound, "root")),
         };
@@ -213,8 +199,6 @@ pub fn scan_reply(id: &str) -> Value {
     }
 }
 
-/// `/<jeton>/ftp/<id>/<chemin encodé>` → partage et chemin complet sur le serveur. Refuse le jeton faux, `..`, un
-/// partage inconnu et ce qui n'est pas une vidéo.
 pub fn resolve_ftp(target: &str, token: &str) -> Option<(FtpRemote, String)> {
     let path = target.split(['?', '#']).next()?;
     let mut segments = path.trim_start_matches('/').split('/');
@@ -243,7 +227,6 @@ pub fn resolve_ftp(target: &str, token: &str) -> Option<(FtpRemote, String)> {
     Some((r, full))
 }
 
-/// Relaie une lecture (GET ou HEAD, avec sa plage) depuis le partage FTP. Connexion fermée après chaque lecture.
 pub fn proxy_ftp(
     writer: &mut TcpStream,
     method: &str,
@@ -304,7 +287,6 @@ pub fn proxy_ftp(
         return Ok(());
     };
     writer.write_all(head.as_bytes())?;
-    // Fin de plage avant la fin du fichier : la connexion de données est simplement fermée.
     io::copy(&mut data.take(count), writer)?;
     writer.flush()
 }

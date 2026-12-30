@@ -1,7 +1,3 @@
-/* Accueil : « En direct maintenant » et « Nouvelles vidéos de tes chaînes » (LAST-1738, flag « youtube-twitch »).
- * Chargé à la demande après le premier affichage de l'accueil, hors profil enfant. Les nouveautés sont relues toutes les
- * deux minutes tant que l'accueil est affiché ; un streamer suivi qui démarre fait apparaître un bandeau discret (jamais
- * pendant une lecture : l'accueil est alors masqué). */
 import { avatarHTML, liveCardHTML, videoCardHTML } from './cards';
 import { getChannels, loadChannels, loadFeed, onChannelsChange } from '../../data/channels';
 import { channelsOn } from '../../data/flags';
@@ -40,20 +36,19 @@ function sectionsHTML(feed: Feed) {
   return html;
 }
 
-/** Bandeau « X est en direct » pour un live qui n'avait pas encore été vu sur cet appareil. */
 function announceLives(lives: Feed['lives']) {
   let seen: unknown = [];
   try { seen = JSON.parse(sessionStorage.getItem(SEEN_KEY) || '[]'); } catch { seen = []; }
   const first = !Array.isArray(seen) || sessionStorage.getItem(SEEN_KEY) === null;
   const now = lives.map((l) => l.login + '@' + l.startedAt);
-  try { sessionStorage.setItem(SEEN_KEY, JSON.stringify(now)); } catch { /* stockage indisponible */ }
-  if (first) return; // première lecture de la session : les rangées suffisent
+  try { sessionStorage.setItem(SEEN_KEY, JSON.stringify(now)); } catch {}
+  if (first) return;
   const fresh = lives.find((l) => !(seen as string[]).includes(l.login + '@' + l.startedAt));
   if (!fresh || document.querySelector('.ch-toast')) return;
   const el = document.createElement('div');
   el.className = 'ch-toast';
   el.setAttribute('role', 'status');
-  // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() (cards.js, page.js)
+  // eslint-disable-next-line laststream/no-html-sink
   el.innerHTML = (fresh.thumb ? '<img src="' + esc(fresh.thumb) + '" alt="">' : avatarHTML(fresh.login, fresh.channel)) +
     '<div class="ch-toast-t"><strong>' + esc(tr('{name} est en direct', { name: fresh.channel })) + '</strong><span>' + esc(fresh.title) + '</span>' +
     '<div class="ch-toast-a"><a class="btn btn-primary btn-sm" href="#/live/tw/' + esc(fresh.login) + '" data-go>' + tr('Regarder') + '</a>' +
@@ -66,12 +61,12 @@ function announceLives(lives: Feed['lives']) {
 
 async function paint(slot: HTMLElement, force: boolean) {
   const token = ++run;
-  // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() (cards.js, page.js)
+  // eslint-disable-next-line laststream/no-html-sink
   if (!getChannels().length) { slot.innerHTML = emptyHTML(); return; }
   try {
     const feed = await loadFeed(force);
     if (token !== run || !slot.isConnected) return;
-    // eslint-disable-next-line laststream/no-html-sink -- contenu échappé dans cards.js
+    // eslint-disable-next-line laststream/no-html-sink
     slot.innerHTML = sectionsHTML(feed);
     announceLives(feed.lives);
   } catch {
@@ -79,7 +74,6 @@ async function paint(slot: HTMLElement, force: boolean) {
   }
 }
 
-/** Pose les rangées dans l'emplacement de l'accueil (#chan-slot) et les tient à jour tant qu'il est affiché. */
 export function mountChannelRows() {
   const slot = document.getElementById('chan-slot');
   if (!slot || !channelsOn()) return;
@@ -94,4 +88,3 @@ export function mountChannelRows() {
     if (document.visibilityState === 'visible' && !s.closest('[hidden]')) void paint(s, true);
   }, REFRESH_MS);
 }
-

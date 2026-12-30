@@ -1,6 +1,3 @@
-/* Page d'un catalogue d'addon (#/addon/<clé>/<type>/<catalogue>, ODY-252) : titre, genres, recherche, tri local et grille de
- * titres chargée par `skip` au défilement (infiniteList). Les titres sont lus depuis l'appareil (fetchCatalogPage) ; l'adresse
- * de l'addon, qui peut contenir un jeton, n'est jamais affichée ni journalisée. */
 import { catalogDisplay, fetchCatalogPage, readAddonCatalogs } from '../data/addonCatalog';
 import { isKidProfile } from '../data/auth';
 import { addonItemOf, addonTypeLabel, rememberMetaPreview } from './addonRows';
@@ -11,12 +8,9 @@ import { esc } from './util';
 import { t, intlLocale } from '../i18n';
 import type { Catalog } from '../data/addonCatalog';
 
-/** Titre d'addon affiché en carte. */
 type AddonItem = ReturnType<typeof addonItemOf>;
-/** Ordre de tri d'une carte de la grille. */
 type CardOrder = (a: HTMLElement, b: HTMLElement) => number;
 
-/** Pages lues au plus pour un catalogue (défilement infini). */
 const ADDON_PAGES_MAX = 100;
 
 const SORTS: Array<[string, string]> = [['default', t('Ordre de l’addon')], ['name', t('Nom (A à Z)')], ['year-desc', t('Année (récentes d’abord)')], ['year-asc', t('Année (anciennes d’abord)')]];
@@ -25,7 +19,6 @@ const select = (id: string, label: string, options: Array<[string, string]>) =>
   '<label class="dc-field" for="' + id + '"><span>' + esc(label) + '</span><select id="' + id + '">' +
   options.map(([v, l]) => '<option value="' + esc(v) + '">' + esc(l) + '</option>').join('') + '</select></label>';
 
-/** Carte d'un titre d'addon : lien vers sa fiche, avec les classes des cartes de l'accueil. `seq` garde l'ordre de l'addon. */
 export function addonCardHTML(it: AddonItem, seq = 0) {
   rememberMetaPreview(it);
   const meta =[addonTypeLabel(it.type), it.year, it.genre].filter(Boolean).join(' · ');
@@ -44,10 +37,6 @@ const notice = (msg: string, action = '') => '<div class="state" role="status"><
 const RETRY = '<button type="button" class="btn btn-ghost" data-ad-retry>' + t('Réessayer') + '</button>';
 const SETTINGS = '<div class="f-actions"><a class="btn btn-ghost" href="#/settings" data-go>' + t('Ouvrir les réglages') + '</a></div>';
 
-/**
- * Affiche le catalogue `{ addonKey, type, catId }` dans `root`. Renvoie `{ destroy }` : à appeler quand la page est quittée
- * (arrête le défilement). Les chargements en cours s'arrêtent d'eux-mêmes quand la grille n'est plus dans la page.
- */
 export function showAddonCatalog(root: HTMLElement, { addonKey, type, catId }: { addonKey: string; type: string; catId: string }) {
   const entry = readAddonCatalogs()[addonKey];
   const cat = entry ? entry.catalogs.find((c) => c.type === type && c.id === catId) : undefined;
@@ -56,11 +45,11 @@ export function showAddonCatalog(root: HTMLElement, { addonKey, type, catId }: {
   document.title = t('{title} · Laststream', { title });
 
   if (isKidProfile()) {
-    root.innerHTML = topBar(false) + '<article class="svc-page ct-page" tabindex="-1"><div class="state" role="status"><p>' + t('Ce catalogue n’est pas disponible sur ce profil.') + '</p></div></article>'; // eslint-disable-line laststream/no-html-sink -- textes passés par esc() ou fixes
+    root.innerHTML = topBar(false) + '<article class="svc-page ct-page" tabindex="-1"><div class="state" role="status"><p>' + t('Ce catalogue n’est pas disponible sur ce profil.') + '</p></div></article>'; // eslint-disable-line laststream/no-html-sink
     return { destroy() {} };
   }
   if (!entry || !cat || display === 'hidden') {
-    root.innerHTML = topBar(false) + '<article class="svc-page ct-page" tabindex="-1">' + notice(t('Ce catalogue n’est plus activé.'), SETTINGS) + '</article>'; // eslint-disable-line laststream/no-html-sink -- textes passés par esc() ou fixes
+    root.innerHTML = topBar(false) + '<article class="svc-page ct-page" tabindex="-1">' + notice(t('Ce catalogue n’est plus activé.'), SETTINGS) + '</article>'; // eslint-disable-line laststream/no-html-sink
     return { destroy() {} };
   }
 
@@ -79,7 +68,7 @@ export function showAddonCatalog(root: HTMLElement, { addonKey, type, catId }: {
     : '';
   const sortHTML = searchOnly ? '' : select('ad-sort', t('Trier par'), SORTS);
 
-  root.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink -- textes passés par esc() ou fixes
+  root.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink
     '<article class="svc-page ct-page" aria-labelledby="svc-title">' +
     '<header class="svc-head svc-head-plain"><div class="svc-head-t"><p class="svc-eyebrow">' + t('Catalogue d’addon') + '</p>' +
     '<h1 class="svc-title" id="svc-title" tabindex="-1">' + esc(title) + '</h1></div></header>' +
@@ -105,7 +94,6 @@ export function showAddonCatalog(root: HTMLElement, { addonKey, type, catId }: {
     countEl.textContent = n ? n + (n > 1 ? ' titres' : ' titre') : '';
   };
 
-  /** Tri local : ne porte que sur les titres déjà chargés (réappliqué après chaque page). */
   const sortGrid = () => {
     const mode = sortSel ? sortSel.value : 'default';
     const cards = (Array.from(grid.children) as HTMLElement[]).filter((el) => el.hasAttribute('data-seq'));
@@ -149,7 +137,7 @@ export function showAddonCatalog(root: HTMLElement, { addonKey, type, catId }: {
           firstError = res.error;
           return { html: '', done: true };
         }
-        throw new Error(res.error); // infiniteList affiche « Réessayer » en pied de liste
+        throw new Error(res.error);
       }
       if (page === 1) step = res.metas.length;
       const fresh = res.metas.filter((m) => {
@@ -167,7 +155,7 @@ export function showAddonCatalog(root: HTMLElement, { addonKey, type, catId }: {
       if (!alive()) return;
       if (firstError) {
         (list as NonNullable<typeof list>).destroy();
-        status.innerHTML = notice(t('Ce catalogue n’a pas pu être chargé.'), RETRY); // eslint-disable-line laststream/no-html-sink -- textes passés par esc() ou fixes
+        status.innerHTML = notice(t('Ce catalogue n’a pas pu être chargé.'), RETRY); // eslint-disable-line laststream/no-html-sink
         const retry = status.querySelector('[data-ad-retry]');
         if (retry) retry.addEventListener('click', start);
         return;

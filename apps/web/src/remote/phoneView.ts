@@ -1,8 +1,3 @@
-/* Téléphone télécommande, l'affichage : gabarit de la page et rendu de l'état de lecture. Pensé pour une main :
- * tout ce qui sert souvent est dans le bas de l'écran, sous le pouce (pavé tactile, barre Retour / Accueil / Recherche,
- * lecture-pause), le reste (titre, état de la connexion) en haut. Rien ne défile : la page tient dans l'écran.
- * Deux onglets : « Naviguer » (le pavé) et « Lecture » (commandes du lecteur), qui s'ouvre seul quand l'écran lance un film.
- * Les textes venus de l'écran (titre, pistes) sont posés en textContent, jamais en HTML. */
 import { t } from '../i18n';
 
 export interface Track { id: string; label: string; on: boolean }
@@ -60,7 +55,6 @@ function browseHTML(): string {
     '<div class="rp-browse" data-browse><p class="rp-empty" data-bstatus></p><div data-blist></div></div></section>';
 }
 
-/** Onglet « Saisie » : la TV demande un texte (champ focalisé), le clavier du téléphone l'écrit en direct. */
 function typeHTML(): string {
   return '<section class="rp-panel rp-panel-type" data-panel="type" hidden aria-label="' + t('Saisie') + '">' +
     '<p class="rp-type-eyebrow">' + t('La TV te demande') + '</p><p class="rp-type-label" id="rp-type-l" data-type-label></p>' +
@@ -122,12 +116,10 @@ export const fmt = (s: number): string => {
   return h ? h + ':' + String(m).padStart(2, '0') + ':' + sec : m + ':' + sec;
 };
 
-/** Volume après un appui sur − ou + : crans de 10 %, bornés. */
 export const stepVolume = (vol: number, dir: number): number => Math.round(Math.min(1, Math.max(0, vol + dir * 0.1)) * 10) / 10;
 
 const all = (root: ParentNode, sel: string): HTMLElement[] => [...root.querySelectorAll<HTMLElement>(sel)];
 
-/** Liste de pistes en boutons radio (gros, faciles au pouce) ; `none` ajoute « Aucun » en tête. */
 export function fillList(box: HTMLElement, kind: 'audio' | 'subs', tracks: Track[], none: string | null): void {
   const items: Track[] = none === null ? tracks : [{ id: '', label: none, on: !tracks.some((x) => x.on) }, ...tracks];
   const sig = JSON.stringify(items);
@@ -146,12 +138,11 @@ export function fillList(box: HTMLElement, kind: 'audio' | 'subs', tracks: Track
   }));
 }
 
-/** Rendu de l'état de lecture (titre, boutons, pistes, volume) ; la position est tenue à jour par renderTime. */
 export function renderPlayer(root: ParentNode, p: PlayerState): void {
   for (const el of all(root, '[data-now-title]')) el.textContent = p.title;
   for (const el of all(root, '[data-now-sub]')) el.textContent = p.sub;
   for (const el of all(root, '[data-toggle]')) {
-    // eslint-disable-next-line laststream/no-html-sink -- icône fixe
+    // eslint-disable-next-line laststream/no-html-sink
     el.innerHTML = svg(p.paused ? 'play' : 'pause');
     el.setAttribute('aria-label', p.paused ? t('Lecture') : t('Pause'));
   }
@@ -162,7 +153,7 @@ export function renderPlayer(root: ParentNode, p: PlayerState): void {
   seek.max = String(Math.max(1, p.dur));
   seek.disabled = !p.dur;
   const mute = root.querySelector('[data-mute]') as HTMLElement;
-  // eslint-disable-next-line laststream/no-html-sink -- icône fixe et jauge vide
+  // eslint-disable-next-line laststream/no-html-sink
   mute.innerHTML = svg(p.muted ? 'mute' : 'vol') + '<span class="rp-vol-bar" aria-hidden="true"><i data-vol-bar></i></span>';
   mute.setAttribute('aria-pressed', String(p.muted));
   (root.querySelector('[data-vol-bar]') as HTMLElement).style.width = Math.round((p.muted ? 0 : p.vol) * 100) + '%';
@@ -170,7 +161,6 @@ export function renderPlayer(root: ParentNode, p: PlayerState): void {
   fillList(root.querySelector('[data-list="subs"]') as HTMLElement, 'subs', p.subs, t('Aucun'));
 }
 
-/** Position affichée (curseur, temps écoulé et restant, barre de la carte « en cours »). */
 export function renderTime(root: ParentNode, at: number, dur: number, dragging: boolean): void {
   const seek = root.querySelector('[data-seek]') as HTMLInputElement;
   if (!dragging) seek.value = String(Math.round(at));
@@ -181,10 +171,6 @@ export function renderTime(root: ParentNode, at: number, dur: number, dragging: 
   seek.style.setProperty('--rp-fill', (dur ? Math.min(100, (shown / dur) * 100) : 0).toFixed(1) + '%');
 }
 
-/**
- * Onglet affiché : le pavé, Parcourir, les commandes du lecteur (seulement si l'écran lit quelque chose), ou la saisie
- * (seulement si la TV demande un texte).
- */
 export function showTab(root: ParentNode, tab: Tab, playing: boolean, typing = false): Tab {
   const cur: Tab = (tab === 'play' && !playing) || (tab === 'type' && !typing) ? 'pad' : tab;
   (root.querySelector('[data-tab="type"]') as HTMLElement).hidden = !typing;
@@ -198,7 +184,6 @@ export function showTab(root: ParentNode, tab: Tab, playing: boolean, typing = f
   return cur;
 }
 
-/** Ouvre une feuille du bas (recherche, pistes) ou les ferme toutes (null). */
 export function showSheet(root: ParentNode, name: string | null): void {
   for (const s of all(root, '[data-sheet]')) s.hidden = s.dataset.sheet !== name;
   (root.querySelector('[data-scrim]') as HTMLElement).hidden = name === null;

@@ -1,5 +1,3 @@
-// Le badge « Prêt » posé sur le bouton Lecture de la fiche ne doit jamais élargir le bouton ni faire passer
-// le bouton suivant (⋯) à la ligne : il reste hors du flux, en pastille sur le coin du bouton.
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';

@@ -1,10 +1,6 @@
 import type { Multichannel, UnsupportedFormat } from '../config/schema.js';
 import { type Candidate, rawNameTexts } from './types.js';
 
-/**
- * Motifs de détection dans les noms, pour les formats que le parseur ne relève pas toujours
- * (les noms de release restent la source de vérité quand parsed.audio est vide).
- */
 const NAME_PATTERNS: Record<UnsupportedFormat, RegExp> = {
   'DTS-HD': /(?<![\p{L}\p{N}])DTS[-. ]?HD(?![\p{L}\p{N}])/iu,
   TrueHD: /(?<![\p{L}\p{N}])TRUE[-. ]?HD(?![\p{L}\p{N}])/iu,
@@ -12,9 +8,6 @@ const NAME_PATTERNS: Record<UnsupportedFormat, RegExp> = {
   Atmos: /(?<![\p{L}\p{N}])ATMOS(?![\p{L}\p{N}])/iu,
 };
 
-/**
- * Formats audio détectés dans un candidat : parsed.audio (DTS-HD, TrueHD, DDP = E-AC-3, Atmos) et noms bruts.
- */
 export function detectedAudioFormats(c: Candidate): Set<UnsupportedFormat> {
   const found = new Set<UnsupportedFormat>();
   const audio = c.parsed.audio;
@@ -28,14 +21,12 @@ export function detectedAudioFormats(c: Candidate): Set<UnsupportedFormat> {
   return found;
 }
 
-/** Rang de canaux : 2 = 7.1, 1 = 5.1, 0 = autre ou inconnu. */
 export function channelRank(c: Candidate): number {
   if (c.parsed.channels === '7.1') return 2;
   if (c.parsed.channels === '5.1') return 1;
   return 0;
 }
 
-/** Rang de canaux visé par un réglage multicanal (5.1 ou 7.1), undefined si aucune préférence ni exigence. */
 export function channelTarget(mode: Multichannel): number | undefined {
   switch (mode) {
     case 'prefer5_1':

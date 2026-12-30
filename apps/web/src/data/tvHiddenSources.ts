@@ -1,11 +1,7 @@
-/* Sources de chaînes déjà incluses (Pluto TV, Samsung TV Plus, listes GitHub Free-TV et iptv-org) : on peut les retirer
- * de l'onglet TV depuis Réglages > Sources. Choix propre à l'appareil (stockage local), aucune donnée envoyée. */
-
 export type FastSource = 'pluto' | 'samsung' | 'freetv' | 'iptvorg';
 export const FAST_SOURCES: readonly FastSource[] = ['pluto', 'samsung', 'freetv', 'iptvorg'];
 const KEY = 'laststream.tvHiddenSources';
 
-/** Sources masquées (identifiants `source` des chaînes du catalogue). */
 export function hiddenTvSources(): Set<string> {
   try {
     const v: unknown = JSON.parse(globalThis.localStorage?.getItem(KEY) || '[]');
@@ -15,11 +11,10 @@ export function hiddenTvSources(): Set<string> {
   }
 }
 
-/** Montre (`on`) ou masque une source de chaînes. */
 export function setTvSourceShown(id: FastSource, on: boolean): void {
   const set = hiddenTvSources();
   if (on) set.delete(id); else set.add(id);
-  try { globalThis.localStorage?.setItem(KEY, JSON.stringify([...set])); } catch { /* stockage indisponible : réglage perdu au rechargement */ }
+  try { globalThis.localStorage?.setItem(KEY, JSON.stringify([...set])); } catch {}
 }
 
 interface Alt { source?: string; url?: string; direct?: boolean }
@@ -27,10 +22,6 @@ interface SourcedChannel { source?: string; url?: string; alternatives?: readonl
 
 const isHidden = (hidden: ReadonlySet<string>, source: unknown): boolean => typeof source === 'string' && hidden.has(source);
 
-/**
- * Chaîne sans les flux des sources masquées. Une chaîne vue dans plusieurs listes reste si une autre source la fournit :
- * son premier flux restant devient le flux principal. Renvoie null s'il ne reste aucun flux.
- */
 function withoutHiddenStreams<T extends SourcedChannel>(c: T, hidden: ReadonlySet<string>): T | null {
   const alts = Array.isArray(c.alternatives) ? c.alternatives : [];
   const keptAlts = alts.filter((a) => !isHidden(hidden, a?.source));
@@ -43,7 +34,6 @@ function withoutHiddenStreams<T extends SourcedChannel>(c: T, hidden: ReadonlySe
   return promoted;
 }
 
-/** Liste sans les chaînes (ni les flux) des sources masquées. */
 export function withoutHiddenSources<T extends SourcedChannel>(list: readonly T[], hidden: ReadonlySet<string> = hiddenTvSources()): T[] {
   if (!hidden.size) return [...list];
   const out: T[] = [];

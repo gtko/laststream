@@ -1,5 +1,3 @@
-// Soirées planifiées (LAST-199, lot B) : validation du formulaire, création et modification, erreurs du serveur, confirmations
-// (annulation, série, départ), feuille de dialogue, feuille « Regarder avec… ». Le client REST est simulé.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -479,7 +477,6 @@ describe('feuille « Regarder avec… »', () => {
     expect(d.querySelector<HTMLAnchorElement>('a[href="#/party/r1"]')!.textContent).toBe('Rejoindre');
     expect(d.querySelector('[data-ww-pick="p2"]')!.getAttribute('aria-pressed')).toBe('false');
     expect(d.textContent).not.toContain('Zoé');
-    // Le foyer compte comme ami : invitable comme les autres ; l'ami hors ligne aussi (il recevra l'invitation), mais en bas.
     expect(d.querySelector('[data-ww-pick="p9"]')).not.toBeNull();
     const picks = [...d.querySelectorAll<HTMLElement>('[data-ww-pick]')].map((b) => b.dataset.wwPick);
     expect(picks[picks.length - 1]).toBe('p4');
@@ -612,7 +609,7 @@ describe('revue : contexte de la feuille', () => {
     try {
       const base = { title: 'x', date: '2026-03-29', time: '02:30', guests: [] as string[], repeat: 'once' as const, until: '' };
       const probe = new Date(2026, 2, 29, 2, 30);
-      if (probe.getHours() === 2) return; // fuseau non appliqué par cet environnement : cas non observable
+      if (probe.getHours() === 2) return;
       const p = form.validateEvening(base, new Date(2026, 2, 1).getTime());
       expect(p[0]!.text).toMatch(/n’existe pas ce jour-là/);
       expect(form.validateEvening({ ...base, date: '2026-02-30' }, 0)[0]!.text).toBe('Choisis une date et une heure.');
@@ -637,7 +634,7 @@ describe('revue : magasin', () => {
     page2({ items: [E('b')], nextCursor: null });
     await more;
     expect(store.getEveningList('upcoming').items.map((e) => e.id)).toEqual(['a']);
-    expect(store.getEveningList('upcoming').loading).toBe(true); // la relecture de la première page court encore
+    expect(store.getEveningList('upcoming').loading).toBe(true);
     page1b({ items: [E('z'), E('a')], nextCursor: 'c9' });
     await again;
     const l = store.getEveningList('upcoming');

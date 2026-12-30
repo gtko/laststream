@@ -1,10 +1,3 @@
-// Playlist M3U et guide XMLTV FICTIFS pour les captures « TV en direct » (guides-capture/capture-tv.mjs).
-// Mini serveur http natif, CORS ouvert, écoute sur 127.0.0.1:7102 :
-//   /playlist.m3u      8 chaînes inventées (tvg-id, tvg-name, tvg-logo, group-title, tvg-chno 1-8)
-//   /epg.xml           guide XMLTV : programmes de 30 à 90 min couvrant maintenant → +24 h (dates calculées à l'exécution)
-//   /logo/<n>.svg      logos générés (initiales sur fond coloré)
-//   /live/<n>.m3u8     404 : pas de flux, la lecture n'est pas requise pour les captures
-// Aucune donnée réelle : noms, titres et logos sont inventés. Lancement direct : node example-tv/server.mjs
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 
@@ -33,14 +26,12 @@ const CHANNELS = [
     'Les Enquêteurs', 'Chronique d’un hiver', 'Au cœur du quartier', 'Le dernier appartement', 'Les Héritiers', 'Nuits blanches'] },
 ];
 
-// Durées en minutes (30 à 90), cyclées de façon déterministe pour chaque chaîne.
 const DURATIONS = [30, 60, 45, 90, 30, 75, 60, 45];
 const SLOT_MS = 30 * 60 * 1000;
-const WINDOW_AFTER_MS = 25 * 3600 * 1000; // maintenant → +24 h, avec une marge
+const WINDOW_AFTER_MS = 25 * 3600 * 1000;
 
 const xmlEscape = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** « 20261019140000 +0000 » : format XMLTV, UTC. */
 function xmltvTime(ms) {
   const d = new Date(ms);
   const p = (v) => String(v).padStart(2, '0');
@@ -57,7 +48,6 @@ export function playlistText() {
 }
 
 export function guideText(now = Date.now()) {
-  // Fenêtre : à partir du créneau de 30 min qui précède maintenant (moins 1 h), jusqu'à +25 h.
   const from = Math.floor((now - 3600 * 1000) / SLOT_MS) * SLOT_MS;
   const to = now + WINDOW_AFTER_MS;
   const out = ['<?xml version="1.0" encoding="UTF-8"?>', '<tv generator-info-name="laststream guides-capture (fictif)">'];
@@ -65,7 +55,7 @@ export function guideText(now = Date.now()) {
     out.push(`  <channel id="${c.id}"><display-name lang="fr">${xmlEscape(c.name)}</display-name><icon src="${EXAMPLE_BASE}/logo/${c.n}.svg"/></channel>`);
   }
   for (const c of CHANNELS) {
-    let t = from + (c.n % 3) * SLOT_MS; // décalage par chaîne pour ne pas aligner toutes les grilles
+    let t = from + (c.n % 3) * SLOT_MS;
     let i = 0;
     while (t < to) {
       const dur = DURATIONS[(i + c.n) % DURATIONS.length] * 60 * 1000;
@@ -117,7 +107,6 @@ export function createExampleServer() {
   });
 }
 
-/** Démarre le serveur sur 127.0.0.1:7102 ; renvoie { close() }. Refuse si le port est pris. */
 export function startExampleTv(port = EXAMPLE_PORT) {
   const server = createExampleServer();
   return new Promise((resolve, reject) => {

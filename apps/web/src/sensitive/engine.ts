@@ -1,7 +1,3 @@
-/*
- * Floutage des scènes sensibles (LAST-1736), fil de l'interface : travailleur ONNX, têtes par catégorie, boucle d'analyse.
- * Chargé à la demande quand un profil a activé l'option et qu'une lecture démarre : rien au démarrage de l'app.
- */
 import type { SensitiveCategory } from '../data/sensitivePrefs';
 import { flagged, scoreEmbedding, type Heads, type Scores } from './classify';
 import { SceneGate, type Decision } from './decide';
@@ -9,7 +5,6 @@ import { loadBundledModel } from './bundled';
 import type { WorkerReply, WorkerRequest } from './worker';
 import headsFile from './heads.json';
 
-/** @public têtes par catégorie (lues par player/sessionSensitive.ts, import dynamique) */
 export const HEADS = headsFile.heads as Heads;
 
 let worker: Worker | null = null;
@@ -31,7 +26,6 @@ function getWorker(): Worker {
   return worker;
 }
 
-/** Télécharge (une fois) et charge le modèle ; `onProgress` suit le téléchargement. */
 function prepareSensitive(onProgress?: (loaded: number, total: number) => void): Promise<void> {
   if (onProgress) progressFn = onProgress;
   if (!ready) {
@@ -43,7 +37,6 @@ function prepareSensitive(onProgress?: (loaded: number, total: number) => void):
         else if (r.type === 'error' && r.id === 0) { w.removeEventListener('message', onMsg); reject(new Error(r.error)); }
       };
       w.addEventListener('message', onMsg);
-      // Modèle livré avec l'app (Windows, Android) : lu ici et confié au travailleur, sinon il le télécharge.
       loadBundledModel().catch(() => null).then((model) => {
         if (worker !== w) return;
         if (model) w.postMessage({ type: 'prepare', model } satisfies WorkerRequest, [model]);
@@ -55,7 +48,6 @@ function prepareSensitive(onProgress?: (loaded: number, total: number) => void):
   return ready;
 }
 
-/** Probabilités par catégorie pour une image 224 × 224 (RGBA). @public (import dynamique) */
 export async function analyzeFrame(rgba: Uint8ClampedArray): Promise<Scores> {
   await prepareSensitive();
   const id = ++seq;
@@ -66,7 +58,6 @@ export async function analyzeFrame(rgba: Uint8ClampedArray): Promise<Scores> {
   return scoreEmbedding(emb, HEADS);
 }
 
-/** Libère le travailleur (fermeture du lecteur) ; le modèle reste dans le cache de l'appareil. @public (import dynamique) */
 export function disposeSensitive(): void {
   worker?.terminate();
   worker = null;
@@ -75,26 +66,17 @@ export function disposeSensitive(): void {
   waiting.clear();
 }
 
-// ---------- Boucle d'analyse ----------
-
-/** Analyses par seconde pendant la lecture. */
 export const SCANS_PER_SECOND = 3;
 
 export interface ScanHooks {
-  /** Image affichée, réduite à 224 × 224 (RGBA) ; null si aucune image n'est disponible pour l'instant. */
   grab(): Promise<{ rgba: Uint8ClampedArray; preview?: CanvasImageSource } | null>;
-  /** Applique la décision (flou posé ou retiré) ; `preview` : image analysée, pour un flou dessiné par la page. */
   apply(d: Decision, preview?: CanvasImageSource): void;
-  /** La lecture avance-t-elle ? (en pause, l'image ne change pas : pas d'analyse) */
   playing(): boolean;
-  /** Catégories choisies par le profil. */
   wanted(): readonly SensitiveCategory[];
-  /** Échec définitif (image protégée, modèle introuvable) : le lecteur l'annonce une fois. */
   failed(reason: string): void;
 }
 
 export interface Scanner {
-  /** Saut dans la vidéo : on oublie la scène précédente. */
   seeked(): void;
   stop(): void;
 }

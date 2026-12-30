@@ -1,4 +1,3 @@
-// Tests de la bannière de release (LAST-1617) : PNG valide 1280x640, échappement XML, troncature, limite à 5 points, repli vide, CLI.
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

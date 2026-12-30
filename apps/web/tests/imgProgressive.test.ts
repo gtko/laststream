@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-/* Images TMDB en deux temps (ui/imgProgressive.ts) : miniature floue d'abord, grande image ensuite. */
 import { describe, expect, it } from 'vitest';
 import { placeholderFor, progressive, startProgressive } from '../src/ui/imgProgressive';
 

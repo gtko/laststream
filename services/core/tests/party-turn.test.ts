@@ -6,7 +6,6 @@ const ENV = { TURN_KEY_ID: 'key-abc123', TURN_KEY_API_TOKEN: 'tok-SECRET-value' 
 const T0 = 1_800_000_000_000;
 const HOUR = 3_600_000;
 
-/** Réponse type de l'API : une entrée STUN sans identifiants, puis l'entrée TURN (STUN et port 53 à retirer). */
 const ICE = {
   iceServers: [
     { urls: ['stun:stun.cloudflare.com:3478'] },
@@ -34,7 +33,6 @@ const json = (body: unknown, status = 200): Response => new Response(JSON.string
 let fetchTurnIce: TurnModule['fetchTurnIce'];
 
 beforeEach(async () => {
-  // Cache du module : chaque test repart d'un module neuf.
   vi.resetModules();
   ({ fetchTurnIce } = await import('../src/party/turn.js'));
   vi.spyOn(console, 'warn').mockImplementation(() => {});

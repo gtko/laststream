@@ -9,8 +9,6 @@ import {
 } from '../user/store.js';
 import { parseOptions, parseState, type SyncLinkRecord, type SyncOptions, type SyncService, type SyncState } from './types.js';
 
-/** Accès SQL de la synchro Trakt / Simkl (table profile_sync, écritures en lot). Appelé par UserStore. */
-
 function toLink(row: SqlRow): SyncLinkRecord {
   const text = (v: unknown): string | null => (typeof v === 'string' ? v : null);
   const json = (v: unknown): unknown => {
@@ -52,7 +50,6 @@ export interface SyncLinkWrite {
   now: string;
 }
 
-/** Lie (ou relie) un compte : nouveaux jetons, état remis à zéro (la première synchro refait l'union des deux côtés). */
 export function saveSyncLink(db: SqlDb, w: SyncLinkWrite): void {
   db.prepare(
     `INSERT INTO profile_sync (profile_id, service, sealed, username, options, state, last_sync_at, last_error, connected_at, updated_at)
@@ -72,7 +69,6 @@ export interface SyncLinkPatch {
   lastError?: string | null;
 }
 
-/** Met à jour un lien existant ; false s'il n'existe plus (délié entre-temps). */
 export function patchSyncLink(db: SqlDb, profileId: string, service: SyncService, patch: SyncLinkPatch, now: string): boolean {
   const sets: string[] = ['updated_at = ?'];
   const params: (string | null)[] = [now];
@@ -86,7 +82,6 @@ export function patchSyncLink(db: SqlDb, profileId: string, service: SyncService
   return Number(res.changes) > 0;
 }
 
-/** Prend le bail de synchro (jusqu'à `until`) ; false si une autre synchro le tient encore. */
 export function claimSyncRun(db: SqlDb, profileId: string, service: SyncService, now: string, until: string): boolean {
   const res = db
     .prepare('UPDATE profile_sync SET run_until = ? WHERE profile_id = ? AND service = ? AND (run_until IS NULL OR run_until < ?)')
@@ -98,7 +93,6 @@ export function releaseSyncRun(db: SqlDb, profileId: string, service: SyncServic
   db.prepare('UPDATE profile_sync SET run_until = NULL WHERE profile_id = ? AND service = ?').run(profileId, service);
 }
 
-/** Dernier scrobble : clé du titre (type, id, saison, épisode) et date en ms. */
 export interface ScrobbleMark {
   key: string;
   at: number;
@@ -109,7 +103,7 @@ export function scrobbleMark(db: SqlDb, profileId: string, service: SyncService)
   try {
     const v: unknown = JSON.parse(String(row?.scrobble ?? 'null'));
     if (typeof v === 'object' && v !== null && typeof (v as ScrobbleMark).key === 'string' && typeof (v as ScrobbleMark).at === 'number') return v as ScrobbleMark;
-  } catch { /* colonne vide ou illisible */ }
+  } catch {}
   return undefined;
 }
 
@@ -121,9 +115,6 @@ export function deleteSyncLink(db: SqlDb, profileId: string, service: SyncServic
   return Number(db.prepare('DELETE FROM profile_sync WHERE profile_id = ? AND service = ?').run(profileId, service).changes) > 0;
 }
 
-// ---------- Données du profil vues par la synchro ----------
-
-/** Une ligne de progression, sous la forme utile à la fusion. */
 export interface SyncProgressRow {
   type: MediaType;
   tmdbId: number | null;
@@ -144,9 +135,7 @@ export interface SyncLibraryRow {
   addedAt: string;
 }
 
-/** Tout ce que la fusion lit du profil, en un seul appel (un seul aller-retour vers le Durable Object). */
 export interface SyncLocalData {
-  /** Liste « À regarder plus tard » (table watch_later_items), pendant de la watchlist / du « Plan to Watch ». */
   library: SyncLibraryRow[];
   progress: SyncProgressRow[];
 }
@@ -179,13 +168,10 @@ export function syncLocalData(db: SqlDb, profileId: string): SyncLocalData {
   return { library, progress };
 }
 
-/** Écritures venues du service, appliquées au profil en une transaction. */
 export interface SyncLocalWrites {
   watched: Omit<WatchedWrite, 'profileId'>[];
-  /** Ajouts et retraits dans « À regarder plus tard » (watch_later_items). */
   libraryAdd: Omit<LibraryWrite, 'profileId'>[];
   libraryRemove: { type: MediaType; tmdbId: number | null; imdbId: string | null }[];
-  /** Lectures en pause sur le service : n'écrase jamais une progression plus récente (règle de upsertProgress). */
   progress: Omit<ProgressWrite, 'profileId' | 'country'>[];
 }
 

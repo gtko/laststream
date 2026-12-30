@@ -83,7 +83,6 @@ describe('télécommande : appairage', () => {
     if (!first.ok) return;
     expect(authenticate(data, first.token, T0 + 2000, S)).toEqual({ role: 'remote', rid: first.rid, name: 'Pixel' });
     expect(claim(data, key, 'Autre', T0 + 3000, S)).toEqual({ ok: false, reason: 'expired' });
-    // Rien n'est gardé en clair.
     expect(JSON.stringify(data)).not.toContain(first.token);
     expect(JSON.stringify(data)).not.toContain(key);
   });

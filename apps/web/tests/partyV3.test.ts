@@ -1,5 +1,3 @@
-// Watch party Social v3 (F6) : messages du protocole étendu (réglages, préparation, compte à rebours, vote, événements,
-// réactions signées, chat avec position), compatibilité avec un serveur antérieur, modèle du salon d'attente (textes, états).
 import { describe, expect, it } from 'vitest';
 import { PartyClient, type SocketLike } from '../src/party/client';
 import {

@@ -10,18 +10,12 @@ import {
 } from '../src/user/debrid-links.js';
 import { addKidProfile, type AdminRig, inviteAndRegister, type Member, request, startAdmin } from './admin-harness.js';
 
-/*
- * Liens débridés partagés entre profils (GET/PUT /user/debrid-links). L'appareil débloque, le serveur stocke chiffré et
- * ne rend le lien qu'au même compte, depuis la même IP publique, avant l'échéance.
- */
-
 interface Write {
   key: string;
   value: string;
   ttlSeconds: number | undefined;
 }
 
-// Cache enregistré : le test lit ce que l'application écrit réellement (valeur, clé, TTL).
 const writes: Write[] = [];
 const memory = createMemoryKvCache();
 const recording: KvCache = {
@@ -55,7 +49,6 @@ describe('liens débridés partagés entre profils', () => {
   beforeAll(async () => {
     setPlatform({
       ...original,
-      // Mode Workers : CF-Connecting-IP est posé par Cloudflare, donc lu. Les tests simulent les IP par cet en-tête.
       capabilities: { ...original.capabilities, sharedState: true },
       createKvCache: (namespace) => (namespace === DEBRID_LINK_NAMESPACE ? recording : original.createKvCache(namespace)),
     });
@@ -68,7 +61,6 @@ describe('liens débridés partagés entre profils', () => {
     setPlatform(original);
   });
 
-  // `null` = pas d'en-tête CF-Connecting-IP (la socket de test sert d'IP) ; `undefined` garde la valeur par défaut.
   const headersOf = (ip: string | null, profile?: string): Record<string, string> => ({
     ...(ip === null ? {} : { 'cf-connecting-ip': ip }),
     ...(profile === undefined ? {} : { 'x-profile-id': profile }),
@@ -112,7 +104,6 @@ describe('liens débridés partagés entre profils', () => {
     const res = await get(bob.token, SOURCE, IP_A, bob.profile);
     expect(res.status).toBe(404);
     expect(JSON.stringify(res.body)).not.toContain(TOKEN);
-    // Le propriétaire ne voit pas non plus le lien de Bob.
     expect((await get(rig.owner.token, 'bob-source-0001', IP_A)).status).toBe(404);
   });
 
@@ -200,7 +191,6 @@ describe('liens débridés partagés entre profils', () => {
       expect(write?.key).not.toContain(needle);
     }
     expect(write?.key).toMatch(/^[^:]+:[0-9a-f]{64}$/);
-    // Déchiffrée à la lecture : le même compte retrouve bien le lien.
     expect((await get(rig.owner.token, source, IP_A)).body.url).toBe(URL_A);
   });
 
@@ -210,7 +200,6 @@ describe('liens débridés partagés entre profils', () => {
     try {
       const source = 'node-ip-source-0001';
       expect((await put(rig.owner.token, { sourceKey: source, url: URL_A }, IP_A)).status).toBe(200);
-      // Le client annonce d'autres IP : sans Workers, la même adresse de l'application reste la référence.
       expect((await get(rig.owner.token, source, IP_B)).status).toBe(200);
       expect((await get(rig.owner.token, source, null)).status).toBe(200);
     } finally {
@@ -235,7 +224,6 @@ describe('liens débridés partagés entre profils', () => {
     expect((await put(rig.owner.token, { sourceKey: source, url: URL_A }, IP_A)).status).toBe(200);
     const path = `/user/debrid-links/${encodeURIComponent(source)}`;
 
-    // Un autre compte ne peut pas invalider le lien du propriétaire.
     expect((await request<LinkBody>(rig.app, 'DELETE', path, { token: bob.token, headers: headersOf(IP_A) })).status).toBe(200);
     expect((await get(rig.owner.token, source, IP_A)).status).toBe(200);
 

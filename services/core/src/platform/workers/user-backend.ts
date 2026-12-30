@@ -2,10 +2,8 @@ import type { DurableObjectNamespace, DurableObjectStub } from '@cloudflare/work
 import type { AdminRepo, DeviceLoginRepo, ForumRepo, MetaRepo, PushRepo, RecoRepo, SkipRepo, SocialEveningsRepo, SocialRepo, SocialV2Repo, SocialV3Repo, UserBackend, UserRepo } from '../../user/repo.js';
 import type { UserStoreDO } from './user-store-do.js';
 
-/** Nom du Durable Object global des données utilisateur. */
 export const USER_STORE_NAME = 'users';
 
-/** Store visé par un dépôt distant : nom de la méthode RPC du Durable Object qui l'appelle. */
 type RemoteKind = 'user' | 'skip' | 'social' | 'socialV2' | 'socialV3' | 'socialEvenings' | 'admin' | 'meta' | 'forum' | 'push' | 'reco' | 'deviceLogin';
 
 const RPC: Record<RemoteKind, (stub: DurableObjectStub<UserStoreDO>, name: string, args: unknown[]) => Promise<unknown>> = {
@@ -23,17 +21,14 @@ const RPC: Record<RemoteKind, (stub: DurableObjectStub<UserStoreDO>, name: strin
   deviceLogin: async (stub, name, args) => await stub.deviceLogin(name, args),
 };
 
-/** Dépôt dont chaque méthode est un appel RPC vers le Durable Object (`kind` : store visé). */
 function remoteRepo<R>(stub: () => DurableObjectStub<UserStoreDO>, kind: RemoteKind): R {
   const cache = new Map<string, unknown>();
   const rpc = RPC[kind];
   return new Proxy({} as R & object, {
     get(_target, name) {
-      // Un dépôt n'est jamais « thenable ».
       if (typeof name !== 'string' || name === 'then') return undefined;
       let call = cache.get(name);
       if (call === undefined) {
-        // async/await : l'erreur du DO est portée par cette Promise (une RpcPromise rejetée non attendue serait « non gérée »).
         call = (...args: unknown[]): Promise<unknown> => rpc(stub(), name, args);
         cache.set(name, call);
       }
@@ -42,7 +37,6 @@ function remoteRepo<R>(stub: () => DurableObjectStub<UserStoreDO>, kind: RemoteK
   }) as R;
 }
 
-/** Données utilisateur d'un Worker : un Durable Object SQLite global, appelé en RPC. */
 export function createDurableObjectUserBackend(
   namespace: DurableObjectNamespace<UserStoreDO>,
   name: string = USER_STORE_NAME,

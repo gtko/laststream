@@ -1,4 +1,3 @@
-// Administration › Recommandations : libellés des traits, taux de l'entonnoir, tableau de bord, goût d'un profil.
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';

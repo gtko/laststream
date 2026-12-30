@@ -3,12 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type RunningApp, startApp } from './lt-harness.js';
 import { as, type Acting, befriend, type Cast, castOf, type ErrorBodyV2, HOOK_TIMEOUT_MS } from './social-v2-harness.js';
 
-/**
- * Coups de cœur des amis (LAST-191, lot 2) : PUT et DELETE /user/social/recommendations, GET /user/social/home/recommendations.
- * Chaque règle a une assertion « absent » et un témoin « présent ». Le garde-fou est celui de l'accueil, sans l'exclusion des
- * amis invisibles (un coup de cœur est un geste volontaire).
- */
-
 const NOW_MS = Date.parse('2026-05-01T10:00:00.000Z');
 const HOUR = 60 * 60_000;
 
@@ -28,13 +22,11 @@ afterEach(async () => {
   await app.close();
 });
 
-/** Coup de cœur valide (Matrix), surchargeable. */
 const DEFAULT_BODY: Record<string, unknown> = { type: 'movie', tmdbId: 603, title: 'Matrix', word: 'Un classique' };
 
 const recommend = (who: Acting, overrides: Record<string, unknown> = {}) =>
   as(app, who, 'PUT', '/user/social/recommendations', { body: { ...DEFAULT_BODY, ...overrides } });
 
-/** Écrit un coup de cœur à l'instant `ms` ; l'horloge revient à NOW ensuite. */
 async function recommendAt(who: Acting, ms: number, overrides: Record<string, unknown>): Promise<void> {
   vi.setSystemTime(ms);
   const res = await recommend(who, overrides);
@@ -45,7 +37,6 @@ async function recommendAt(who: Acting, ms: number, overrides: Record<string, un
 const listOf = (who: Acting, query = '') =>
   as<HomeRecommendationsResponse & ErrorBodyV2>(app, who, 'GET', `/user/social/home/recommendations${query}`);
 
-/** Pids des coups de cœur vus par `who` (la réponse doit être 200). */
 async function seenBy(who: Acting, query = ''): Promise<string[]> {
   const res = await listOf(who, query);
   expect(res.status).toBe(200);

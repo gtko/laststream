@@ -65,7 +65,6 @@ describe('réglages effectifs d’un titre', () => {
     const lp = withRule('series', 'dub', { anime: genrePresetPrefs('vost', DEFAULT_LANG_PREFS.anime) });
     expect(resolveTitleLangPrefs(lp, { kinds: ['anime', 'series'] })).toMatchObject({ origin: 'anime', audio: 'vo' });
     expect(resolveTitleLangPrefs(lp, { kinds: ['series'] })).toMatchObject({ origin: 'series', audio: 'fr' });
-    // Règle d'anime coupée : on passe à la suivante.
     expect(resolveTitleLangPrefs(withRule('series', 'vost'), { kinds: ['anime', 'series'] }).origin).toBe('series');
   });
   it('langue retenue pour la série : elle oriente la source (VO si c’est la langue d’origine)', () => {
@@ -73,7 +72,6 @@ describe('réglages effectifs d’un titre', () => {
     expect(r).toMatchObject({ origin: 'memory', sourceAudio: 'en', audio: 'fr' });
     expect(sourceLangFor(r, 'en')).toBe('original');
     expect(sourceLangFor(r, 'ko')).toBe('en');
-    // Même langue que la règle : rien de plus.
     expect(resolveTitleLangPrefs(prefs(), { kinds: [], rememberedAudio: 'fr' }).origin).toBe('general');
   });
   it('VOSTFR sur les séries : la source VO est visée', () => {
@@ -130,7 +128,6 @@ describe('langues retenues par série', () => {
     for (let i = 0; i < 150; i++) remember('tv:' + (100000 + i), { audio: 'en', sub: i % 2 ? 'off' : 'fr' });
     const snap = memorySnapshot();
     expect(JSON.stringify(snap).length).toBeLessThan(3500);
-    // La copie envoyée au compte suit chaque choix.
     expect(snapshotPrefs().langMemory).toEqual(snap);
     expect(snap['tv:100149']).toEqual(['en', 'off']);
     expect(snap['tv:100000']).toBeUndefined();
@@ -164,7 +161,6 @@ describe('synchronisation de « Toujours dans ma langue »', () => {
     const snap = snapshotPrefs();
     expect(snap.langDubOnly).toBe(false);
     expect((snap.langPrefs as LangPrefs).dubOnly).toBeUndefined();
-    // Autre profil sans réglage : le choix du profil précédent ne reste pas sur l'appareil.
     applyPrefs({ langPrefs: snap.langPrefs });
     expect(getLangPrefs().dubOnly).toBeUndefined();
     applyPrefs({ langDubOnly: true });

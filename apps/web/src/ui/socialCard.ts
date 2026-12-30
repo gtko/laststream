@@ -1,7 +1,3 @@
-/* Fiche d'un ami (Social v3, maquette « FicheAmi ») dans la barre latérale : bannière, avatar, bio, statut, carte « en train de
- * regarder » (Regarder avec … / Demander à rejoindre), favoris, onglets Récemment / Bibliothèque / Notes, menu ⋯ (watch party,
- * bibliothèque, surnom, favori, sourdine, activité masquée, retirer, bloquer et signaler avec confirmation). Les données
- * viennent du store (relations, blocages) et de l'API (profil, bibliothèque, historique) ; tout texte passe par esc(). */
 import * as store from '../data/socialStore';
 import { nothingToShow, usable } from '../data/friendLibraryView';
 import { enrichHistory, fallbackTitle } from '../data/friendHistoryView';
@@ -33,7 +29,6 @@ import type { Json } from '../data/lt';
 import type { HistoryItem, LibraryItem } from '../data/socialV2Api';
 import type { SocialProfile } from '../data/socialV3Api';
 
-/** Ami tel que le store le décrit (relation, présence, réglages). */
 type Friend = Json;
 type CardDeps = {
   root: HTMLElement;
@@ -60,7 +55,6 @@ const REASONS = [['spam', t('Spam')], ['harassment', t('Harcèlement')], ['other
 
 const pathOf = (p?: string | null) => (p ? posterPathOf(p) || (p.startsWith('/') ? p : '') : '');
 
-/** Fiche d'une tuile de bibliothèque (même forme qu'un titre du catalogue, enregistré dans state.byKey). */
 function itemOf(x: LibraryItem) {
   const type = x.type === 'series' ? 'tv' : 'movie';
   const raw: Json = { id: x.tmdbId, poster_path: pathOf(x.poster) };
@@ -85,7 +79,6 @@ function sinceText(ts: string | number) {
   return t('Amis depuis {v}', { v: d.toLocaleDateString(intlLocale(), same ? { month: 'long' } : { month: 'long', year: 'numeric' }) });
 }
 
-/** Crée le contrôleur de la fiche. `deps` : root (la barre), box (zone de la fiche), toast, findFriend(pid), back(), openChat(pid), watchWith(friend). */
 export function createFriendCard(deps: CardDeps) {
   const { box, root } = deps;
   const c: CardState = { pid: null, tab: 'recent', menu: false, profile: null, lib: { status: 'loading', items: [] }, hist: { status: 'loading', items: [] }, seq: 0, dialog: null, notes: createFriendNotes({
@@ -97,7 +90,6 @@ export function createFriendCard(deps: CardDeps) {
     },
   }) };
 
-  /** Titre déjà connu de l'app (catalogue, bibliothèque) → mémoire locale → TMDB (ODY-220). */
   const resolveTitle = createTitleResolver((kind, id) => tmdb(kind + '/' + id), {
     known: (kind, id) => {
       const it = state.byKey.get(kind + ':' + id);
@@ -118,8 +110,6 @@ export function createFriendCard(deps: CardDeps) {
     }
   }
 
-  // ---------- Rendu ----------
-
   function nowHTML(f: Friend) {
     const w = f.watching;
     if (!w) return '';
@@ -137,7 +127,6 @@ export function createFriendCard(deps: CardDeps) {
       '<p class="ss-c-hint">' + t('« Regarder avec {name} » démarre seul à {clock} avec ta source. « Demander à rejoindre » propose à {name} une watch party synchronisée.', { name, clock: esc(clock(livePos(w) + 7)) }) + '</p></section>';
   }
 
-  /** Rien à montrer (réglage « Ma bibliothèque » de l'ami fermé pour moi, ou aucun titre partagé) : ni onglet ni entrée de menu. */
   const libHidden = () => nothingToShow(c.lib);
 
   function menuHTML(f: Friend) {
@@ -188,7 +177,6 @@ export function createFriendCard(deps: CardDeps) {
       '<button type="button" class="ss-btn2 ss-sec ss-lib-all" data-ss-act="m-library" data-fk="lib-all">' + t('Voir toute sa bibliothèque') + '</button>';
   }
 
-  /** Conteneur de la liste des notes (friendNotes.js la monte après chaque rendu de la fiche). */
   const notesHTML = () => '<div data-notes-host></div>';
 
   function cardHTML(f: Friend) {
@@ -221,7 +209,6 @@ export function createFriendCard(deps: CardDeps) {
       favsHTML(p) + tabs + '<div class="ss-c-panel" role="tabpanel" aria-labelledby="ss-ct-' + c.tab + '">' + body + '</div>';
   }
 
-  /** Clé de focus de l'élément actif, pour le retrouver après un nouveau rendu. */
   const focusKey = () => {
     const a = document.activeElement;
     return a && box.contains(a) ? a.getAttribute('data-fk') : null;
@@ -231,7 +218,7 @@ export function createFriendCard(deps: CardDeps) {
     const f = friend();
     if (!f) return false;
     const keep = focusKey();
-    box.innerHTML = cardHTML(f); // eslint-disable-line laststream/no-html-sink -- gabarit local, textes passés par esc()
+    box.innerHTML = cardHTML(f); // eslint-disable-line laststream/no-html-sink
     const p = c.profile && c.profile !== 'error' ? c.profile : null;
     if (p && p.banner && p.banner.backdrop) {
       const url = safeTmdbImage(p.banner.backdrop, 'w780') || '';
@@ -250,17 +237,12 @@ export function createFriendCard(deps: CardDeps) {
     return true;
   }
 
-  // ---------- Notes ----------
-
-  /** Monte la liste des notes dans la fiche ; elle se charge à la première ouverture de l'onglet (annulée par reset()). */
   function mountNotes() {
     const el = box.querySelector<HTMLElement>('[data-notes-host]');
     if (!el || !c.pid) return;
     c.notes.bind(el);
     if (!c.notes.loaded) c.notes.load(c.pid);
   }
-
-  // ---------- Chargement ----------
 
   function load(pid: string) {
     c.notes.reset();
@@ -285,8 +267,6 @@ export function createFriendCard(deps: CardDeps) {
     );
   }
 
-  // ---------- Dialogues (surnom, retrait, blocage) ----------
-
   function closeDialog(refocus = true) {
     const d = c.dialog;
     if (!d) return;
@@ -299,7 +279,7 @@ export function createFriendCard(deps: CardDeps) {
     closeDialog(false);
     const el = document.createElement('div');
     el.className = 'ss-dlg-bk';
-    el.innerHTML = '<form class="ss-dlg" role="alertdialog" aria-modal="true" aria-labelledby="ss-dlg-t" data-ss-form="' + kind + '">' + inner + '</form>'; // eslint-disable-line laststream/no-html-sink -- gabarit local, textes passés par esc()
+    el.innerHTML = '<form class="ss-dlg" role="alertdialog" aria-modal="true" aria-labelledby="ss-dlg-t" data-ss-form="' + kind + '">' + inner + '</form>'; // eslint-disable-line laststream/no-html-sink
     root.append(el);
     c.dialog = { el, kind, pid: f.pid, opener: document.activeElement };
     const first = el.querySelector<HTMLElement>('input,textarea,button[type="submit"]');
@@ -329,7 +309,6 @@ export function createFriendCard(deps: CardDeps) {
       dlgBtns(t('Bloquer et signaler'), true));
   }
 
-  /** Validation d'un dialogue (submit du formulaire data-ss-form). */
   async function submit(form: HTMLFormElement) {
     const d = c.dialog;
     if (!d || !d.el.contains(form)) return false;
@@ -354,15 +333,12 @@ export function createFriendCard(deps: CardDeps) {
     return true;
   }
 
-  // ---------- Actions ----------
-
   async function relation(f: Friend, patch: Parameters<typeof store.saveRelation>[1], ok: string) {
     c.menu = false;
     paint();
     await act(() => store.saveRelation(f.pid, patch), ok);
   }
 
-  /** Traite une action `data-ss-act` ; renvoie true si elle appartient à la fiche. */
   function handle(actName: string, el: HTMLElement) {
     const f = friend();
     switch (actName) {
@@ -410,7 +386,7 @@ export function createFriendCard(deps: CardDeps) {
         if (g) act(() => store.saveRelation(g.pid, { nickname: null }), t('Surnom effacé'));
         return true;
       }
-      case 'dlg-ok': return true; // le formulaire part via submit()
+      case 'dlg-ok': return true;
       case 'lib-play': {
         const req = directPlayRequest(el.dataset.key as string);
         if (req) playDirect(req, el);
@@ -464,7 +440,6 @@ export function createFriendCard(deps: CardDeps) {
       return true;
     },
     closeDialog,
-    /** Texte de suivi de la lecture, exporté pour l'affichage compact. */
     watchLine,
   };
 }

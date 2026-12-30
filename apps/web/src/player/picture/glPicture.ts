@@ -1,10 +1,3 @@
-/* Image améliorée dans le navigateur (LAST-1726) : la vidéo est redessinée dans un canevas WebGL2 posé sur le `<video>`,
- * à travers les mêmes shaders que mpv (format des shaders utilisateur de mpv, voir hooks.ts). Chargé à la demande :
- * rien de ce module (ni les shaders) n'est dans le démarrage de l'app.
- *
- * Le `<video>` reste l'élément qui joue (son, sous-titres, contrôles) ; il devient transparent tant que le canevas montre
- * l'image traitée (classe `has-pic` sur le lecteur). Comparer : le canevas n'est visible qu'à droite du curseur. */
-
 import type { PictureProfile } from '../picture';
 import { evalRpn, fragmentSource, parseHooks, samplerOf, type HookPass } from './hooks';
 import { routableSource } from '../nightPref';
@@ -14,19 +7,15 @@ import deband from './shaders/Laststream_Deband.glsl?raw';
 import denoise from './shaders/Laststream_Film_Denoise.glsl?raw';
 import sharpen from './shaders/Laststream_Film_Sharpen.glsl?raw';
 
-/** Chaîne de chaque profil. Le navigateur prend les variantes légères (S) d'Anime4K ; mpv, plus rapide, les M. */
 const CHAINS: Record<Exclude<PictureProfile, 'modern'>, string[]> = {
   anime: [deband, restoreS, upscaleS],
   film: [denoise, deband, sharpen],
 };
 
-/** Au-delà, l'image est déjà fine et le traitement coûterait trop : on garde l'image d'origine. */
 const MAX_SOURCE_HEIGHT = 1200;
-/** Largeur de rendu maximale du canevas (pixels réels). */
 const MAX_CANVAS_WIDTH = 2560;
 
 const VERTEX = '#version 300 es\nin vec2 a_pos;\nout vec2 v_pos;\nvoid main() { v_pos = a_pos * 0.5 + 0.5; gl_Position = vec4(a_pos, 0.0, 1.0); }\n';
-// Dernière étape : du repère des textures (ligne 0 = haut de l'image) vers le canevas (bas en premier).
 const BLIT = '#version 300 es\nprecision highp float;\nin vec2 v_pos;\nout vec4 ls_out;\nuniform sampler2D ls_src;\n' +
   'void main() { ls_out = vec4(clamp(texture(ls_src, vec2(v_pos.x, 1.0 - v_pos.y)).rgb, 0.0, 1.0), 1.0); }\n';
 
@@ -35,7 +24,6 @@ interface Prog { prog: WebGLProgram; samplers: Array<[string, WebGLUniformLocati
 
 export type Fit = 'contain' | 'cover' | 'fill';
 
-/** Rectangle de l'image dans le canevas, comme `object-fit` le place dans le `<video>`. */
 export function fitRect(fit: Fit, vw: number, vh: number, cw: number, ch: number): { x: number; y: number; w: number; h: number } {
   if (fit === 'fill' || !vw || !vh) return { x: 0, y: 0, w: cw, h: ch };
   const s = fit === 'cover' ? Math.max(cw / vw, ch / vh) : Math.min(cw / vw, ch / vh);
@@ -58,7 +46,6 @@ export class PictureGL {
     const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, preserveDrawingBuffer: false });
     if (!gl) throw new Error('webgl2-unavailable');
     this.gl = gl;
-    // Les réseaux d'Anime4K passent par des valeurs négatives : textures intermédiaires flottantes.
     this.floatTargets = !!gl.getExtension('EXT_color_buffer_float');
     this.quad = gl.createBuffer()!;
     gl.bindBuffer(gl.ARRAY_BUFFER, this.quad);
@@ -69,7 +56,6 @@ export class PictureGL {
     this.blit = blit;
   }
 
-  /** Profil disponible sur ce GPU (Anime4K demande des cibles flottantes). */
   supports(profile: PictureProfile): boolean {
     return profile === 'modern' || profile === 'film' || this.floatTargets;
   }
@@ -78,7 +64,6 @@ export class PictureGL {
     if (!profile || profile === 'modern') { this.passes = []; return true; }
     if (!this.supports(profile)) return false;
     this.passes = CHAINS[profile].flatMap(parseHooks);
-    // Compilation tout de suite : un shader refusé par ce GPU rend le profil indisponible plutôt qu'une image noire.
     return this.passes.every((p) => this.program(p) !== null);
   }
 
@@ -95,7 +80,6 @@ export class PictureGL {
     return tex;
   }
 
-  /** Cible de rendu réutilisée d'une image à l'autre (une par nom de sortie et par passe). */
   private target(key: string, w: number, h: number): Target {
     const gl = this.gl;
     let t = this.pool.get(key);
@@ -162,10 +146,6 @@ export class PictureGL {
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
-  /**
-   * Envoie l'image courante de la vidéo au GPU. Lève `SecurityError` pour un média d'une autre origine chargé sans CORS
-   * (le navigateur interdit de lire ses pixels).
-   */
   upload(video: HTMLVideoElement): boolean {
     const gl = this.gl;
     if (!video.videoWidth || !video.videoHeight) return false;
@@ -176,7 +156,6 @@ export class PictureGL {
     return true;
   }
 
-  /** Passe la dernière image envoyée dans la chaîne et la dessine dans le canevas (`fit` comme le `<video>`). */
   render(fit: Fit): void {
     const gl = this.gl;
     const native = this.pool.get('NATIVE');
@@ -200,7 +179,6 @@ export class PictureGL {
         const h = Math.max(1, Math.round(pass.height ? evalRpn(pass.height, size) : main.h));
         const inputs = new Map(tex);
         inputs.set('HOOKED', main);
-        // Une cible par passe : une passe peut lire la texture qu'elle remplace (MAIN, ou un SAVE qui s'écrase lui-même).
         const out = this.target('pass' + i, w, h);
         this.draw(p, inputs, { fb: out.fb, x: 0, y: 0, w, h });
         tex.set(pass.save && pass.save !== 'HOOKED' ? pass.save : 'MAIN', out);
@@ -224,10 +202,6 @@ type VideoWithFrames = HTMLVideoElement & {
   cancelVideoFrameCallback?: (id: number) => void;
 };
 
-/**
- * Canevas d'image améliorée accroché à un `<video>` : suit chaque image (requestVideoFrameCallback, sinon
- * requestAnimationFrame), la taille affichée et le mode d'affichage (`object-fit`).
- */
 export class PictureLayer {
   readonly canvas: HTMLCanvasElement;
   private gl: PictureGL | null = null;
@@ -253,7 +227,6 @@ export class PictureLayer {
     video.addEventListener('play', () => this.loop());
   }
 
-  /** Profil à appliquer ; false si ce navigateur ou ce GPU ne le peut pas. */
   setProfile(profile: PictureProfile | null): boolean {
     this.profile = profile && profile !== 'modern' ? profile : null;
     if (!this.profile) { this.show(false); return true; }
@@ -271,7 +244,6 @@ export class PictureLayer {
     return true;
   }
 
-  /** Comparer avant / après : part de la largeur (0..1) laissée à l'image d'origine, à gauche ; null pour quitter. */
   setSplit(split: number | null): void {
     const root = this.video.parentElement;
     if (root) root.classList.toggle('is-pic-split', split != null);
@@ -313,14 +285,12 @@ export class PictureLayer {
       gl.render((getComputedStyle(v).objectFit as Fit) || 'contain');
       this.show(true);
     } catch (_) {
-      // Média d'une autre origine sans CORS, ou contexte perdu : image d'origine.
       this.failed = true;
       this.show(false);
       if (this.onUnavailable) this.onUnavailable();
     }
   }
 
-  /** Nouvelle source : un échec de la précédente (CORS) ne vaut plus. */
   reset(): void {
     this.failed = false;
     this.show(false);
@@ -337,7 +307,6 @@ export class PictureLayer {
   }
 }
 
-/** Moteur navigateur vu par l'image améliorée (HtmlEngine d'engines.ts). */
 interface HtmlPictureHost {
   video: HTMLVideoElement;
   picture: PictureProfile | null;
@@ -346,7 +315,6 @@ interface HtmlPictureHost {
   emit(event: string): void;
 }
 
-/** Applique le profil du moteur à la source en cours ; hors du moteur pour garder ce code hors du démarrage. */
 export function syncHtmlPicture(e: HtmlPictureHost): string {
   const v = e.video;
   const src = v.currentSrc || v.src;

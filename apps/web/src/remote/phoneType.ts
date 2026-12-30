@@ -1,7 +1,3 @@
-/* Téléphone télécommande, onglet « Saisie » : la TV publie dans son état le champ qui attend un texte (`input` : numéro,
- * nom du champ, type, texte déjà là). L'onglet s'ouvre tout seul, le texte tapé repart à chaque frappe (au plus toutes les
- * 120 ms), « Valider » fait comme OK sur la TV. La demande retirée, le téléphone revient à son onglet d'avant.
- * Tout ce qui vient de l'écran est vérifié ici et posé en textContent / value. */
 import { t } from '../i18n';
 
 export interface InputAsk { n: number; label: string; kind: string; value: string }
@@ -14,7 +10,6 @@ const KINDS: Record<string, { type: string; mode: string }> = {
 };
 const SEND_EVERY_MS = 120;
 
-/** Demande de saisie de l'état de l'écran, vérifiée ; null : aucune. */
 export function cleanInput(v: unknown): InputAsk | null {
   if (!v || typeof v !== 'object') return null;
   const x = v as Record<string, unknown>;
@@ -25,12 +20,10 @@ export function cleanInput(v: unknown): InputAsk | null {
 }
 
 export interface Typing {
-  /** Nouvel état de l'écran ; vrai si la demande a changé (onglet à ouvrir ou à fermer). */
   apply(v: unknown): boolean;
   active(): boolean;
 }
 
-/** Branche l'onglet « Saisie » ; `onChange(on)` : une demande arrive (on) ou disparaît (off). */
 export function mountTyping(root: ParentNode, send: Send, onChange: (on: boolean) => void): Typing {
   const form = root.querySelector('[data-type-form]') as HTMLFormElement;
   const field = root.querySelector('[data-type-in]') as HTMLInputElement;
@@ -70,9 +63,8 @@ export function mountTyping(root: ParentNode, send: Send, onChange: (on: boolean
     field.inputMode = kind.mode;
     field.value = next.value;
     label.textContent = next.label;
-    try { navigator.vibrate?.(30); } catch (_) { /* vibreur absent */ }
-    // Le clavier ne s'ouvre qu'après un geste sur certains téléphones : le champ est prêt, un toucher suffit.
-    try { field.focus({ preventScroll: true }); } catch (_) { /* rien */ }
+    try { navigator.vibrate?.(30); } catch (_) {}
+    try { field.focus({ preventScroll: true }); } catch (_) {}
   }
 
   return {

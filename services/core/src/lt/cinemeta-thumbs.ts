@@ -1,13 +1,10 @@
 import { isRecord } from '../sources/http.js';
 import { getJson, LtError, type LtContext, TTL } from './context.js';
 
-/** Vignette d'un épisode d'après Cinemeta (catalogue Stremio) : numérotation et date de diffusion propres à Cinemeta. */
 export interface CinemetaThumb {
   season: number;
   episode: number;
-  /** Date de diffusion AAAA-MM-JJ, null si absente. */
   released: string | null;
-  /** URL https complète. */
   thumbnail: string;
 }
 
@@ -17,7 +14,6 @@ const DAY = /^\d{4}-\d{2}-\d{2}/;
 
 const intOf = (value: unknown): number | null => (typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : null);
 
-/** Adresse d'image https, ou null (les adresses http sont remontées en https, tout autre schéma est écarté). */
 function httpsUrl(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   try {
@@ -29,10 +25,6 @@ function httpsUrl(value: unknown): string | null {
   }
 }
 
-/**
- * Vignettes des épisodes d'une série (identifiant IMDb) : `meta.videos[].thumbnail`. Un appel par série, cache partagé
- * de 12 h. Série inconnue de Cinemeta (404) : liste vide. Autre panne : LtError (l'appelant décide du repli).
- */
 export async function cinemetaThumbs(ctx: LtContext, imdbId: string): Promise<CinemetaThumb[]> {
   if (!IMDB_ID.test(imdbId)) return [];
   return ctx.state.cache.get(`cinemeta:thumbs:${imdbId}`, TTL.episodes, async () => {
@@ -56,11 +48,6 @@ export async function cinemetaThumbs(ctx: LtContext, imdbId: string): Promise<Ci
   }, { provider: 'cinemeta', swr: true });
 }
 
-/**
- * Vignette Cinemeta de l'épisode (saison, numéro, date). La numérotation Cinemeta n'est retenue que si les dates de
- * diffusion concordent (ou si l'une des deux manque : rien à contredire) ; sinon l'épisode est retrouvé par sa date,
- * à condition qu'elle soit unique chez Cinemeta. `used` empêche d'attribuer deux fois la même vignette.
- */
 export function pickThumb(
   thumbs: readonly CinemetaThumb[],
   season: number,

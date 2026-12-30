@@ -6,15 +6,6 @@ import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
 
-/**
- * Pont JS du lecteur unifié (LAST-1755) : `LaststreamMpv`.
- * - `isAvailable()` : `{available}` (libmpv chargée) ;
- * - `connect()` : `{info}` (propriétés de poignée de main, comme la coque PC), puis le signal `player-capabilities` ;
- * - `send({message})` : appel `[méthode, paramètre]` du protocole de la coque PC (voir MpvProtocol) ;
- * - `getDevice()` / `setDevice({volume?, brightness?})` : volume du système et luminosité (gestes du lecteur tactile).
- * Évènement `signal` : `{event, payload}` (mpv-prop-change, mpv-event-ended, mpv-event-video-ready, mpv-frame,
- * win-visibility-changed, win-pip-changed, player-capabilities).
- */
 @CapacitorPlugin(name = "LaststreamMpv")
 class LaststreamMpvPlugin : Plugin() {
     override fun load() {
@@ -34,7 +25,6 @@ class LaststreamMpvPlugin : Plugin() {
 
     @PluginMethod
     fun connect(call: PluginCall) {
-        // La WebView n'est connue qu'une fois chargée : reprise à chaque connexion de la page.
         MpvHost.attach(activity, bridge.webView)
         if (!MpvHost.available(context)) { call.reject("libmpv indisponible", "unavailable"); return }
         val info = JSObject()

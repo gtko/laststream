@@ -17,7 +17,7 @@ describe('guide TV à la télécommande', () => {
     expect(past!.matches(REMOTE_SKIP)).toBe(true);
     expect(tiny!.matches(REMOTE_SKIP)).toBe(true);
     expect(now!.matches(REMOTE_SKIP)).toBe(false);
-    expect(fav!.matches(REMOTE_SKIP)).toBe(true); // favoris : menu « OK maintenu »
+    expect(fav!.matches(REMOTE_SKIP)).toBe(true);
   });
 
   it('phrase d’aide selon l’appareil', () => {
@@ -39,7 +39,7 @@ describe('guide TV à la télécommande', () => {
     cell.blur();
     document.documentElement.dataset.device = 'tv';
     cell.focus();
-    expect(show).not.toHaveBeenCalled(); // pas encore : évite les rafales en parcourant la grille
+    expect(show).not.toHaveBeenCalled();
     vi.advanceTimersByTime(200);
     expect(show).toHaveBeenCalledWith('tf1', '1700');
     root.querySelector<HTMLElement>('.other')!.focus();

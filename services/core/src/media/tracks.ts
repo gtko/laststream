@@ -1,30 +1,16 @@
-/**
- * Types unifiés des pistes audio et sous-titres, communs aux conteneurs MKV et MP4, et helpers de
- * normalisation (langues ISO 639, codecs, Atmos). Module pur : aucune E/S.
- */
-
-/** Piste audio telle qu'exposée au reste de l'addon. */
 export interface AudioTrack {
-  /** ISO 639-1 si connue (fr, en, ja…), sinon code brut (und, xyz…). */
   lang: string;
-  /** Codec lisible (AAC, AC3, EAC3, DTS, DTS-HD, TrueHD, Opus, FLAC…), ou identifiant brut si inconnu. */
   codec: string;
-  /** Nombre de canaux, si le conteneur le fournit. */
   channels?: number;
-  /** Présent pour E-AC-3 et TrueHD : vrai si la piste est signalée Atmos (nom de piste). */
   atmos?: boolean;
-  /** Nom de piste (Name MKV), si présent. */
   name?: string;
 }
 
-/** Piste de sous-titres. */
 export interface SubtitleTrack {
-  /** ISO 639-1 si connue, sinon code brut. */
   lang: string;
   name?: string;
 }
 
-/** Paires ISO 639-2 (bibliographique et terminologique) → ISO 639-1, pour les langues courantes. */
 const ISO_639_2_TO_1: ReadonlyMap<string, string> = new Map(
   (
     'aar:aa abk:ab afr:af alb:sq sqi:sq amh:am ara:ar arm:hy hye:hy aze:az baq:eu eus:eu bel:be ben:bn ' +
@@ -42,27 +28,18 @@ const ISO_639_2_TO_1: ReadonlyMap<string, string> = new Map(
     }),
 );
 
-/**
- * Convertit un code ISO 639-2 (fre, fra, eng…) en ISO 639-1 (fr, en…). Un code à deux lettres est renvoyé
- * tel quel (en minuscules). Un code inconnu est renvoyé brut (ex. 'und').
- */
 export function toIso639_1(code: string): string {
   const lower = code.trim().toLowerCase();
   if (lower.length === 2) return lower;
   return ISO_639_2_TO_1.get(lower) ?? lower;
 }
 
-/**
- * Normalise une étiquette de langue (BCP 47 comme fr-CA, ou ISO 639-2 comme fre) en ISO 639-1 si connue.
- * Seule la sous-balise principale compte : 'fr-CA' → 'fr', 'zh-Hant' → 'zh'. Vide ou invalide → 'und'.
- */
 export function normalizeLanguageTag(tag: string | null | undefined): string {
   const primary = (tag ?? '').trim().toLowerCase().split(/[-_]/)[0] ?? '';
   if (!/^[a-z]{2,3}$/.test(primary)) return 'und';
   return toIso639_1(primary);
 }
 
-/** Codec MKV (CodecID) vers nom lisible. DTS-HD se détecte au nom de piste (le CodecID A_DTS est commun). */
 export function mkvCodecName(codecId: string, name?: string): string {
   const id = codecId.toUpperCase();
   if (id.startsWith('A_AAC')) return 'AAC';
@@ -81,7 +58,6 @@ export function mkvCodecName(codecId: string, name?: string): string {
   return codecId;
 }
 
-/** Codec MP4 (fourcc du sample entry) vers nom lisible. Un fourcc inconnu est renvoyé brut. */
 export function mp4CodecName(fourcc: string): string {
   switch (fourcc) {
     case 'mp4a':
@@ -122,18 +98,12 @@ export function mp4CodecName(fourcc: string): string {
   }
 }
 
-/**
- * Indique si une piste est Atmos. Ne s'applique qu'à E-AC-3 et TrueHD (undefined sinon) ; l'indice est le nom
- * de piste ('Atmos' ou 'JOC'). Le JOC binaire n'est pas lu : sans nom, la piste est déclarée non Atmos.
- */
 export function detectAtmos(codec: string, name?: string): boolean | undefined {
   if (codec !== 'EAC3' && codec !== 'TrueHD') return undefined;
   return /atmos|\bjoc\b/i.test(name ?? '');
 }
 
-/** Entrée brute pour construire une AudioTrack. */
 export interface AudioTrackInput {
-  /** Langue brute (ISO 639-2 ou BCP 47) ; normalisée ici. */
   language: string | null | undefined;
   codec: string;
   channels?: number;
@@ -141,7 +111,6 @@ export interface AudioTrackInput {
   atmos?: boolean;
 }
 
-/** Construit une AudioTrack normalisée. Les champs absents ou vides ne sont pas ajoutés. */
 export function buildAudioTrack(input: AudioTrackInput): AudioTrack {
   const track: AudioTrack = { lang: normalizeLanguageTag(input.language), codec: input.codec };
   if (input.channels !== undefined) track.channels = input.channels;

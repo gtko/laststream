@@ -1,6 +1,3 @@
-// Pont salon <-> lecteur : partage de la lecture aux invités. Le relais s'ouvre pour une source HTTP(S) lue par l'hôte (lien débridé
-// ou direct d'addon), jamais pour un torrent ; un navigateur qui ne peut pas lire la source le signale à l'hôte ; le relais suit
-// la présence d'un invité et se ferme avec le salon.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { memoryChannelPair } from '../src/relay/memory';
 import type { HostRelaySession as HostSession } from '../src/relay/session';
@@ -11,7 +8,6 @@ vi.mock('../src/relay/session', async (importOriginal) => {
   return {
     ...actual,
     HostRelaySession: class {
-      /** Session réelle seulement quand le test le demande (`relay.real`) ; sinon une coquille qui compte les appels. */
       private readonly inner: HostSession | null;
       constructor(opts: ConstructorParameters<typeof HostSession>[0]) {
         relay.ctor(opts);
@@ -34,7 +30,6 @@ vi.mock('../src/data/config', async (importOriginal) => ({
 
 const DIRECT = 'https://gtko.github.io/laststream-test-addon/media/test-720p.mp4';
 
-/** Client de salon minimal côté hôte, avec un invité présent (ou non). */
 const hostClient = (guest = true) => ({
   isHost: true,
   status: 'open',
@@ -46,7 +41,6 @@ const hostClient = (guest = true) => ({
   control: () => true,
 });
 
-/** Titre en cours, tel que le lecteur le présente au pont (seule la source relayable varie). */
 const adapter = (relayUrl: string | null) => ({
   req: { type: 'movie', id: '653', name: 'Nosferatu', key: 'movie:653' }, cur: {}, view: null, poster: '', engine: null, ready: true,
   relayUrl: () => relayUrl,
@@ -63,7 +57,6 @@ describe('partage de lecture : quel lien ouvre le relais', () => {
     ({ partyBridge: bridge } = await import('../src/party/bridge'));
     relay.ctor.mockClear();
     relay.close.mockClear();
-    // Lecture de la source : requête pendante (aucun réseau, aucun refus) sauf dans les tests qui le demandent.
     vi.stubGlobal('fetch', () => new Promise(() => undefined));
     bridge.controller = { tick: () => undefined, reset: () => undefined, arm: () => undefined, release: () => undefined };
   });
@@ -121,7 +114,6 @@ describe('partage de lecture : quel lien ouvre le relais', () => {
   });
 });
 
-/** WebSocket du salon factice : le test pousse les trames entrantes, les envois sont notés. */
 class FakeWs {
   readyState = 1;
   sent: Array<Record<string, unknown>> = [];
@@ -130,11 +122,10 @@ class FakeWs {
   onclose: ((ev?: unknown) => void) | null = null;
   onerror: ((ev?: unknown) => void) | null = null;
   send(data: string): void { this.sent.push(JSON.parse(data) as Record<string, unknown>); }
-  close(): void { /* sans effet dans ce test */ }
+  close(): void {}
   recv(msg: unknown): void { this.onmessage?.({ data: JSON.stringify(msg) }); }
 }
 
-/** Connexion WebRTC factice côté hôte : une offre, et un canal en mémoire sans trafic. */
 class FakeRtcPc {
   connectionState = 'new';
   onicecandidate: unknown = null;
@@ -144,9 +135,9 @@ class FakeRtcPc {
     return host;
   }
   async createOffer(): Promise<{ type: 'offer'; sdp: string }> { return { type: 'offer', sdp: 'OFFER' }; }
-  async setLocalDescription(): Promise<void> { /* sans effet */ }
-  async setRemoteDescription(): Promise<void> { /* sans effet */ }
-  async addIceCandidate(): Promise<void> { /* sans effet */ }
+  async setLocalDescription(): Promise<void> {}
+  async setRemoteDescription(): Promise<void> {}
+  async addIceCandidate(): Promise<void> {}
   close(): void { this.connectionState = 'closed'; }
 }
 
@@ -182,11 +173,9 @@ describe('partage : l’invité qui arrive est admis tout de suite', () => {
     const ws = sockets[0];
     ws!.recv({ t: 'welcome', you: { username: 'alice', host: true, muted: false }, room: { id: 'r1', title: 'Nosferatu', media: { type: 'movie', tmdbId: 653 } }, state: { playing: false, pos: 0, at: 0, rev: 1 }, serverTime: 0, participants: [{ username: 'alice', host: true, peerId: 'h1' }], chat: [] });
     bridge.controller = { tick: () => undefined, reset: () => undefined, arm: () => undefined, release: () => undefined };
-    // Le lecteur de l'hôte tourne, sans invité : rien n'est ouvert.
     bridge.tick(adapter(DIRECT));
     expect(relay.ctor).not.toHaveBeenCalled();
 
-    // L'invité arrive, son hello suit aussitôt : aucun tick entre les deux.
     ws!.recv({ t: 'join', participant: { username: 'bob', guest: true, peerId: 'p1', host: false, muted: false } });
     ws!.recv({ type: 'rtc', from: 'p1', data: { t: 'hello' } });
     await flush();

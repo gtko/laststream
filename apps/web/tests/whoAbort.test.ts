@@ -1,11 +1,8 @@
-// « Qui est à l'écran ? » : l'analyse ne bloque jamais le lecteur (LAST-1709). Fermer l'arrête ; au-delà du délai
-// maximal, elle s'arrête d'elle-même et propose le casting.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../src/faces/recognize', () => ({ prepare: async () => {}, FrameProtectedError: class extends Error {} }));
 const seen: AbortSignal[] = [];
 vi.mock('../src/faces/identify', () => ({
-  // Analyse qui ne finit jamais d'elle-même : seul le signal d'arrêt la termine.
   identify: (_f: unknown, _c: unknown, opts: { signal: AbortSignal }) => new Promise((_, reject) => {
     seen.push(opts.signal);
     opts.signal.addEventListener('abort', () => reject(new Error('who-aborted')));

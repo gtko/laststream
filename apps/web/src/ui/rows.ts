@@ -1,11 +1,9 @@
-/* Port du prototype (voir tools/port-prototype.mjs). */
 import { setTvRailX } from '../remote/glide';
 import { REDUCE } from './constants';
 import { ICON } from './icons';
 import { state } from './state';
 import { t } from '../i18n';
 
-// ---------- Rangées horizontales : glisser, molette, flèches ----------
 const ROW_SEL = '.row,.cast-row,.vid-row';
 const isTv = () => document.documentElement.dataset.device === 'tv';
 let rowsRaf = 0;
@@ -27,10 +25,6 @@ function restoreRowScroll(row: HTMLElement | null, left: number, railX: number) 
   else row.scrollLeft = left;
 }
 
-/**
- * Change le contenu d'une rangée (`change`) sans perdre le défilement horizontal ni le focus clavier / télécommande.
- * La carte focalisée est retrouvée par l'attribut `attr` (ex. `data-resume`) ; si elle a disparu, la carte de même rang.
- */
 export function keepRowState(slot: Element, change: () => void, attr: string) {
   const before = slot.querySelector<HTMLElement>(ROW_SEL);
   const left = before?.scrollLeft ?? 0;
@@ -51,13 +45,12 @@ export function keepRowState(slot: Element, change: () => void, attr: string) {
 function decorateOne(r: HTMLElement) {
   if (r.dataset.rw || !r.parentNode) return;
   r.dataset.rw = '1';
-  // Mode TV : les flèches souris (.row-arrow) sont masquées en CSS — inutile de créer des boutons ni d'écouter scroll.
   if (isTv()) return;
   const wrap = document.createElement('div');
   wrap.className = 'row-wrap';
   r.parentNode.insertBefore(wrap, r);
   wrap.appendChild(r);
-  wrap.insertAdjacentHTML('beforeend', // eslint-disable-line laststream/no-html-sink -- boutons fixes, libellés traduits
+  wrap.insertAdjacentHTML('beforeend', // eslint-disable-line laststream/no-html-sink
     '<button type="button" class="row-arrow prev" tabindex="-1" aria-label="' + t('Faire défiler vers la gauche') + '" hidden>' + ICON.chev + '</button>' +
     '<button type="button" class="row-arrow next" tabindex="-1" aria-label="' + t('Faire défiler vers la droite') + '" hidden>' + ICON.chev + '</button>');
   r.addEventListener('scroll', () => updateArrows(wrap), { passive: true });
@@ -95,8 +88,6 @@ if ('MutationObserver' in window) {
   if (document.body) observeRows();
   else document.addEventListener('DOMContentLoaded', observeRows, { once: true });
 }
-
-// La molette verticale fait toujours défiler la page : les rangées se parcourent au glisser, aux flèches ou au trackpad.
 
 document.addEventListener('pointerdown', (e) => {
   if (e.pointerType !== 'mouse' || e.button !== 0 || !(e.target instanceof Element)) return;

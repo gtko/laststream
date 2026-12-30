@@ -1,28 +1,17 @@
-/* Aperçu sur la barre avec mpv : les images (WebP, une toutes les 30 s) sont générées par ffmpeg côté lastAddon.
- * Ici : arrondi à la tranche, précharge autour du curseur, annulation des demandes périmées, cache d'URL d'images.
- * Logique pure, dépendances injectées (fetch, création d'URL d'objet), testée. */
-
 const SLICE_SECONDS = 30;
-/** Images gardées en mémoire (≈ 3 Ko chacune). */
 export const FEED_CACHE = 60;
-/** Tranches préchargées de part et d'autre du curseur. */
 const PRELOAD_RADIUS = 2;
-/** Requêtes en vol au plus (le navigateur n'en traite qu'environ six par hôte). */
 export const MAX_PARALLEL = 3;
-/** Délai avant de redemander une image que le serveur n'a pas encore finie (réponse 202). */
 const PENDING_RETRY_MS = 1200;
 const MAX_PENDING_RETRIES = 5;
-/** Échecs consécutifs après lesquels on renonce aux aperçus pour la source courante. */
 export const MAX_FEED_FAILURES = 5;
 
-/** Tranche de 30 s la plus proche de l'instant survolé, bornée à la durée connue. */
 export function sliceIndex(time: number, duration: number): number {
   const last = duration > 0 ? Math.floor(duration / SLICE_SECONDS) : 0;
   const index = Math.round(Math.max(0, time) / SLICE_SECONDS);
   return Math.min(Math.max(0, index), last);
 }
 
-/** Tranches à charger : la courante, puis alternativement vers l'avant et vers l'arrière, dans [0, last]. */
 export function wantedSlices(index: number, last: number, radius = PRELOAD_RADIUS): number[] {
   const out = [index];
   for (let d = 1; d <= radius; d += 1) {
@@ -32,24 +21,19 @@ export function wantedSlices(index: number, last: number, radius = PRELOAD_RADIU
   return out;
 }
 
-/** Capacité annoncée par GET /lt/health : le serveur sait-il générer des miniatures ? (option masquée sinon) */
 export function serverHasThumbs(health: unknown): boolean {
   const caps = (health as { capabilities?: { thumbs?: unknown } } | null | undefined)?.capabilities;
   return caps?.thumbs === true;
 }
 
 export interface FeedDeps {
-  /** Enregistre la source courante auprès du serveur ; renvoie la clé, ou null si elle est refusée. */
   register(signal: AbortSignal): Promise<string | null>;
-  /** URL absolue d'une image. */
   imageUrl(key: string, index: number): string;
   fetchFn(url: string, init: { signal: AbortSignal }): Promise<Pick<Response, 'status' | 'blob' | 'json'>>;
   makeUrl(blob: Blob): string;
   revokeUrl(url: string): void;
   wait(ms: number, signal: AbortSignal): Promise<void>;
-  /** Requêtes en vol au plus (défaut MAX_PARALLEL). */
   maxParallel?: number;
-  /** Une image vient d'arriver (tranche, URL d'objet). */
   onReady(index: number, url: string): void;
 }
 
@@ -68,7 +52,6 @@ export class ThumbFeed {
 
   constructor(private readonly deps: FeedDeps) {}
 
-  /** Image prête pour la tranche (URL d'objet), sinon null : l'appelant n'affiche alors rien. */
   imageFor(index: number): string | null {
     const url = this.images.get(index);
     if (url === undefined) return null;
@@ -79,13 +62,8 @@ export class ThumbFeed {
 
   get targetIndex(): number { return this.target; }
   get inFlight(): number { return this.loading.size; }
-  /** Images gardées en mémoire (au plus FEED_CACHE). */
   get cached(): number { return this.images.size; }
 
-  /**
-   * Le pointeur est à `time` : renvoie l'image de la tranche (si prête) et lance le chargement de la tranche et de ses voisines.
-   * Les demandes qui sortent de la fenêtre sont annulées.
-   */
   request(time: number, duration: number): string | null {
     if (this.dead || !(duration > 0)) return null;
     this.last = Math.floor(duration / SLICE_SECONDS);
@@ -101,14 +79,12 @@ export class ThumbFeed {
     return this.imageFor(this.target);
   }
 
-  /** Le pointeur a quitté la barre : plus rien n'est attendu. */
   cancel(): void {
     this.target = -1;
     for (const ctl of this.loading.values()) ctl.abort();
     this.loading.clear();
   }
 
-  /** Nouvelle source : on repart de zéro. */
   reset(): void {
     this.cancel();
     this.registerController?.abort();
@@ -194,7 +170,6 @@ export class ThumbFeed {
         if (res.status === 404) {
           const body = await res.json().catch(() => null) as { error?: string } | null;
           if (body?.error === 'unknown_source' && !this.reregistered) {
-            // Le serveur a oublié la source (redémarrage, inactivité) : on la réenregistre une fois.
             this.reregistered = true;
             this.key = null;
             this.registering = null;

@@ -12,7 +12,6 @@ const APP_DIR = join('apps', 'tauri', 'src-tauri');
 const REPO_APP = resolve(HERE, '..', '..', APP_DIR);
 const VERSION_FILES = ['Cargo.toml', 'Cargo.lock'];
 
-/** Faux dépôt temporaire : apps/tauri/src-tauri avec des copies des deux fichiers réels. */
 function realCopy() {
   const root = mkdtempSync(join(tmpdir(), 'laststream-version-'));
   mkdirSync(join(root, APP_DIR), { recursive: true });
@@ -20,7 +19,6 @@ function realCopy() {
   return root;
 }
 
-/** Faux dépôt temporaire écrit à partir de textes donnés. */
 function customCopy({ toml, lock }) {
   const root = mkdtempSync(join(tmpdir(), 'laststream-version-'));
   const dir = join(root, APP_DIR);
@@ -41,7 +39,6 @@ function withRepo(make, fn) {
   }
 }
 
-// Cargo.toml avec une autre clé `version` avant ET après [package] : seule celle de [package] doit bouger.
 const TOML = '[dependencies]\nversion = "9"\n\n[package]\nname = "laststream-tauri"\nversion = "1.0.17"\n'
   + 'edition = "2021"\n\n[features]\nversion = "7"\n';
 const LOCK = '[[package]]\nname = "autre"\nversion = "9.9.9"\n\n[[package]]\nname = "laststream-tauri"\n'

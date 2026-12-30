@@ -1,11 +1,3 @@
-//! `play-external` : lecture dans un lecteur externe.
-//! - `vlc://<url http(s)>` : lance VLC sur l'URL ;
-//! - `data:application/octet-stream;charset=utf-8;base64,<m3u>` : liste `#EXTM3U` / `#EXTINF:…` / URL, écrite dans
-//!   `<Téléchargements>/Laststream/playlist.m3u` puis ouverte par le lecteur par défaut du système.
-//!
-//! La page envoie `#EXTINF:-1,<titre>` (apps/web/src/player/external.ts) : accepté ici, alors que la coque Windows
-//! historique n'acceptait que `#EXTINF:0` (le bouton « lecteur du système » n'y faisait rien).
-
 use std::fs;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
@@ -14,7 +6,6 @@ use base64::Engine as _;
 use tauri::{AppHandle, Runtime};
 use url::Url;
 
-/// En-tête de la liste M3U encodée envoyée par la page (`apps/web/src/player/external.ts`).
 const PLAYLIST_PREFIX: &str = "data:application/octet-stream;charset=utf-8;base64,";
 const BAD_PLAYLIST: &str = "invalid playlist";
 const BAD_URL: &str = "stream URL must be absolute HTTP(S)";
@@ -47,7 +38,6 @@ fn parse(input: &str) -> Result<Request, &'static str> {
     if let Some(payload) = input.strip_prefix(PLAYLIST_PREFIX) {
         return parse_playlist(payload);
     }
-    // `vlc://https://…` : le schéma est insensible à la casse, le reste est l'URL du flux.
     let lower = input.get(..6).map(str::to_ascii_lowercase);
     if lower.as_deref() == Some("vlc://") {
         return http_url(&input[6..]).map(Request::Vlc);
@@ -55,7 +45,6 @@ fn parse(input: &str) -> Result<Request, &'static str> {
     Err("unsupported external player")
 }
 
-/// Une liste de trois lignes utiles : `#EXTM3U`, `#EXTINF:<durée>[,<titre>]`, puis l'URL http(s) du flux.
 fn parse_playlist(payload: &str) -> Result<Request, &'static str> {
     let bytes = base64::engine::general_purpose::STANDARD
         .decode(payload)
@@ -79,7 +68,6 @@ fn parse_playlist(payload: &str) -> Result<Request, &'static str> {
     };
     duration.trim().parse::<f64>().map_err(|_| BAD_PLAYLIST)?;
     let url = http_url(address)?;
-    // Le titre est réécrit dans un fichier : sans caractère de contrôle, 200 caractères au plus.
     let title = title
         .chars()
         .filter(|c| !c.is_control())
@@ -88,7 +76,6 @@ fn parse_playlist(payload: &str) -> Result<Request, &'static str> {
     Ok(Request::Playlist(url, title))
 }
 
-/// URL absolue en http ou https, avec un hôte, sans espace ni caractère de contrôle.
 fn http_url(text: &str) -> Result<Url, &'static str> {
     if text.contains(|c: char| c.is_whitespace() || c.is_control()) {
         return Err(BAD_URL);
@@ -115,7 +102,6 @@ fn open_playlist(url: &Url, title: &str) -> Result<(), &'static str> {
     open::that_detached(&path).map_err(|_| "cannot open playlist")
 }
 
-/// Lance VLC détaché de la coque. Faux si aucun VLC n'a pu être lancé.
 fn spawn_vlc(url: &Url) -> bool {
     for program in candidates() {
         let mut command = Command::new(&program);
@@ -130,7 +116,6 @@ fn spawn_vlc(url: &Url) -> bool {
             return true;
         }
     }
-    // macOS : Launch Services trouve VLC où qu'il soit installé ; le code de `open` dit s'il existe.
     #[cfg(target_os = "macos")]
     return Command::new("open")
         .args(["-a", "VLC", "--args", url.as_str()])
@@ -197,7 +182,6 @@ fn candidates() -> Vec<PathBuf> {
 #[cfg(windows)]
 fn detach(command: &mut Command) {
     use std::os::windows::process::CommandExt;
-    // CREATE_BREAKAWAY_FROM_JOB | CREATE_NO_WINDOW : le lecteur survit à la coque.
     command.creation_flags(0x0100_0000 | 0x0800_0000);
 }
 

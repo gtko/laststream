@@ -1,4 +1,3 @@
-// Mode TV : champs de texte écrits au clavier du téléphone (panneau « Saisir », saisie directe d'un téléphone connecté).
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 type View = { status: string; qr: string | null; exp: number; phones: { rid: string; name: string; online: boolean }[] };
@@ -30,7 +29,7 @@ function form(type = 'text'): { form: HTMLFormElement; field: HTMLInputElement; 
   f.setAttribute('novalidate', '');
   let n = 0;
   f.addEventListener('submit', (e) => { e.preventDefault(); n++; });
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit de test
+  // eslint-disable-next-line laststream/no-html-sink
   f.innerHTML = '<label for="code">Code du salon</label><input id="code" type="' + type + '" inputmode="text"><button type="submit">Rejoindre</button>';
   document.body.append(f);
   return { form: f, field: f.querySelector('input') as HTMLInputElement, submits: () => n };
@@ -92,7 +91,6 @@ describe('panneau « Saisir » (aucun téléphone connecté)', () => {
     expect(($('[data-tvin-qr] svg') as SVGElement | null)?.dataset.url).toBe('https://app.test/#/telecommande/x.y');
     expect($('[data-tvin-qr]')?.classList.contains('is-empty')).toBe(false);
 
-    // « Clavier de la TV » : panneau fermé, clavier système rendu au champ jusqu'à ce qu'il perde le focus.
     ($('[data-tvin-tvkb]') as HTMLElement).click();
     expect($('.tvin')).toBeNull();
     expect(fake.arming).toBe(0);
@@ -200,10 +198,9 @@ describe('validation sans formulaire', () => {
   });
 });
 
-/** Colonne de la recherche TV : champ en lecture seule hors parcours, touches à l'écran, « Taper sur mon téléphone ». */
 function searchScope(): { field: HTMLInputElement; key: HTMLButtonElement; phone: HTMLButtonElement; out: HTMLButtonElement; submits: () => number } {
   const wrap = document.createElement('div');
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit de test
+  // eslint-disable-next-line laststream/no-html-sink
   wrap.innerHTML = '<form id="search-form"><aside data-tv-input-scope><label for="search-input">Rechercher</label>' +
     '<input id="search-input" type="search" name="q" readonly tabindex="-1" data-tv-input-target maxlength="5">' +
     '<button type="button" data-tvs-phone>Taper sur mon téléphone</button><button type="button" data-tvs-key="a">a</button></aside></form>' +

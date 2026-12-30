@@ -4,8 +4,6 @@ import { r2UsageOf } from '../src/admin/ops-stats.js';
 import type { WorkerEnv } from '../src/platform/workers/env.js';
 import { createWorkersOpsPorts } from '../src/platform/workers/ops.js';
 
-/** Stockage d'exploitation contre le vrai Durable Object SQLite et les buckets R2 simulés par Miniflare. */
-
 const workerEnv = env as unknown as WorkerEnv;
 
 describe('stockage sous Workers (Durable Object SQLite, R2)', () => {
@@ -17,7 +15,6 @@ describe('stockage sous Workers (Durable Object SQLite, R2)', () => {
     expect(names).toEqual(expect.arrayContaining(['accounts', 'sessions', 'admin_audit']));
     expect(names.some((name) => name.startsWith('sqlite_') || name.startsWith('_cf_'))).toBe(false);
     expect(stats?.tables.every((table) => typeof table.rows === 'number')).toBe(true);
-    // Premier accès au Durable Object « users » du test : migrations à froid, plus long que le délai par défaut (5 s).
   }, 60_000);
 
   it('R2 : bucket absent de la liaison (AVATARS) = indisponible ; bucket présent = objets comptés', async () => {

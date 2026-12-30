@@ -13,7 +13,6 @@ const data = (): EpisodesPanel => ({
   ],
 });
 
-// Monte le HTML du panneau dans le document (jsdom) et renvoie l'élément hôte.
 const mount = (d = data()) => {
   const host = document.createElement('div');
   host.className = 'lp-panel';
@@ -114,7 +113,7 @@ describe('panneau Épisodes : dépliage du synopsis', () => {
     });
     more(host, 2).click();
     expect(played).toBe(0);
-    more(host, 2).click(); // replié : le module garde l’état entre les tests
+    more(host, 2).click();
   });
 
   it('l’état déplié survit à un nouveau rendu du panneau', () => {
@@ -124,7 +123,6 @@ describe('panneau Épisodes : dépliage du synopsis', () => {
     host.innerHTML = episodesHtml(data());
     expect(row(host, 2).classList.contains('is-open')).toBe(true);
     expect(expanded(host, 2)).toBe('true');
-    // Remise à zéro pour les autres tests.
     more(host, 2).click();
     expect(expanded(host, 2)).toBe('false');
   });

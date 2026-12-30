@@ -1,7 +1,4 @@
 #!/usr/bin/env node
-// Génère une paire de clés VAPID pour les notifications Web Push (LAST-1701), en base64url.
-// La publique va dans wrangler.jsonc (vars.VAPID_PUBLIC_KEY), la privée en secret : npx wrangler secret put VAPID_PRIVATE_KEY
-// Changer de paire invalide tous les abonnements des navigateurs (ils se réabonnent à l'ouverture suivante de l'app).
 import { webcrypto as crypto } from 'node:crypto';
 
 const b64url = (bytes) => Buffer.from(bytes).toString('base64url');

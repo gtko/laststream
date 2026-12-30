@@ -30,8 +30,8 @@ describe('LruCache : éviction LRU', () => {
     cache.set('a', 1);
     cache.set('b', 2);
     cache.set('c', 3);
-    expect(cache.get('a')).toBe(1); // 'a' devient la plus récente
-    cache.set('d', 4); // évince 'b'
+    expect(cache.get('a')).toBe(1);
+    cache.set('d', 4);
     expect(cache.size).toBe(3);
     expect(cache.get('b')).toBeUndefined();
     expect(cache.get('a')).toBe(1);
@@ -43,8 +43,8 @@ describe('LruCache : éviction LRU', () => {
     const cache = new LruCache<number>({ max: 2, ttlMs: 60_000 });
     cache.set('a', 1);
     cache.set('b', 2);
-    cache.set('a', 10); // 'a' redevient la plus récente, 'b' est la plus ancienne
-    cache.set('c', 3); // évince 'b'
+    cache.set('a', 10);
+    cache.set('c', 3);
     expect(cache.size).toBe(2);
     expect(cache.get('a')).toBe(10);
     expect(cache.get('b')).toBeUndefined();
@@ -125,7 +125,7 @@ describe('LruCache : expiration TTL', () => {
     t.advance(300);
     cache.set('b', 'B');
     cache.get('a');
-    t.advance(800); // 'a' et 'b' ont expiré à des instants différents
+    t.advance(800);
     expect(cache.dump()).toEqual([{ key: 'b', value: 'B', remainingMs: 200 }]);
   });
 });

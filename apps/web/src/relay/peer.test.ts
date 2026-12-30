@@ -1,5 +1,3 @@
-// Connexion hôte/invité : ICE (STUN fixe, TURN injecté seulement), validation des signaux, poignée de main par signalisation
-// abstraite (RTCPeerConnection factice reliée en mémoire) puis lecture exacte, et délai de connexion.
 import { describe, expect, it } from 'vitest';
 import { RangeClient } from './guest';
 import type { RangeSource } from './host';
@@ -16,7 +14,6 @@ function memSource(bytes: Uint8Array): RangeSource {
   };
 }
 
-/** Transport de signalisation en mémoire : chaque envoi est sérialisé en JSON puis livré en tâche différée. */
 function signalBus(): (self: string) => SignalTransport {
   const handlers = new Map<string, Set<(from: string, data: unknown) => void>>();
   return (self) => ({
@@ -42,7 +39,6 @@ interface Wire {
   ch?: { host: MemoryChannel; guest: MemoryChannel };
 }
 
-/** RTCPeerConnection factice : la piste de données est une paire de canaux en mémoire, sans réseau ni ICE. */
 class FakePc {
   connectionState: RTCPeerConnectionState = 'new';
   ondatachannel: ((ev: { channel: unknown }) => void) | null = null;
@@ -143,7 +139,6 @@ describe('poignée de main et lecture', () => {
 
 const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
-/** Transport manuel : `deliver` simule un message entrant de `from` ; les envois sont notés. */
 function manualTransport(): { transport: SignalTransport; sent: Array<{ to: string; data: RelaySignal }>; deliver: (from: string, data: unknown) => void } {
   const sent: Array<{ to: string; data: RelaySignal }> = [];
   let handler: (from: string, data: unknown) => void = () => undefined;

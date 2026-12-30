@@ -1,5 +1,3 @@
-/* Rangée « Scènes cultes du jour » de l'accueil (ui/homeScenes.ts) : une seule bande qui défile comme les autres rangées
- * (.row : flèches, glisser, fond perdu à droite), cartes à la hauteur des cartes paysage ; la scène du jour deux fois plus large. */
 .hsc { --hsc-w: 400px; --hsc-gap: 16px; }
 @media (min-width: 1440px) { .hsc { --hsc-w: 420px; } }
 @media (max-width: 1023px) { .hsc { --hsc-w: 340px; } }

@@ -1,5 +1,3 @@
-/* « Mes chaînes » : recherche de chaînes par leur nom et découverte (thèmes YouTube, lives Twitch en français), suivi
- * d'un clic. Données : lt/channels/search et lt/channels/browse (gratuits, voir services/core/src/lt/channels.ts). */
 import {
   browseChannels, followChannel, getChannels, MAX_CHANNELS, rememberAvatars, searchChannels, unfollowChannel, YT_THEMES,
   type ChannelHit, type ChannelPlatform,
@@ -13,13 +11,10 @@ const THEME_LABELS: Record<(typeof YT_THEMES)[number], string> = {
   histoire: N_('Histoire'), cinema: N_('Cinéma'), musique: N_('Musique'), actu: N_('Actualité'), sport: N_('Sport'),
 };
 
-/** Délai de frappe avant de lancer la recherche (ms). */
 export const TYPE_DELAY_MS = 350;
 
-/** Une adresse, un @pseudo ou un identifiant UC… se suit directement ; le reste est une recherche par nom. */
 export const looksLikeLink = (q: string): boolean => /[/.]|^@/.test(q.trim()) || /^UC[A-Za-z0-9_-]{22}$/.test(q.trim());
 
-/** Carte d'une chaîne trouvée : image, nom, abonnés ou jeu, bouton Suivre (ou Suivie, qui retire). */
 export function hitHTML(h: ChannelHit, followed: Set<string>): string {
   const on = followed.has(h.platform + ':' + h.id);
   return '<div class="ch-hit"><span class="ch-hit-ava' + (h.live ? ' is-live' : '') + '">' + avatarHTML(h.id, h.name, 'ch-ava ch-ava-xl') + '</span>' +
@@ -30,20 +25,15 @@ export function hitHTML(h: ChannelHit, followed: Set<string>): string {
 }
 
 export interface DiscoverHost {
-  /** Où chercher #ch-results et #ch-q. */
   root: () => ParentNode;
   tab: () => ChannelPlatform;
-  /** Après un suivi : message à afficher et élément à focaliser une fois la page repeinte. */
   followed: (msg: string, err: boolean, focusSel: string) => void;
-  /** Erreur d'écriture des chaînes suivies. */
   failed: (err: unknown) => void;
 }
 
-/** État de la recherche (`q` vide : découverte) et rendu de la zone #ch-results. */
 export class Discover {
   q = '';
   theme: string = YT_THEMES[0];
-  /** null : chargement en cours. */
   hits: ChannelHit[] | null = null;
   twitch = true;
   failed = false;
@@ -61,7 +51,6 @@ export class Discover {
     return '<div class="ch-hits" data-nav>' + this.hits.map((h) => hitHTML(h, followed)).join('') + '</div>';
   }
 
-  /** Résultats de la recherche, sinon la découverte (thèmes YouTube, lives Twitch en français). */
   html(): string {
     const yt = this.host.tab() === 'yt';
     const followed = new Set(getChannels().map((c) => c.p + ':' + c.id));
@@ -75,11 +64,10 @@ export class Discover {
 
   paint(): void {
     const slot = this.host.root().querySelector('#ch-results');
-    // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() (cards.js, discover.ts)
+    // eslint-disable-next-line laststream/no-html-sink
     if (slot) slot.innerHTML = this.html();
   }
 
-  /** Charge les chaînes à montrer (recherche `q`, sinon découverte), une seule fois par clé sauf `force`. */
   load(force = false): Promise<void> {
     const p = this.host.tab();
     const key = p + '|' + (this.q ? 'q:' + this.q.toLowerCase() : p === 'yt' ? 't:' + this.theme : 'live');
@@ -101,7 +89,6 @@ export class Discover {
     });
   }
 
-  /** Nouvelle saisie : recherche à partir de 2 lettres, découverte en dessous ; un lien ne déclenche rien. */
   setQuery(raw: string): void {
     const q = raw.trim();
     if (looksLikeLink(q)) return;
@@ -111,23 +98,19 @@ export class Discover {
     void this.load();
   }
 
-  /** Saisie au clavier : la recherche part après une courte pause. */
   type(value: string): void {
     window.clearTimeout(this.timer);
     this.timer = window.setTimeout(() => this.setQuery(value), TYPE_DELAY_MS);
   }
 
-  /** Entrée dans le champ : vrai si c'est une recherche (sinon l'appelant suit la chaîne directement). */
   submit(value: string): boolean {
     window.clearTimeout(this.timer);
-    // Un lien, un @pseudo, ou un nom Twitch exact quand la recherche Twitch n'est pas disponible : suivi direct.
     if (looksLikeLink(value) || (this.host.tab() === 'tw' && !this.twitch)) return false;
     this.q = '';
     this.setQuery(value);
     return true;
   }
 
-  /** Changement d'onglet YouTube / Twitch : retour à la découverte. */
   reset(): void {
     this.q = '';
     void this.load();
@@ -145,7 +128,6 @@ export class Discover {
       '[data-ch-follow="' + key.replace(/"/g, '') + '"]');
   }
 
-  /** Clics de la zone (thème, effacer, suivre) ; faux si le clic ne la concerne pas. */
   click(t: Element): boolean {
     const theme = t.closest('[data-ch-theme]');
     if (theme) {
@@ -166,7 +148,6 @@ export class Discover {
     return true;
   }
 
-  /** Page quittée : plus de recherche en vol ni de minuterie. */
   stop(): void {
     window.clearTimeout(this.timer);
     this.token++;

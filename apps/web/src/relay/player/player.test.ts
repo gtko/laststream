@@ -4,7 +4,6 @@ import { openMedia, type OpenedMedia } from './demux';
 import { GuestPlayer } from './player';
 import type { AudioTrackInfo, RangeReader, VideoTrackInfo } from './types';
 
-// Le lecteur est testé sans WebCodecs réel : le démuxage est remplacé, les décodeurs et WebAudio sont factices.
 vi.mock('./demux', () => ({ openMedia: vi.fn() }));
 
 const AVC: VideoTrackInfo = { codec: 'avc', codecString: 'avc1.64001f', width: 320, height: 240 };
@@ -14,10 +13,8 @@ const EAC3: AudioTrackInfo = { codec: 'eac3', codecString: 'ec-3', sampleRate: 4
 const NOTE = 'Son non pris en charge par ce navigateur';
 const reader: RangeReader = { size: async () => 0, read: async () => new Uint8Array() };
 const canvas = { width: 0, height: 0, getContext: () => ({}) } as unknown as HTMLCanvasElement;
-/** Gains créés par le contexte audio factice (dans l'ordre de création). */
 const gains: Array<{ gain: { value: number } }> = [];
 
-/** Décodeurs WebCodecs : vidéo et audio acceptent toute configuration, la décision est dans `env`. */
 const env = (audioSupported: boolean): CodecEnv => ({
   VideoDecoder: { isConfigSupported: async () => ({ supported: true }) },
   AudioDecoder: { isConfigSupported: async () => ({ supported: audioSupported }) },
@@ -141,7 +138,6 @@ describe('GuestPlayer : statistiques et tampon', () => {
       vi.advanceTimersByTime(2000);
 
       expect(onBuffer).toHaveBeenCalledTimes(2);
-      // Source sans taille ni durée connues : aucun préchargement, donc aucun tampon compressé.
       expect(player.bufferedAhead()).toBe(0);
       expect(player.stats()).toMatchObject({
         bytesFromHost: 0,

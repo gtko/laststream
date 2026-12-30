@@ -1,14 +1,3 @@
-/*
- * Moteur de collections : exécute les sources TMDB d'un dossier (catalogue inspiré de Focale, MIT, voir
- * LICENSE-FOCALE.txt) via le proxy lastAddon (`tmdb()`), fusionne, dédoublonne et applique les filtres de l'accueil.
- *
- * Sources gérées : DISCOVER -> discover/{movie|tv}, COMPANY -> discover avec with_companies, COLLECTION -> collection/{id},
- * LIST -> list/{id}, PERSON -> person/{id}/movie_credits (filmographie complète d'un cinéaste, titres dans la langue du profil).
- * Les sources Trakt et addon n'existent pas ici (retirées à l'import, ignorées si elles reviennent).
- *
- * Une « page » de la grille d'un dossier = un lot d'au plus CONCURRENCY sources (page de TMDB `round`), fusionné en
- * alternant les sources pour qu'aucune ne domine. Les lots défilent source par source, puis page TMDB par page TMDB.
- */
 import { isKidProfile } from '../auth';
 import { pad2 } from '../format';
 import { homeFacts, keepVisible, type ItemFacts } from '../homeFilters';
@@ -23,7 +12,6 @@ export type Media = 'movie' | 'tv';
 type SourceKind = 'DISCOVER' | 'LIST' | 'COLLECTION' | 'COMPANY' | 'PERSON';
 export type SortKey = 'default' | 'popularity' | 'rating' | 'recent';
 
-/** Filtres d'une source, avec les noms du catalogue d'origine. */
 export interface SourceFilters {
   voteCountGte?: number;
   voteAverageGte?: number;
@@ -42,9 +30,7 @@ export interface SourceFilters {
   withNetworks?: string;
   withCompanies?: string;
   year?: number | string;
-  /** Sortis il y a au plus N jours (borne basse calculée à partir d'aujourd'hui : la source reste à jour). */
   releasedWithinDays?: number;
-  /** Séries : un épisode diffusé il y a au plus N jours (nouvelles saisons comprises). */
   airedWithinDays?: number;
 }
 
@@ -53,14 +39,10 @@ export interface Source {
   media: Media;
   name?: string;
   sort?: string;
-  /** Identifiant TMDB : liste, collection, société ou personne. */
   id?: number;
   filters?: SourceFilters;
-  /** PERSON sans id : nom cherché sur TMDB (search/person). */
   query?: string;
-  /** PERSON : métier gardé dans l'équipe technique (« Director » par défaut) ; « Acting » lit les rôles (cast). */
   job?: string;
-  /** Source de secours : utilisée seulement si la personne du dossier est introuvable. */
   fallback?: boolean;
 }
 
@@ -72,32 +54,26 @@ export interface Folder {
   logo?: string;
   hero?: string;
   hidden?: boolean;
-  /** Surtitre de la tuile dynamique (« Genre », « Saga »…), posé par le catalogue selon la catégorie. */
   kicker?: string;
-  /** Visuel de marque (logo d'un service, d'une chaîne, d'un studio) : gardé tel quel, sans nom par-dessus. */
   brand?: boolean;
   sources: Source[];
 }
 
-/** Titre TMDB brut, avec son type garanti. */
 type RawTitle = Record<string, any> & { media_type: Media; id: number };
 
 const CONCURRENCY = 3;
-/** Nombre maximal de tours (pages TMDB) par source : 25 pages, soit 500 titres. */
 const MAX_ROUNDS = 25;
 const WATCH_TYPES = 'flatrate|free|ads';
 const MIN_VOTES_BY_RATING: Record<Media, number> = { movie: 200, tv: 100 };
 
 const todayIso = (d: Date = new Date()): string => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 const dateKey = (media: Media): string => (media === 'tv' ? 'first_air_date' : 'primary_release_date');
-/** Date ISO décalée de `days` jours (UTC, sans heure). */
 export function shiftIso(iso: string, days: number): string {
   const d = new Date(`${iso}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 }
 
-/** Filtres d'une source -> paramètres discover de TMDB. Les titres non sortis sont exclus (borne haute = aujourd'hui). */
 export function mapFilters(f: SourceFilters = {}, media: Media, region: string, today: string = todayIso()): Record<string, string> {
   const tv = media === 'tv';
   const p: Record<string, string> = {};
@@ -115,7 +91,7 @@ export function mapFilters(f: SourceFilters = {}, media: Media, region: string, 
   set('with_crew', f.withCrew);
   set('with_origin_country', f.withOriginCountry);
   set('with_companies', f.withCompanies);
-  if (tv) set('with_networks', f.withNetworks); // les réseaux n'existent que pour les séries
+  if (tv) set('with_networks', f.withNetworks);
   set(`${dateKey(media)}.gte`, f.releaseDateGte ?? (f.releasedWithinDays ? shiftIso(today, -f.releasedWithinDays) : undefined));
   if (tv && f.airedWithinDays) {
     set('air_date.gte', shiftIso(today, -f.airedWithinDays));
@@ -124,7 +100,6 @@ export function mapFilters(f: SourceFilters = {}, media: Media, region: string, 
   const lte = f.releaseDateLte && f.releaseDateLte < today ? f.releaseDateLte : today;
   set(`${dateKey(media)}.lte`, lte);
   set(tv ? 'first_air_date_year' : 'primary_release_year', f.year);
-  // La région de l'utilisateur remplace celle du catalogue d'origine (le catalogue vise la France ou le Canada).
   if (f.withWatchProviders || f.watchRegion) set('watch_region', region);
   if (f.withWatchProviders) {
     set('with_watch_providers', f.withWatchProviders);
@@ -133,7 +108,6 @@ export function mapFilters(f: SourceFilters = {}, media: Media, region: string, 
   return p;
 }
 
-/** Tri TMDB d'une source ; les valeurs propres au catalogue (original, rank…) donnent la popularité. */
 function sourceSort(sort: string | undefined, media: Media): string {
   const m = /^(popularity|vote_average|vote_count|revenue|primary_release_date|first_air_date)\.(asc|desc)$/.exec(sort ?? '');
   if (m && sort) return m[1]?.endsWith('date') ? `${dateKey(media)}.${m[2]}` : sort;
@@ -156,7 +130,6 @@ export interface RequestOpts {
   sort?: SortKey;
 }
 
-/** Requête TMDB d'une source pour une page ; null si la source est inutilisable ou n'a pas de page à ce rang. */
 export function buildRequest(src: Source, page: number, o: RequestOpts = {}): TmdbRequest | null {
   const region = o.region ?? getRegion().code;
   const today = o.today ?? todayIso();
@@ -168,7 +141,7 @@ export function buildRequest(src: Source, page: number, o: RequestOpts = {}): Tm
   if (src.kind === 'PERSON') {
     return src.id && page === 1 ? { path: `person/${src.id}/${src.media === 'tv' ? 'tv' : 'movie'}_credits`, params: {}, kind: 'PERSON' } : null;
   }
-  if (src.kind !== 'DISCOVER' && src.kind !== 'COMPANY') return null; // sources Trakt / addon : ignorées
+  if (src.kind !== 'DISCOVER' && src.kind !== 'COMPANY') return null;
   if (src.kind === 'COMPANY' && !src.id) return null;
   const filters: SourceFilters = src.kind === 'COMPANY' ? { ...src.filters, withCompanies: String(src.id) } : { ...src.filters };
   const params: Record<string, string> = { ...mapFilters(filters, src.media, region, today) };
@@ -180,28 +153,18 @@ export function buildRequest(src: Source, page: number, o: RequestOpts = {}): Tm
   return { path: `discover/${src.media}`, params, kind: src.kind };
 }
 
-// ---- Résolution ----
-
-/** Contexte d'une grille : titres déjà montrés, sources épuisées, tri et type demandés. */
 export interface ResolveCtx {
   sort: SortKey;
   media: Media | 'all';
   seen: Set<string>;
   exhausted: Set<string>;
-  /** Estimation du nombre de titres (somme des totaux TMDB de la première page de chaque source). */
   total: number;
   counted: Set<string>;
-  /** Mis à vrai quand la grille est relancée : les requêtes en vol sont abandonnées. */
   cancelled: boolean;
-  /** Pays du catalogue des services (voir catalogRegion), fixé à la première page. */
   region?: string;
-  /** Vrai : aucun filtre de l'accueil (vus, masqués, « Seulement ce que je possède ») ; seule la garde enfant reste. */
   all: boolean;
-  /** Titres retirés par les filtres de l'accueil : la page explique un résultat vide et propose de tout afficher. */
   hidden: number;
-  /** Sources qui n'ont pas répondu : la page propose de réessayer au lieu de dire « rien à voir ». */
   failed: number;
-  /** Résumé TMDB d'une saga (source COLLECTION), montré en tête de page. */
   overview?: string;
 }
 
@@ -212,12 +175,10 @@ export function newCtx(o: { sort?: SortKey; media?: Media | 'all'; all?: boolean
   };
 }
 
-/** Saga (Star Wars, Harry Potter…) : dossier fait seulement de collections TMDB. On la montre en entier, dans l'ordre de sortie. */
 export function isSaga(folder: Folder): boolean {
   return folder.sources.length > 0 && folder.sources.every((s) => s.kind === 'COLLECTION');
 }
 
-/** Titre réduit à ce que lisent les filtres de l'accueil. */
 interface LightTitle extends ItemFacts {
   r: RawTitle;
   type: Media;
@@ -229,7 +190,6 @@ interface LightTitle extends ItemFacts {
 export interface ResolveOpts {
   region?: string;
   today?: string;
-  /** Filtre « accueil » (vus, masqués, genres bannis). Par défaut keepVisible. */
   visible?: (items: LightTitle[]) => LightTitle[];
   kid?: boolean;
   concurrency?: number;
@@ -237,29 +197,20 @@ export interface ResolveOpts {
 
 export interface Resolved {
   items: RawTitle[];
-  /** Plus rien à charger après cette page. */
   done: boolean;
 }
 
-/** Les listes TMDB (route list/{id}) ne sont pas ouvertes sur certains serveurs : on le retient pour la session. */
 let listBroken = false;
 export const resetListSupport = (): void => { listBroken = false; };
 
 const sourceKey = (folderId: string, i: number) => `${folderId}#${i}`;
 
-// ---- Personnes (filmographies de cinéastes) ----
-
-/** Dossiers dont la personne est introuvable sur TMDB : leurs sources de secours (listes) prennent le relais. */
 const personMissing = new Set<string>();
 const personMemo = new Map<string, Promise<number | null>>();
 export const resetPersonMemo = (): void => { personMemo.clear(); personMissing.clear(); };
 
 const foldName = (s: string): string => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
-/**
- * Identifiant TMDB d'une personne d'après son nom : le résultat au nom identique qui réalise, sinon le premier qui réalise,
- * sinon le premier au nom identique. Mémorisé pour la session ; null si rien ne correspond.
- */
 export function findPerson(name: string, department = 'Directing'): Promise<number | null> {
   const key = `${department}|${foldName(name)}`;
   let p = personMemo.get(key);
@@ -278,7 +229,6 @@ export function findPerson(name: string, department = 'Directing'): Promise<numb
   return p;
 }
 
-/** Source PERSON avec son identifiant (cherché par nom au besoin) ; null, et dossier marqué, si la personne est introuvable. */
 async function personSource(s: Source, folderId: string): Promise<Source | null> {
   if (s.id || !s.query) return s;
   const id = await findPerson(s.query, s.job === ACTING ? 'Acting' : 'Directing').catch(() => null);
@@ -287,10 +237,8 @@ async function personSource(s: Source, folderId: string): Promise<Source | null>
   return null;
 }
 
-/** Sources utilisables d'un dossier. Sans route list/, les listes sont ignorées, ou remplacées par un discover si le dossier n'a rien d'autre. */
 export function usableSources(folder: Folder, media: Media | 'all' = 'all', brokenLists: boolean = listBroken, noPerson: boolean = personMissing.has(folder.id)): Source[] {
   let src = folder.sources.filter((s) => (s.kind === 'DISCOVER' || s.kind === 'LIST' || s.kind === 'COLLECTION' || s.kind === 'COMPANY' || s.kind === 'PERSON') && (media === 'all' || s.media === media));
-  // Filmographie d'une personne : les listes de secours ne servent que si la personne est introuvable.
   if (src.some((s) => s.kind === 'PERSON')) src = noPerson ? src.filter((s) => s.kind !== 'PERSON') : src.filter((s) => !s.fallback);
   if (brokenLists) {
     const rest = src.filter((s) => s.kind !== 'LIST');
@@ -312,26 +260,22 @@ function asTitles(json: any, src: Source): RawTitle[] {
   for (const r of list) {
     if (!r || typeof r.id !== 'number') continue;
     const mt = r.media_type === 'tv' || r.media_type === 'movie' ? r.media_type : src.media;
-    if (src.kind === 'LIST' && r.media_type && r.media_type !== src.media) continue; // une liste mêle films et séries : on garde le type demandé
+    if (src.kind === 'LIST' && r.media_type && r.media_type !== src.media) continue;
     out.push({ ...r, media_type: mt } as RawTitle);
   }
   return out;
 }
 
-/** Métier PERSON qui lit les rôles d'acteur au lieu de l'équipe technique. */
 export const ACTING = 'Acting';
 const DOCUMENTARY = 99;
-/** Rôle où l'acteur joue son propre rôle (making-of, hommages, émissions) : hors filmographie. */
 const SELF_ROLE = /\b(self|himself|herself|themselves|narrator)\b/i;
 
-/** Crédit retenu : le métier demandé ; pour un acteur, ni documentaire ni apparition dans son propre rôle. */
 function keepCredit(r: any, job: string): boolean {
   if (job !== ACTING) return r.job === job;
   const genres: unknown[] = Array.isArray(r.genre_ids) ? r.genre_ids : [];
   return !genres.includes(DOCUMENTARY) && !SELF_ROLE.test(String(r.character ?? ''));
 }
 
-/** Titres d'une filmographie : le métier demandé seulement, sans doublon, les plus connus d'abord (nombre de votes). */
 function personTitles(json: any, src: Source): RawTitle[] {
   const job = src.job ?? 'Director';
   const credits: any[] = (job === ACTING ? json?.cast : json?.crew) ?? [];
@@ -345,7 +289,6 @@ function personTitles(json: any, src: Source): RawTitle[] {
 
 const keyOf = (r: RawTitle) => `${r.media_type}:${r.id}`;
 
-/** Alterne les listes : 1er de chacune, puis 2e de chacune… */
 export function interleave<T>(lists: T[][]): T[] {
   const out: T[] = [];
   const max = Math.max(0, ...lists.map((l) => l.length));
@@ -364,9 +307,6 @@ function sortTitles(items: RawTitle[], sort: SortKey): RawTitle[] {
   return items.slice().sort((a, b) => (f(a) < f(b) ? 1 : f(a) > f(b) ? -1 : 0));
 }
 
-// ---- Pays du catalogue d'un service ----
-
-/** Pays essayés quand le service n'a aucun titre dans celui de l'utilisateur (Starz, Hulu, Peacock… n'existent qu'aux États-Unis). */
 const FALLBACK_REGIONS = ['US'];
 const regionMemo = new Map<string, Promise<string>>();
 export const resetRegionMemo = (): void => regionMemo.clear();
@@ -374,11 +314,6 @@ export const resetRegionMemo = (): void => regionMemo.clear();
 const providerSource = (folder: Folder): Source | undefined =>
   folder.sources.find((s) => (s.kind === 'DISCOVER' || s.kind === 'COMPANY') && !!s.filters?.withWatchProviders);
 
-/**
- * Pays dont on montre le catalogue d'un dossier de service : celui de l'utilisateur si le service y a des titres, sinon le
- * pays d'origine du catalogue, puis les États-Unis. Une requête légère par pays essayé, mémorisée par dossier.
- * Sans source de service, ou si TMDB ne répond pas : le pays de l'utilisateur.
- */
 export function catalogRegion(folder: Folder, userRegion: string, today: string = todayIso()): Promise<string> {
   const src = providerSource(folder);
   if (!src) return Promise.resolve(userRegion);
@@ -402,7 +337,6 @@ export function catalogRegion(folder: Folder, userRegion: string, today: string 
   return p.catch(() => userRegion);
 }
 
-/** Une page de la grille d'un dossier (voir l'en-tête). `page` commence à 1. */
 export async function resolveFolder(folder: Folder, page: number, ctx: ResolveCtx = newCtx(), opts: ResolveOpts = {}): Promise<Resolved> {
   const today = opts.today ?? todayIso();
   if (ctx.region === undefined) {
@@ -441,7 +375,6 @@ export async function resolveFolder(folder: Folder, page: number, ctx: ResolveCt
       const totalPages = Number(json?.total_pages);
       let found = (s.kind === 'PERSON' ? personTitles : asTitles)(json, s);
       if (req.kind === 'COLLECTION') {
-        // Les « parts » d'une collection TMDB ne sont pas dans l'ordre : la sélection d'une saga suit l'ordre de sortie.
         found = found.slice().sort((a, b) => (isoDate(a) || '9999').localeCompare(isoDate(b) || '9999'));
         if (!ctx.overview && typeof json?.overview === 'string' && json.overview.trim()) ctx.overview = json.overview.trim();
       }
@@ -454,21 +387,21 @@ export async function resolveFolder(folder: Folder, page: number, ctx: ResolveCt
       return found;
     } catch (e) {
       const status = (e as { status?: number } | null)?.status;
-      if (req.kind === 'LIST' && (status === 404 || status === 403 || status === 400)) listBroken = true; // route list/ fermée : repli
+      if (req.kind === 'LIST' && (status === 404 || status === 403 || status === 400)) listBroken = true;
       else ctx.failed += 1;
       return [];
     }
   }));
 
   if (ctx.cancelled) return { items: [], done: true };
-  if (listBroken && !wasBroken) return resolveFolder(folder, page, ctx, opts); // repli : on relance avec les sources de remplacement
-  if (personMissing.has(folder.id) && !wasMissing) return resolveFolder(folder, page, ctx, opts); // personne introuvable : les listes de secours
+  if (listBroken && !wasBroken) return resolveFolder(folder, page, ctx, opts);
+  if (personMissing.has(folder.id) && !wasMissing) return resolveFolder(folder, page, ctx, opts);
 
   const merged = interleave(lists).filter((r) => {
     const key = keyOf(r);
     if (ctx.seen.has(key) || !r.poster_path || r.adult) return false;
     const d = isoDate(r);
-    if (!d || d > today) return false; // titre non sorti ou sans date
+    if (!d || d > today) return false;
     return true;
   });
   const light = merged.map((r) => ({ r, type: r.media_type, id: r.id, key: keyOf(r), ...homeFacts(r) }));
@@ -485,10 +418,6 @@ export async function resolveFolder(folder: Folder, page: number, ctx: ResolveCt
   return { items: sortTitles(items, ctx.sort), done: allDone };
 }
 
-/**
- * Comme resolveFolder, mais enchaîne les pages tant que celle-ci est vide (titres déjà vus ou filtrés), jusqu'à 6 essais.
- * `advance` = nombre de pages consommées (pour infiniteList).
- */
 export async function resolveUntil(folder: Folder, page: number, ctx: ResolveCtx, opts: ResolveOpts = {}, min = 6): Promise<Resolved & { advance: number }> {
   const items: RawTitle[] = [];
   let advance = 0;
@@ -517,13 +446,8 @@ async function slot<T>(fn: () => Promise<T>): Promise<T> {
 }
 export const resetBackdrops = (): void => backdrops.clear();
 
-/** Nombre de fonds gardés par dossier (la tuile en tire 3 par jour). */
 const BACKDROP_POOL = 8;
 
-/**
- * Chemins TMDB (« /abc.jpg ») des fonds des titres de la première page du dossier, dans l'ordre du dossier, au plus
- * BACKDROP_POOL. Au plus 3 dossiers à la fois, mis en cache par dossier pour la session. [] si rien n'est trouvé.
- */
 export function folderBackdrops(folder: Folder, opts: ResolveOpts = {}): Promise<string[]> {
   let p = backdrops.get(folder.id);
   if (!p) {
@@ -546,28 +470,20 @@ export function folderBackdrops(folder: Folder, opts: ResolveOpts = {}): Promise
   return p;
 }
 
-/** Fond TMDB d'un titre du dossier : repli quand l'image du catalogue est cassée. '' si rien n'est trouvé. */
 export async function folderBackdrop(folder: Folder, opts: ResolveOpts = {}): Promise<string> {
   const [first] = await folderBackdrops(folder, opts);
   return first ? `https://image.tmdb.org/t/p/w780${first}` : '';
 }
 
-// ---- Découvrir : filtres libres ----
-
 export interface DiscoverSel {
   media: Media;
-  /** Identifiant de genre TMDB (propre au type). */
   genre?: number | string;
-  /** Début de décennie : « 1990 ». « before » : avant 1970. */
   decade?: string;
-  /** Code ISO du pays d'origine. */
   country?: string;
   minRating?: number;
-  /** Identifiants de fournisseurs, séparés par « | ». */
   providers?: string;
 }
 
-/** Dossier à une seule source discover construit à partir des filtres libres de la page Découvrir. */
 export function buildDiscoverFolder(sel: DiscoverSel): Folder {
   const filters: SourceFilters = { voteCountGte: sel.media === 'tv' ? 50 : 100 };
   if (sel.genre) filters.withGenres = String(sel.genre);

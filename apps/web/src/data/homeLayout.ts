@@ -1,17 +1,8 @@
-/*
- * Accueil personnalisé, propre à chaque profil : ordre des rangées, rangées masquées et rangées ajoutées (collections,
- * studios, genres, phrase pour l'IA, collection faite à la main ou importée d'un autre service).
- *
- * Gardé sur l'appareil (`laststream.homelayout.<profil>`) et, en mode serveur, dans le réglage `homeLayout` du profil
- * (4 Ko au plus) : il suit le profil d'un appareil à l'autre. Une rangée de l'application absente de l'ordre enregistré
- * (nouvelle rangée sortie depuis) reprend sa place par défaut, après sa voisine d'origine.
- */
 import { auth, isServerMode } from './auth';
 import { decodeKey, encodeKey } from './listOrder';
 import * as api from './userApi';
 import { t as tr } from '../i18n';
 
-/** Rangées de l'application, dans l'ordre par défaut de l'accueil. `slot` : identifiant de l'emplacement dans la page. */
 export const BLOCKS = [
   { id: 'cont', slot: 'cont-slot', label: tr('Reprendre la lecture'), kind: tr('Tes lectures en cours') },
   { id: 'scenes', slot: 'scenes-slot', label: tr('Scènes cultes du jour'), kind: tr('Une réplique, une minute') },
@@ -38,7 +29,6 @@ export type BlockId = (typeof BLOCKS)[number]['id'];
 const BLOCK_IDS: readonly string[] = BLOCKS.map((b) => b.id);
 export const isBlockId = (id: string): id is BlockId => BLOCK_IDS.includes(id);
 
-/** D'où viennent les titres d'une rangée ajoutée. */
 export type RowSource =
   | { k: 'disc'; t: 'movie' | 'tv'; p: Record<string, string> }
   | { k: 'folder'; id: string }
@@ -49,7 +39,6 @@ export type RowSource =
 export interface CustomRow {
   id: string;
   title: string;
-  /** Sous-titre de l'éditeur (« Studio », « Collection », « Importée de Trakt »…). */
   sub: string;
   src: RowSource;
 }
@@ -60,19 +49,16 @@ export interface HomeLayout {
   rows: CustomRow[];
 }
 
-/** Place d'une rangée ajoutée. */
 export type Place = 'top' | 'after-cont' | 'bottom';
 
 export const MAX_CUSTOM_ROWS = 12;
 export const MAX_LIST_TITLES = 100;
 const SETTING_KEY = 'homeLayout';
-const SETTING_MAX_BYTES = 3500; // le serveur compte la chaîne JSON échappée (4096 octets)
+const SETTING_MAX_BYTES = 3500;
 const TEXT_MAX = 80;
 const storageKey = (): string => 'laststream.homelayout.' + (auth.profile?.id ?? 'local');
 
 export const defaultLayout = (): HomeLayout => ({ order: [...BLOCK_IDS], hidden: [], rows: [] });
-
-// ---------- Validation ----------
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const text = (v: unknown): string => (typeof v === 'string' ? v.trim().slice(0, TEXT_MAX) : '');
@@ -85,7 +71,6 @@ function params(v: unknown): Record<string, string> {
   return out;
 }
 
-/** Source lue depuis le stockage, ou null si elle est illisible. Les clés de titres sont gardées sous leur forme longue. */
 export function parseSource(v: unknown): RowSource | null {
   if (!isRecord(v)) return null;
   if (v.k === 'disc' && (v.t === 'movie' || v.t === 'tv')) return { k: 'disc', t: v.t, p: params(v.p) };
@@ -103,7 +88,6 @@ function parseRow(v: unknown): CustomRow | null {
   return src && title ? { id: v.id, title, sub: text(v.sub), src } : null;
 }
 
-/** Disposition lue (JSON ou objet), complétée et nettoyée : identifiants inconnus et doublons retirés. */
 export function normalizeLayout(raw: unknown): HomeLayout {
   let v: unknown = raw;
   if (typeof raw === 'string') {
@@ -117,23 +101,17 @@ export function normalizeLayout(raw: unknown): HomeLayout {
   return { order, hidden, rows };
 }
 
-/** Forme enregistrée : clés de titres abrégées (`m3f`), comme l'ordre de « Ma liste ». */
 export function serializeLayout(l: HomeLayout): string {
   const rows = l.rows.map((r) => (r.src.k === 'list' ? { ...r, src: { k: 'list', keys: r.src.keys.map(encodeKey).filter(Boolean) } } : r));
   return JSON.stringify({ order: l.order, hidden: l.hidden, rows });
 }
 
-/** Vrai si la disposition tient dans le réglage du compte. */
 export const fitsSetting = (l: HomeLayout): boolean => new TextEncoder().encode(serializeLayout(l)).length <= SETTING_MAX_BYTES;
 
-// ---------- Ordre ----------
-
-/** Identifiants des rangées ajoutées, puis de l'application, dans l'ordre choisi ; masquées comprises. */
 export function fullOrder(l: HomeLayout, available: readonly string[] = BLOCK_IDS): string[] {
   const avail = new Set([...available, ...l.rows.map((r) => r.id)]);
   const out = l.order.filter((id) => avail.has(id));
   const placed = new Set(out);
-  // Rangée absente de l'ordre : après sa voisine d'origine (rangées de l'app) ou en tête (rangée ajoutée).
   for (const id of [...BLOCK_IDS, ...l.rows.map((r) => r.id)]) {
     if (!avail.has(id) || placed.has(id)) continue;
     const base = BLOCK_IDS.indexOf(id);
@@ -145,13 +123,11 @@ export function fullOrder(l: HomeLayout, available: readonly string[] = BLOCK_ID
   return out;
 }
 
-/** Rangées à afficher, dans l'ordre. */
 export function visibleOrder(l: HomeLayout, available: readonly string[] = BLOCK_IDS): string[] {
   const hidden = new Set(l.hidden);
   return fullOrder(l, available).filter((id) => !hidden.has(id));
 }
 
-/** Déplace `id` de `delta` places parmi les rangées visibles (les masquées gardent leur place). */
 export function moveBlock(l: HomeLayout, available: readonly string[], id: string, delta: number): HomeLayout {
   const all = fullOrder(l, available);
   const vis = visibleOrder(l, available);
@@ -166,7 +142,6 @@ export function moveBlock(l: HomeLayout, available: readonly string[], id: strin
   return { ...l, order: all };
 }
 
-/** Pose les rangées visibles dans l'ordre `visible` (glisser-déposer) ; les masquées restent à leur place relative. */
 export function reorderVisible(l: HomeLayout, available: readonly string[], visible: readonly string[]): HomeLayout {
   const all = fullOrder(l, available);
   const shown = new Set(visible);
@@ -179,10 +154,8 @@ export function setHidden(l: HomeLayout, id: string, hide: boolean): HomeLayout 
   return { ...l, hidden: hide ? [...rest, id] : rest };
 }
 
-/** Identifiant neuf d'une rangée ajoutée (`u` + base 36). */
 export const newRowId = (now: number, salt = 0): string => 'u' + (now + salt).toString(36).slice(-8);
 
-/** Ajoute une rangée à la place choisie. Sans effet au-delà de MAX_CUSTOM_ROWS. */
 export function addRow(l: HomeLayout, row: CustomRow, place: Place, available: readonly string[] = BLOCK_IDS): HomeLayout {
   if (l.rows.length >= MAX_CUSTOM_ROWS || l.rows.some((r) => r.id === row.id)) return l;
   const next = { ...l, rows: [...l.rows, row] };
@@ -195,8 +168,6 @@ export function addRow(l: HomeLayout, row: CustomRow, place: Place, available: r
 export function removeRow(l: HomeLayout, id: string): HomeLayout {
   return { order: l.order.filter((x) => x !== id), hidden: l.hidden.filter((x) => x !== id), rows: l.rows.filter((r) => r.id !== id) };
 }
-
-// ---------- Points de départ ----------
 
 export const PRESETS = [
   { id: 'eq', label: tr('Équilibré') },
@@ -215,7 +186,6 @@ const PRESET_DEFS: Record<PresetId, { first: string[]; hide: string[] }> = {
   mini: { first: ['cont', 'later', 'ai'], hide: BLOCK_IDS.filter((id) => !['cont', 'later', 'ai'].includes(id)) },
 };
 
-/** Applique un point de départ : rangées de tête puis le reste par défaut ; les rangées ajoutées restent, après la tête. */
 export function applyPreset(l: HomeLayout, id: PresetId): HomeLayout {
   const def = PRESET_DEFS[id];
   const custom = l.rows.map((r) => r.id);
@@ -223,7 +193,6 @@ export function applyPreset(l: HomeLayout, id: PresetId): HomeLayout {
   return { rows: l.rows, order: [...def.first.slice(0, 1), ...custom, ...def.first.slice(1), ...rest], hidden: [...def.hide] };
 }
 
-/** Point de départ que la disposition reproduit exactement, ou null. */
 export function presetOf(l: HomeLayout): PresetId | null {
   const same = (a: string[], b: string[]): boolean => a.length === b.length && a.every((x, i) => x === b[i]);
   const ids = PRESETS.map((p) => p.id);
@@ -233,18 +202,14 @@ export function presetOf(l: HomeLayout): PresetId | null {
   }) ?? null;
 }
 
-// ---------- Stockage et synchronisation ----------
-
 const listeners = new Set<() => void>();
 let dirty = false;
 
-/** Appelé quand la disposition du profil change (éditeur, menu d'une rangée, autre appareil). */
 export function onLayoutChange(fn: () => void): () => void {
   listeners.add(fn);
   return () => listeners.delete(fn);
 }
 
-/** Vrai une fois après un changement : l'accueil se redessine à son retour à l'écran. */
 export function consumeLayoutDirty(): boolean {
   const was = dirty;
   dirty = false;
@@ -256,15 +221,13 @@ function readLocal(): string | null {
 }
 
 function writeLocal(code: string): void {
-  try { localStorage.setItem(storageKey(), code); } catch { /* stockage indisponible : la disposition vaut pour cette visite */ }
+  try { localStorage.setItem(storageKey(), code); } catch {}
 }
 
-/** Disposition du profil courant (par défaut si rien n'est enregistré). */
 export function getLayout(): HomeLayout {
   return normalizeLayout(readLocal());
 }
 
-/** Enregistre sur l'appareil, puis sur le compte en mode serveur. Faux si la disposition est trop grande pour le compte. */
 export async function saveLayout(l: HomeLayout): Promise<boolean> {
   if (!fitsSetting(l)) return false;
   const code = serializeLayout(l);
@@ -275,7 +238,6 @@ export async function saveLayout(l: HomeLayout): Promise<boolean> {
   return true;
 }
 
-/** Relit la disposition sur le compte (changée sur un autre appareil). Vrai si elle a changé. */
 export async function loadLayout(): Promise<boolean> {
   if (!isServerMode() || !auth.profile) return false;
   const id = auth.profile.id;

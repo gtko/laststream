@@ -72,7 +72,6 @@ describe('préférences synchronisées', () => {
   });
 });
 
-// Intégration réelle : vrai serveur services/core (dossier de données neuf, inscription ouverte), démarré pour la suite.
 describe('API utilisateur lastAddon (serveur réel)', () => {
   const server = startCoreServer(7188, { LASTADDON_ALLOW_SIGNUP: '1' });
   const REAL = server.base;
@@ -84,7 +83,6 @@ describe('API utilisateur lastAddon (serveur réel)', () => {
     localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ base: REAL, config: 'x' }));
     reloadSettings();
     reloadSession();
-    // Bibliothèque locale à migrer à la première connexion.
     localStorage.setItem('laststream.library', JSON.stringify([{ id: 550, type: 'movie', title: 'Fight Club', poster: '/fc.jpg', addedAt: 1 }]));
     const { signUp, auth, unlock, chooseProfile, saveProfile, initAuth, isKidProfile, kidMaxAge, adultsWithPin } = await import('../src/data/auth');
     const { userStore } = await import('../src/data/userStore');
@@ -93,7 +91,6 @@ describe('API utilisateur lastAddon (serveur réel)', () => {
     expect(status).toBe('needs-profile');
     expect(auth.profiles).toHaveLength(0);
 
-    // Premier profil = profil principal ; lui seul crée les autres profils, une fois choisi (PIN déverrouillé).
     await saveProfile(null, { name: 'Greg', avatarColor: '#ff5a36', pin: '1234' });
     const greg = auth.profiles.find((p) => p.name === 'Greg')!;
     expect(greg.hasPin).toBe(true);
@@ -110,12 +107,10 @@ describe('API utilisateur lastAddon (serveur réel)', () => {
     expect(leo).toMatchObject({ isKid: true, kidMaxAge: 10 });
     expect(adultsWithPin().map((p) => p.id)).toEqual([greg.id]);
 
-    // Migration de la bibliothèque locale vers le profil serveur.
     expect(userStore.getLibrary().map((e) => e.id)).toEqual([550]);
     userStore.toggleLibrary({ id: 1399, type: 'tv', title: 'GoT', poster: '/got.jpg' });
     await new Promise((r) => setTimeout(r, 300));
 
-    // Rechargement à froid : la session et le profil sont restaurés, la bibliothèque vient du serveur.
     localStorage.removeItem('laststream.library');
     expect(await initAuth()).toBe('ready');
     expect(auth.profile?.id).toBe(greg.id);
@@ -126,7 +121,6 @@ describe('API utilisateur lastAddon (serveur réel)', () => {
     await userStore.loadProgress?.('movie:550');
     expect(userStore.getProgress('movie:550')?.position).toBe(600);
 
-    // Profil enfant : accessible sans PIN, âge maximal exposé.
     await chooseProfile(leo.id);
     expect(isKidProfile()).toBe(true);
     expect(kidMaxAge()).toBe(10);
@@ -165,7 +159,7 @@ describe('« vu » : stockage local et serveur', () => {
     const sent: unknown[] = [];
     const s = await serverStore((_u, init) => { sent.push(JSON.parse(String(init?.body))); return new Response(null, { status: 204 }); });
     const p = s.setWatched('tv:1399', [{ season: 1, episode: 1 }], true);
-    expect(s.isWatched('tv:1399', 1, 1)).toBe(true); // optimiste, avant la réponse
+    expect(s.isWatched('tv:1399', 1, 1)).toBe(true);
     expect(await p).toBe(true);
     expect(sent[0]).toEqual({ type: 'series', tmdbId: 1399, episodes: [{ season: 1, episode: 1 }], watched: true });
   });
@@ -184,7 +178,7 @@ describe('« vu » : stockage local et serveur', () => {
     expect(await s.setWatched('movie:7', null, true)).toBe(true);
     expect(s.isWatched('movie:7')).toBe(true);
     await s.setWatched('movie:8', null, true);
-    expect(calls).toBe(1); // la route n'est plus appelée ensuite
+    expect(calls).toBe(1);
   });
 
   it('recharge l’état d’une série depuis le serveur', async () => {
@@ -205,7 +199,7 @@ describe('« Reprendre la lecture » : retrait sans perdre la progression', () =
     expect(s.continueWatching().map((x) => x.key)).toEqual(['movie:1']);
     expect(await s.hideContinue('movie:1')).toBe(true);
     expect(s.continueWatching()).toEqual([]);
-    expect(s.getProgress('movie:1')?.position).toBe(600); // progression conservée
+    expect(s.getProgress('movie:1')?.position).toBe(600);
     await s.showContinue('movie:1');
     expect(s.continueWatching()).toHaveLength(1);
     await s.hideContinue('movie:1');
@@ -227,7 +221,7 @@ describe('suivis et notes', () => {
     expect(s.isFollowing('tv:1399')).toBe(false);
     expect(await s.setRating({ type: 'movie', id: 550, title: 'Fight Club', year: '1999' }, 4.5)).toBe(true);
     expect(s.getRating('movie:550')).toBe(4.5);
-    expect(await s.setRating({ type: 'movie', id: 550, title: 'Fight Club', year: '1999' }, 4.3)).toBe(false); // pas une demi-étoile
+    expect(await s.setRating({ type: 'movie', id: 550, title: 'Fight Club', year: '1999' }, 4.3)).toBe(false);
     expect(s.getRating('movie:550')).toBe(4.5);
     await s.setRating({ type: 'movie', id: 550, title: 'Fight Club', year: '1999' }, null);
     expect(s.getRating('movie:550')).toBeNull();

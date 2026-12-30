@@ -1,7 +1,6 @@
 import type { KvCache } from '../platform/types.js';
 import type { MetricsSink } from './core.js';
 
-/** Compte les succès et échecs de lecture d'un cache sous son préfixe (taux de succès par préfixe). */
 export function withCacheMetrics(kv: KvCache, prefix: string, sink: MetricsSink): KvCache {
   return {
     async get(key) {

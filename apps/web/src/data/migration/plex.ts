@@ -1,8 +1,3 @@
-/* Historique Plex : titres vus sur le serveur Plex de l'utilisateur, avec leurs dates, importés après autorisation.
- * Tout se fait depuis l'appareil : autorisation par code PIN plex.tv (la page Plex s'ouvre, l'utilisateur accepte), choix du
- * serveur, lecture de `/status/sessions/history/all` puis des identifiants (IMDb, TMDB, TVDB) de chaque titre. Le jeton Plex
- * reste en mémoire le temps de l'import : il n'est ni enregistré ni envoyé à Laststream. */
-
 import { appFetch } from '../crossFetch';
 import {
   hasRef, imdbOf, isObject, num, posInt, str,
@@ -27,14 +22,13 @@ export class PlexError extends Error {
   }
 }
 
-/** Identifiant d'appareil exigé par Plex (stable, sans lien avec le compte). */
 export function plexClientId(): string {
   try {
     const v = globalThis.localStorage?.getItem(CLIENT_KEY);
     if (v) return v;
-  } catch { /* stockage indisponible : identifiant de session */ }
+  } catch {}
   const id = 'laststream-' + (globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2));
-  try { globalThis.localStorage?.setItem(CLIENT_KEY, id); } catch { /* idem */ }
+  try { globalThis.localStorage?.setItem(CLIENT_KEY, id); } catch {}
   return id;
 }
 
@@ -59,11 +53,8 @@ async function getJson(url: string, init: RequestInit, fetchFn: FetchFn): Promis
   try { return await res.json(); } catch { throw new PlexError('other', t('Réponse illisible de Plex.')); }
 }
 
-// ---------- Autorisation ----------
-
 export interface PlexPin { id: number; code: string; authUrl: string }
 
-/** Demande un code PIN et l'adresse de la page Plex où l'utilisateur autorise Laststream. */
 export async function createPlexPin(fetchFn: FetchFn = defaultFetch): Promise<PlexPin> {
   const data = await getJson(PLEX_TV + 'pins?strong=true', { method: 'POST', headers: headers() }, fetchFn);
   const id = isObject(data) ? posInt(data.id) : undefined;
@@ -73,18 +64,14 @@ export async function createPlexPin(fetchFn: FetchFn = defaultFetch): Promise<Pl
   return { id, code, authUrl: 'https://app.plex.tv/auth#?' + q.toString() };
 }
 
-/** Jeton une fois l'autorisation donnée, sinon null (à redemander plus tard). */
 export async function checkPlexPin(pinId: number, fetchFn: FetchFn = defaultFetch): Promise<string | null> {
   const data = await getJson(PLEX_TV + 'pins/' + pinId, { headers: headers() }, fetchFn);
   const token = isObject(data) ? str(data.authToken) : '';
   return token || null;
 }
 
-// ---------- Serveurs ----------
-
 export interface PlexServer { name: string; token: string; uris: string[]; owned: boolean }
 
-/** Serveurs Plex du compte, avec leurs adresses dans l'ordre d'essai : https direct, puis distant, puis relais. */
 export async function listPlexServers(token: string, fetchFn: FetchFn = defaultFetch): Promise<PlexServer[]> {
   const data = await getJson(PLEX_TV + 'resources?includeHttps=1&includeRelay=1', { headers: headers(token) }, fetchFn);
   const list = Array.isArray(data) ? data : [];
@@ -97,18 +84,15 @@ export async function listPlexServers(token: string, fetchFn: FetchFn = defaultF
   }).filter((s) => s.uris.length > 0);
 }
 
-/** Première adresse du serveur qui répond. */
 async function reachable(server: PlexServer, fetchFn: FetchFn): Promise<string> {
   for (const uri of server.uris) {
     try {
       await getJson(uri.replace(/\/+$/, '') + '/identity', { headers: headers(server.token) }, fetchFn);
       return uri.replace(/\/+$/, '');
-    } catch { /* adresse suivante */ }
+    } catch {}
   }
   throw new PlexError('network', t('Le serveur « {name} » ne répond à aucune de ses adresses depuis cet appareil.', { name: server.name }));
 }
-
-// ---------- Historique ----------
 
 interface HistoryRow { type: 'movie' | 'episode'; key: string; title: string; season?: number; episode?: number; viewedAt: number; account?: number }
 
@@ -117,12 +101,11 @@ function metadataOf(data: unknown): Record<string, unknown>[] {
   return Array.isArray(mc.Metadata) ? mc.Metadata.filter(isObject) : [];
 }
 
-/** Identifiants d'une fiche Plex (`Guid: [{ id: 'imdb://tt…' }, …]`, ou ancien `guid` d'agent). */
 export function refOfPlexMeta(m: Record<string, unknown>): TitleRef {
   const ids = (Array.isArray(m.Guid) ? m.Guid : []).map((g) => (isObject(g) ? str(g.id) : '')).concat(str(m.guid));
   const ref: TitleRef = {};
   for (const g of ids) {
-    const imdb = /imdb:\/\/(tt\d+)/.exec(g); // `imdb://tt…` ou ancien agent `com.plexapp.agents.imdb://tt…`
+    const imdb = /imdb:\/\/(tt\d+)/.exec(g);
     if (imdb && !ref.imdb) ref.imdb = imdbOf(imdb[1]);
     const tmdb = /^(?:tmdb|com\.plexapp\.agents\.themoviedb):\/\/(\d+)/.exec(g);
     if (tmdb && !ref.tmdb) ref.tmdb = posInt(tmdb[1]);
@@ -133,7 +116,7 @@ export function refOfPlexMeta(m: Record<string, unknown>): TitleRef {
 }
 
 async function accountFilter(base: string, server: PlexServer, userToken: string, fetchFn: FetchFn): Promise<number | null> {
-  if (server.owned) return 1; // propriétaire du serveur : compte n° 1
+  if (server.owned) return 1;
   try {
     const user = await getJson(PLEX_TV + 'user', { headers: headers(userToken) }, fetchFn);
     const names = isObject(user) ? [str(user.username), str(user.title)].filter(Boolean).map((s) => s.toLowerCase()) : [];
@@ -151,7 +134,6 @@ export interface PlexReadOptions {
   onProgress?: (done: number, total: number) => void;
 }
 
-/** Lit l'historique de l'utilisateur sur un serveur et le convertit en éléments « vus » (avec la date du dernier visionnage). */
 export async function readPlexHistory(server: PlexServer, userToken: string, opts: PlexReadOptions = {}): Promise<MigrationBundle> {
   const fetchFn = opts.fetchFn ?? defaultFetch;
   const base = await reachable(server, fetchFn);
@@ -170,7 +152,6 @@ export async function readPlexHistory(server: PlexServer, userToken: string, opt
     }
     if (page.length < PAGE) break;
   }
-  // Un titre par fiche Plex (film ou série) : identifiants lus une fois, 4 à la fois.
   const keys = [...new Set(rows.map((r) => r.type + ':' + r.key))];
   const refs = new Map<string, TitleRef>();
   let next = 0;
@@ -184,7 +165,7 @@ export async function readPlexHistory(server: PlexServer, userToken: string, opt
         const meta = metadataOf(await getJson(base + '/library/metadata/' + encodeURIComponent(ratingKey) + '?includeGuids=1', { headers: headers(server.token) }, fetchFn))[0];
         refs.set(k, meta ? refOfPlexMeta(meta) : {});
       } catch {
-        refs.set(k, {}); // fiche supprimée du serveur : signalée au rapport
+        refs.set(k, {});
       }
       opts.onProgress?.(++done, keys.length);
     }

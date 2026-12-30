@@ -1,8 +1,3 @@
-/* Page Ensemble (#/ensemble[/<onglet>]) : tout ce qui se regarde à plusieurs. Remplace l'ancienne page Watch parties (#/parties redirige ici).
- * Coque : en-tête (titre, sous-titre, Amis, « Rejoindre avec un code », « Créer un salon »), onglets Maintenant / Ce soir / À venir / Salons publics / Passées.
- * « Maintenant » (concept A, ensembleHome.ts) : rangées « Tes amis » et « Salons et soirées », activité et billets en bandeau ;
- * « Salons publics » : la liste complète (parties.ts). Colonne latérale des autres onglets (ensembleSide.ts) : amis disponibles, activité, billets. « Ce soir », « À venir » et « Passées » (eveningsPane.js) : soirées planifiées.
- * Compte connecté hors profil enfant seulement (le routeur renvoie un profil enfant à l'accueil). */
 import { canAdmin, isKidProfile, isServerMode } from '../data/auth';
 import { parseJoinHash } from '../party/join';
 import { detailEl } from './dom';
@@ -23,16 +18,10 @@ import { t as tr } from '../i18n';
 
 const root = detailEl as HTMLElement;
 
-/** Suffixe des ids des menus de cette barre : la barre de l'accueil (masquée) garde les siens. */
 const BAR_ID = '-ens';
 
 const SUBTITLE = tr('Tout ce qui se regarde à plusieurs : salons ouverts, soirées planifiées, amis disponibles.');
 
-/**
- * Adresse du salon désigné par la saisie de « Rejoindre avec un code » : lien d'invitation complet (avec ou sans jeton d'invité),
- * `#/party/<id>` ou identifiant seul. Chaîne vide si la saisie n'est pas reconnue.
- * Limite : le serveur n'a pas (encore) de code court distinct de l'identifiant du salon ; seuls l'identifiant et les liens sont acceptés.
- */
 export function roomHashOfCode(raw: unknown) {
   const v = String(raw || '').trim();
   if (!v) return '';
@@ -61,7 +50,6 @@ const headHTML = () =>
   '<button type="button" class="btn btn-ghost" data-ens-plan>' + ICON.calendar + tr('Planifier une soirée') + '</button>' +
   '<button type="button" class="btn btn-primary" data-ens-create>' + ICON.plus + tr('Créer un salon') + '</button></div></header>' + joinFormHTML();
 
-/** Formulaire « Rejoindre avec un code » (replié tant que le bouton n'est pas pressé). */
 const joinFormHTML = () =>
   '<form class="ens-join" id="ens-join" data-ens-join-form hidden novalidate>' +
   '<label class="sr-only" for="ens-join-input">' + tr('Code ou lien d’invitation du salon') + '</label>' +
@@ -71,7 +59,6 @@ const joinFormHTML = () =>
 
 const HERO_SUB = tr('Chacun lit avec sa source, vos lectures restent calées. Lance une soirée en deux clics.');
 
-/** En-tête de la vue « Maintenant » (concept A) : grand titre, phrase, trois actions ; le formulaire de code reste le même. */
 const heroHTML = () =>
   '<header class="ens-head ens-hero"><div class="ens-head-t"><h1 class="ens-title" id="ens-title" tabindex="-1">' + tr('Ensemble') + '</h1><p class="ens-sub">' + HERO_SUB + '</p></div>' +
   '<div class="ens-acts"><button type="button" class="btn btn-primary" data-ens-create>' + ICON.plus + tr('Créer un salon') + '</button>' +
@@ -79,17 +66,15 @@ const heroHTML = () =>
   '<button type="button" class="btn btn-ghost" data-ens-join aria-expanded="false" aria-controls="ens-join">' + tr('Rejoindre avec un code') + '</button></div></header>' +
   joinFormHTML();
 
-/** Vue « Maintenant » : rangées (ensembleHome, activité comprise) puis rappel des billets. */
 const homeHTML = (label: string) =>
   '<section class="ensh" id="ens-home" aria-label="' + esc(label) + '"></section><aside class="ens-side ens-strip" id="ens-side" aria-label="' + tr('Billets') + '"></aside>';
 
-/** Page d'un compte connecté : vue « Maintenant » en rangées (concept A), autres onglets en panneau + colonne latérale. */
 function mountSocialPage(current: string) {
   const label = (ENSEMBLE_TABS.find(([id]) => id === current) as readonly [string, string])[1];
   const home = current === 'maintenant';
   const body = home ? homeHTML(label) : '<div class="ens-grid"><section class="ens-panel" id="ens-panel" aria-label="' + esc(label) + '">' +
     '</section><aside class="ens-side" id="ens-side" aria-label="' + tr('Amis, activité et billets') + '"></aside></div>';
-  // eslint-disable-next-line laststream/no-html-sink -- contenu dynamique échappé par esc (nom du profil, libellés)
+  // eslint-disable-next-line laststream/no-html-sink
   root.innerHTML = '<div class="s-a ens-root' + (home ? ' ens-home' : '') + '">' + barHTML(true) + '<article class="svc-page ens-page" aria-labelledby="ens-title">' +
     (home ? heroHTML() : headHTML()) + tabsHTML(current) + body + '</article>' + '</div>';
   const homeEl = root.querySelector('#ens-home');
@@ -101,14 +86,13 @@ function mountSocialPage(current: string) {
   if (side) mountEnsembleSide(side, !home, !home);
 }
 
-/** Affiche la page `tab` (identifiant d'onglet ; défaut : Maintenant). */
 export function showEnsemble(tab = 'maintenant') {
   teardownFiche();
   state.kind = 'ensemble';
   const current = ensembleTabOf(tab) || 'maintenant';
   document.title = tr('Ensemble · Laststream');
   if (!socialAvailable()) {
-    // eslint-disable-next-line laststream/no-html-sink -- contenu dynamique échappé par esc (nom du profil, libellés)
+    // eslint-disable-next-line laststream/no-html-sink
     root.innerHTML = '<div class="s-a ens-root">' + barHTML(false) + '<article class="svc-page ens-page" aria-labelledby="ens-title">' +
       '<header class="ens-head"><div class="ens-head-t"><h1 class="ens-title" id="ens-title" tabindex="-1">' + tr('Ensemble') + '</h1></div></header>' +
       '<p class="row-msg" role="status">' + (isKidProfile() ? tr('Les salons ne sont pas disponibles sur un profil enfant.') : tr('Connecte-toi à un compte Laststream pour regarder à plusieurs.')) + '</p></article>' + '</div>';
@@ -137,7 +121,6 @@ root.addEventListener('click', (e) => {
   }
 });
 
-/** Marque (ou démarque) le champ de code : invalide, et décrit par le message d'erreur (JOIN_MSG_ID). */
 function markJoinInvalid(input: HTMLInputElement, invalid: boolean) {
   if (invalid) {
     input.setAttribute('aria-invalid', 'true');
@@ -168,7 +151,6 @@ root.addEventListener('submit', (e) => {
   }
 });
 
-/** Saisie corrigée : la marque d'erreur et le message tombent. */
 root.addEventListener('input', (e) => {
   const input = e.target instanceof HTMLInputElement && e.target.closest('[data-ens-join-form]') ? e.target : null;
   if (!input || state.kind !== 'ensemble' || !input.hasAttribute('aria-invalid') || !roomHashOfCode(input.value)) return;

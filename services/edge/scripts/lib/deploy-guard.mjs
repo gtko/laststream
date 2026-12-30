@@ -1,7 +1,3 @@
-// Garde de déploiement et verrou entre sessions (LAST-150). Copie identique dans services/core et services/edge :
-// toute modification se reporte dans les deux (scripts/lib/deploy-guard.mjs).
-// Mono-repo : chaque service a ses tags préfixés (« core-v0.4.3 », « edge-v0.1.1 ») ; `tagPrefix` vaut '' hors mono-repo.
-// Les fonctions reçoivent leurs dépendances (git, KV, horloge) : aucun appel réel dans les tests.
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -9,12 +5,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 export const TAG_PATTERN = /^v(\d+)\.(\d+)\.(\d+)$/;
-/** Durée de vie du verrou : un déploiement dure quelques minutes, 15 min couvrent le pire cas. */
 export const LOCK_TTL_SECONDS = 900;
 
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** Étiquette de release « <prefix>vX.Y.Z » (rien d'autre : ni autre préfixe, ni suffixe de pré-version). */
 export function parseReleaseTag(text, prefix = '') {
   const pattern = prefix === '' ? TAG_PATTERN : new RegExp(`^${escapeRegExp(prefix)}v(\\d+)\\.(\\d+)\\.(\\d+)$`);
   const match = pattern.exec(String(text ?? '').trim());
@@ -22,14 +16,12 @@ export function parseReleaseTag(text, prefix = '') {
   return { tag: match[0], major: Number(match[1]), minor: Number(match[2]), patch: Number(match[3]) };
 }
 
-/** Argument de `npm run release -- <x.y.z>` (le « v » et le préfixe sont acceptés) → étiquette « <prefix>vX.Y.Z », ou null. */
 export function parseVersionArg(text, prefix = '') {
   let raw = String(text ?? '').trim();
   if (prefix !== '' && raw.startsWith(prefix)) raw = raw.slice(prefix.length);
   return parseReleaseTag(`${prefix}${raw.startsWith('v') ? raw : `v${raw}`}`, prefix)?.tag ?? null;
 }
 
-/** Comparaison semver de deux étiquettes « <prefix>vX.Y.Z » : négatif si a < b. */
 export function compareTags(a, b, prefix = '') {
   const left = parseReleaseTag(a, prefix);
   const right = parseReleaseTag(b, prefix);
@@ -37,24 +29,16 @@ export function compareTags(a, b, prefix = '') {
   return left.major - right.major || left.minor - right.minor || left.patch - right.patch;
 }
 
-/** La plus haute étiquette « <prefix>vX.Y.Z » d'une liste, ou undefined. */
 export function latestTag(tags, prefix = '') {
   return tags.filter((tag) => parseReleaseTag(tag, prefix) !== null).sort((a, b) => compareTags(a, b, prefix)).at(-1);
 }
 
-/**
- * Décision de refus à partir de l'état git. Renvoie la liste des raisons de refus (vide : on peut déployer).
- * state : { dirty: string[], branch, head, upstream, tag, tagOnRemote, errors: string[] }
- * rules : { branch, requireTag, tagPrefix? }
- */
 export function evaluateGuard(state, rules) {
   const prefix = rules.tagPrefix ?? '';
   const problems = [...(state.errors ?? [])];
   if (state.dirty.length > 0) {
     problems.push(`arbre suivi sale (${state.dirty.length} fichier(s) modifié(s) : ${state.dirty.slice(0, 5).join(', ')}${state.dirty.length > 5 ? ', …' : ''})`);
   }
-  // HEAD détaché (git checkout vX.Y.Z) est le cas normal d'un déploiement depuis un tag : accepté parce que HEAD doit alors
-  // être égal à origin/<branche> (contrôle suivant), donc la pointe de la branche de référence.
   if (state.branch !== rules.branch && state.branch !== 'HEAD') {
     problems.push(`branche « ${state.branch ?? 'inconnue'} » au lieu de « ${rules.branch} »`);
   }
@@ -71,10 +55,6 @@ export function evaluateGuard(state, rules) {
   return problems;
 }
 
-/**
- * Lit l'état git d'un dépôt. run(args, cwd) → { status, stdout, stderr } : `git` réel en production, simulé en test.
- * `git fetch` d'abord : sans lui, la comparaison avec origin serait faite sur une copie périmée.
- */
 export function collectGitState(run, cwd, { branch, requireTag, tagPrefix = '' }) {
   const errors = [];
   const git = (...args) => run(args, cwd);
@@ -96,8 +76,6 @@ export function collectGitState(run, cwd, { branch, requireTag, tagPrefix = '' }
   let tag;
   let tagOnRemote;
   if (requireTag) {
-    // Mono-repo : plusieurs services peuvent étiqueter le même commit (core-v…, edge-v…) ; `describe` en choisirait un au
-    // hasard. On retient la plus haute étiquette de ce service parmi celles posées sur HEAD.
     tag = tagPrefix === ''
       ? text(git('describe', '--exact-match', '--tags', 'HEAD'))
       : latestTag((text(git('tag', '--points-at', 'HEAD')) ?? '').split('\n').map((line) => line.trim()), tagPrefix);
@@ -110,7 +88,6 @@ export function collectGitState(run, cwd, { branch, requireTag, tagPrefix = '' }
   return { dirty, branch: current, head, upstream, tag, tagOnRemote, errors };
 }
 
-/** Contenu du verrou (JSON). `token` identifie le propriétaire : on ne supprime que son propre verrou. */
 export function formatLockValue({ host, pid, now, sha, tag, ttlSeconds = LOCK_TTL_SECONDS, token }) {
   return JSON.stringify({ host, pid, startedAt: new Date(now).toISOString(), expiresAt: new Date(now + ttlSeconds * 1000).toISOString(), sha, tag, token });
 }
@@ -125,10 +102,6 @@ export function parseLockValue(raw) {
   }
 }
 
-/**
- * Verrou présent et non expiré ? raw : valeur lue (null : absente). Le TTL de KV peut traîner : on vérifie aussi expiresAt.
- * Un contenu illisible compte comme un verrou tenu (propriétaire inconnu) : seul --force-unlock le lève.
- */
 export function decideLock(raw, now, forceUnlock = false) {
   const holder = parseLockValue(raw);
   if (holder === null) return { acquire: true };
@@ -145,12 +118,6 @@ export function describeHolder(holder) {
 
 export class LockError extends Error {}
 
-/**
- * Exécute task() sous verrou. kv : { get(key) → string|null, put(key, value, ttlSeconds), delete(key) }.
- * Le verrou est libéré à la fin, succès ou échec (finally), et sur SIGINT/SIGTERM (proc.on).
- * KV est cohérent à terme : relecture après écriture pour détecter une course, mais ce n'est pas un verrou strict
- * (deux démarrages à la même seconde peuvent encore se croiser ; voir docs/deploiement.md).
- */
 export async function withDeployLock({ kv, key, owner, now = () => Date.now(), forceUnlock = false, log = () => undefined, proc }, task) {
   const decision = decideLock(await kv.get(key), now(), forceUnlock);
   if (!decision.acquire) {
@@ -172,7 +139,6 @@ export async function withDeployLock({ kv, key, owner, now = () => Date.now(), f
     if (released) return;
     released = true;
     try {
-      // Ne supprime que son propre verrou : un --force-unlock d'un autre déploiement reste en place.
       const current = parseLockValue(await kv.get(key));
       if (current === null || current.token === token) await kv.delete(key);
       log(`verrou ${key} libéré.`);
@@ -194,15 +160,10 @@ export async function withDeployLock({ kv, key, owner, now = () => Date.now(), f
   }
 }
 
-/** Quote un argument pour `shell: true` (Windows : npx.cmd). Les arguments sûrs restent tels quels. */
 export function shellQuote(arg) {
   return /^[\w./:@=,+-]+$/.test(arg) ? arg : `"${arg.replace(/(["\\])/g, '\\$1')}"`;
 }
 
-/**
- * KV adossé à wrangler (--remote). run(args) → { status, stdout, stderr } pour la commande `wrangler kv key …`.
- * Lecture : `list --prefix` d'abord pour distinguer « clé absente » d'une vraie erreur réseau ou d'authentification.
- */
 export function wranglerKv({ binding, run, tempFile }) {
   const base = ['kv', 'key'];
   const fail = (what, result) => new Error(`wrangler kv ${what} a échoué : ${(result.stderr || result.stdout).trim().slice(-300)}`);
@@ -233,11 +194,6 @@ export function wranglerKv({ binding, run, tempFile }) {
   };
 }
 
-/**
- * Déroulé commun d'un déploiement. cfg : { name, branch, lockKey, tagPrefix? }.
- * deps : { git(args, cwd), cwd, kv, uiRepo? (dossier du dépôt de l'interface), deploy({ tag, sha, uiSha }) → code, log, error, now, proc, owner }.
- * Renvoie le code de sortie (0 : déployé, ou vérifications réussies en --dry-run).
- */
 export async function runDeploy(cfg, options, deps) {
   const { log, error } = deps;
   const rules = { branch: cfg.branch, requireTag: true, tagPrefix: cfg.tagPrefix ?? '' };
@@ -281,17 +237,12 @@ export async function runDeploy(cfg, options, deps) {
   }
 }
 
-/** Notes de release : titres des commits depuis l'étiquette précédente. */
 export function releaseNotes({ tag, previous, subjects }) {
   const lines = subjects.map((subject) => subject.trim()).filter((subject) => subject !== '').map((subject) => `- ${subject}`);
   const header = previous === undefined ? `Release ${tag}` : `Release ${tag} (depuis ${previous})`;
   return `${header}\n\n${lines.length === 0 ? '- (aucun commit)' : lines.join('\n')}\n`;
 }
 
-/**
- * Création d'une release. Renvoie { problems, notes, tag, previous }. Ne touche à rien (le script exécute ensuite).
- * run(args, cwd) comme collectGitState.
- */
 export function planRelease(run, cwd, { branch, versionArg, tagPrefix = '', paths = [] }) {
   const tag = parseVersionArg(versionArg, tagPrefix);
   const problems = [];
@@ -313,28 +264,22 @@ export function planRelease(run, cwd, { branch, versionArg, tagPrefix = '', path
   if (remote.status === 0 && remote.stdout.trim() !== '') problems.push(`l'étiquette ${tag} existe déjà sur origin`);
 
   const range = previous === undefined ? ['HEAD'] : [`${previous}..HEAD`];
-  // Mono-repo : notes limitées aux dossiers du service (paths), pas aux commits des autres applications.
   const log = run(['log', '--no-merges', '--pretty=format:%s', ...range, ...(paths.length > 0 ? ['--', ...paths] : [])], cwd);
   if (log.status !== 0) problems.push('git log a échoué');
   const subjects = log.status === 0 ? log.stdout.split('\n') : [];
   return { problems, tag, previous, sha: state.head, notes: releaseNotes({ tag, previous, subjects }) };
 }
 
-// --- Entrées/sorties réelles (jamais appelées par les tests) ---
-
-/** Lance git sans shell. */
 export function realGit(args, cwd) {
   const result = spawnSync('git', args, { cwd, encoding: 'utf8' });
   return { status: result.status, stdout: result.stdout ?? '', stderr: result.stderr ?? result.error?.message ?? '' };
 }
 
-/** Lance `npx <wrangler> <args>` (shell requis sous Windows pour npx.cmd). */
 export function realWrangler(wranglerSpec, args, cwd, { inherit = false } = {}) {
   const result = spawnSync('npx', ['--yes', wranglerSpec, ...args].map(shellQuote), { cwd, encoding: 'utf8', shell: true, stdio: inherit ? 'inherit' : 'pipe' });
   return { status: result.status, stdout: result.stdout ?? '', stderr: result.stderr ?? result.error?.message ?? '' };
 }
 
-/** KV réel via wrangler : la valeur passe par un fichier temporaire (pas de guillemets à échapper), supprimé ensuite. */
 export function realKv({ binding, wranglerSpec, cwd }) {
   const dir = mkdtempSync(join(tmpdir(), 'deploy-lock-'));
   const kv = wranglerKv({

@@ -32,8 +32,8 @@ describe('TtlCache : plafonds et éviction LRU', () => {
     await put(cache, 'a', 1);
     await put(cache, 'b', 2);
     await put(cache, 'c', 3);
-    await cache.get('a', 60_000, async () => 0); // 'a' redevient la plus récente
-    await put(cache, 'd', 4); // évince 'b'
+    await cache.get('a', 60_000, async () => 0);
+    await put(cache, 'd', 4);
     expect(cache.size).toBe(3);
     let loadsA = 0;
     expect(await cache.get('a', 60_000, async () => ((loadsA += 1), 99))).toBe(1);
@@ -215,7 +215,6 @@ describe('lectures lt : cache privé, erreurs sans cache, clés par service', ()
     const broken = `${app.baseUrl}/${fullToken()}/lt/tmdb/movie/500`;
     await fetch(broken);
     await fetch(broken);
-    // Chaque demande : un appel, puis une nouvelle tentative (5xx passager possible).
     expect(upstream.callsTo('https://api.themoviedb.org/3/movie/500').length).toBe(4);
   });
 
@@ -325,7 +324,6 @@ describe('limite de débit des lectures lt et catalogue', () => {
 describe('trust proxy : activé seulement avec LASTADDON_TRUST_PROXY=1', () => {
   const deps = { secret: SECRET, allowPlain: false };
 
-  /** 31 requêtes /config (limite : 30 par minute et par IP) dont X-Forwarded-For change à chaque appel. */
   async function sawRateLimit(app: ReturnType<typeof createApp>): Promise<boolean> {
     let limited = false;
     for (let i = 0; i < 31; i++) {

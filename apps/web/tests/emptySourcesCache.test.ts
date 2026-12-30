@@ -3,7 +3,6 @@ import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { clearCache } from '../src/data/transport';
 import { clearSourceCache, loadSources, type SourceRequest } from '../src/sources/load';
 
-/* Un épisode du jour peut recevoir une liste vide avant la sortie : elle ne reste pas en cache plus de 60 s. */
 const REQ: SourceRequest = {
   type: 'tv', id: '243117', name: 'Plus belle la vie', key: 'tv:243117',
   imdb: 'tt29694831', season: 3, episode: 206, streamId: 'tt29694831:3:206',
@@ -27,7 +26,6 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-/** Faux lastAddon : chaque appel renvoie la liste donnée et est compté. */
 function fakeStreams(streams: unknown[]): string[] {
   const calls: string[] = [];
   vi.stubGlobal('fetch', vi.fn(async (url: string) => {

@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- corps JSON de tests */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { signElevation } from '../src/admin/elevation.js';
 import { hashSessionToken } from '../src/user/crypto.js';
@@ -61,7 +61,6 @@ describe('/admin : contrôle d\'accès', () => {
   it('propriétaire : accès accordé', async () => {
     for (const [method, path] of ROUTES) {
       const res = await rig.call(method, path);
-      // 501 : fonction non branchée dans ce harnais (caches Workers, TV) ; jamais 401/403.
       expect([200, 501], `${method} ${path}`).toContain(res.status);
     }
     const me = await rig.call<{ account: { username: string } }>('GET', '/admin/me');
@@ -91,19 +90,15 @@ describe('/admin : contrôle d\'accès', () => {
     expect(denied.body.error).toBe('admin_profile_required');
     const writeDenied = await rig.call('PUT', '/admin/settings', { headers: { 'x-profile-id': jessica.body.id }, body: { invitesOpen: false } });
     expect(writeDenied.status).toBe(403);
-    // Sans X-Profile-Id : refusé aussi.
     const bare = await request<{ error: string }>(rig.app, 'GET', '/admin/accounts', { token: rig.owner.token });
     expect(bare.status).toBe(403);
     expect(bare.body.error).toBe('admin_profile_required');
-    // Le profil administrateur (le plus ancien) passe.
     expect((await rig.call('GET', '/admin/accounts', { headers: { 'x-profile-id': rig.owner.profile } })).status).toBe(200);
-    // /user/profiles annonce le profil administrateur au propriétaire seulement.
     const list = await request<{ profiles: Array<{ id: string; isAdminProfile: boolean }> }>(rig.app, 'GET', '/user/profiles', { token: rig.owner.token });
     expect(list.body.profiles.find((p) => p.id === rig.owner.profile)?.isAdminProfile).toBe(true);
     expect(list.body.profiles.find((p) => p.id === jessica.body.id)?.isAdminProfile).toBe(false);
     const other = await request<{ profiles: Array<{ isAdminProfile: boolean }> }>(rig.app, 'GET', '/user/profiles', { token: member.token });
     expect(other.body.profiles.every((p) => !p.isAdminProfile)).toBe(true);
-    // Le changement se fait depuis le profil administrateur seulement.
     const byJessica = await rig.call('PUT', '/admin/admin-profile', { headers: { 'x-profile-id': jessica.body.id }, body: { profileId: jessica.body.id } });
     expect(byJessica.status).toBe(403);
     const byAdmin = await rig.call('PUT', '/admin/admin-profile', { body: { profileId: jessica.body.id } });
@@ -119,15 +114,12 @@ describe('/admin : contrôle d\'accès', () => {
     expect((await put(jessica.body.id)).status).toBe(403);
     expect(((await put(jessica.body.id)).body as { error: string }).error).toBe('main_profile_required');
     expect((await put(rig.owner.profile)).status).toBe(200);
-    // Les préférences restent modifiables depuis un profil secondaire.
     const prefs = await request(rig.app, 'PUT', `/user/profiles/${jessica.body.id}/settings`, { token: rig.owner.token, body: { theme: 'dark' } });
     expect(prefs.status).toBe(200);
-    // Lecture de la config du profil principal depuis la session du compte (profil secondaire).
     const read = await request<{ settings: Record<string, string> }>(rig.app, 'GET', `/user/profiles/${rig.owner.profile}/settings`, { token: rig.owner.token });
     expect(read.body.settings.lastaddonConfig).toBe('CHIFFRE');
     const list = await request<{ profiles: Array<{ id: string; isMainProfile: boolean }> }>(rig.app, 'GET', '/user/profiles', { token: rig.owner.token });
     expect(list.body.profiles.filter((p) => p.isMainProfile).map((p) => p.id)).toEqual([rig.owner.profile]);
-    // Compte invité : son premier profil est le principal.
     const bobList = await request<{ profiles: Array<{ id: string; isMainProfile: boolean }> }>(rig.app, 'GET', '/user/profiles', { token: member.token });
     expect(bobList.body.profiles.find((p) => p.id === member.profile)?.isMainProfile).toBe(true);
     expect((await request(rig.app, 'PUT', `/user/profiles/${member.profile}/settings`, { token: member.token, body: { lastaddonConfig: 'X' } })).status).toBe(200);
@@ -175,7 +167,6 @@ describe('/admin : contrôle d\'accès', () => {
     const forged = await rig.call<{ error: string }>('POST', path, { elevation: 'abc.def' });
     expect(forged.body.error).toBe('elevation_required');
 
-    // Jeton authentique émis il y a 11 minutes : périmé.
     const ownerId = (await rig.call<{ account: { id: string } }>('GET', '/admin/me')).body.account.id;
     const sessionHash = hashSessionToken(rig.owner.token);
     const expired = signElevation({ accountId: ownerId, sessionHash }, Date.now() - 11 * 60_000, SECRET).token;
@@ -183,14 +174,12 @@ describe('/admin : contrôle d\'accès', () => {
     expect(late.status).toBe(403);
     expect(late.body.error).toBe('elevation_expired');
 
-    // Jeton valide mais lié à une autre session du propriétaire.
     const other = await request<{ token: string }>(rig.app, 'POST', '/user/login', { body: { username: 'alice', password: PASSWORD } });
     const otherSession = await request<{ token: string }>(rig.app, 'POST', '/admin/elevate', { token: other.body.token, body: { password: PASSWORD } });
     const crossed = await rig.call<{ error: string }>('POST', path, { elevation: otherSession.body.token });
     expect(crossed.status).toBe(403);
     expect(crossed.body.error).toBe('elevation_required');
 
-    // Aucune de ces tentatives n'a suspendu le compte.
     expect((await rig.call<{ account: any }>('GET', `/admin/accounts/${id}`)).body.account.status).toBe('active');
     const ok = await rig.call('POST', path, { elevation: await rig.elevate() });
     expect(ok.status).toBe(200);

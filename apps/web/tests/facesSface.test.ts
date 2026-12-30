@@ -1,4 +1,3 @@
-// « Qui est à l'écran ? » : alignement du visage pour SFace et distance combinée dlib + SFace.
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('onnxruntime-web/wasm', () => ({ env: { wasm: {} }, InferenceSession: { create: vi.fn() }, Tensor: class {} }));
@@ -30,7 +29,7 @@ describe('distance combinée', () => {
 
   it('deux empreintes de 256 valeurs : moyenne de dlib et de SFace ramené à la même échelle', () => {
     const a = print(new Array(128).fill(0), unit(128, 0));
-    const b = print([0.4, ...new Array(127).fill(0)], unit(128, 1)); // dlib 0,4 ; SFace orthogonal (1 - cos = 1)
+    const b = print([0.4, ...new Array(127).fill(0)], unit(128, 1));
     expect(distance(a, b)).toBeCloseTo((0.4 + 0.942) / 2, 6);
     expect(distance(a, a)).toBeCloseTo(0, 6);
   });

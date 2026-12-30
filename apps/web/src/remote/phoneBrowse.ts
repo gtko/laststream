@@ -1,6 +1,3 @@
-/* Téléphone télécommande, onglet « Parcourir » : rangées de l'accueil de l'écran, recherche, fiche courte avec
- * bande-annonce lue sur le téléphone. Les données viennent de l'écran (trames « data ») : tout est vérifié ici avant
- * affichage (clés, chemins d'affiches, clés YouTube) et posé en textContent, jamais en HTML. */
 import { t, tn } from '../i18n';
 
 interface PhoneItem { k: string; n: string; p: string; y: string }
@@ -12,7 +9,6 @@ const PATH = /^\/[A-Za-z0-9_-]+\.(?:jpg|jpeg|png|webp)$/;
 const YT = /^[\w-]{6,20}$/;
 const str = (v: unknown, n: number): string => (typeof v === 'string' ? v.slice(0, n) : '');
 
-/** Adresse d'une image TMDB, seulement pour un chemin sûr. */
 const tmdbImg = (path: string, size: string): string => (PATH.test(path) ? 'https://image.tmdb.org/t/p/' + size + path : '');
 
 function cleanItems(v: unknown, max = 40): PhoneItem[] {
@@ -39,7 +35,6 @@ function cleanTitle(v: unknown): PhoneTitle | null {
   };
 }
 
-/** Bouton-affiche : toucher ouvre la fiche courte du titre sur le téléphone. */
 function posterBtn(it: PhoneItem): HTMLButtonElement {
   const b = document.createElement('button');
   b.type = 'button';
@@ -64,7 +59,6 @@ function posterBtn(it: PhoneItem): HTMLButtonElement {
   return b;
 }
 
-/** Rangées de l'accueil de l'écran, en bandes horizontales. */
 function renderRows(box: HTMLElement, rows: PhoneRow[]): void {
   box.replaceChildren(...rows.map((r) => {
     const sec = document.createElement('section');
@@ -79,7 +73,6 @@ function renderRows(box: HTMLElement, rows: PhoneRow[]): void {
   }));
 }
 
-/** Résultats d'une recherche, en grille. */
 function renderGrid(box: HTMLElement, items: PhoneItem[]): void {
   const grid = document.createElement('div');
   grid.className = 'rp-grid';
@@ -89,7 +82,6 @@ function renderGrid(box: HTMLElement, items: PhoneItem[]): void {
 
 const typeLabel = (key: string): string => (key.startsWith('tv:') ? t('Série') : t('Film'));
 
-/** Fiche courte : visuel, titre, infos, résumé ; `loading` montre le nom connu en attendant le détail. */
 function renderTitle(root: ParentNode, x: PhoneTitle | { k: string; n: string }, loading: boolean): void {
   const full = loading ? null : (x as PhoneTitle);
   const img = root.querySelector('[data-hero-img]') as HTMLImageElement;
@@ -104,7 +96,6 @@ function renderTitle(root: ParentNode, x: PhoneTitle | { k: string; n: string },
   (root.querySelector('[data-t-ov]') as HTMLElement).textContent = full ? full.o : '';
 }
 
-/** Bande-annonce lue sur le téléphone (lecteur YouTube sans cookie), à la place du visuel. */
 function playTrailer(root: ParentNode, key: string): void {
   if (!YT.test(key)) return;
   const f = document.createElement('iframe');
@@ -118,11 +109,8 @@ function playTrailer(root: ParentNode, key: string): void {
 
 type Send = (c: Record<string, unknown> & { a: string }) => void;
 export interface BrowseController {
-  /** Réponse de l'écran (trame « data »). */
   onData(d: Record<string, unknown>): void;
-  /** Onglet Parcourir affiché : l'accueil de l'écran est (re)demandé s'il date de plus d'une minute. */
   shown(): void;
-  /** Fiche courte fermée : la bande-annonce s'arrête. */
   closed(): void;
 }
 
@@ -130,7 +118,6 @@ const STALE_MS = 60_000;
 
 interface BrowseActions { showTitle(poster: HTMLElement): void; open(play: boolean): void; trailer(): void }
 
-/** Touchers de l'onglet Parcourir et de la fiche courte : affiche, Lire / Ouvrir la fiche, bande-annonce. */
 function onBrowseClick(e: Event, act: BrowseActions): void {
   const el = e.target instanceof Element ? e.target : null;
   const poster = el?.closest<HTMLElement>('.rp-poster');
@@ -140,10 +127,6 @@ function onBrowseClick(e: Event, act: BrowseActions): void {
   else if (el?.closest('[data-trailer]')) act.trailer();
 }
 
-/**
- * Onglet Parcourir : demandes à l'écran (accueil, recherche, détail), réponses affichées si elles sont les plus
- * récentes. `openSheet` ouvre la fiche courte ; `opened` est appelé après « Lire » ou « Ouvrir la fiche ».
- */
 export function mountBrowse(root: HTMLElement, send: Send, openSheet: (name: string | null) => void, opened: (play: boolean) => void): BrowseController {
   const list = root.querySelector('[data-blist]') as HTMLElement;
   const status = root.querySelector('[data-bstatus]') as HTMLElement;

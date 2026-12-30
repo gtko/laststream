@@ -85,7 +85,6 @@ describe('rangées d’accueil des catalogues d’addon', () => {
     expect(res?.raw).toBe(2);
     expect(res?.items.map((it: { name: string }) => it.name)).toEqual(['Premier film', 'Deuxième film']);
     expect(res?.items[0]).toMatchObject({ key: expect.stringMatching(/^addon:/), href: addonMetaHash(KEY, 'movie', 'tt0000001'), poster: 'https://img.example.test/1.jpg', year: '2019', genre: 'Drame' });
-    // Affiche non http(s) écartée.
     expect(res?.items[1]!.poster).toBe('');
   });
 

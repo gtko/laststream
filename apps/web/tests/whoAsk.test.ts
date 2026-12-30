@@ -1,4 +1,3 @@
-// « Demander à l'IA » en pause (LAST-1733) : bouton dans le panneau, question envoyée seulement au clic, réponse en fenêtre.
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../src/faces/recognize', () => ({ prepare: async () => {}, FrameProtectedError: class extends Error {} }));
@@ -13,7 +12,6 @@ const flush = async () => { for (let i = 0; i < 10; i++) await new Promise((r) =
 
 beforeAll(() => {
   (globalThis as Record<string, unknown>).ResizeObserver = class { observe() {} disconnect() {} };
-  // jsdom ne sait pas encoder une image : une data URL JPEG factice suffit.
   HTMLCanvasElement.prototype.toDataURL = () => 'data:image/jpeg;base64,AAAA';
 });
 

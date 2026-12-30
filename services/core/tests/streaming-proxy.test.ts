@@ -16,9 +16,7 @@ interface Seen {
   headers: Record<string, string | string[] | undefined>;
 }
 
-/** Requêtes reçues par le faux serveur de streaming, dans l'ordre. */
 const seen: Seen[] = [];
-/** Passe à true quand le client amont (le relais) ferme la connexion du flux /slow. */
 let slowClosed = false;
 let upstream: Server;
 let upstreamOrigin: string;
@@ -103,7 +101,6 @@ beforeAll(async () => {
   await new Promise<void>((resolve) => plainHttp.once('listening', () => resolve()));
   noUi = { server: plainHttp, baseUrl: `http://127.0.0.1:${(plainHttp.address() as AddressInfo).port}` };
 
-  // Origine dont aucun serveur n'écoute : le relais doit répondre 502.
   const probe = createServer();
   closedOrigin = await listen(probe);
   await close(probe);

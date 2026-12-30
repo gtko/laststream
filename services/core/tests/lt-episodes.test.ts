@@ -20,18 +20,15 @@ const TVDB4 = 'https://api4.thetvdb.com/v4';
 const TVDB3 = 'https://api.thetvdb.com';
 const IMG = 'https://image.tmdb.org/t/p/w500';
 
-/** Clés factices : v4 personnelle (jeton « v4-session ») et legacy (v4 refusée, v3 acceptée). */
 const V4_KEY = 'v4-episodes-key-0001';
 const LEGACY = '0123456789abcdef0123456789abcdef';
 
 type Handlers = Record<string, Handler>;
 
-/** Réponse TMDB d'une saison : épisodes au format TMDB. */
 const tmdbSeason = (tv: string, number: number, episodes: unknown[]): Handlers => ({
   [`${TMDB}/tv/${tv}/season/${number}`]: () => json({ season_number: number, episodes }),
 });
 
-/** Épisodes de la série « plate » TMDB (saisons 1 et 2, spéciaux 0). */
 const PLAIN_S1 = [
   { season_number: 1, episode_number: 1, name: 'Ep 1', overview: 'Résumé 1', air_date: '2020-01-01', runtime: 24, still_path: '/e11.jpg' },
   { season_number: 1, episode_number: 2, name: 'Ep 2', overview: '', air_date: '2020-01-08', runtime: null, still_path: null },
@@ -42,7 +39,6 @@ const PLAIN_S2 = [
 ];
 const PLAIN_S0 = [{ season_number: 0, episode_number: 1, name: 'Noël', overview: 'Spécial', air_date: '2020-12-25', runtime: 10, still_path: null }];
 
-/** Fiche TMDB minimale : saisons, identifiant TVDB et groupes. */
 const details = (id: number, body: Record<string, unknown>): Handlers => ({
   [`${TMDB}/tv/${id}`]: () => json({ id, ...body }),
 });
@@ -55,7 +51,6 @@ const v4Login = (): Handler => (call) => {
   return apikey === V4_KEY ? json({ status: 'success', data: { token: 'v4-session' } }) : json({ status: 'failure' }, 401);
 };
 
-/** Épisodes TVDB v4 d'un ordre (`default` ou `official`) et d'une langue (`fra` ou `eng`), une seule page. */
 const v4Order = (id: string, order: 'default' | 'official', lang: 'fra' | 'eng', episodes: unknown[]): Handlers => ({
   [`${TVDB4}/series/${id}/episodes/${order}/${lang}`]: (call) =>
     call.headers.authorization === 'Bearer v4-session'
@@ -63,10 +58,8 @@ const v4Order = (id: string, order: 'default' | 'official', lang: 'fra' | 'eng',
       : json({ status: 'failure' }, 401),
 });
 
-/** Épisodes TVDB v4 de l'ordre `default`, une langue. */
 const v4Episodes = (id: string, lang: 'fra' | 'eng', episodes: unknown[]): Handlers => v4Order(id, 'default', lang, episodes);
 
-/** Plus belle la vie (fixture, identifiant TMDB 1010) : ordre TVDB default, saisons 1 et 2, épisodes futurs datés. */
 const PBLV_FR = [
   { id: 101, seasonNumber: 1, number: 1, name: 'Pilote FR', overview: 'Résumé S1E1', aired: '2004-08-30', runtime: 25 },
   { id: 201, seasonNumber: 2, number: 1, name: 'Suite FR', overview: 'Résumé S2E1', aired: '2005-01-03', runtime: 25 },
@@ -91,7 +84,6 @@ const EN_EPISODES = [
 
 beforeAll(async () => {
   upstream = mockUpstream({
-    // TMDB : série plate (1001), groupe d'épisodes (1002), TVDB v4 (1003), TVDB v3 (1004), panne TVDB (1005).
     ...details(1001, {
       number_of_seasons: 2,
       seasons: [
@@ -172,7 +164,6 @@ beforeAll(async () => {
     ...tmdbSeason('1005', 1, [
       { season_number: 1, episode_number: 1, name: 'Plain', overview: 'Repli', air_date: '2020-01-01', runtime: 19, still_path: null },
     ]),
-    // Série plate avec identifiant IMDb côté TMDB, sans TVDB (1006) : streamId au numéro TMDB.
     ...details(1006, {
       number_of_seasons: 1,
       seasons: [{ season_number: 1, name: 'Saison 1', episode_count: 2, air_date: '2020-01-01', poster_path: null }],
@@ -180,7 +171,6 @@ beforeAll(async () => {
       episode_groups: { results: [] },
     }),
     ...tmdbSeason('1006', 1, PLAIN_S1),
-    // Plus belle la vie (fixture, 1010) : TVDB 81010, saisons TMDB sans épisodes (aucun lien attendu).
     ...details(1010, {
       number_of_seasons: 2,
       seasons: [
@@ -193,7 +183,6 @@ beforeAll(async () => {
     ...tmdbSeason('1010', 1, []),
     ...tmdbSeason('1010', 2, []),
     ...v4Episodes('81010', 'fra', PBLV_FR),
-    // Ordre default vide : repli sur l'ordre official (81011), puis langue anglaise si le français est vide (81012).
     ...details(1011, {
       number_of_seasons: 1,
       seasons: [{ season_number: 1, name: 'Saison 1', episode_count: 1, air_date: '2020-01-01', poster_path: null }],
@@ -217,13 +206,10 @@ beforeAll(async () => {
     ...v4Order('81012', 'default', 'eng', [
       { id: 1, seasonNumber: 1, number: 1, name: 'English only', overview: 'Summary only', aired: '2020-01-01', runtime: null },
     ]),
-    // TVDB v4 : connexion de V4_KEY ; épisodes en français puis en anglais (texte manquant seulement).
     [`${TVDB4}/login`]: v4Login(),
     ...v4Episodes('81189', 'fra', FR_EPISODES),
     ...v4Episodes('81189', 'eng', EN_EPISODES),
-    // TVDB v4 : la lecture des épisodes échoue (panne) pour 81192.
     [`${TVDB4}/series/81192/episodes/default/fra`]: () => json({ status: 'failure' }, 500),
-    // TVDB legacy : v4 refuse la clé (v4Login ne reconnaît que V4_KEY), v3 l'accepte (jeton « v3-session »).
     [`${TVDB3}/login`]: (call) => {
       const { apikey } = JSON.parse(call.body) as { apikey?: string };
       return apikey === LEGACY ? json({ token: 'v3-session' }) : json({ Error: 'Invalid API key' }, 401);
@@ -269,7 +255,6 @@ describe('lt/series/episodes : structure TMDB', () => {
         { season: 0, episode: 1, absolute: null, name: 'Noël', overview: 'Spécial', airDate: '2020-12-25', runtime: 10, still: null, tmdbSeason: 0, tmdbEpisode: 1 },
       ],
     });
-    // Deuxième requête : servie par le cache, aucun nouvel appel TMDB pour la fiche.
     await (await get(TMDB_ONLY, '1001')).json();
     expect(upstream.callsTo(`${TMDB}/tv/1001`)).toHaveLength(1);
   });
@@ -318,7 +303,6 @@ describe('lt/series/episodes : ordre TVDB', () => {
         { season: 0, episode: 1, absolute: null, name: 'Noël FR', overview: 'Spécial FR', airDate: '2020-12-25', runtime: 12, still: `${IMG}/n.jpg`, tmdbSeason: 0, tmdbEpisode: 1 },
       ],
     });
-    // Le texte anglais n'est demandé qu'à cause des noms ou résumés manquants en français.
     expect(upstream.callsTo(`${TVDB4}/series/81189/episodes/default/eng`)).toHaveLength(1);
     expect(upstream.callsTo(`${TVDB4}/series/81189/episodes/default/fra`)).toHaveLength(1);
   });
@@ -362,7 +346,6 @@ describe('lt/series/episodes : numérotation AIOMetadata (TVDB default, repli of
       airDate: '2026-10-19',
       streamId: 'tt29694831:2:206',
     });
-    // Numéro dans la saison TVDB, jamais le rang absolu : 206 reste 206 et l'identifiant suit la saison.
     expect(body.episodes.filter((e) => e.season === 2).map((e) => e.episode)).toEqual([1, 2, 205, 206, 207]);
     expect(body.episodes.every((e) => e.streamId === `tt29694831:${e.season}:${e.episode}`)).toBe(true);
     expect(upstream.callsTo(`${TVDB4}/series/81010/episodes/official/fra`)).toHaveLength(0);

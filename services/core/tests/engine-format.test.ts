@@ -4,7 +4,6 @@ import { decodeCopiesToken } from '../src/play/token.js';
 import type { ParsedRelease } from '../src/types.js';
 import { cand, GB, MB, ranked } from './engine-fixtures.js';
 
-/** Hash valide (40 hexadécimaux) : un jeton ne porte que des hashes bien formés. */
 const HASH = 'ab'.repeat(20);
 const OTHER = 'cd'.repeat(20);
 const SECRET = 'format-test-secret';
@@ -24,7 +23,6 @@ const format = (candidates: ReturnType<typeof cand>[], overrides: Partial<Format
     { ...BASE, ...overrides },
   );
 
-/** Jeton de lecture d'une URL /play/c/ ; échoue si l'URL n'a pas cette forme. */
 function tokenOf(url: string | undefined): string {
   if (url === undefined || !url.startsWith(PREFIX)) throw new Error(`URL de lecture inattendue : ${url}`);
   return decodeURIComponent(url.slice(PREFIX.length));

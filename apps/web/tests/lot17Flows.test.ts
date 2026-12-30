@@ -1,5 +1,3 @@
-// Lot 17 de la migration TypeScript de ui/ : panneaux du lecteur TV (pistes, chaînes), enrichissement des tuiles,
-// choix du logo et classification d'âge du catalogue.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -35,9 +33,9 @@ describe('catalogue', () => {
       { iso_639_1: 'fr', file_path: '/fr.svg' },
       { iso_639_1: 'fr', file_path: '/fr.png' },
     ] as never;
-    expect(catalog.pickLogo(logos, 'w500', 'en', true)).toContain('/en.png'); // titre original : logo de la VO
-    expect(catalog.pickLogo(logos, 'w500', 'en', false)).toContain('/fr.png'); // titre traduit : logo français
-    expect(catalog.pickLogo([{ iso_639_1: 'es', file_path: '/es.png' }] as never, 'w500', 'es', false)).toBe(''); // titre en texte
+    expect(catalog.pickLogo(logos, 'w500', 'en', true)).toContain('/en.png');
+    expect(catalog.pickLogo(logos, 'w500', 'en', false)).toContain('/fr.png');
+    expect(catalog.pickLogo([{ iso_639_1: 'es', file_path: '/es.png' }] as never, 'w500', 'es', false)).toBe('');
   });
   it('classification d’un film : première certification non vide de la région', () => {
     const raw = { release_dates: { results: [{ iso_3166_1: region, release_dates: [{ certification: '' }, { certification: '12' }] }] } };

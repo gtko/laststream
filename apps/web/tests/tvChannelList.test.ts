@@ -1,4 +1,3 @@
-// Panneau « Chaînes » : puces, recherche, favoris par profil, fenêtre de rendu ; panneau des pistes ; clavier.
 import { describe, expect, it, vi } from 'vitest';
 import { centerScroll, chipList, favStorageKey, filterChannels, toggleId, windowRange } from '../src/data/tvChannelList';
 import { tracksModel, trackRow } from '../src/ui/tvControls';
@@ -102,7 +101,7 @@ describe('panneaux dans le DOM', () => {
       channels: () => many, currentId: () => 'c3', favs: () => favs, toggleFav: (id: string) => { favs.push(id); },
       logoHTML: () => '<span class="chlogo"></span>', nowNext: () => ({ cur: null, next: null }), ensureEpg: async () => {}, onPick: (c: { id: string }) => picked.push(c.id),
     });
-    expect(host.querySelectorAll('.cp-row').length).toBeLessThan(40); // fenêtré
+    expect(host.querySelectorAll('.cp-row').length).toBeLessThan(40);
     expect(host.querySelector('.cp-main[aria-current="true"]')?.getAttribute('data-pid')).toBe('c3');
     const input = host.querySelector('.cp-q') as HTMLInputElement;
     input.value = 'chaine 399';
@@ -110,7 +109,6 @@ describe('panneaux dans le DOM', () => {
     expect(api.ids()).toEqual(['c399']);
     (host.querySelector('.cp-fav') as HTMLElement).click();
     expect(favs).toEqual(['c399']);
-    // Entrée dans la recherche : première chaîne
     input.focus();
     expect(api.key(new KeyboardEvent('keydown', { key: 'Enter' }) as never)).toBe(null);
     const ev = { key: 'Enter', target: input } as unknown as KeyboardEvent;

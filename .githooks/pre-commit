@@ -1,7 +1,4 @@
 #!/bin/sh
-# Contrôles rapides avant chaque commit (≈ 2 s) : oxlint sur tout le périmètre + garde-fous d'architecture.
-# Installé par `bun install` (script prepare → core.hooksPath=.githooks). La CI refait les mêmes contrôles :
-# contourner le hook (--no-verify) ne fait que repousser l'échec à la PR.
 set -e
 cd "$(git rev-parse --show-toplevel)"
 

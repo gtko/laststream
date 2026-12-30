@@ -1,5 +1,3 @@
-// Concept 9 — tests de propriétés (fast-check) sur le cœur pur d'analyse des noms de release.
-// Chaque propriété est vérifiée sur des centaines d'entrées générées ; la graine est fixe : un échec se rejoue à l'identique.
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 

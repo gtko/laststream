@@ -1,4 +1,3 @@
-// Lecteur externe : schémas d'URL, détection de plateforme, options et défaut, lancement, playlist M3U et réglages par appareil.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const cap = vi.hoisted(() => ({ native: false }));

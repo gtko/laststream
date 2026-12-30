@@ -1,8 +1,3 @@
-// Smoke test headless : l'app Laststream (Vite, port 8080) connectée à une API lastAddon locale (port 7000).
-// Connexion avec un compte de test, puis capture de l'écran « Qui regarde ? » et d'une vidéo (1280x800).
-//
-// Usage : voir README.md. Navigateur toujours headless. Refuse toute adresse non locale et bloque toute requête
-// vers un autre hôte que localhost (aucun appel vers la production).
 import { createRequire } from 'node:module';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
@@ -10,15 +5,12 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-// laststream-site/guides-capture -> laststream/laststream-app (Playwright est dans ses devDependencies).
 const APP_DIR = resolve(here, '..', '..', 'laststream-app');
 const OUT = join(here, 'out');
 const ENV_FILE = join(here, '.env.test');
 const APP_URL = (process.env.SMOKE_APP_URL ?? 'http://localhost:8080').replace(/\/+$/, '');
 const API_URL = (process.env.SMOKE_API_URL ?? 'http://localhost:7000').replace(/\/+$/, '');
 const VIEWPORT = { width: 1280, height: 800 };
-// Clé de stockage des réglages serveur (SETTINGS_STORAGE_KEY dans src/data/config.ts). Surcharge posée par le test
-// dans le navigateur de test : le code de l'app n'est pas modifié et aucune variable d'environnement Vite n'est requise.
 const SETTINGS_KEY = 'laststream.lastaddon';
 
 function isLocalHost(hostname) {
@@ -32,7 +24,6 @@ function assertLocal(raw, label) {
   if (!isLocalHost(url.hostname)) throw new Error(`${label} doit pointer sur localhost (refus de cibler un hôte distant)`);
 }
 
-/** Lit SMOKE_USERNAME / SMOKE_PASSWORD dans .env.test ; le crée avec des valeurs générées s'il n'existe pas. */
 function loadCredentials() {
   if (!existsSync(ENV_FILE)) {
     writeFileSync(ENV_FILE, [
@@ -65,11 +56,6 @@ async function postJson(path, body) {
   }
 }
 
-/**
- * Garantit le compte de test sur l'API locale : connexion si le compte existe, sinon inscription (seul le premier
- * compte d'un stockage vierge s'inscrit sans lien). Le serveur refuse l'inscription d'un nom déjà pris (403) avant
- * de le signaler, donc on se connecte d'abord.
- */
 async function ensureAccount(creds) {
   const login = await postJson('/user/login', creds);
   if (login.status === 200) return 'compte de test présent';
@@ -87,7 +73,6 @@ async function main() {
   const creds = loadCredentials();
   console.log(`${await ensureAccount(creds)}.`);
 
-  // Playwright vient de laststream-app/node_modules (pas de npm install dans guides-capture).
   const { chromium } = createRequire(join(APP_DIR, 'package.json'))('playwright');
   const browser = await chromium.launch({ headless: true });
   const videoTmp = join(OUT, '.video-tmp');
@@ -110,7 +95,7 @@ async function main() {
   await context.addInitScript(({ key, value }) => {
     try {
       if (localStorage.getItem(key) === null) localStorage.setItem(key, value);
-    } catch (_) { /* stockage indisponible : l'app demandera le serveur */ }
+    } catch (_) {}
   }, { key: SETTINGS_KEY, value: JSON.stringify({ base: API_URL, mode: 'custom', custom: API_URL, config: '' }) });
 
   const page = await context.newPage();
@@ -133,7 +118,6 @@ async function main() {
     await page.screenshot({ path: join(OUT, 'smoke-echec.png') }).catch(() => {});
   }
 
-  // Fermer le contexte finalise la vidéo ; on la copie ensuite vers out/smoke.webm.
   await context.close();
   await browser.close();
   const recorded = await video?.path().catch(() => null);

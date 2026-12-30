@@ -1,7 +1,3 @@
-/* Éditeur du statut personnalisé (ODY-174) : petite fenêtre ouverte depuis « Statut personnalisé… » du menu de présence de la
- * sidebar, au lieu de l'écran « Mon profil social » complet. Emoji, texte, échéance d'effacement, enregistrer / effacer ; le
- * statut actuel est pré-rempli. Le statut passe par la même route que l'écran Profil (store.saveProfile, champ customStatus) et
- * par les mêmes règles (socialProfileModel : EMOJIS, EXPIRIES, customStatusOf). Tout texte est posé avec textContent. */
 import * as store from '../data/socialStore';
 import { toast } from './dom';
 import { customStatusText, socialErrorMessage } from './socialFmt';
@@ -23,14 +19,9 @@ function h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, 
   return el;
 }
 
-/**
- * Ouvre l'éditeur dans `host` (la sidebar : le fond s'étend sur elle, comme les dialogues de la fiche ami) et renvoie une
- * fonction de fermeture. Le focus part dans le champ de texte et revient sur `opener` à la fermeture.
- */
 export function openStatusEditor(host: Element, opener: Element | null = document.activeElement): () => void {
   host.querySelector('.ss-se-bk')?.remove();
 
-  /** `expiry` vaut 'keep' (échéance déjà posée, conservée), '4h', 'tonight' ou 'never' : même convention que l'écran Profil. */
   const d: { emoji: string; statusText: string; expiry: string; expiresAt: number | undefined } = { emoji: '', statusText: '', expiry: 'never', expiresAt: undefined };
   let hadStatus = false;
   let touched = false;
@@ -55,7 +46,6 @@ export function openStatusEditor(host: Element, opener: Element | null = documen
   input.value = d.statusText;
   const count = h('span', { id: 'ss-se-count', class: 'ss-hint ss-se-count' });
   const err = h('p', { class: 'ss-se-err', role: 'alert', hidden: true });
-  // Les contrôles sont créés une fois et mis à jour sur place : recréer un bouton qui a le focus le ferait tomber sur <body>.
   const emojiBtn = h('button', {
     type: 'button', class: 'ss-se-emoji', 'aria-label': t('Choisir un emoji'), 'aria-expanded': 'false', 'aria-controls': 'ss-se-pop',
     on: { click: () => setEmojiOpen(!emojiOpen) },
@@ -107,7 +97,6 @@ export function openStatusEditor(host: Element, opener: Element | null = documen
 
   async function save(clear = false) {
     if (busy) return;
-    // « Effacer » n'abîme pas le brouillon : si l'envoi échoue, le formulaire reste ce que la personne voit.
     const after = customStatusOf(clear ? { ...d, emoji: '', statusText: '' } : d, Date.now());
     if (after === null && !hadStatus) { close(); return; }
     busy = true;
@@ -159,14 +148,13 @@ export function openStatusEditor(host: Element, opener: Element | null = documen
   host.append(bk);
   input.focus({ preventScroll: true });
 
-  // Le profil peut ne pas être chargé (ouverture directe) : on le lit, sans écraser ce que la personne a déjà tapé.
   if (!store.getState().profile) {
     store.loadProfile().then((p) => {
       if (!bk.isConnected || touched) return;
       fillFrom(p);
       input.value = d.statusText;
       paint();
-    }).catch(() => { /* l'éditeur reste utilisable à vide */ });
+    }).catch(() => {});
   }
   return close;
 }

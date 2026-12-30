@@ -1,20 +1,15 @@
-/* Habillage commun des lecteurs YouTube et Twitch (espace Streaming) : boutons et masquage automatique des barres,
- * repris du lecteur des films (classes lp-* de styles/player.css). */
 import { esc } from '../util';
 
 export interface BtnOpts {
-  /** Attributs ajoutés tels quels (déjà échappés). */
   extra?: string;
   cls?: string;
 }
 
-/** Bouton rond du lecteur : `act` dans data-yt, libellé en aria-label et en bulle. */
 export function lpBtn(act: string, icon: string, label: string, opts: BtnOpts = {}): string {
   return '<button type="button" class="lp-btn' + (opts.cls ? ' ' + opts.cls : '') + '" data-yt="' + act + '" aria-label="' + esc(label) + '" data-tip="' + esc(label) + '"' +
     (opts.extra ?? '') + '>' + icon + '</button>';
 }
 
-/** 75 → « 1:15 », 3725 → « 1:02:05 ». */
 export function clock(sec: number): string {
   const t = Math.max(0, Math.floor(sec || 0));
   const h = Math.floor(t / 3600);
@@ -30,13 +25,8 @@ export interface IdleBars {
   stop: () => void;
 }
 
-/** Délai avant de masquer les barres sans activité (ms). */
 export const IDLE_MS = 3200;
 
-/**
- * Barres visibles (classe is-ui) au mouvement, au toucher et au focus, masquées après IDLE_MS sauf en pause (`paused`)
- * ou quand le focus est dans la barre du bas.
- */
 export function idleBars(root: HTMLElement, paused: () => boolean): IdleBars {
   let timer = 0;
   const hide = (): void => {

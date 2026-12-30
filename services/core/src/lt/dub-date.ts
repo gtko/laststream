@@ -1,11 +1,3 @@
-/*
- * Date prévue d'un doublage (« Prévenir quand la VF sort ») : un modèle avec recherche web (Gemini via OpenRouter, recherche
- * Google native) lit les annonces (planning simuldub de Crunchyroll, ADN, presse spécialisée) et donne la date de sortie des
- * prochains épisodes dans la langue demandée. Ce n'est qu'une estimation : l'app la montre comme « prévue » avec la source,
- * et la copie trouvée dans les extensions reste la confirmation.
- * Fonction payante par appel (exception accordée par gregoire, plafond 2 € par client et par an) : une question par série,
- * premier épisode attendu et langue, en cache partagé entre tous les comptes, limite par compte et budget global quotidien.
- */
 import type { Config } from '../config/schema.js';
 import { runtimeEnv } from '../platform/index.js';
 import { isRecord } from '../sources/http.js';
@@ -13,23 +5,11 @@ import { aiBadFormat, complete, extractJSON, plainText } from './ai.js';
 import { digest, LtError, type LtContext, serviceKey } from './context.js';
 import { reasoningFor } from './who-ai.js';
 
-/**
- * Modèle par défaut (variable AI_DUB_MODEL) : Gemini 4 Hydrogen, choisi par gregoire (2026-12-09), avec la recherche Google
- * native passée par OpenRouter. Prix d'une question : ~1 centime de jetons (pages trouvées en entrée, réflexion au plus bas)
- * + la recherche Google (14 $ les 1 000), soit ~2,5 centimes.
- */
 const DUB_MODEL_DEFAULT = 'google/gemini-4-hydrogen';
-/**
- * Nouvelles questions par compte et par mois UTC (variable AI_DUB_ACCOUNT_MONTHLY). Plafond de gregoire : 2 € par client et
- * par an. Au pire 6 × 12 = 72 questions à ~2,5 centimes : ~1,80 $, soit ~1,65 €. Les réponses en cache ne comptent pas.
- */
 const ACCOUNT_MONTHLY_DEFAULT = 6;
-/** Questions par jour UTC, tous comptes confondus (variable AI_DUB_DAILY_BUDGET) : ~5 $ par jour au plus. */
 const GLOBAL_DAILY_DEFAULT = 200;
 const GLOBAL_QUOTA = 'openrouter-dub';
-/** Une semaine : les plannings de doublage bougent peu, et chaque nouvelle question coûte. */
 const TTL_MS = 7 * 24 * 3600e3;
-/** Réponse sans date trouvée : on repose la question plus tôt (les annonces arrivent souvent quelques jours avant). */
 const TTL_EMPTY_MS = 3 * 24 * 3600e3;
 const MAX_EPISODES = 13;
 const MAX_TOKENS = 900;
@@ -62,7 +42,6 @@ function intEnv(name: string, fallback: number): number {
   return /^\d{1,9}$/.test(raw) ? Number(raw) : fallback;
 }
 
-/** Modèle choisi : variable AI_DUB_MODEL (identifiant OpenRouter), sinon Gemini 4 Hydrogen. */
 function dubModel(): string {
   const raw = runtimeEnv().get('AI_DUB_MODEL')?.trim() ?? '';
   return /^[\w.~-]+\/[\w.:-]+$/.test(raw) ? raw : DUB_MODEL_DEFAULT;
@@ -89,7 +68,6 @@ function promptOf(r: Request, today: string): string {
   ].join('\n');
 }
 
-/** Réponse du modèle vérifiée : épisodes de la liste demandée, dates plausibles (un mois avant à un an après), source https. */
 export function dubAnswerOf(raw: string, r: Pick<Request, 'episodes'>, now: number, model: string): DubDateAnswer {
   let a: unknown;
   try { a = JSON.parse(extractJSON(raw)); } catch { throw aiBadFormat(); }
@@ -113,12 +91,6 @@ export function dubAnswerOf(raw: string, r: Pick<Request, 'episodes'>, now: numb
   return { ok: true, episodes, platform: text(a.platform, 60), source, note, model };
 }
 
-/**
- * Dates prévues du doublage des prochains épisodes. Corps : `tmdbId`, `lang` (fr, en, es, de, it), `title`, `originalTitle`,
- * `episodes` ([{season, episode, airDate, name}], le premier attendu d'abord, 13 au plus). Réponse en cache partagé une
- * semaine (3 jours sans date) par série, premier épisode attendu, langue et modèle. Limite du mois du compte atteinte :
- * 429 ai_quota_month ; budget global du jour : 429 ai_quota.
- */
 export async function dubDate(ctx: LtContext, config: Config, account: string, body: Record<string, unknown>): Promise<DubDateAnswer> {
   const r = requestOf(body);
   const now = Date.now();
@@ -134,7 +106,6 @@ export async function dubDate(ctx: LtContext, config: Config, account: string, b
       temperature: 0.2,
       max_tokens: MAX_TOKENS,
       reasoning: reasoningFor(model),
-      // Recherche Google native du modèle (prix de Google, repassé par OpenRouter) : 5 résultats suffisent.
       plugins: [{ id: 'web', engine: 'native', max_results: 5 }],
       messages: [
         { role: 'system', content: SYSTEM },

@@ -1,5 +1,3 @@
-// Thèmes : les couleurs de l'app web passent par les jetons de apps/web/src/styles/styles.css (:root).
-// Une couleur écrite en dur ne suit pas le thème choisi : chaque feuille a un plafond qui ne peut que baisser.
 import test from 'node:test';
 
 import { countRawColors, walkFiles } from './helpers.mjs';

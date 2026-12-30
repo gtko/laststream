@@ -1,4 +1,3 @@
-// Éléments fixes de la page et messages brefs (ui/dom) : message simple, bouton d'action, erreur notée avec « Signaler ».
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';

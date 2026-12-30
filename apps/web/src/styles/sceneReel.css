@@ -1,5 +1,3 @@
-/* Scènes cultes à la suite, plein écran façon stories (ui/sceneReel.ts). Toujours sur fond d'image : textes en --on-media. */
-
 html.sc-reel-open { overflow: hidden; }
 .sc-reel {
   position: fixed; inset: 0; z-index: 70; overflow: hidden; background: rgb(var(--shade-rgb)); color: var(--on-media);
@@ -31,7 +29,6 @@ html.sc-reel-open { overflow: hidden; }
 .sc-rl-btn:hover { background: rgba(var(--on-media-rgb), 0.26); }
 .sc-rl-btn svg { width: 20px; height: 20px; }
 
-/* Côtés de l'écran : clic à gauche = scène précédente, à droite = suivante. */
 .sc-rl-side {
   position: absolute; z-index: 2; top: 120px; bottom: 260px; width: min(22vw, 240px); border: 0; background: none; cursor: pointer;
   color: rgba(var(--on-media-rgb), 0.5); display: flex; align-items: center; padding: 0 clamp(16px, 3vw, 40px); transition: color 0.2s;
@@ -47,7 +44,6 @@ html.sc-reel-open { overflow: hidden; }
   text-align: center; font-family: var(--ff-title); font-weight: 600; font-size: clamp(24px, 2.9vw, 42px); line-height: 1.2; text-wrap: balance;
   text-shadow: 0 2px 16px rgba(var(--shade-rgb), 0.9);
 }
-/* Pendant la lecture, la réplique s'efface : ce sont les sous-titres du film qui parlent. */
 .sc-reel:not(.is-wait) .sc-rl-q { opacity: 0; transition: opacity 0.6s 2.5s; }
 .sc-rl-msg {
   position: absolute; z-index: 3; left: 50%; top: 96px; transform: translateX(-50%); margin: 0; max-width: min(640px, 90vw); text-align: center;
@@ -85,7 +81,6 @@ html.sc-reel-open { overflow: hidden; }
   font-size: 12px; color: rgba(var(--on-media-rgb), 0.6);
 }
 
-/* Téléphone : boutons et carte « Ensuite » empilés, réplique plus haut. */
 @media (max-width: 760px) {
   .sc-rl-side { top: 90px; bottom: 300px; }
   .sc-rl-q { bottom: 300px; }
@@ -94,7 +89,6 @@ html.sc-reel-open { overflow: hidden; }
   .sc-rl-nx-i { width: 96px; }
   .sc-rl-hint { display: none; }
 }
-/* Télécommande : pas de souris, les côtés ne servent à rien (← → sur l'écran). */
 html[data-device="tv"] .sc-rl-side, html[data-device="tv"] .sc-rl-hint { display: none; }
 
 @keyframes sc-rl-in { from { opacity: 0; } }

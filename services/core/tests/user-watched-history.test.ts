@@ -22,7 +22,6 @@ afterEach(async () => {
   await app.close();
 });
 
-/** Date de l'écriture suivante (horloge figée sur `iso`). */
 const at = (iso: string): void => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(Date.parse(iso));
@@ -42,7 +41,6 @@ async function history(id: string = profile) {
   return request<WatchedTitlesBody>(app, 'GET', `${base(id)}/watched`, { token });
 }
 
-/** Épisodes `from` à `to` de la saison `season`, au format attendu par l'API. */
 const episodes = (season: number, from: number, to: number): { season: number; episode: number }[] =>
   Array.from({ length: to - from + 1 }, (_, index) => ({ season, episode: from + index }));
 

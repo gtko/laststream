@@ -2,8 +2,6 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { type RunningApp, startApp } from './lt-harness.js';
 import { as, befriend, castOf, type Cast, HOOK_TIMEOUT_MS } from './social-v2-harness.js';
 
-/** Listes partagées (S3b) : membres = amis du propriétaire, éléments, écritures réservées au propriétaire, WS `list`. */
-
 interface ListDetail {
   id: string;
   name: string;
@@ -51,7 +49,6 @@ describe('listes partagées', () => {
     await befriend(app, cast.alice, cast.bob);
   }, HOOK_TIMEOUT_MS);
 
-  /** Crée une liste d'Alice avec Bob pour membre ; renvoie son identifiant. */
   async function createSharedList(): Promise<string> {
     const created = await as<ListDetail>(app, cast.alice, 'POST', '/user/social/lists', { body: { name: 'Ce soir', members: [cast.bob.pid] } });
     expect(created.status).toBe(201);

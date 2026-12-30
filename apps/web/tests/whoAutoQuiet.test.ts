@@ -1,4 +1,3 @@
-// « Qui est à l'écran ? » à la pause : sur une image sans visage, rien ne s'affiche (pas de panneau qui clignote).
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../src/faces/recognize', () => ({ prepare: async () => {}, FrameProtectedError: class extends Error {} }));
@@ -82,6 +81,6 @@ describe('ouverture automatique à la pause', () => {
     done();
     result.wait = null;
     await flush();
-    expect(view.open).toBe(false); // toujours pas de visage : la pastille s'en va
+    expect(view.open).toBe(false);
   });
 });

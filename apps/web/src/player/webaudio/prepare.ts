@@ -6,25 +6,17 @@ import { WebAudioFallback, type FallbackOptions, type VideoLike } from './engine
 import { NOTE_STALLED, chooseAudioPlan, chooseAudioPlanBlind, probeRange, type AudioPlan, type RangeProbe } from './policy';
 import { inspectAudio, type InspectedAudio } from './source';
 
-/* Préparation du son en lecture web directe : sonde Range (CORS), lecture de l'en-tête (codec de la piste son), choix du plan
- * (`chooseAudioPlan`) et, si l'app doit décoder, création du moteur de repli. Dépendances injectables pour les tests. */
-
 export interface PrepareInput {
   video: VideoLike;
-  /** Lien HTTP(S) lu par le `<video>` ; ne sort jamais de ce module (ni journal, ni message). */
   url: string;
   caps: Pick<MediaCaps, 'audioCodecs' | 'dolbyNative'>;
-  /** Navigateur seul (ni coque Windows ni Android). */
   web: boolean;
-  /** Lecture HLS via le serveur de streaming : son déjà converti. */
   hls: boolean;
-  /** Codec audio deviné d'après le nom de la source (`dts`, `eac3`, `aac`…), pour le cas où l'en-tête est illisible. */
   nameCodec: string | null;
   signal?: AbortSignal;
   engineOptions?: FallbackOptions;
 }
 
-/** Délai maximal pour lire l'en-tête (codec de la piste son) : au-delà, la source est jugée trop lente. */
 const HEADER_TIMEOUT_MS = 10_000;
 
 export interface PrepareDeps {
@@ -37,16 +29,9 @@ export interface PrepareDeps {
 
 export interface PreparedAudio {
   plan: AudioPlan;
-  /** Codec lu dans l'en-tête (`ac3`, `eac3`, `aac`…), ou null. */
   codec: string | null;
-  /** Moteur prêt à démarrer (`start()`), seulement pour le plan `app`. */
   engine: WebAudioFallback | null;
-  /** Sonde de plage : sert aux messages (CORS refusé ou plage ignorée). */
   range: RangeProbe | null;
-  /**
-   * Le navigateur est resté muet alors qu'il annonçait pouvoir lire la piste : on reprend la décision en le tenant pour
-   * incapable (repli sur l'app, DTS, ou CORS selon le cas).
-   */
   escalate(): Promise<{ plan: AudioPlan; engine: WebAudioFallback | null }>;
   dispose(): void;
 }
@@ -64,8 +49,6 @@ export async function prepareWebAudio(input: PrepareInput, deps: PrepareDeps = {
   rememberRange(input.url, range === 'ok');
 
   const blind = (): AudioPlan => {
-    // En-tête illisible : seul le nom dit si le son est lisible. Inconnu ou lisible : on laisse le navigateur faire (le
-    // compteur d'octets décodés tranchera plus tard, voir `escalate`).
     const n = input.nameCodec;
     if (n && !input.caps.audioCodecs.includes(n)) return chooseAudioPlanBlind(n);
     return { mode: 'native' };
@@ -84,13 +67,11 @@ export async function prepareWebAudio(input: PrepareInput, deps: PrepareDeps = {
     const late = new Promise<'late'>((resolve) => { timer = setTimeout(() => resolve('late'), deps.headerTimeoutMs ?? HEADER_TIMEOUT_MS); });
     const first = await Promise.race([pending, late]).finally(() => clearTimeout(timer));
     if (first === 'late') {
-      // Trop lent : on libère l'ouverture quand elle finira, et on prévient plutôt que d'attendre sans fin.
       void pending.then((i) => i.close(), () => undefined);
       return none({ mode: 'stalled', note: NOTE_STALLED }, range);
     }
     inspected = first;
   } catch {
-    // En-tête illisible malgré la sonde (fichier tronqué, conteneur inconnu) : le navigateur garde la main.
     return none({ mode: 'native' }, range);
   }
   if (input.signal?.aborted) { inspected.close(); return none({ mode: 'none' }, range); }

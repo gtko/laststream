@@ -1,5 +1,3 @@
-// Page « Statistiques » (#/stats) rendue dans le DOM : données serveur et TMDB simulées par fetch, état vide, historique local,
-// cache des fiches, et branchement des entrées de menu (profil, onglet mobile) et de la route.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -11,7 +9,6 @@ const KID = { id: 'k1', name: 'Léo', avatarColor: '#19c3a6', avatar: null, isKi
 
 const json = (body: unknown, status = 200): Response => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
-/** Fiches TMDB simulées (détail + crédits). Un film de 136 min, une série de 62 épisodes de 47 min. */
 const TMDB: Record<string, unknown> = {
   'movie/603': {
     id: 603, title: 'Matrix', release_date: '1999-03-31', poster_path: '/m.jpg', backdrop_path: '/mb.jpg', overview: '', runtime: 136,
@@ -25,7 +22,6 @@ const TMDB: Record<string, unknown> = {
   },
 };
 
-/** Lectures du profil : 12 épisodes de la série (dernière lecture un samedi soir, heure locale) et le film de la veille. */
 const SAT = new Date(2026, 9, 17, 20, 0).toISOString();
 const FRI = new Date(2026, 9, 16, 10, 0).toISOString();
 let history: Array<{ type: 'movie' | 'series'; tmdbId: number; imdbId: null; watched: number; lastWatchedAt: string }> = [
@@ -72,7 +68,6 @@ beforeAll(async () => {
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => mockFetch(String(url), init)));
   window.scrollTo = () => undefined;
   Element.prototype.scrollIntoView = () => undefined;
-  // Date figée (dimanche 19 octobre 2026, midi) : la série de jours et les mois sont déterministes.
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 9, 19, 12, 0) });
   statsMod = await import('../src/ui/stats');
   userStoreMod = await import('../src/data/userStore');
@@ -103,7 +98,6 @@ describe('page Statistiques : chiffres et graphiques', () => {
     expect(c['Séries en cours']).toBe('1');
     expect(c['Séries terminées']).toBe('0');
     expect(c['Titres notés']).toBe('0');
-    // 136 min (film) + 12 × 47 min (série) = 700 min = 11 h 40 ; tout est détaillé, rien d’estimé.
     expect(c['Temps regardé']).toBe('11 h 40');
     expect(document.querySelector('.stat-card .stat-s')?.textContent).toBe('d’après les durées TMDB');
   });
@@ -120,7 +114,7 @@ describe('page Statistiques : chiffres et graphiques', () => {
     expect(svgs).toHaveLength(4);
     const months = page().querySelector('svg[aria-label^="Heures regardées par mois"]')!;
     expect(months.querySelectorAll('text:not(.val)')).toHaveLength(12);
-    expect(months.querySelectorAll('rect.bar')).toHaveLength(1); // une seule lecture datée en octobre
+    expect(months.querySelectorAll('rect.bar')).toHaveLength(1);
     const rhythm = panelOf('Jour et moment préférés')!;
     expect(rhythm.textContent).toContain('Jour préféré : Samedi');
     expect(rhythm.textContent).toContain('Moment préféré : soirée');
@@ -128,7 +122,7 @@ describe('page Statistiques : chiffres et graphiques', () => {
     expect(genres.textContent).toContain('Drame');
     expect(genres.textContent).toContain('Science-fiction');
     const decades = panelOf('Décennies de sortie')!;
-    expect(decades.querySelectorAll('rect.bar')).toHaveLength(2); // 1990 et 2000
+    expect(decades.querySelectorAll('rect.bar')).toHaveLength(2);
   });
 
   it('liste les acteurs et réalisateurs, les repères et la note de calcul', async () => {
@@ -148,9 +142,9 @@ describe('page Statistiques : chiffres et graphiques', () => {
     transportMod.clearCache();
     const start = tmdbCalls;
     await statsMod.showStats();
-    expect(tmdbCalls - start).toBe(2); // film + série, une fois chacun
+    expect(tmdbCalls - start).toBe(2);
     expect(Object.keys(JSON.parse(localStorage.getItem('laststream.stats.meta') ?? '{}')).sort()).toEqual(['movie:603', 'tv:1396']);
-    transportMod.clearCache(); // vide le cache mémoire et de session : seul le cache des fiches reste
+    transportMod.clearCache();
     const mid = tmdbCalls;
     await statsMod.showStats();
     expect(tmdbCalls).toBe(mid);
@@ -210,7 +204,6 @@ describe('branchement des entrées : menu du profil, onglet mobile, route', () =
     const { auth } = await import('../src/data/auth');
     expect(tabHref('Stats')).toBe('#/stats');
     expect(tabData('Stats')).toBe(' data-go');
-    // L'ancien onglet « Découvrir » mène à la Recherche (qui contient Découvrir et les Collections).
     expect(tabHref('Rechercher')).toBe('#/search');
     expect(tabData('Rechercher')).toBe(' data-go');
     auth.status = 'ready';

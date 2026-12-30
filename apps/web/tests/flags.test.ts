@@ -22,7 +22,7 @@ describe('flags (GET /flags)', () => {
     expect(f).toHaveBeenCalledWith('https://app.example/flags', expect.objectContaining({ credentials: 'omit' }));
     expect(isBeta()).toBe(true);
     expect(isOpenSignup()).toBe(false);
-    expect(showPrices()).toBe(false); // bêta : jamais de prix
+    expect(showPrices()).toBe(false);
     expect(flags().posthog).toEqual({ key: KEY, host: 'https://eu.i.posthog.com' });
     expect(seen).toHaveLength(1);
     expect(JSON.parse(localStorage.getItem('laststream.flags') ?? '{}').beta).toBe(true);

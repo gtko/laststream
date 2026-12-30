@@ -1,12 +1,10 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- lignes SQL et corps de tests */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { env } from 'cloudflare:workers';
 import { runInDurableObject } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 import { MetricsAccumulator, type MetricsBatch } from '../src/metrics/core.js';
 import { HEALTH_HOURS, HOUR_MS, hourOf } from '../src/metrics/providers.js';
 import type { WorkerEnv } from '../src/platform/workers/env.js';
-
-/** Santé des fournisseurs dans le Durable Object Metrics (table provider_hourly, SQLite, runtime Workers). */
 
 const workerEnv = env as unknown as WorkerEnv;
 
@@ -25,7 +23,6 @@ const batchOf = (build: (acc: MetricsAccumulator) => void, now: number): Metrics
 describe('Durable Object Metrics : santé des fournisseurs par heure UTC', () => {
   it('additionne les lots par heure et par fournisseur ; dernier échec = le plus récent ; histogramme sommé', async () => {
     const stub = metricsStub();
-    // Dix minutes après le début de l'heure : l'heure courante contient les deux instants.
     const now = hourOf(Date.now()) + 10 * 60_000;
     const failedAt = now - 1000;
     await stub.ingest(

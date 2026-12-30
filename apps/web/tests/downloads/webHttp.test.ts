@@ -6,10 +6,8 @@ import { BLOCKED_STATUS, createWebDownloadHttp, type WebHttpOptions } from '../.
 
 const LINK = 'https://x.alldebrid.com/f.mkv?token=SECRET';
 
-/** Contenu déterministe d'un fichier distant (`ArrayBuffer` explicite : c'est ce qu'attend `Response`). */
 const bytesOf = (n: number, seed = 3): Uint8Array<ArrayBuffer> => Uint8Array.from({ length: n }, (_, i) => (i * 7 + seed) % 256);
 
-/** Octets pseudo-aléatoires, identiques d'un passage à l'autre. */
 function randomBytes(n: number): Uint8Array<ArrayBuffer> {
   let seed = 0x2f6b;
   return Uint8Array.from({ length: n }, () => {
@@ -18,7 +16,6 @@ function randomBytes(n: number): Uint8Array<ArrayBuffer> {
   });
 }
 
-/** `fetch` simulé : chaque appel est journalisé ; la réponse vient de `respond` (numéro d'appel à partir de 1). */
 function fakeFetch(respond: (url: string, init: RequestInit, call: number) => Response | Promise<Response>) {
   const calls: Array<{ url: string; init: RequestInit }> = [];
   const impl = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
@@ -41,7 +38,6 @@ const options = (impl: typeof fetch, extra: Partial<WebHttpOptions> = {}): WebHt
   ...extra,
 });
 
-/** Serveur d'hébergeur débridé : honore `Range`. `exposeRange` faux : `Content-Range` n'est pas lisible par le navigateur. */
 function serve(content: Uint8Array<ArrayBuffer>, init: RequestInit, exposeRange: boolean): Response {
   const m = /^bytes=(\d+)-(\d+)$/.exec(rangeOf(init) ?? '');
   if (!m) return new Response(content, { status: 200, headers: { 'content-length': String(content.length) } });
@@ -56,7 +52,6 @@ function serve(content: Uint8Array<ArrayBuffer>, init: RequestInit, exposeRange:
   });
 }
 
-/** Magasin en mémoire, sans journal : l'intégration ne vérifie que le contenu final. */
 function memorySink() {
   let data = new Uint8Array(0);
   const sink: DownloadSink = {
@@ -79,7 +74,6 @@ function memorySink() {
 
 const EMPTY = new Uint8Array(0);
 
-/** Octets comparables : un corps issu de `Response` n'a pas le même constructeur que les tableaux du test (realm), `toEqual` échouerait. */
 const octets = (u: Uint8Array): number[] => Array.from(u);
 
 describe('createWebDownloadHttp : réponses ordinaires', () => {
@@ -170,7 +164,6 @@ describe('createWebDownloadHttp : hôtes autorisés', () => {
 describe('createWebDownloadHttp : plafond sans Range', () => {
   it('200 annoncé au-delà du plafond à une demande de Range : corps vide, flux jamais lu', async () => {
     let pulled = false;
-    // highWaterMark 0 : le flux n'est sollicité qu'à une lecture, qui doit donc ne jamais avoir lieu.
     const stream = new ReadableStream<Uint8Array>(
       {
         pull() {

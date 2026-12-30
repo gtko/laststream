@@ -1,9 +1,3 @@
-/*
- * Studio d'avatars : overlay plein écran pour choisir un avatar par collections (Pokémon, Disney…). Navigation : accueil
- * (« Pour toi ») → famille (rail) → collection (« Tout voir ») → recherche (2 caractères et plus). Desktop, et mobile sous
- * 720 px (CSS). Variante enfant : seulement les collections `kid`, en sections. Données : data/avatar-catalog.ts ; vignettes :
- * avatar-art.js. L'ancien sélecteur DiceBear / Héros reste dans « Illustrés » > « Générés » (avatar-picker.js).
- */
 import '../styles/avatar-studio.css';
 import {
   avatarImageUrl, groupCollections, isKidAllowed, kidCollections, loadCatalog, loadCollection, normalizeText,
@@ -17,7 +11,6 @@ import { ICON } from './icons';
 import { esc } from './util';
 import { t as tr } from '../i18n';
 
-/** Fonds proposés pour la couleur du profil (pastilles de l'aperçu). */
 const BACKGROUNDS: [string, string][] = [['#ffd9cf', tr('Corail clair')], ['#d6e4ff', tr('Bleu clair')], ['#d9f2ea', tr('Menthe')], ['#fff1c2', tr('Jaune')], ['#e8dcff', tr('Lavande')], ['#221f2b', tr('Sombre')]];
 const DEFAULT_BG = '#ffd9cf';
 const FALLBACK_TILE_BG = '#94a3b8';
@@ -25,13 +18,11 @@ const PAGE = 60;
 const ROW_MAX = 8;
 const DEBOUNCE_MS = 250;
 const MIN_QUERY = 2;
-/** Famille des illustrés : elle héberge aussi les avatars générés (DiceBear, Héros). */
 const FREE = 'free';
 const UNAVAILABLE = tr('Les collections d\'avatars ne sont pas disponibles pour le moment.');
 const SEARCH_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
 const EMPTY_CAT = { version: '', families: [], collections: [], featured: [] } as unknown as Catalog;
 
-/** Vue du studio : accueil, famille (rail), collection (« Tout voir ») ou recherche. */
 interface View { kind: 'home' | 'family' | 'collection' | 'search'; fam?: string; colId?: string; q?: string }
 interface ColData { colId: string; status: 'loading' | 'ready' | 'error'; chars: { id: string; name: string }[] }
 interface StudioState {
@@ -53,7 +44,6 @@ const fmt = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const cap = (s: string) => s.replace(/-/g, ' ').replace(/^\p{L}/u, (c) => c.toUpperCase());
 const initialOf = (name: string) => (name || '?').trim().slice(0, 1).toUpperCase();
 
-/** Nom affiché avant (ou sans) le chargement du fichier de la collection. */
 function fallbackName(value: string | null) {
   if (!value) return tr('Initiale');
   const col = parseColAvatar(value);
@@ -64,14 +54,12 @@ function fallbackName(value: string | null) {
   return gen ? cap(gen.seed) : tr('Avatar');
 }
 
-/** Nom et sous-titre d'un avatar, sans réseau. */
 export function describeAvatarSync(value: string | null) {
   if (!value) return { name: tr('Initiale'), sub: tr('Sur la couleur du profil') };
   if (parseColAvatar(value)) return { name: fallbackName(value), sub: '' };
   return { name: fallbackName(value), sub: parseHero(value) ? tr('Héros') : tr('Avatar généré') };
 }
 
-/** Nom du personnage et de sa collection (fichier de la collection chargé au besoin ; repli sans réseau). */
 export async function describeAvatar(value: string | null) {
   const col = parseColAvatar(value);
   if (!col) return describeAvatarSync(value);
@@ -85,20 +73,12 @@ export async function describeAvatar(value: string | null) {
   }
 }
 
-/** Studio ouvert (un seul à la fois). */
 let active: { close: (silent: boolean) => void } | null = null;
 
-/** Ferme le studio s'il est ouvert, sans appeler onCancel. */
 export function closeAvatarStudio() {
   if (active) active.close(true);
 }
 
-/**
- * Ouvre le studio d'avatars en overlay plein écran.
- * `profile` : { id, name } (ou l'identifiant seul) ; `kid` : variante profil enfant ; `current` : avatar actuel ;
- * `color` : couleur de fond actuelle. `onPick(value, color)` : value = `col:…`, DiceBear, Héros ou null (initiale).
- * `onCancel()` : fermeture sans choix (Annuler, ×, retour, Échap).
- */
 export function openAvatarStudio(opts: StudioOpts = {}) {
   closeAvatarStudio();
   const profile: { id?: string; name?: string } = typeof opts.profile === 'string' ? { id: opts.profile } : (opts.profile || {});
@@ -108,9 +88,9 @@ export function openAvatarStudio(opts: StudioOpts = {}) {
   const profileId = profile.id || '';
   const profileName = profile.name || '';
   const st: StudioState = {
-    status: 'loading', // loading | ready | error
+    status: 'loading',
     cat: null,
-    scope: null, // catalogue visible (variante enfant : collections kid seulement)
+    scope: null,
     groups: [],
     watch: [],
     booting: null,
@@ -133,7 +113,7 @@ export function openAvatarStudio(opts: StudioOpts = {}) {
 
   const overlay = document.createElement('div');
   overlay.className = 'as-overlay';
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local : libellés traduits du catalogue
+  // eslint-disable-next-line laststream/no-html-sink
   overlay.innerHTML = '<div class="as-app' + (kid ? ' is-kid' : '') + '" role="dialog" aria-modal="true" aria-labelledby="as-title">' +
     '<header class="as-top">' +
     '<button type="button" class="as-round" data-as-back aria-label="' + tr('Retour') + '">' + ICON.back + '</button>' +
@@ -183,8 +163,6 @@ export function openAvatarStudio(opts: StudioOpts = {}) {
     return c ? (c.style ? c.name + ' · ' + c.style : c.name) : tr('Collection');
   }
 
-  // ---------- Vignettes et rangées ----------
-
   const tileHTML = (value: string, name: string) => '<button type="button" class="as-tile" data-as-pick="' + esc(value) + '" aria-pressed="' + (value === st.sel) + '" aria-label="' + esc(name) + '">' +
     '<span class="as-ring"><span class="as-art"' + avatarAttrs(value, FALLBACK_TILE_BG) + '></span></span>' +
     '<span class="as-tile-name">' + esc(name) + '</span></button>';
@@ -204,7 +182,6 @@ export function openAvatarStudio(opts: StudioOpts = {}) {
 
   const countLabel = (n: number) => (n ? tr('{n} personnages', { n: fmt(n) }) : '');
 
-  /** Carte d'une collection (ou d'un univers : le premier style ouvre la collection). */
   const cardHTML = (name: string, col: AvatarCollection) => '<button type="button" class="as-card" data-as-col="' + esc(col.id) + '" aria-label="' + esc(name + (col.total ? tr(', {total} personnages', { total: fmt(col.total) }) : '')) + '">' +
     mosaicHTML(col) + '<span class="as-card-name">' + esc(name) + '</span><span class="as-card-n">' + esc(countLabel(col.total)) + '</span></button>';
 
@@ -212,7 +189,6 @@ export function openAvatarStudio(opts: StudioOpts = {}) {
     '<span class="as-sub">' + esc(sub) + '</span></div>' +
     (groups.length ? '<div class="as-cards">' + groups.map((g) => cardHTML(g.name, g.styles[0]!)).join('') + '</div>' : '<p class="as-empty">' + tr('Aucune collection à afficher.') + '</p>') + '</section>';
 
-  /** Variante enfant : une section par collection, tuiles en 3 colonnes. */
   function kidSectionsHTML(groups: CollectionGroup[]) {
     if (!groups.length) return '<p class="as-empty">' + tr('Aucune collection pour les enfants pour le moment.') + '</p>';
     return groups.map((g) => {
@@ -224,7 +200,6 @@ export function openAvatarStudio(opts: StudioOpts = {}) {
     }).join('');
   }
 
-  /** Une tuile par collection à tour de rôle (aperçus), sans doublon : la rangée d'une famille. */
   function interleave(cols: AvatarCollection[]) {
     const out: string[] = [];
     for (let i = 0; i < ROW_MAX && out.length < ROW_MAX; i += 1) {
@@ -235,8 +210,6 @@ export function openAvatarStudio(opts: StudioOpts = {}) {
     }
     return out;
   }
-
-  // ---------- Vues ----------
 
   function homeHTML() {
     if (kid) return kidSectionsHTML(st.groups);
@@ -258,7 +231,6 @@ export function openAvatarStudio(opts: StudioOpts = {}) {
       '<div><button type="button" class="as-btn as-btn-primary" data-as-use-initial>' + tr('Utiliser l\'initiale') + '</button></div></div></section>';
   }
 
-  /** « Illustrés » : collections illustrées, et l'ancien sélecteur DiceBear / Héros sous « Générés ». */
   function freeHTML() {
     const tabs = '<div class="as-subtabs" role="group" aria-label="' + tr('Type d\'illustrés') + '">' +
       '<button type="button" class="as-chip" data-as-sub="col" aria-pressed="' + (st.sub === 'col') + '">' + tr('Collections') + '</button>' +
@@ -339,12 +311,11 @@ export function openAvatarStudio(opts: StudioOpts = {}) {
     items.push({ id: FREE, label: familyLabel(FREE), count: 0 });
     items.push({ id: 'initial', label: tr('Initiale et couleur'), count: 0 });
     const current = activeFamily();
-    // eslint-disable-next-line laststream/no-html-sink -- libellés échappés par esc
+    // eslint-disable-next-line laststream/no-html-sink
     rail.innerHTML = items.map((it) => '<button type="button" class="as-rail-item" data-as-fam="' + esc(it.id) + '" aria-pressed="' + (it.id === current) + '">' +
       '<span>' + esc(it.label) + '</span>' + (it.count ? '<span class="as-rail-n">' + it.count + '</span>' : '') + '</button>').join('');
   }
 
-  /** Pastilles « Fond » : les 6 pastels, plus la couleur courante si elle n'en fait pas partie (sélectionnée). */
   function swatches() {
     const list = BACKGROUNDS.map(([c, l]) => [c, l]);
     if (!BACKGROUNDS.some(([c]) => c.toLowerCase() === st.bg.toLowerCase())) list.push([st.bg, tr('Couleur du profil')]);
@@ -354,7 +325,7 @@ export function openAvatarStudio(opts: StudioOpts = {}) {
   function renderPreview() {
     const v = st.sel;
     const init = initialOf(profileName);
-    // eslint-disable-next-line laststream/no-html-sink -- gabarit local : noms échappés par esc
+    // eslint-disable-next-line laststream/no-html-sink
     preview.innerHTML = '<div class="as-prev-main"><span class="as-prev-art as-art"' + avatarAttrs(v, st.bg) + '>' + (v ? '' : esc(init)) + '</span>' +
       '<div class="as-prev-text"><span class="as-prev-name" data-as-prev-name>' + esc(v ? nameOf(v) : tr('Initiale')) + '</span>' +
       '<span class="as-prev-sub">' + esc(subOf(v)) + '</span></div></div>' +
@@ -372,7 +343,7 @@ export function openAvatarStudio(opts: StudioOpts = {}) {
     const colId = st.view.colId!;
     const d = st.colData;
     if (!d || d.colId !== colId || d.status === 'loading') {
-      grid.innerHTML = Array.from({ length: 40 }, () => '<span class="as-skel"></span>').join(''); // eslint-disable-line laststream/no-html-sink -- gabarit local, textes échappés par esc
+      grid.innerHTML = Array.from({ length: 40 }, () => '<span class="as-skel"></span>').join(''); // eslint-disable-line laststream/no-html-sink
       if (more) more.hidden = true;
       return;
     }
@@ -384,11 +355,11 @@ export function openAvatarStudio(opts: StudioOpts = {}) {
     const q = normalizeText(st.query);
     const list = q ? d.chars.filter((ch) => normalizeText(ch.name).includes(q)) : d.chars;
     if (!list.length) {
-      grid.innerHTML = '<p class="as-empty">' + tr('Aucun personnage ne correspond à « {query} ».', { query: esc(st.query.trim()) }) + '</p>'; // eslint-disable-line laststream/no-html-sink -- gabarit local, textes échappés par esc
+      grid.innerHTML = '<p class="as-empty">' + tr('Aucun personnage ne correspond à « {query} ».', { query: esc(st.query.trim()) }) + '</p>'; // eslint-disable-line laststream/no-html-sink
       if (more) more.hidden = true;
       return;
     }
-    grid.innerHTML = list.slice(0, st.shown).map((ch) => tileHTML(formatColAvatar(colId, ch.id), ch.name)).join(''); // eslint-disable-line laststream/no-html-sink -- gabarit local, textes échappés par esc
+    grid.innerHTML = list.slice(0, st.shown).map((ch) => tileHTML(formatColAvatar(colId, ch.id), ch.name)).join(''); // eslint-disable-line laststream/no-html-sink
     if (more) more.hidden = list.length <= st.shown;
     hydrateAvatars(grid);
   }
@@ -408,11 +379,10 @@ export function openAvatarStudio(opts: StudioOpts = {}) {
     });
   }
 
-  /** Remplit le sélecteur DiceBear / Héros (onglet « Générés ») ; son choix alimente l'aperçu. */
   function mountGenerated() {
     const node = content.querySelector<HTMLElement>('[data-as-gen]');
     if (!node) return;
-    node.innerHTML = avatarPickerHTML(); // eslint-disable-line laststream/no-html-sink -- gabarit local, textes échappés par esc
+    node.innerHTML = avatarPickerHTML(); // eslint-disable-line laststream/no-html-sink
     avatarPicker(node, { avatar: st.sel, isKid: kid }, (value) => choose(value ?? null));
   }
 
@@ -429,7 +399,7 @@ export function openAvatarStudio(opts: StudioOpts = {}) {
     else if (v.kind === 'family') html = familyHTML(v.fam!);
     else if (v.kind === 'collection') html = collectionHTML(v.colId!);
     else html = searchHTML();
-    content.innerHTML = notice + html; // eslint-disable-line laststream/no-html-sink -- gabarits locaux, textes échappés par esc
+    content.innerHTML = notice + html; // eslint-disable-line laststream/no-html-sink
     if (v.kind === 'family' && v.fam === FREE && st.sub === 'gen') mountGenerated();
     if (v.kind === 'collection') {
       if (!st.colData || st.colData.colId !== v.colId) loadColData(v.colId!);
@@ -452,7 +422,6 @@ export function openAvatarStudio(opts: StudioOpts = {}) {
 
   const sameView = (a: View, b: View) => a.kind === b.kind && a.fam === b.fam && a.colId === b.colId;
 
-  /** Change de vue ; `push` garde la vue précédente pour « Retour ». */
   function setView(view: View, { push = true, focus = true, keepQuery = false } = {}) {
     if (push && !sameView(st.view, view)) st.stack.push(st.view);
     st.view = view;
@@ -496,10 +465,6 @@ export function openAvatarStudio(opts: StudioOpts = {}) {
     onPick(sel, bg);
   }
 
-  /**
-   * Recherche globale. Chaque lancement prend un numéro (`searchToken`) : un résultat qui arrive après une nouvelle frappe
-   * ou un changement de vue est jeté.
-   */
   async function runSearch() {
     const raw = st.query;
     if (st.view.kind !== 'search' || normalizeText(raw).length < MIN_QUERY) return;
@@ -520,7 +485,6 @@ export function openAvatarStudio(opts: StudioOpts = {}) {
     renderContent();
   }
 
-  /** Saisie dans la recherche : filtre la collection ouverte, ou lance une recherche globale (2 caractères et plus). */
   function onQuery(raw: string) {
     st.query = raw;
     const v = st.view;
@@ -530,7 +494,7 @@ export function openAvatarStudio(opts: StudioOpts = {}) {
       return;
     }
     if (normalizeText(raw).length >= MIN_QUERY) {
-      st.search = null; // chaque frappe repart d'un état « recherche en cours »
+      st.search = null;
       if (v.kind === 'search') {
         v.q = raw;
         renderContent();
@@ -550,8 +514,6 @@ export function openAvatarStudio(opts: StudioOpts = {}) {
     }
   }
 
-  // ---------- Fermeture, clavier, événements ----------
-
   function close(silent: boolean) {
     if (closed) return;
     closed = true;
@@ -564,7 +526,6 @@ export function openAvatarStudio(opts: StudioOpts = {}) {
     if (!silent) onCancel();
   }
 
-  /** Échap ferme ; Tab reste dans le studio (focus piégé). */
   function onKey(e: KeyboardEvent) {
     if (e.key === 'Escape') {
       e.preventDefault();
@@ -629,7 +590,6 @@ export function openAvatarStudio(opts: StudioOpts = {}) {
       st.scope = kid ? { ...cat, collections: kidCollections(cat) } : cat;
       st.groups = groupCollections(st.scope);
       st.watch = kid ? [] : suggestFromWatching(cat, titles).filter((r) => st.scope!.collections.some((c) => c.id === r.colId));
-      // Variante enfant : l'avatar courant n'est gardé que s'il est autorisé ; sinon l'aperçu repasse à l'initiale.
       if (kid && st.sel && !isKidAllowed(cat, st.sel)) st.sel = null;
       st.status = 'ready';
     } catch {

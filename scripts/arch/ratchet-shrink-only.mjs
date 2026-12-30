@@ -1,7 +1,3 @@
-// Les listes d'exceptions de scripts/arch/baselines.json (ou d'un autre fichier de cliquets) ne peuvent que rétrécir.
-// Usage : node scripts/arch/ratchet-shrink-only.mjs <ref-de-base> [<fichier de cliquets>]   (ex. origin/main)
-//   ex. node scripts/arch/ratchet-shrink-only.mjs origin/main apps/native/config/baselines.json   (app native)
-// Échoue si une entrée est ajoutée, si un plafond de taille monte, ou si un ratchet est supprimé.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,7 +22,6 @@ try {
   process.exit(0);
 }
 const after = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, FILE), 'utf8'));
-// Fichiers déplacés (git mv) : leurs exceptions et planchers suivent le nouveau chemin.
 const renames = new Map(
   execFileSync('git', ['diff', '-M', '--name-status', '--diff-filter=R', `${baseRef}...HEAD`], { cwd: REPO_ROOT, encoding: 'utf8' })
     .split('\n')
@@ -34,7 +29,6 @@ const renames = new Map(
     .map((line) => line.split('\t'))
     .map(([, from, to]) => [from, to]),
 );
-// Tests supprimés avec le code qu'ils testaient (pas de tests sur du code mort) : les planchers de tests baissent d'autant.
 const git = (...args) => execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
 const deleted = git('diff', '--name-only', '--diff-filter=D', `${baseRef}...HEAD`).split('\n').filter(Boolean);
 const allowance = deadCodeTestAllowance(deleted, (f) => git('show', `${baseRef}:${f}`), isTestSide);

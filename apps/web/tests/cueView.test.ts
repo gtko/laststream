@@ -24,7 +24,7 @@ describe('sous-titre affiché au bon temps (LAST-142)', () => {
   it('le décalage et la vitesse déplacent la cue', () => {
     expect(cueTexts(subs({ shift: 2 }), 'html', 1.5)[0]).toBe('');
     expect(cueTexts(subs({ shift: 2 }), 'html', 3.5)[0]).toBe('Bonjour <i>toi</i>');
-    expect(cueTexts(subs({ rate: 2 }), 'html', 4)[0]).toBe('Bonjour <i>toi</i>'); // 4 s de vidéo = 2 s de sous-titre
+    expect(cueTexts(subs({ rate: 2 }), 'html', 4)[0]).toBe('Bonjour <i>toi</i>');
   });
 
   it('second sous-titre à son propre décalage ; rien pour le lecteur natif ni pour mpv avec piste intégrée', () => {
@@ -41,8 +41,8 @@ describe('sous-titre affiché au bon temps (LAST-142)', () => {
     const push = vi.fn();
     const s = subs();
     for (const t of [0.2, 0.45, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75]) view.render(s, 'html', t, push);
-    expect(toHtml).toHaveBeenCalledTimes(1); // une seule cue sur ces 10 relevés
-    expect(push).toHaveBeenCalledTimes(2); // premier affichage (vide), puis la cue
+    expect(toHtml).toHaveBeenCalledTimes(1);
+    expect(push).toHaveBeenCalledTimes(2);
     expect(push).toHaveBeenLastCalledWith('Bonjour <i>toi</i>', s.style, '');
     view.render(s, 'html', 3.5, push);
     expect(push).toHaveBeenLastCalledWith('', s.style, '');
@@ -69,9 +69,9 @@ describe('double sous-titre stable (LAST-1729)', () => {
   it('le second suit le premier : apparaît et disparaît avec lui, même découpé autrement', () => {
     const fr = [{ start: 0.6, end: 2.4, text: 'Salut toi' }, { start: 4.6, end: 7.5, text: 'À plus' }];
     const s = subs({ secondaryId: 'fr', cues2: fr });
-    expect(cueTexts(s, 'html', 0.8)).toEqual(['', '']); // français en avance : attend l'anglais
-    expect(cueTexts(s, 'html', 2.8)).toEqual(['Bonjour <i>toi</i>', 'Salut toi']); // français fini : reste tant que la réplique dure
-    expect(cueTexts(s, 'html', 7.2)).toEqual(['', '']); // anglais fini : le français part avec
+    expect(cueTexts(s, 'html', 0.8)).toEqual(['', '']);
+    expect(cueTexts(s, 'html', 2.8)).toEqual(['Bonjour <i>toi</i>', 'Salut toi']);
+    expect(cueTexts(s, 'html', 7.2)).toEqual(['', '']);
     expect(cueTexts(subs({ secondaryId: 'fr', cues2: [{ start: 10, end: 12, text: 'Seul' }] }), 'html', 11)).toEqual(['', 'Seul']);
   });
 });

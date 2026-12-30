@@ -1,11 +1,3 @@
-// API Capacitor pour l'app Android Tauri : l'interface web (chargée depuis app.laststream.app) est écrite pour l'app
-// Capacitor et appelle `@capacitor/core` (registerPlugin, CapacitorHttp, @capacitor/app). Ce script recrée ce que
-// le pont natif de Capacitor pose avant les scripts de la page :
-//  - `window.androidBridge` : plateforme « android » pour @capacitor/core ;
-//  - `Capacitor.PluginHeaders` : plugins natifs et méthodes disponibles ;
-//  - `Capacitor.nativePromise` / `nativeCallback` : appels et écouteurs, par le plugin Tauri `capacitor`
-//    (commandes `call`, `registerListener`, `removeListener`), servi par `CapacitorBridgePlugin` (Kotlin).
-// Les listes de méthodes suivent les `@PluginMethod` des plugins Kotlin (vérifié par scripts/capacitor.test.mjs).
 (function () {
   'use strict';
   if (window.__lsCapacitor) return;
@@ -36,7 +28,6 @@
     return t;
   }
 
-  // Erreur au format Capacitor : `message`, `code` et `data` du rejet Kotlin.
   function toError(e) {
     var msg = e && typeof e === 'object' ? e.message : e;
     var err = new Error(typeof msg === 'string' && msg ? msg : 'Erreur native');
@@ -55,8 +46,7 @@
       .then(function (r) { return r === null ? undefined : r; }, function (e) { throw toError(e); });
   }
 
-  // Écouteurs : un canal Tauri par `addListener`, messages remis dans l'ordre d'envoi (champ `index`).
-  var subs = {}; // callbackId → { plugin, eventName, channel }
+  var subs = {};
   var seq = 0;
 
   function channel(callback) {
@@ -115,7 +105,6 @@
     return '';
   };
   window.Capacitor = cap;
-  // @capacitor/core lit la plateforme ici ; le pont natif lui-même passe par Tauri.
   if (!window.androidBridge) window.androidBridge = { postMessage: function () {} };
   window.__lsCapacitor = { plugins: PLUGINS };
 })();

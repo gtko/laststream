@@ -1,6 +1,3 @@
-/* Espace Pilotage : tableau de bord (santé des services, chiffres clés, trafic, « En direct »)
- * et « À traiter » (liste des actions, groupée par sévérité). La santé, « À traiter » et « En direct » viennent du relevé
- * unique de la coquille (admin.js, toutes les 30 s) ; comptes et trafic se chargent ici (ctx.fetch), un à un. */
 import '../../styles/admin-pilotage.css';
 import * as api from '../../data/adminApi';
 import {
@@ -14,16 +11,13 @@ import { admCard, adminErr, attempt, empty, loaded, sectionHead } from './common
 import { t as tx, intlLocale } from '../../i18n';
 import type { Inbox, InboxItem, LiveFeedEntry, LiveSnapshot, Range, StatusReport } from '../../data/adminApi';
 
-/** Donnée d'une section : état de chargement, valeur, erreur. */
 type Slot<T> = { status: string; value: T | null; error: string };
 type Overview = Awaited<ReturnType<typeof fetchOverview>>;
 type Traffic = Awaited<ReturnType<typeof fetchTraffic>>;
-/** État de la console lu par le tableau de bord et « À traiter ». */
 interface PilotState {
   ov?: Slot<Overview>; traffic?: Slot<Traffic>; health?: Slot<StatusReport>; inbox?: Slot<Inbox>; live?: Slot<LiveSnapshot>;
   liveAt?: number | null; badges?: Record<string, number | null>;
 }
-/** Contexte de section de la console (shell admin.js). */
 interface PilotCtx {
   S: PilotState & { inbox: Slot<Inbox>; badges: Record<string, number | null> };
   fetch(key: string, fn: () => Promise<unknown>, quiet: boolean): unknown;
@@ -34,17 +28,13 @@ type Delta = { text: string; tone: string } | null;
 const TODO_PREVIEW = 4;
 const RANGES: [Range, string][] = [['1h', '1 h'], ['24h', '24 h'], ['7d', '7 j']];
 const RANGE_NAME: Record<string, string> = { '1h': tx('1 heure'), '24h': tx('24 heures'), '7d': tx('7 jours') };
-/** Marque d'un item de « À traiter » selon sa nature (pastille à gauche). */
 const KIND_MARK: Record<string, string> = { report: '!', provider: '~', errors5xx: '5xx', quota: '+', cron: 'TV', purge: 'C' };
 const SEV_CLASS: Record<string, string> = { critical: 'is-critical', warn: 'is-warn', info: 'is-info' };
 const IDLE = { status: 'idle', value: null, error: '' };
 const idle = <T>(): Slot<T> => IDLE;
 
-// État propre à la vue (la donnée elle-même vit dans S, via ctx.fetch).
 let dashRange: Range = '24h';
 
-// ---------- Chargement ----------
-/** Vue d'ensemble : comptes (balayage des plus récents : total, actifs 24 h, suspendus), inscriptions sur 7 jours, maintenance, salons, signalements. */
 const lengthOf = (a: unknown) => (Array.isArray(a) ? a.length : null);
 
 async function fetchOverview() {
@@ -62,7 +52,6 @@ async function fetchOverview() {
   };
 }
 
-/** Trafic : résumé des métriques et série (sparklines, variations, graphiques). Un des deux appels peut échouer sans masquer l'autre. */
 async function fetchTraffic(range: Range) {
   const [metrics, series] = await Promise.allSettled([api.getMetrics(range), api.getOverviewSeries(range)]);
   if (metrics.status === 'rejected' && series.status === 'rejected') throw metrics.reason;
@@ -74,13 +63,11 @@ async function fetchTraffic(range: Range) {
   };
 }
 
-/** Santé, « À traiter » et « En direct » sont relevés par la coquille (admin.js) : le tableau de bord ne les recharge pas. */
 function loadOverview(ctx: PilotCtx, quiet: boolean) {
   ctx.fetch('ov', fetchOverview, quiet);
   ctx.fetch('traffic', () => fetchTraffic(dashRange), quiet);
 }
 
-// ---------- Rendu : tableau de bord ----------
 const pill = (v: Range, l: string) => '<button type="button" class="pill" data-adm-dashrange="' + v + '" data-adm-focus="dashrange:' + v + '" aria-pressed="' + (dashRange === v) + '">' + l + '</button>';
 
 function healthHTML(d: Slot<StatusReport>) {
@@ -92,7 +79,6 @@ function healthHTML(d: Slot<StatusReport>) {
       '<strong class="adm-health-v">' + esc(t.value) + '</strong>' + (t.sub ? '<span class="adm-health-s">' + esc(t.sub) + '</span>' : '') + '</li>').join('') + '</ul>') + '</section>';
 }
 
-/** Une ligne de « À traiter » : pastille, titre, détail et âge, « Marquer vu » et l'action propre à l'item. */
 function todoItemHTML(i: InboxItem) {
   const k = esc(i.key);
   const at = i.at ? ' · ' + fmtAgo(i.at) : '';
@@ -102,7 +88,6 @@ function todoItemHTML(i: InboxItem) {
     '<button type="button" class="btn btn-primary btn-sm" data-adm-inbox-act="' + k + '">' + esc(i.action && i.action.label ? i.action.label : tx('Ouvrir')) + '</button></div></li>';
 }
 
-/** Liste groupée par sévérité ; `limit` borne le nombre d'items affichés (aperçu du tableau de bord). */
 function inboxHTML(inb: Inbox, limit = Infinity) {
   const items = Array.isArray(inb.items) ? inb.items : [];
   if (!items.length) {
@@ -147,14 +132,12 @@ function liveCardHTML(d: Slot<LiveSnapshot>) {
   });
 }
 
-/** Carte d'indicateur : libellé, valeur, indication, variation (ton) facultative, mini-courbe facultative. */
 function kpiCard(...[label, value, hint, delta, spark]: [label: string, value: string, hint: string, delta?: Delta, spark?: string]) {
   return '<li class="adm-kpi"><span class="adm-kpi-l">' + esc(label) + '</span><strong class="adm-kpi-v">' + esc(value) + '</strong>' +
     (hint ? '<span class="adm-kpi-h">' + esc(hint) + '</span>' : '') +
     (delta ? '<span class="adm-kpi-d is-' + delta.tone + '">' + esc(delta.text) + '</span>' : '') + (spark || '') + '</li>';
 }
 
-/** Chiffres clés : comptes (balayage) et trafic (métriques, courbes, variations). Chaque bloc garde son état. */
 function kpisHTML(ov: Slot<Overview>, tr: Slot<Traffic>) {
   const o = ov.status === 'ready' ? ov.value : null;
   const t = tr.status === 'ready' ? tr.value : null;
@@ -167,7 +150,6 @@ function kpisHTML(ov: Slot<Overview>, tr: Slot<Traffic>) {
   const accHint = (fn: (o: Overview) => string) => (o ? fn(o) : ov.status === 'error' ? tx('Indisponible') : '');
   const traf = pending(tr);
   const delta = (pct: number | null | undefined, goodWhenUp: boolean): Delta => (pct == null || !Number.isFinite(pct) ? null : { text: tx('{pct} vs période précédente', { pct: fmtDelta(pct) }), tone: deltaTone(pct, goodWhenUp) });
-  // Mini-courbe seulement quand la série existe (au moins deux tranches) : sinon rien, pas de tracé vide.
   const curve = (values: number[], label: string, cls?: string) => (pts.length >= 2 ? sparkline(values, label, cls) : '');
   return '<ul class="adm-kpis adm-kpis-dash" aria-label="' + tx('Indicateurs') + '">' +
     kpiCard(tx('Comptes'), acc((x) => fmtInt(x.total)), accHint((x) => (x.suspended != null ? tx('{suspended} suspendu(s)', { suspended: fmtInt(x.suspended) }) : ''))) +
@@ -184,7 +166,6 @@ function kpisHTML(ov: Slot<Overview>, tr: Slot<Traffic>) {
     '</ul>';
 }
 
-/** Trafic et latence : deux courbes sur la période choisie, avec les mêmes chiffres en tableau ailleurs (KPI). */
 function trafficHTML(d: Slot<Traffic>) {
   return loaded(d, (t: Traffic) => {
     const name = RANGE_NAME[t.range] || t.range;
@@ -207,7 +188,6 @@ function trafficHTML(d: Slot<Traffic>) {
   });
 }
 
-/** Tableau de bord : bandeau de maintenance, santé des services, « À traiter » et « En direct », chiffres clés, trafic. */
 export function overviewHTML(S: PilotState) {
   const ov = S.ov || idle<Overview>();
   const updated = S.liveAt ? '<p class="adm-live" role="status">' + tx('Dernier relevé « En direct » : {v} · actualisé toutes les 30 s.', { v: new Date(S.liveAt).toLocaleTimeString(intlLocale()) }) + '</p>' : '';
@@ -220,7 +200,6 @@ export function overviewHTML(S: PilotState) {
     kpisHTML(ov, S.traffic || idle()) + trafficHTML(S.traffic || idle());
 }
 
-// ---------- Rendu : « À traiter » (page) ----------
 export function inboxPageHTML(S: PilotState) {
   return sectionHead(tx('À traiter'), tx('Ce qui demande une action : signalements, alertes, quotas.'),
     '<button type="button" class="btn btn-ghost btn-sm" data-adm-reload>' + tx('Actualiser') + '</button>') +
@@ -229,7 +208,6 @@ export function inboxPageHTML(S: PilotState) {
     }));
 }
 
-// ---------- Actions : « Marquer vu », action propre à l'item ----------
 const findItem = (ctx: PilotCtx, key: string) => {
   const inb = ctx.S.inbox.value;
   return inb ? inb.items.find((i) => i.key === key) || null : null;
@@ -240,7 +218,6 @@ function focusHeading() {
   if (h) h.focus({ preventScroll: true });
 }
 
-/** Retrait optimiste : l'item disparaît tout de suite, `dismissInbox` part ensuite ; en cas d'échec, il revient avec un message. */
 async function markSeen(ctx: PilotCtx, key: string) {
   const before = ctx.S.inbox;
   const beforeTodo = ctx.S.badges.todo;
@@ -262,7 +239,6 @@ async function markSeen(ctx: PilotCtx, key: string) {
   }
 }
 
-/** Action d'un item : relance de la TV (après confirmation), ou navigation vers la section de la route. */
 async function runInboxAction(ctx: PilotCtx, key: string) {
   const item = findItem(ctx, key);
   if (!item || !item.action) return;

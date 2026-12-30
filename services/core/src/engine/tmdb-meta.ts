@@ -9,27 +9,18 @@ const DEFAULT_TIMEOUT_MS = 4000;
 const IMDB_ID = /^tt\d+$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const FR_AGES: ReadonlySet<number> = new Set([10, 12, 16, 18]);
-/** Fenêtre « peut-être déjà en ligne » d'un épisode : ses sources restent visibles jusqu'à 14 jours avant sa diffusion. */
 const EPISODE_WINDOW_DAYS = 14;
 
 export interface TmdbMetaOptions {
-  /** Jeton de lecture TMDB (API v4, en-tête Bearer). Absent : aucun appel TMDB. */
   tmdbToken?: string;
   fetch?: typeof fetch;
   timeoutMs?: number;
-  /** Cache partagé TMDB (fiches et titres, même cache que les titres de recherche). */
   cache?: TtlCache;
-  /** Durée Cinemeta en secondes, utilisée si TMDB ne fournit aucune durée. */
   cinemetaRuntimeSeconds?: number;
 }
 
-/** Réponse JSON : `absent` (404) est définitif, `error` est transitoire et n'est jamais mis en cache. */
 type JsonResult = { kind: 'ok'; json: unknown } | { kind: 'absent' } | { kind: 'error' };
 
-/**
- * Âge minimum FR d'une classification TMDB (« -12 », « 12 », « TP », vide) : 0 pour tous publics,
- * undefined si la valeur n'est pas reconnue.
- */
 export function certificationAge(value: unknown): number | undefined {
   if (typeof value !== 'string') return undefined;
   const trimmed = value.trim();
@@ -38,13 +29,11 @@ export function certificationAge(value: unknown): number | undefined {
   return FR_AGES.has(age) ? age : undefined;
 }
 
-/** Âge le plus restrictif parmi les classifications reconnues ; undefined si aucune ne l'est. */
 function strictestAge(values: readonly unknown[]): number | undefined {
   const ages = values.map(certificationAge).filter((age): age is number => age !== undefined);
   return ages.length > 0 ? Math.max(...ages) : undefined;
 }
 
-/** Entrées de `results` pour un pays donné. */
 function resultsFor(container: unknown, country: string): Record<string, unknown>[] {
   if (!isRecord(container) || !Array.isArray(container.results)) return [];
   return container.results.filter(isRecord).filter((entry) => entry.iso_3166_1 === country);
@@ -61,7 +50,6 @@ function seriesCertification(json: Record<string, unknown>): number | undefined 
   return strictestAge(resultsFor(json.content_ratings, 'FR').map((entry) => entry.rating));
 }
 
-/** Minutes TMDB vers secondes ; undefined si absent ou nul. */
 function minutesToSeconds(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.round(value * 60) : undefined;
 }
@@ -70,7 +58,6 @@ function isoDate(value: unknown): string | undefined {
   return typeof value === 'string' && ISO_DATE.test(value) ? value : undefined;
 }
 
-/** Ne garde que les champs renseignés. */
 function compact(meta: ContentMeta): ContentMeta {
   const result: ContentMeta = {};
   if (meta.runtimeSeconds !== undefined) result.runtimeSeconds = meta.runtimeSeconds;
@@ -80,14 +67,12 @@ function compact(meta: ContentMeta): ContentMeta {
   return result;
 }
 
-/** Durée Cinemeta de repli, uniquement si elle est exploitable. */
 function withCinemetaRuntime(meta: ContentMeta, cinemetaSeconds: number | undefined): ContentMeta {
   if (meta.runtimeSeconds !== undefined) return meta;
   if (cinemetaSeconds === undefined || !Number.isFinite(cinemetaSeconds) || cinemetaSeconds <= 0) return meta;
   return { ...meta, runtimeSeconds: cinemetaSeconds };
 }
 
-/** Appel GET JSON authentifié. Ne lève jamais ; le jeton n'apparaît dans aucun résultat ni message. */
 async function getJson(url: string, token: string, fetchFn: typeof fetch, timeoutMs: number): Promise<JsonResult> {
   try {
     const response = await fetchText(
@@ -104,7 +89,6 @@ async function getJson(url: string, token: string, fetchFn: typeof fetch, timeou
   }
 }
 
-/** Identifiant TMDB d'un titre à partir de la réponse /find. */
 function tmdbIdFrom(found: unknown, type: ContentRef['type']): number | undefined {
   if (!isRecord(found)) return undefined;
   const results = found[type === 'movie' ? 'movie_results' : 'tv_results'];
@@ -115,11 +99,9 @@ function tmdbIdFrom(found: unknown, type: ContentRef['type']): number | undefine
 
 interface FetchOutcome {
   meta: ContentMeta;
-  /** Faux si un appel a échoué de façon transitoire : le résultat n'est alors pas mis en cache. */
   complete: boolean;
 }
 
-/** Métadonnées d'un film ou d'un épisode, via TMDB. */
 async function fetchTmdbMeta(
   ref: ContentRef,
   token: string,
@@ -179,12 +161,6 @@ function cacheKey(ref: ContentRef): string {
   return `${ref.type}:${ref.imdbId}:${ref.season ?? '-'}:${ref.episode ?? '-'}`;
 }
 
-/**
- * Métadonnées d'un film ou d'un épisode : durée réelle, certification FR et date de sortie, via TMDB (API v4,
- * jeton Bearer). Sans jeton, aucun appel n'est fait. La durée Cinemeta sert de repli si TMDB n'en donne pas.
- * Ne lève jamais : en cas d'erreur, renvoie ce qui est connu (au pire `{}`). Seuls les résultats complets sont
- * mis en cache (6 h, en mémoire).
- */
 export async function getContentMeta(ref: ContentRef, opts: TmdbMetaOptions = {}): Promise<ContentMeta> {
   const cinemetaSeconds = opts.cinemetaRuntimeSeconds;
   try {
@@ -193,7 +169,6 @@ export async function getContentMeta(ref: ContentRef, opts: TmdbMetaOptions = {}
     if (ref.type !== 'movie' && ref.type !== 'series') return withCinemetaRuntime({}, cinemetaSeconds);
     if (!IMDB_ID.test(ref.imdbId)) return withCinemetaRuntime({}, cinemetaSeconds);
 
-    // Seuls les résultats complets sont gardés (TTL nul sinon) ; les appels simultanés partagent une seule requête.
     const outcome = await (opts.cache ?? sharedCache()).get(
       `meta:${cacheKey(ref)}`,
       (result) => (result.complete ? TTL_MS : 0),

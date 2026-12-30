@@ -1,33 +1,19 @@
-//! Surface vidéo de mpv, sous la page transparente.
-//!  - Windows : fenêtre enfant (STATIC, noire) au fond de la fenêtre principale, sous la WebView2 ; mpv y dessine
-//!    lui-même (`wid`, D3D11, mêmes options que la coque Windows historique).
-//!  - macOS : API de rendu libmpv (OpenGL) dans un calque placé sous la WKWebView (`mac/mpv_layer.m`), `vo=libmpv`.
-//!  - Linux : API de rendu libmpv (OpenGL) dans une GtkGLArea sous la WebView (WebKitGTK).
-//!  - Autres : mpv ouvre sa propre fenêtre.
-
 use std::sync::Arc;
 
 use libmpv2::Mpv;
 use tauri::{Runtime, WebviewWindow};
 
 pub trait VideoSurface: Send + Sync {
-    /// Options mpv propres à la surface (sortie vidéo, décodage), posées à la création de mpv.
     fn mpv_options(&self) -> Vec<(&'static str, String)>;
-    /// Un nouveau mpv est créé (au démarrage ou après une relance).
     fn attach(&self, _mpv: &Arc<Mpv>) {}
-    /// Avant la destruction de mpv.
     fn detach(&self) {}
-    /// La page peut-elle changer `vo` ? (Non sous macOS : le rendu passe obligatoirement par libmpv.)
     fn page_may_set_vo(&self) -> bool {
         true
     }
-    /// La zone cliente de la fenêtre a changé (pixels physiques).
     fn resized(&self, _width: u32, _height: u32) {}
-    /// Facteur d'échelle de l'écran courant.
     fn scale_changed(&self, _scale: f64) {}
 }
 
-/// Surface de la plateforme, créée pour la fenêtre principale.
 pub fn create<R: Runtime>(window: &WebviewWindow<R>) -> Arc<dyn VideoSurface> {
     platform::create(window)
 }
@@ -60,11 +46,9 @@ mod platform {
         let parent = parent.0 as isize;
         let size = window.inner_size().unwrap_or_default();
         let (tx, rx) = std::sync::mpsc::channel();
-        // Fenêtre enfant créée sur le fil de l'interface (celui de la fenêtre parente).
         let _ = window.run_on_main_thread(move || {
             let class = wide("STATIC");
             let title = wide("Laststream video");
-            // SAFETY: `parent` est la fenêtre principale vivante ; classe système STATIC ; chaînes terminées par zéro.
             let child = unsafe {
                 CreateWindowExW(
                     0,
@@ -82,7 +66,6 @@ mod platform {
                 )
             };
             if !child.is_null() {
-                // SAFETY: `child` vient d'être créée ; tout en bas de l'ordre Z, sous la WebView2.
                 unsafe {
                     SetWindowPos(
                         child,
@@ -135,7 +118,6 @@ mod platform {
         fn resized(&self, width: u32, height: u32) {
             let child = self.child.load(Ordering::SeqCst);
             if child != 0 {
-                // SAFETY: fenêtre enfant créée par cette surface ; SetWindowPos est sûr depuis n'importe quel fil.
                 unsafe {
                     SetWindowPos(
                         child as HWND,
@@ -171,7 +153,6 @@ mod platform {
 
     pub fn create<R: Runtime>(window: &WebviewWindow<R>) -> Arc<dyn VideoSurface> {
         let view = match window.ns_window() {
-            // SAFETY: NSWindow vivant de la fenêtre principale ; la vue est créée sur le fil principal (dispatch_sync).
             Ok(ns_window) => unsafe { ls_mpv_view_create(ns_window) },
             Err(_) => std::ptr::null_mut(),
         };
@@ -190,14 +171,12 @@ mod platform {
         fn attach(&self, mpv: &Arc<Mpv>) {
             let view = self.view.load(Ordering::SeqCst);
             if !view.is_null() {
-                // SAFETY: vue créée par `ls_mpv_view_create` ; le mpv_handle reste valide jusqu'à `detach`.
                 unsafe { ls_mpv_view_attach(view, mpv.ctx.as_ptr() as *mut c_void) };
             }
         }
         fn detach(&self) {
             let view = self.view.load(Ordering::SeqCst);
             if !view.is_null() {
-                // SAFETY: vue valide ; libération synchrone du contexte de rendu, avant la destruction de mpv.
                 unsafe { ls_mpv_view_detach(view) };
             }
         }
@@ -207,7 +186,6 @@ mod platform {
         fn scale_changed(&self, scale: f64) {
             let view = self.view.load(Ordering::SeqCst);
             if !view.is_null() {
-                // SAFETY: vue valide ; appliqué sur le fil principal.
                 unsafe { ls_mpv_view_set_scale(view, scale) };
             }
         }
@@ -216,9 +194,6 @@ mod platform {
 
 #[cfg(target_os = "linux")]
 mod platform {
-    //! Linux : API de rendu libmpv (OpenGL) dans une `GtkGLArea` placée sous la WebView (WebKitGTK transparente), dans
-    //! un `GtkOverlay` qui remplace le contenu de la fenêtre. Tout le GTK passe par le fil principal ; mpv demande un
-    //! dessin par son rappel de mise à jour. Fonctions OpenGL : EGL sous Wayland, GLX sous X11.
     use super::*;
     use gtk::prelude::*;
     use std::cell::RefCell;
@@ -238,7 +213,6 @@ mod platform {
         static STATE: RefCell<Option<GlState>> = const { RefCell::new(None) };
     }
 
-    /// Exécute `f` sur le fil principal (GTK) et attend sa fin (2 s au plus).
     fn on_main(f: impl FnOnce() + Send + 'static) {
         let context = glib::MainContext::default();
         if context.is_owner() {
@@ -255,7 +229,6 @@ mod platform {
 
     type ProcLoader = unsafe extern "C" fn(*const c_char) -> *mut c_void;
 
-    /// eglGetProcAddress (Wayland) ou glXGetProcAddressARB (X11), choisi selon l'affichage GDK.
     fn loader() -> Option<ProcLoader> {
         static LOADER: OnceLock<Option<usize>> = OnceLock::new();
         let address = *LOADER.get_or_init(|| {
@@ -268,7 +241,6 @@ mod platform {
             };
             let lib = CString::new(lib).ok()?;
             let symbol = CString::new(symbol).ok()?;
-            // SAFETY: bibliothèques système chargées une fois, jamais déchargées ; symbole cherché par son nom.
             unsafe {
                 let handle = libc::dlopen(lib.as_ptr(), libc::RTLD_LAZY | libc::RTLD_GLOBAL);
                 if handle.is_null() {
@@ -278,13 +250,11 @@ mod platform {
                 (!f.is_null()).then_some(f as usize)
             }
         });
-        // SAFETY: adresse d'une fonction de signature `fn(const char*) -> void*` (EGL / GLX).
         address.map(|a| unsafe { std::mem::transmute::<usize, ProcLoader>(a) })
     }
 
     unsafe extern "C" fn get_proc_address(_ctx: *mut c_void, name: *const c_char) -> *mut c_void {
         match loader() {
-            // SAFETY: `name` est une chaîne C fournie par mpv, valide pendant l'appel.
             Some(load) => unsafe { load(name) },
             None => std::ptr::null_mut(),
         }
@@ -292,12 +262,10 @@ mod platform {
 
     fn gl_function(name: &str) -> *mut c_void {
         let name = CString::new(name).expect("nom de fonction GL");
-        // SAFETY: chaîne C valide pendant l'appel.
         unsafe { get_proc_address(std::ptr::null_mut(), name.as_ptr()) }
     }
 
     unsafe extern "C" fn on_update(_ctx: *mut c_void) {
-        // Toujours différé : mpv peut appeler ce rappel pendant `render` (état déjà emprunté, fil principal).
         glib::idle_add_once(|| {
             STATE.with(|state| {
                 if let Ok(state) = state.try_borrow() {
@@ -309,11 +277,9 @@ mod platform {
         });
     }
 
-    /// Libère le contexte de rendu (contexte OpenGL de la zone courant), avant la destruction de mpv.
     fn free_render(state: &mut GlState) {
         if !state.render.is_null() {
             state.area.make_current();
-            // SAFETY: contexte créé par mpv_render_context_create, libéré une seule fois puis oublié.
             unsafe {
                 sys::mpv_render_context_set_update_callback(
                     state.render,
@@ -326,9 +292,6 @@ mod platform {
         }
     }
 
-    /// Crée le contexte de rendu mpv si mpv est branché et la zone réalisée (contexte OpenGL rendu courant). `vo=libmpv`
-    /// exige ce contexte AVANT le début de la lecture : il est donc créé au branchement de mpv et à la réalisation de la
-    /// zone, pas seulement au premier dessin.
     fn ensure_render(state: &mut GlState) {
         if !state.render.is_null() || state.mpv.is_null() || !state.area.is_realized() {
             return;
@@ -358,11 +321,9 @@ mod platform {
             },
         ];
         let mut ctx = std::ptr::null_mut();
-        // SAFETY: mpv valide (attaché, vo=libmpv) ; paramètres terminés par un type 0 ; contexte GL courant.
         if unsafe { sys::mpv_render_context_create(&mut ctx, state.mpv, params.as_mut_ptr()) } >= 0
         {
             state.render = ctx;
-            // SAFETY: rappel sans état (il passe par le fil principal), désinscrit avant la libération.
             unsafe {
                 sys::mpv_render_context_set_update_callback(
                     ctx,
@@ -390,7 +351,6 @@ mod platform {
                 let clear_color = gl_function("glClearColor");
                 let clear = gl_function("glClear");
                 if !clear_color.is_null() && !clear.is_null() {
-                    // SAFETY: fonctions GL du contexte courant ; 0x4000 = GL_COLOR_BUFFER_BIT.
                     unsafe {
                         std::mem::transmute::<*mut c_void, extern "C" fn(f32, f32, f32, f32)>(
                             clear_color,
@@ -401,7 +361,6 @@ mod platform {
                 return;
             }
             let mut fbo: i32 = 0;
-            // SAFETY: glGetIntegerv du contexte courant ; 0x8CA6 = GL_FRAMEBUFFER_BINDING.
             unsafe {
                 std::mem::transmute::<*mut c_void, extern "C" fn(u32, *mut i32)>(get_integer)(
                     0x8CA6, &mut fbo,
@@ -428,19 +387,16 @@ mod platform {
                     data: std::ptr::null_mut(),
                 },
             ];
-            // SAFETY: contexte de rendu valide ; paramètres vivants pendant l'appel.
             unsafe {
                 sys::mpv_render_context_update(state.render);
                 sys::mpv_render_context_render(state.render, params.as_mut_ptr());
             }
-            // Fenêtre transparente (visuel ARGB) : l'image de mpv doit être opaque, sinon GTK la mélange au fond.
             let (mask, clear_color, clear) = (
                 gl_function("glColorMask"),
                 gl_function("glClearColor"),
                 gl_function("glClear"),
             );
             if !mask.is_null() && !clear_color.is_null() && !clear.is_null() {
-                // SAFETY: fonctions GL du contexte courant ; seul le canal alpha est écrit (0x4000 = GL_COLOR_BUFFER_BIT).
                 unsafe {
                     let mask =
                         std::mem::transmute::<*mut c_void, extern "C" fn(u8, u8, u8, u8)>(mask);
@@ -481,7 +437,6 @@ mod platform {
                 glib::Propagation::Stop
             });
             overlay.add(&area);
-            // La WebView passe au-dessus de la vidéo, sur toute la surface.
             for child in vbox.children() {
                 vbox.remove(&child);
                 overlay.add_overlay(&child);
@@ -540,7 +495,6 @@ mod platform {
 mod platform {
     use super::*;
 
-    /// Autres systèmes : mpv ouvre sa propre fenêtre.
     pub struct DetachedSurface;
 
     pub fn create<R: Runtime>(_window: &WebviewWindow<R>) -> Arc<dyn VideoSurface> {

@@ -6,16 +6,12 @@ import { baseKey, l10nKey, legacyKey, ratingsKey } from '../src/lt/meta-policy.j
 import type { MetaRepo } from '../src/user/repo.js';
 import { fakeLookup, json, KEYS, mockUpstream, type MockUpstream, SECRET } from './lt-harness.js';
 
-/** Préchauffage des fiches (cron, lt/meta-prewarm.ts) : budgets par passage, couches fraîches intactes, horizon de 7 h (et au plus le quart de la durée de vie). */
-
 const TMDB = 'https://api.themoviedb.org/3';
 const MDB = 'https://api.mdblist.com';
 const DAY = 24 * 3600e3;
 const HOUR = 3600e3;
-/** 24 octobre 2026 (UTC) : la fiche de test (sortie en 1999) est une fiche « réglée ». */
 const NOW = Date.UTC(2026, 9, 24);
 
-/** Stockage R2 simulé : corps, empreinte, échéance ; compte les écritures. */
 class MemoryBlobs implements MetaBlobStore {
   readonly items = new Map<string, MetaBlob>();
   puts = 0;
@@ -29,7 +25,6 @@ class MemoryBlobs implements MetaBlobStore {
   }
 }
 
-/** Index des fiches sans effet : seule l'écriture de la couche compte ici. */
 const INDEX = { upsert: (): Promise<void> => Promise.resolve() } as unknown as MetaRepo;
 
 const BASE_BODY = JSON.stringify({
@@ -70,7 +65,6 @@ function seed(blobs: MemoryBlobs, key: string, body: string, expiresAt: number):
   blobs.items.set(key, { body, etag: etagOf(body), expiresAt, ttl: DAY });
 }
 
-/** Film 603 tel que TMDB le renvoie (une seule requête : titre, synopsis et genres présents en français). */
 const matrixDetails = () => ({
   id: 603,
   title: 'Matrix',
@@ -94,10 +88,8 @@ function matrixUpstream(): MockUpstream {
   });
 }
 
-/** Identifiant IMDb valide (sept chiffres au moins) pour un identifiant TMDB n. */
 const imdbOf = (id: number): string => `tt${String(id).padStart(7, '0')}`;
 
-/** Fiche générique (sans couche stockée) : identifiant TMDB n, IMDb valide. */
 const bulkMovie = (id: number) => ({
   id,
   title: `Film ${id}`,
@@ -114,7 +106,6 @@ const bulkMovie = (id: number) => ({
   credits: { cast: [] },
 });
 
-/** Amont simulé pour de grands passages : films à n'importe quel identifiant, panne pour les identifiants de `failing`. */
 function bulkUpstream(failing: ReadonlySet<number> = new Set()): { fetch: typeof fetch; calls: string[] } {
   const calls: string[] = [];
   const fetchImpl = (input: string | URL | Request): Promise<Response> => {
@@ -196,11 +187,9 @@ describe('préchauffage : une couche fraîche n est jamais touchée', () => {
     await prewarmFiche(runtime(upstream.fetch, blobs), SERVICES, 'movie', 603, PREWARM_HORIZON_MS, { tmdb: 10, mdblist: 10 });
     const stored = blobs.items.get(MATRIX.base);
     if (stored === undefined) throw new Error('couche base absente après le premier passage');
-    // Même contenu, échéance dépassée : R2 ne renouvelle pas une couche saine ; le préchauffage doit la réécrire.
     blobs.items.set(MATRIX.base, { ...stored, expiresAt: NOW + 1 * HOUR });
     const callsBefore = upstream.calls.length;
 
-    // Second passage dans un autre isolat (contexte neuf, sans cache de réponses TMDB).
     const outcome = await prewarmFiche(runtime(upstream.fetch, blobs), SERVICES, 'movie', 603, PREWARM_HORIZON_MS, { tmdb: 10, mdblist: 10 });
 
     expect(outcome.core).toBe(true);
@@ -355,7 +344,6 @@ describe('préchauffage : budgets par passage', () => {
     expect(report.core).toBe(300);
     expect(report.ratings).toBe(100);
     expect(report.failed).toBe(0);
-    // Fiches au-delà du budget : rien écrit, elles attendent le passage suivant.
     expect(blobs.items.has(baseKey('movie', 301))).toBe(false);
   });
 

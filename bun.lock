@@ -5,6 +5,7 @@
     "": {
       "name": "laststream-monorepo",
       "devDependencies": {
+        "oxc-parser": "0.154.0",
         "oxlint": "1.96.0",
       },
     },

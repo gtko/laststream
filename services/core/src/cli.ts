@@ -1,12 +1,8 @@
 import { resolve } from 'node:path';
 
-/** Options de ligne de commande, reportées dans l'environnement au démarrage (voir start() dans server.ts). */
 export interface CliOptions {
-  /** Port d'écoute, brut : validé par resolvePort. */
   port?: string;
-  /** Dossier de l'interface web, absolu. */
   uiDir?: string;
-  /** Dossier des données utilisateur, absolu. */
   dataDir?: string;
 }
 
@@ -16,10 +12,6 @@ const OPTION_KEYS: Readonly<Record<string, keyof CliOptions>> = {
   '--data': 'dataDir',
 };
 
-/**
- * Lit --port, --ui et --data, en forme `--option valeur` ou `--option=valeur`. Les chemins sont résolus depuis `cwd`.
- * Une option inconnue ou sans valeur lève une erreur.
- */
 export function parseCliArgs(argv: readonly string[], cwd: string): CliOptions {
   const options: CliOptions = {};
   for (let i = 0; i < argv.length; i += 1) {

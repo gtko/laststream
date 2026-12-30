@@ -1,4 +1,3 @@
-/* Image améliorée côté session : panneau, application au moteur et « Comparer avant / après ». */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const shell = vi.hoisted(() => ({ pictures: true }));

@@ -4,14 +4,12 @@ import { clearUpstreamTasks, collectStreams, mergeIndexerCopies } from '../src/s
 import type { FetchFn } from '../src/sources/http.js';
 import type { ContentRef } from '../src/types.js';
 
-// Les recherches d'addons amont sont gardées en mémoire (5 min) : chaque test repart de zéro.
 beforeEach(() => clearUpstreamTasks());
 
 const MOVIE: ContentRef = { type: 'movie', id: 'tt1234567', imdbId: 'tt1234567' };
 const TORZNAB_KEY = 'TZ-COLLECT-SECRET-9';
 const UPSTREAM_KEY = 'UP-COLLECT-SECRET-8';
 
-/** Faux fetch : aucun appel réseau, la réponse dépend de l'URL demandée. */
 function mockFetch(handler: (url: string) => Promise<Response>) {
   const mock = vi.fn((url: string) => handler(url));
   return { fetch: mock as unknown as FetchFn, mock };
@@ -21,7 +19,6 @@ function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 }
 
-/** Route les appels vers les addons amont, par hôte : chaque addon a sa propre réponse. */
 function upstreamsHandler(responses: Record<string, () => Promise<Response>>) {
   return async (url: string): Promise<Response> => {
     const respond = responses[new URL(url).hostname];
@@ -60,9 +57,7 @@ describe('collectStreams', () => {
     const { fetch, mock } = mockFetch(async (url) => {
       const path = new URL(url).pathname;
       if (path.endsWith('/stream/series/tt1234567:3:13.json')) return jsonResponse({ streams: [{ name: 'Up', infoHash: 'a'.repeat(40) }] });
-      // Même copie que par IMDb, plus une copie connue seulement par la fiche MAL.
       if (path.endsWith('/stream/series/mal:38524:1.json')) return jsonResponse({ streams: [{ name: 'Up', infoHash: 'a'.repeat(40) }, { name: 'Up', infoHash: 'b'.repeat(40) }] });
-      // Identifiant inconnu de l'addon : son erreur ne compte pas.
       return jsonResponse({ err: 'unsupported' }, 500);
     });
 

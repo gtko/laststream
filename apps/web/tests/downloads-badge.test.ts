@@ -1,5 +1,3 @@
-// Pastille des téléchargements en cours (ODY-234) : abonnement permanent hors routeur, repeinture seulement si le compte change,
-// rien en profil enfant ni sans téléchargements sur la plateforme. Service mocké.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -57,7 +55,6 @@ beforeEach(() => {
   h.s.listener = null;
   Object.values(h.mgr).forEach((f) => f.mockClear());
   h.s.unsub.mockClear();
-  // Module neuf à chaque test : le drapeau « démarré » du module de la pastille ne fuit pas d'un test à l'autre.
   vi.resetModules();
   document.body.insertAdjacentHTML('beforeend', '<div id="probe"></div>');
 });
@@ -76,7 +73,6 @@ const load = async () => ({
   svc: await import('../src/downloads/service'),
 });
 
-/** Accueil simulé : barre du haut et onglet mobile, rendus comme le fait topnav.js / home.js. */
 const renderHome = (ui: typeof import('../src/ui/downloadBtn')) => {
   document.getElementById('probe')!.innerHTML = '<header>' + ui.downloadsNavHTML() + '</header><nav>' + ui.downloadsTabBadgeHTML() + '</nav>';
 };
@@ -90,7 +86,7 @@ describe('pastille à jour hors de #/downloads', () => {
     renderHome(ui);
     watch.startDlBadgeWatch();
     const { teardownDownloads } = await import('../src/ui/downloads');
-    teardownDownloads(); // ce que fait router.ts à chaque changement de route
+    teardownDownloads();
     expect(h.s.unsub).not.toHaveBeenCalled();
     h.s.listener!([item('movie:1', 'running'), item('movie:2', 'running')]);
     expect(badges().map((b) => b.textContent)).toEqual(['2', '2']);
@@ -99,10 +95,10 @@ describe('pastille à jour hors de #/downloads', () => {
 
   it('au démarrage, peint le compte courant ; aria-label à jour ; masquée à 0 ; 99+ au-delà de 99', async () => {
     const { watch, ui } = await load();
-    renderHome(ui); // rendu sans téléchargement : pastille masquée
+    renderHome(ui);
     expect(badges().every((b) => b.hidden)).toBe(true);
     h.s.items = [item('movie:1', 'running')];
-    watch.startDlBadgeWatch(); // le gestionnaire annonce son état courant à l'abonnement
+    watch.startDlBadgeWatch();
     expect(badges().every((b) => !b.hidden && b.textContent === '1')).toBe(true);
     expect(navLink().getAttribute('aria-label')).toBe('Téléchargements, 1 en cours');
     h.s.listener!([item('movie:1', 'pending'), item('movie:2', 'paused'), item('movie:3', 'done')]);
@@ -121,9 +117,9 @@ describe('pastille à jour hors de #/downloads', () => {
     watch.startDlBadgeWatch();
     const obs = new MutationObserver(() => undefined);
     obs.observe(document.getElementById('probe')!, { subtree: true, childList: true, attributes: true, characterData: true });
-    h.s.listener!([item('movie:1', 'running', { bytesDone: 900 })]); // même compte, progression différente
+    h.s.listener!([item('movie:1', 'running', { bytesDone: 900 })]);
     expect(obs.takeRecords()).toHaveLength(0);
-    h.s.listener!([item('movie:1', 'running'), item('movie:2', 'running')]); // témoin : le compte change, le DOM est écrit
+    h.s.listener!([item('movie:1', 'running'), item('movie:2', 'running')]);
     expect(obs.takeRecords().length).toBeGreaterThan(0);
     obs.disconnect();
   });

@@ -1,24 +1,12 @@
-/*
- * Moteur de secours du lecteur web (LAST-1755) : AVPlayer de libmedia (démultiplexage et décodage FFmpeg en WebAssembly, rendu
- * WebGL / WebGPU, WebCodecs quand le navigateur l'offre). Il lit dans le navigateur ce que `<video>` refuse (MKV, HEVC, AC3, DTS…)
- * quand le serveur de streaming n'est pas là pour transcoder. Chargé seulement à son premier usage : rien au démarrage de l'app.
- * Les décodeurs WebAssembly viennent du CDN de libmedia (jsDelivr, gratuit), un par codec, à la demande.
- * Même interface que HtmlEngine pour la session ; l'interface du lecteur (sous-titres, IA, karaoké…) reste celle du web.
- */
 import { Emitter } from './engines';
 import { audioTrackLabel, trackLang } from './tracks';
 import type AVPlayer from '@libmedia/avplayer';
 
-/** Image extraite de la surface : même forme que grabMpvFrame. */
 export interface AvFrame { width: number; height: number; rgba: Uint8ClampedArray }
 
-const MEDIA_AUDIO = 1; // AVMediaType.AVMEDIA_TYPE_AUDIO
+const MEDIA_AUDIO = 1;
 const ms = (v: bigint | number | null | undefined): number => Number(v || 0) / 1000;
 
-/**
- * Conteneur reconnu à ses premiers octets, pour AVPlayer qui choisit sinon le démultiplexeur d'après l'extension de l'URL :
- * un lien de débrideur sans extension, ou un MKV servi sous un nom en .mp4, n'ouvrirait pas (recette LAST-1755).
- */
 export function extFromBytes(b: Uint8Array | null | undefined): string | undefined {
   if (!b || b.length < 4) return undefined;
   const at = (i: number, s: string): boolean => [...s].every((c, k) => b[i + k] === c.charCodeAt(0));
@@ -31,7 +19,6 @@ export function extFromBytes(b: Uint8Array | null | undefined): string | undefin
   return undefined;
 }
 
-/** Premiers octets du fichier (requête partielle, 4 s au plus) ; undefined si le serveur ne répond pas. */
 async function sniffExt(url: unknown): Promise<string | undefined> {
   if (typeof url !== 'string' || !/^https?:/i.test(url)) return undefined;
   const ctl = new AbortController();
@@ -75,7 +62,6 @@ export class AvEngine extends Emitter {
   live: boolean;
   audioSel: number;
 
-  /** `anchor` : l'élément `<video>` du lecteur ; la surface d'AVPlayer prend sa place (mêmes classes, même calque). */
   constructor(anchor: Element) {
     super();
     this.box = document.createElement('div');
@@ -96,15 +82,10 @@ export class AvEngine extends Emitter {
     this.audioSel = -1;
   }
 
-  /** Surface affichée : canvas d'AVPlayer (rendu WebGL / WebGPU), ou sa balise <video> quand il passe par MSE. Lisible par drawImage. */
   surface(): HTMLVideoElement | HTMLCanvasElement | null {
     return this.box.querySelector('video') || this.box.querySelector('canvas');
   }
 
-  /**
-   * Image affichée, `maxW` pixels de large au plus : { width, height, rgba }, comme grabMpvFrame (Qui est à l'écran, floutage,
-   * chapitres). Rejette tant qu'aucune image n'est rendue.
-   */
   async grabFrame(maxW = 1280): Promise<AvFrame> {
     const s = this.surface();
     const w0 = s instanceof HTMLVideoElement ? s.videoWidth : s ? s.width : 0;
@@ -160,7 +141,7 @@ export class AvEngine extends Emitter {
     const pl = this.player;
     this.player = null;
     this.live = false;
-    if (pl) { try { await pl.destroy(); } catch (_) { /* déjà arrêté */ } }
+    if (pl) { try { await pl.destroy(); } catch (_) {} }
   }
 
   destroy(): void {
@@ -198,7 +179,6 @@ export class AvEngine extends Emitter {
     };
   }
 
-  /** Pistes audio du fichier (flux du conteneur). */
   audioTracks() {
     const ctx = this.player && this.player.getFormatContext && this.player.getFormatContext();
     const streams = (ctx && ctx.streams) || [];

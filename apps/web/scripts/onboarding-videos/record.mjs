@@ -1,14 +1,3 @@
-// Vidéos des « Premiers pas » (ui/onboarding.ts) : de vrais enregistrements de l'app, avec un curseur visible, pour
-// montrer chaque étape (ajouter un membre du foyer, ajouter une source, lancer un film), en français et en anglais.
-//
-// L'app (build de production, dist/) est servie par un vrai serveur Laststream lancé ici (services/core, base SQLite
-// jetable) : comptes, profils et configuration sont réels. Seuls le catalogue (/lt/), les polices, les jaquettes et le
-// serveur Jellyfin de la démonstration sont factices (scripts/visual/network.mjs). L'étape « film » est filmée en mode
-// démo (lecture d'un film libre) : un clip coloré généré par ffmpeg y tient lieu de film.
-//
-// Usage : npm run build:ci && node scripts/onboarding-videos/record.mjs [--only membres,sources,film] [--lang fr,en]
-// Sortie : public/onboarding/<langue>/<étape>.mp4 (H.264, sans son) et .jpg (image d'attente).
-// Il faut ffmpeg (libx264) ; localement, VISUAL_CHROMIUM=/opt/pw-browsers/chromium si la version de Playwright diffère.
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -35,7 +24,6 @@ if (!existsSync(join(ROOT, 'dist', 'index.html'))) {
   process.exit(2);
 }
 
-// ---------- Serveur Laststream jetable ----------
 const work = mkdtempSync(join(tmpdir(), 'ls-onb-'));
 function startCore() {
   const child = spawn(join(CORE, 'node_modules', '.bin', 'tsx'), ['src/server.ts'], {
@@ -55,14 +43,11 @@ const exe = process.env.VISUAL_CHROMIUM;
 const browser = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}) });
 const film = makeFilmClip(work);
 
-// ---------- Outils de tournage ----------
 const pause = (page, ms) => page.waitForTimeout(ms);
 
-/** Déplace le curseur visible jusqu'au centre de l'élément, en douceur, puis clique. */
 async function clickOn(page, selector, { wait = 600, click = true } = {}) {
   const loc = page.locator(selector).first();
   await loc.waitFor({ state: 'visible', timeout: 15_000 });
-  // Au centre de l'écran (pas sous une barre collée en bas), en défilant doucement s'il le faut.
   const moved = await loc.evaluate((el) => {
     const r = el.getBoundingClientRect();
     if (r.top > 90 && r.bottom < innerHeight - 140) return false;
@@ -79,7 +64,6 @@ async function clickOn(page, selector, { wait = 600, click = true } = {}) {
   await pause(page, wait);
 }
 
-/** Tape lentement, comme une personne. */
 async function typeIn(page, selector, text) {
   await clickOn(page, selector, { wait: 200 });
   await page.keyboard.type(text, { delay: 85 });
@@ -97,7 +81,6 @@ async function newContext(lang, { record = null, storageState } = {}) {
   return context;
 }
 
-/** Compte neuf, profil principal « Alex », langue de l'interface, guide des premiers pas déjà vu : état de départ des vidéos. */
 async function prepareAccount(lang, username) {
   const context = await newContext(lang);
   const page = await context.newPage();
@@ -119,7 +102,6 @@ async function prepareAccount(lang, username) {
   return state;
 }
 
-/** Enregistre `scene` dans une vidéo, puis la coupe (début sans contenu) et l'encode en H.264 dans public/onboarding/. */
 async function shoot(name, lang, storageState, scene) {
   const dir = mkdtempSync(join(work, 'rec-'));
   const context = await newContext(lang, { record: dir, storageState });
@@ -149,13 +131,11 @@ async function shoot(name, lang, storageState, scene) {
   console.log(`OK ${lang}/${name}.mp4`);
 }
 
-// ---------- Scènes ----------
 const T = {
   fr: { lea: 'Léa', jfUser: 'alex' },
   en: { lea: 'Leah', jfUser: 'alex' },
 };
 
-/** Ajouter un membre du foyer : menu du profil → Changer de profil → Ajouter un profil → prénom → Enregistrer. */
 async function sceneMembres(page, lang) {
   await page.goto(BASE + '/#/');
   await page.locator('#main .hero, #main [data-tile]').first().waitFor({ state: 'visible', timeout: 30_000 });
@@ -171,7 +151,6 @@ async function sceneMembres(page, lang) {
   return start;
 }
 
-/** Ajouter une source : Réglages → Sources → Ajouter une source → Jellyfin → adresse, identifiant → Se connecter. */
 async function sceneSources(page, lang) {
   await page.goto(BASE + '/#/');
   await page.locator('#main .hero, #main [data-tile]').first().waitFor({ state: 'visible', timeout: 30_000 });
@@ -187,20 +166,17 @@ async function sceneSources(page, lang) {
   await typeIn(page, '[data-ms-form="jellyfin"] [data-ms-user]', T[lang].jfUser);
   await typeIn(page, '[data-ms-form="jellyfin"] [data-ms-pass]', 'motdepasse');
   await clickOn(page, '[data-ms-form="jellyfin"] [data-ms-login]', { wait: 1500 });
-  // Le serveur ajouté apparaît en tête de « Mes sources » : on y revient pour le montrer.
   await clickOn(page, '.src-card-media', { click: false, wait: 2500 });
   if (process.env.ONB_DEBUG) await page.screenshot({ path: join(work, '..', `fin-${lang}-sources.png`) });
   return start;
 }
 
-/** Lancer un film : une affiche des classiques libres → Lecture → le film démarre. Mode démo (lecture d'un film libre). */
 async function sceneFilm(page, lang) {
   await page.goto(BASE + `/?demo=1&clean=1&whoauto=0&profile=alex&lang=${lang}#/`);
   await page.locator('#main [data-tile]').first().waitFor({ state: 'visible', timeout: 30_000 });
   await pause(page, 800);
   const start = Date.now();
   await page.mouse.move(640, 300);
-  // Une affiche (film libre de la démo), sa fiche, puis « Lecture ».
   await clickOn(page, '#main [data-tile="movie:133701"]', { wait: 1800 });
   if (await page.locator('#detail [data-play]').first().isVisible().catch(() => false)) await clickOn(page, '#detail [data-play]', { wait: 3500 });
   await page.mouse.move(700, 500, { steps: 20 });

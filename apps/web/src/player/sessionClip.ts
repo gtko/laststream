@@ -1,5 +1,3 @@
-/* Clip à partager (LAST-1725) : branchement au lecteur. Le bouton « Partager » ouvre le panneau de clip (chargé à la demande)
- * quand la source se relit par plages depuis cet appareil et que WebCodecs est là ; sinon, la fenêtre de partage sociale. */
 import { activeCue } from './subs';
 import { directFetchRange } from '../thumbs/direct';
 import { createRangeFetch, nativeKind, parseDebridUrl, publicHttpsHost } from '../sources/debrid/http';
@@ -14,15 +12,9 @@ import { unlockFeature } from '../data/features';
 
 type RangeFetchFn = ReturnType<typeof createRangeFetch>;
 
-/** WebCodecs (décodage et encodage vidéo) : Chrome, Edge, Safari 16.4+, WebView2 (Windows), WebView Android. */
 const clipSupported = () => typeof VideoEncoder !== 'undefined' && typeof VideoDecoder !== 'undefined';
 
-/**
- * Adresse que la page peut relire par plages : celle que lit le lecteur (lien débridé, serveur de streaming derrière le relais,
- * serveur de médias). Pas de clip pour un flux HLS (TV en direct), un fichier hors ligne, un lecteur externe ni sans durée.
- */
 function clipUrlOf(p: PlayerSession | null): string | null {
-  // Fichier téléchargé : pas de relecture par plages. Exception : le film libre de la démo, servi en http comme un lien direct.
   if (!p || !p.view || !p.engine || (p.local && !String(p.local.id || '').startsWith('demo:')) || !p.mediaUrl) return null;
   if (p.choice && p.choice.engine === 'external') return null;
   let u;
@@ -34,14 +26,10 @@ function clipUrlOf(p: PlayerSession | null): string | null {
 
 export function canClip(p: PlayerSession | null): boolean {
   if (!clipSupported() || isCasting() || !clipUrlOf(p)) return false;
-  const d = ((p as PlayerSession).engine as PlayerEngine).state().duration; // clipUrlOf : session et moteur présents
+  const d = ((p as PlayerSession).engine as PlayerEngine).state().duration;
   return Number.isFinite(d) && d > 0;
 }
 
-/**
- * Liens à relire, dans l'ordre : celui que lit le lecteur, puis le lien d'origine de l'addon quand le lecteur passe par le proxy du
- * serveur de streaming (adresse locale que la page ne peut souvent pas lire : CORS).
- */
 function clipUrlsOf(p: PlayerSession): string[] {
   const out: string[] = [];
   const first = clipUrlOf(p);
@@ -51,10 +39,6 @@ function clipUrlsOf(p: PlayerSession): string[] {
   return out;
 }
 
-/**
- * Lecture des plages : liens débridés et liens https d'un hôte public par le navigateur, puis par le pont natif (Windows,
- * Android) quand l'hôte ferme le CORS ; le reste (serveur de streaming, serveur de médias du réseau local) par fetch.
- */
 let rangeHttp: RangeFetchFn | null = null;
 function readerFor(url: string): FetchRange {
   if (parseDebridUrl(url) || publicHttpsHost(url)) {
@@ -64,7 +48,6 @@ function readerFor(url: string): FetchRange {
   return directFetchRange(url, (u, init) => fetch(u, init));
 }
 
-/** Essaie chaque lien jusqu'à la première plage lue, puis s'y tient. Échec partout : l'erreur du premier lien, la plus parlante. */
 function fetchRangeOf(urls: string[]): FetchRange {
   let idx = 0;
   let locked = false;
@@ -85,7 +68,6 @@ function fetchRangeOf(urls: string[]): FetchRange {
   };
 }
 
-/** Échec de lecture traduit en code de clip : `blocked` quand le navigateur seul ne peut pas lire l'hôte (CORS fermé, pas de pont natif). */
 function clipReadError(err: unknown): unknown {
   const e = err as { code?: unknown; message?: unknown; name?: unknown } | null;
   const msg = String((e && (e.code || e.message)) || err || '');
@@ -94,7 +76,6 @@ function clipReadError(err: unknown): unknown {
   return err;
 }
 
-/** Sous-titre principal affiché, figé à l'ouverture (cues, décalage, vitesse) ; null si le moteur les dessine lui-même. */
 function subtitleSnapshot(p: PlayerSession): ((t: number) => string | null) | null {
   const s = p.subs;
   if (!s || !s.selectedId) return null;
@@ -126,7 +107,6 @@ function preview(range: { start: number; end: number }): void {
 }
 
 let opening = false;
-/** Ouvre le panneau de clip. `sendToFriend` : la fenêtre de partage sociale, proposée en lien secondaire. */
 export async function openClip(sendToFriend?: () => void): Promise<void> {
   const ui = S.ui as PlayerUI;
   const p = S.P;
@@ -136,7 +116,7 @@ export async function openClip(sendToFriend?: () => void): Promise<void> {
     const { openClipView } = await import('./clipView');
     if (S.P !== p) return;
     const urls = clipUrlsOf(p);
-    const eng = p.engine as PlayerEngine; // canClip : moteur présent
+    const eng = p.engine as PlayerEngine;
     const st = eng.state();
     if (!st.paused) eng.pause();
     const subAt = subtitleSnapshot(p);
@@ -167,7 +147,6 @@ export async function openClip(sendToFriend?: () => void): Promise<void> {
   }
 }
 
-/** Panneau de clip ouvert ? (le module n'est peut-être pas encore chargé : alors non). */
 export function clipOpen(): boolean {
   return !!(S.ui && S.ui.root && S.ui.root.querySelector('.lp-clip'));
 }

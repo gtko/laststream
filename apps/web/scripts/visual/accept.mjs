@@ -1,13 +1,3 @@
-// Accepte les captures d'un run de CI « Tests visuels » comme nouvelles références (changement d'interface voulu, ou
-// premier écran d'une nouvelle route). Les références viennent toujours de la CI (même navigateur, même machine que le
-// contrôle), jamais d'un poste local dont le rendu des polices diffère.
-//
-// Usage (racine du dépôt) :
-//   node apps/web/scripts/visual/accept.mjs <id-du-run>        télécharge l'artefact avec `gh api` (dépôt courant)
-//   node apps/web/scripts/visual/accept.mjs --branch <branche> captures poussées par la CI sur visual-refs/<branche>
-//   node apps/web/scripts/visual/accept.mjs <dossier>          artefact déjà décompressé (visual-out/)
-//   options : --only <écran>[,<écran>]   --exceptions (reporte aussi les exceptions vues dans baselines.json)
-// Puis relire les images (git diff) et commiter tests/visual/.
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -44,7 +34,6 @@ function download(runId) {
   return dir;
 }
 
-/** Captures poussées par la CI (job visual, en échec) sur la branche visual-refs/<branche>. */
 function fromBranch(name) {
   const dir = mkdtempSync(join(tmpdir(), 'visual-'));
   execFileSync('git', ['fetch', '-q', 'origin', `refs/heads/visual-refs/${name}`], { cwd: REPO });

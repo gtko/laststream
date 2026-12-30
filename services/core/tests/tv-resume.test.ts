@@ -7,8 +7,6 @@ import { alertsOf, applyOutcomes, epgSourceId, isFullPassWindow, planResume, typ
 import { setWarningReporter } from '../src/observability/report.js';
 import { readTvCron, runTvPass } from '../src/platform/workers/tv-store.js';
 
-/** Reprise du cron TV (LAST-137) : planification pure, alerte, et passes successives sur un stockage et des sources simulés. */
-
 const T0 = Date.UTC(2026, 9, 25, 12, 0, 0);
 const EPG_FRANCE = 'https://xmltvfr.fr/xmltv/xmltv_tnt.xml.gz';
 const EPG_URLS = [EPG_FRANCE, 'https://iptv-epg.org/files/epg-fr.xml.gz', 'https://i.mjh.nz/PlutoTV/fr.xml.gz', 'https://i.mjh.nz/SamsungTVPlus/fr.xml.gz'];
@@ -22,7 +20,6 @@ const later = (minutes: number): void => {
   clock += minutes * 60_000;
 };
 
-/** Horodatage XMLTV (AAAAMMJJHHMMSS +0000). */
 const stamp = (sec: number): string => new Date(sec * 1000).toISOString().replace(/[-:T]/g, '').slice(0, 14) + ' +0000';
 
 function epgGzip(): Uint8Array {
@@ -36,7 +33,6 @@ interface World {
   failing: Set<string>;
 }
 
-/** Sources simulées : catalogue, EPG et flux. `failing` : URL qui répondent 500. */
 function world(options: { failing?: string[]; m6?: boolean } = {}): World {
   const failing = new Set(options.failing ?? []);
   const calls: string[] = [];
@@ -252,7 +248,6 @@ describe('passes du cron TV (stockage et sources simulés)', () => {
     const probed = JSON.parse(blobs.data.get(TV_KEYS.probe) ?? '{}') as { results: Record<string, unknown> };
     const missing = [TF1, M6].find((url) => probed.results[url] === undefined);
 
-    // Le catalogue n'est pas lisible : la passe lève avant d'arriver aux sondes.
     const unavailable: TvBlobStore = {
       get: (key) => (key === TV_KEYS.catalog ? Promise.reject(new Error('r2_indisponible')) : blobs.get(key)),
       put: blobs.put,
@@ -278,7 +273,6 @@ describe('sondages des flux en reprise : un flux en échec ne bloque pas la file
     channels: [DEAD, LIVE_B, LIVE_C].map((url, index) => ({ id: `c${index}`, name: `c${index}`, url, country: 'FR', alternatives: [] })),
   } as unknown as TvCatalog;
 
-  /** Sondes simulées : les URL de `failing` répondent 500, les autres avec CORS. `calls` garde l'ordre des requêtes. */
   const probeFetch = (calls: string[], failing: ReadonlySet<string>): typeof fetch =>
     ((input: Parameters<typeof fetch>[0]) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;

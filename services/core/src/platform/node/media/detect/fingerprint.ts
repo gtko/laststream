@@ -1,34 +1,24 @@
 import { runProcess } from './proc.js';
 import type { MediaTools } from './tools.js';
 
-/** Fréquence d'échantillonnage du PCM analysé (celle de Chromaprint). */
 export const RATE = 11025;
-/** Pas entre deux points d'empreinte, en échantillons (comme Chromaprint) et en secondes. */
 const HOP = 1365;
 export const ITEM_SECONDS = HOP / RATE;
 
 export type FingerprintMethod = 'chromaprint' | 'spectral';
 
-/**
- * Décalage constant (secondes) entre une extrémité de plage d'empreinte et le vrai bord de la séquence commune, mesuré
- * sur les fixtures synthétiques : Chromaprint voit le début ~0,9 s trop tôt (son contexte déborde) et la fin ~1 s trop
- * tôt ; l'empreinte spectrale est quasi exacte.
- */
 const EDGE_DELAY: Record<FingerprintMethod, { start: number; end: number }> = {
   chromaprint: { start: 0.9, end: 1.05 },
   spectral: { start: 0.36, end: -0.1 },
 };
 
-/** Instant (secondes dans la fenêtre) du début (index du premier point) ou de la fin (index après le dernier) d'une plage. */
 export function pointSeconds(method: FingerprintMethod, index: number, edge: 'start' | 'end' = 'start'): number {
   return index * ITEM_SECONDS + EDGE_DELAY[method][edge];
 }
 
-/** Empreinte d'une fenêtre audio : un uint32 par pas, et un drapeau « audible » par pas. */
 export interface Fingerprint {
   method: FingerprintMethod;
   points: Uint32Array;
-  /** 1 si le pas contient du son (le silence numérique donne des empreintes identiques et ne doit pas concorder). */
   audible: Uint8Array;
 }
 
@@ -38,13 +28,10 @@ const popcount = (value: number): number => {
   return (Math.imul((v + (v >>> 4)) & 0x0f0f0f0f, 0x01010101) >>> 24) & 0xff;
 };
 
-// --- Empreinte spectrale interne (Haitsma-Kalker : 33 bandes, signe des différences en fréquence et en temps) ---
-
 const FFT_SIZE = 2048;
 const BANDS = 33;
 const LOW_HZ = 300;
 const HIGH_HZ = 4000;
-/** Énergie de bande sous laquelle (par rapport au pic de la trame) un bit reste à 0 : le bruit de fond n'y décide pas. */
 const FLOOR = 1e-4;
 
 const WINDOW = Float64Array.from({ length: FFT_SIZE }, (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (FFT_SIZE - 1)));
@@ -63,7 +50,6 @@ const EDGES = Array.from({ length: BANDS + 1 }, (_, i) => {
   return Math.min(FFT_SIZE / 2, Math.max(1, Math.round((hz * FFT_SIZE) / RATE)));
 });
 
-/** FFT radix-2 en place. */
 function fft(re: Float64Array, im: Float64Array): void {
   for (let i = 0; i < FFT_SIZE; i += 1) {
     const j = REVERSED[i] ?? 0;
@@ -96,7 +82,6 @@ function fft(re: Float64Array, im: Float64Array): void {
   }
 }
 
-/** Niveau RMS (dBFS) de chaque tranche de `frame` échantillons. */
 function rmsDb(pcm: Int16Array, frame = HOP): Float32Array {
   const count = Math.max(0, Math.floor(pcm.length / frame));
   const out = new Float32Array(count);
@@ -111,7 +96,6 @@ function rmsDb(pcm: Int16Array, frame = HOP): Float32Array {
   return out;
 }
 
-/** Niveau (dBFS) sous lequel un pas est considéré silencieux pour la concordance. */
 const AUDIBLE_DB = -55;
 
 function audibleOf(pcm: Int16Array, count: number): Uint8Array {
@@ -119,7 +103,6 @@ function audibleOf(pcm: Int16Array, count: number): Uint8Array {
   return Uint8Array.from({ length: count }, (_, i) => ((levels[i] ?? -120) > AUDIBLE_DB ? 1 : 0));
 }
 
-/** Empreinte spectrale interne d'un PCM mono à RATE Hz : un point tous les HOP échantillons. */
 export function spectralFingerprint(pcm: Int16Array): Fingerprint {
   const frames = pcm.length >= FFT_SIZE ? Math.floor((pcm.length - FFT_SIZE) / HOP) + 1 : 0;
   const re = new Float64Array(FFT_SIZE);
@@ -156,7 +139,6 @@ export function spectralFingerprint(pcm: Int16Array): Fingerprint {
   return { method: 'spectral', points, audible: audibleOf(pcm, points.length) };
 }
 
-/** Empreinte Chromaprint native : le PCM passe par ffmpeg (-f chromaprint -fp_format raw), sans second accès réseau. */
 export async function chromaprintFingerprint(tools: MediaTools, pcm: Int16Array, timeoutMs = 60_000): Promise<Fingerprint | undefined> {
   const input = new Uint8Array(pcm.buffer, pcm.byteOffset, pcm.byteLength);
   const result = await runProcess(
@@ -170,7 +152,6 @@ export async function chromaprintFingerprint(tools: MediaTools, pcm: Int16Array,
   return { method: 'chromaprint', points, audible: audibleOf(pcm, points.length) };
 }
 
-/** Empreinte d'un PCM : Chromaprint si ffmpeg l'a, sinon (ou en cas d'échec) l'empreinte spectrale interne. */
 export async function fingerprintPcm(tools: MediaTools | undefined, pcm: Int16Array): Promise<Fingerprint> {
   if (tools?.chromaprint === true) {
     const native = await chromaprintFingerprint(tools, pcm);
@@ -179,26 +160,16 @@ export async function fingerprintPcm(tools: MediaTools | undefined, pcm: Int16Ar
   return spectralFingerprint(pcm);
 }
 
-// --- Concordance ---
-
-/** Écart de bits maximal (sur 32) pour que deux points concordent, selon la méthode. */
 const MAX_BIT_DIFF: Record<FingerprintMethod, number> = { chromaprint: 6, spectral: 8 };
-/** Points non concordants consécutifs tolérés à l'intérieur d'une plage. */
 const MAX_GAP = 8;
-/** Part minimale de points concordants dans une plage : écarte les plages tenues par quelques hasards. */
 const MIN_DENSITY = 0.4;
 
 export interface Run {
-  /** Premier point de la plage dans chaque empreinte, et nombre de points. */
   aStart: number;
   bStart: number;
   length: number;
 }
 
-/**
- * Plus longue plage alignée entre deux empreintes : pour chaque décalage, les points consécutifs dont l'écart de bits
- * est sous le seuil (trous de MAX_GAP tolérés). Les pas silencieux ne concordent jamais.
- */
 export function longestRun(a: Fingerprint, b: Fingerprint, minLength = 1): Run | undefined {
   const threshold = MAX_BIT_DIFF[a.method];
   let best: Run | undefined;
@@ -238,11 +209,9 @@ export function longestRun(a: Fingerprint, b: Fingerprint, minLength = 1): Run |
   return best === undefined ? undefined : trimRun(a, b, best, threshold);
 }
 
-/** Largeur (points) de la fenêtre qui juge les bords d'une plage, et nombre minimal de concordances dedans. */
 const EDGE_WINDOW = 8;
 const EDGE_HITS = 3;
 
-/** Rogne les bords d'une plage tant que leur voisinage immédiat n'est pas franchement concordant (écarte les coups de chance). */
 function trimRun(a: Fingerprint, b: Fingerprint, run: Run, threshold: number): Run {
   const hit = (offset: number): boolean => {
     const i = run.aStart + offset;
@@ -261,17 +230,10 @@ function trimRun(a: Fingerprint, b: Fingerprint, run: Run, threshold: number): R
   return { aStart: run.aStart + first, bStart: run.bStart + first, length: last - first + 1 };
 }
 
-// --- Affinage aux silences (équivalent de silencedetect, sur le PCM déjà lu) ---
-
-/** Silence franc : sous -55 dBFS pendant au moins 3 trames de 40 ms (les creux entre notes ou répliques ne comptent pas). */
 const SILENCE_DB = -55;
 const SILENCE_FRAME = 441;
 const MIN_SILENCE_FRAMES = 3;
 
-/**
- * Cale une borne (secondes dans la fenêtre) sur le silence le plus proche à moins de `reach` secondes : milieu de la
- * plage silencieuse (au moins 120 ms). Sans silence proche, la borne reste telle quelle.
- */
 export function snapToSilence(pcm: Int16Array, seconds: number, reach = 2): number {
   const levels = rmsDb(pcm, SILENCE_FRAME);
   const frame = SILENCE_FRAME / RATE;

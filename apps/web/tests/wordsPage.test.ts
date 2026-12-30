@@ -1,5 +1,3 @@
-// Page « Mon carnet de mots » (#/mots) ouverte par le routeur : carnet vide, liste (réécoute, retrait), séance de révision
-// (retourner la carte, se noter, « À revoir » remet la carte en fin de séance, écran de fin puis retour au carnet).
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -45,11 +43,9 @@ beforeAll(async () => {
   router = await import('../src/ui/router');
 });
 
-/** Ouvre #/mots par le routeur (vue chargée à la demande). */
 async function openWords() {
   location.hash = '#/mots';
   router.route();
-  // Vue chargée à la demande : sous charge (suite complète avec couverture), l'import peut dépasser quelques tours de boucle.
   await vi.waitFor(() => { if (!detail().querySelector('.words-page .words-empty, .words-page .words-item, .words-page .words-card')) throw new Error('carnet pas encore affiché'); }, { timeout: 5000 });
   await settle();
 }

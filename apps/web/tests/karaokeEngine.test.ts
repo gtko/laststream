@@ -2,12 +2,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AudioReader } from '../src/karaoke/audio';
 import { createKaraoke } from '../src/karaoke/engine';
 
-// Pas de téléchargement du modèle dans ces tests : le travailleur est factice.
 vi.mock('../src/karaoke/model', async (orig) => ({ ...(await orig<object>()), loadModelFiles: () => new Promise(() => undefined) }));
 
 const cue = (start: number, end: number, text: string) => ({ start, end, text });
 
-/** Travailleur factice : chaque mot dure 0,5 s depuis le début de l'extrait. */
 class FakeWorker {
   onmessage: ((e: { data: unknown }) => void) | null = null;
   postMessage(msg: { type: string; id: number; words?: string[] }): void {
@@ -37,7 +35,7 @@ describe('karaoké : moteur', () => {
     await vi.waitFor(() => expect(k.precise(1)).toBe(true));
     const t = k.times(0);
     expect(t?.length).toBe(8);
-    expect(t?.[0]).toBeCloseTo(0.6); // début de l'extrait : 1 s moins la marge de 0,4 s
+    expect(t?.[0]).toBeCloseTo(0.6);
     expect(k.times(1)?.[2]).toBeCloseTo(0.6 + 2.5);
     expect(k.state()).toBe('ready');
     expect(k.stats().chunks).toBe(1);

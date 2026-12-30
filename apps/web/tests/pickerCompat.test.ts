@@ -1,4 +1,3 @@
-// Sélecteur de sources (navigateur) : sources incompatibles grisées avec leur motif, et message « aucune source compatible » (ODY-189).
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

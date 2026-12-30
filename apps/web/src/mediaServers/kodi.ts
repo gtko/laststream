@@ -1,9 +1,3 @@
-/* Bibliothèque Kodi (LAST-1677), app ordinateur pour l'instant :
- *  - liste : JSON-RPC de Kodi (« Autoriser le contrôle à distance par HTTP »), films, séries et épisodes en trois appels, avec
- *    leurs identifiants TMDB/IMDb/TVDB : pas de recherche par nom ;
- *  - lecture : le fichier est servi par Kodi (`/vfs/<chemin>`), relayé par le serveur local de l'app avec l'en-tête
- *    d'authentification (comme WebDAV) : le mot de passe n'apparaît dans aucune adresse.
- * Kodi doit rester allumé pendant la lecture. */
 import { mediaJson } from './http';
 import { davRelay } from './webdav';
 import { epKey, imdbId, isObj, lang2, MediaServerError, pos, s, type IndexedTitle, type MediaFile, type MediaServer } from './types';
@@ -25,15 +19,12 @@ async function rpc(server: KodiServer, method: string, params: Record<string, un
   return body.result;
 }
 
-/** Vérifie l'adresse et les identifiants (un « ping ») ; lève `MediaServerError` sinon. */
 export async function checkKodi(server: KodiServer): Promise<void> {
   if ((await rpc(server, 'JSONRPC.Ping')) !== 'pong') throw new MediaServerError('unsupported', t('Cette adresse ne répond pas comme Kodi.'));
 }
 
 const PROPS = ['file', 'streamdetails', 'runtime'];
 
-/** Fichier Kodi → fichier de la médiathèque. Les listes `stack://` (film en plusieurs parties) et les extensions ne se relaient pas. */
-/** Conteneur d'après l'extension du fichier (« film.MKV » → `mkv`). */
 function containerOf(name: string): { container?: string } {
   const ext = /\.([a-z0-9]+)$/i.exec(name)?.[1];
   return ext ? { container: ext.toLowerCase() } : {};
@@ -72,7 +63,6 @@ function idsOf(raw: Record<string, unknown>): Pick<IndexedTitle, 'tmdb' | 'imdb'
 
 const list = (result: unknown, key: string): Record<string, unknown>[] => (isObj(result) && Array.isArray(result[key]) ? result[key].filter(isObj) : []);
 
-/** Films et séries de la bibliothèque Kodi, épisodes compris (rangés par « saison:épisode »). */
 export async function scanKodi(server: KodiServer, onProgress?: (done: number) => void): Promise<{ titles: IndexedTitle[] }> {
   const titles: IndexedTitle[] = [];
   for (const m of list(await rpc(server, 'VideoLibrary.GetMovies', { properties: ['title', 'year', 'imdbnumber', 'uniqueid', ...PROPS] }), 'movies')) {
@@ -102,7 +92,6 @@ export async function scanKodi(server: KodiServer, onProgress?: (done: number) =
   return { titles };
 }
 
-/** Confie Kodi au serveur local de l'app : rend l'adresse de ce serveur, vide en cas d'échec. */
 export function kodiRelay(server: MediaServer): Promise<string> {
   return davRelay({ ...server, url: server.url.replace(/\/+$/, '') + '/vfs/' }, true);
 }

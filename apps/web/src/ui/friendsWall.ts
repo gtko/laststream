@@ -1,11 +1,3 @@
-/* Page Amis (#/friends) en mur de tuiles, variante 3 de la maquette « Refonte Amis » (2026-12-12), pareille au bureau, au
- * téléphone et à la télécommande (grille : haut / bas / gauche / droite, OK). Remplace la barre latérale comme page des amis :
- * - en tête : titre, nombre d'amis en ligne, « Messages » et « Activité » (ouvrent la barre latérale sur cet onglet) ;
- * - ajout par Nom#TAG ; demandes reçues, envoyées et demandes de rejoindre mon salon ;
- * - une tuile par ami, en fond ce qu'il regarde (sinon son dernier titre) : présents d'abord, hors ligne ensuite, grisés ;
- *   la tuile ouvre la fiche de l'ami (barre latérale), « Rejoindre » sous la tuile d'un ami qui regarde ;
- * - à côté : « Inviter un ami » (QR code du lien d'invitation + copier) et « Sur ce compte » (profils du foyer, à part).
- * Données : store social en direct (aucun polling). Tout texte venant du serveur passe par esc(). */
 import '../styles/ensemble.css';
 import '../styles/friendsWall.css';
 import { canAdmin, isKidProfile, isServerMode } from '../data/auth';
@@ -37,7 +29,6 @@ type Sidebar = {
 const root = detailEl as HTMLElement;
 const BAR_ID = '-fw';
 
-/** Ligne sous le nom : ce qu'il regarde, son statut personnalisé, sinon sa présence (avec l'ancienneté hors ligne). */
 export function tileLine(t: WallTile): string {
   const f = t.friend;
   if (t.state === 'live' && f.watching) return [f.watching.title, episodeCode(f.watching)].filter(Boolean).join(' · ');
@@ -50,7 +41,6 @@ export function tileLine(t: WallTile): string {
   return seen ? tr('Hors ligne · {seen}', { seen }) : tr('Hors ligne');
 }
 
-/** Tuile d'un ami : bouton qui ouvre sa fiche ; « Rejoindre » dessous quand il regarde un titre. */
 export function tileHTML(t: WallTile): string {
   const f = t.friend;
   const pid = esc(f.pid);
@@ -68,12 +58,10 @@ export function tileHTML(t: WallTile): string {
 const actBtn = (act: string, pid: string, label: string, pri = false) =>
   '<button type="button" class="btn ' + (pri ? 'btn-primary' : 'btn-ghost') + ' fw-req-btn" data-fw-act="' + act + ':' + esc(pid) + '">' + esc(label) + '</button>';
 
-/** Demande : avatar, nom, ce qu'elle veut, actions. */
 function requestHTML(p: FriendRequest | FriendView, text: string, acts: string) {
   return '<li class="fw-req">' + avatarHTML(p, 'fw-req-av') + '<span class="fw-req-t"><b>' + esc(nameOf(p)) + '</b><span>' + esc(text) + '</span></span><span class="fw-req-acts">' + acts + '</span></li>';
 }
 
-/** Demandes : rejoindre mon salon, amitiés reçues, puis envoyées. Vide sans demande. */
 export function requestsHTML(s: Pick<SocialState, 'incoming' | 'outgoing' | 'joinRequests'>): string {
   const rows = [
     ...(s.joinRequests || []).map((r) => requestHTML(r, tr('demande à rejoindre ta watch party'), actBtn('join-accept', r.pid, tr('Accepter'), true) + actBtn('join-decline', r.pid, tr('Refuser')))),
@@ -87,7 +75,6 @@ export function requestsHTML(s: Pick<SocialState, 'incoming' | 'outgoing' | 'joi
 const gridHTML = (id: string, title: string, tiles: WallTile[]) => !tiles.length ? '' :
   '<section class="fw-sec" aria-labelledby="fw-h-' + id + '"><h2 class="fw-h" id="fw-h-' + id + '">' + esc(title) + ' <em class="fw-count">' + tiles.length + '</em></h2><ul class="fw-grid">' + tiles.map(tileHTML).join('') + '</ul></section>';
 
-/** Colonne principale : demandes, amis présents, amis hors ligne ; sans ami, une invitation à en ajouter. */
 export function mainHTML(s: SocialState): string {
   const w = wallSections(s);
   const empty = !w.here.length && !w.away.length;
@@ -96,7 +83,6 @@ export function mainHTML(s: SocialState): string {
     : gridHTML('here', tr('En ligne'), w.here) + gridHTML('away', tr('Hors ligne'), w.away));
 }
 
-/** « Sur ce compte » : profils du foyer (ils ne sont pas des amis), un bouton chacun vers sa fiche. */
 export function householdHTML(list: readonly FriendView[]): string {
   if (!list.length) return '';
   return '<section class="fw-box" aria-labelledby="fw-h-home"><h2 class="fw-box-t" id="fw-h-home">' + tr('Sur ce compte') + '</h2><p class="fw-box-s">' + tr('Les profils de ton foyer, à part de tes amis.') + '</p>' +
@@ -104,7 +90,6 @@ export function householdHTML(list: readonly FriendView[]): string {
     '<span>' + esc(shortName(p)) + '</span></button></li>').join('') + '</ul></section>';
 }
 
-/** Nombre d'amis en ligne, pour le sous-titre. */
 export function subtitle(s: Pick<SocialState, 'friends'>): string {
   const on = s.friends.filter((f) => f.status !== 'offline').length;
   const all = s.friends.length;
@@ -129,7 +114,6 @@ function pageHTML(s: SocialState) {
 let written = '';
 let subscribed = false;
 
-/** Repeint ce qui suit le store : sous-titre, non-lus, demandes et tuiles, foyer. */
 export function paintWall(s: SocialState = store.getState()) {
   if (state.kind !== 'friends' || !root.isConnected) return;
   const main = root.querySelector('#fw-main');
@@ -137,7 +121,7 @@ export function paintWall(s: SocialState = store.getState()) {
   const sub = root.querySelector('#fw-sub');
   if (sub) sub.textContent = subtitle(s);
   const unread = root.querySelector('#fw-unread');
-  // eslint-disable-next-line laststream/no-html-sink -- nombre seulement
+  // eslint-disable-next-line laststream/no-html-sink
   if (unread) unread.innerHTML = s.unread > 0 ? '<span class="soc-badge fw-badge">' + (s.unread > 99 ? '99+' : s.unread) + '</span>' : '';
   const html = mainHTML(s);
   if (html !== written) { written = html; rewriteKeepingFocus(main, html); }
@@ -145,9 +129,8 @@ export function paintWall(s: SocialState = store.getState()) {
   if (home) rewriteKeepingFocus(home, householdHTML(s.household));
 }
 
-/** Encadré « Inviter un ami » : QR code et bouton du premier lien encore libre, sinon le pseudo à partager. */
 export function paintInvite(box: Element, link: string, id: string, me: string) {
-  // eslint-disable-next-line laststream/no-html-sink -- textes traduits, pseudo et id passés par esc
+  // eslint-disable-next-line laststream/no-html-sink
   box.innerHTML = '<h2 class="fw-box-t" id="fw-h-inv">' + tr('Inviter un ami') + '</h2><div class="fw-inv"><span class="fw-qr" data-fw-qr></span><div class="fw-inv-t">' +
     '<p class="fw-box-s">' + (link ? tr('Scanne avec un téléphone ou envoie le lien : la personne arrive directement dans tes amis.') : tr('Plus de lien d’invitation libre : donne ton pseudo.')) + '</p>' +
     (link ? '<button type="button" class="btn btn-ghost fw-inv-btn" data-fw-copy="' + esc(id) + '">' + tr('Copier le lien') + '</button>' : '') +
@@ -160,24 +143,23 @@ export function paintInvite(box: Element, link: string, id: string, me: string) 
 async function loadInvite() {
   const box = root.querySelector('#fw-invite');
   if (!box) return;
-  try { await refreshInvites(); } catch { /* sans lien : le pseudo suffit */ }
+  try { await refreshInvites(); } catch {}
   const inv = usableInvite();
   const me = store.getState().me;
   if (state.kind === 'friends' && box.isConnected) paintInvite(box, inv ? linkOf(inv) : '', inv ? inv.id : '', me ? nameOf(me) : '');
 }
 
-/** Ouvre la page (route #/friends). Hors compte ou profil enfant : un message. */
 export function showFriendsWall() {
   teardownFiche();
   state.kind = 'friends';
   document.title = tr('Amis · Laststream');
   written = '';
   if (!socialAvailable()) {
-    // eslint-disable-next-line laststream/no-html-sink -- textes traduits seulement
+    // eslint-disable-next-line laststream/no-html-sink
     root.innerHTML = '<article class="svc-page ens-page fw-page"><header class="ens-head"><h1 class="ens-title" id="fw-title" tabindex="-1">' + tr('Amis') + '</h1></header><p class="row-msg" role="status">' +
       (isKidProfile() ? tr('Cette page n’est pas disponible sur un profil enfant.') : tr('Connecte-toi à un compte Laststream pour utiliser les fonctions sociales.')) + '</p></article>';
   } else {
-    // eslint-disable-next-line laststream/no-html-sink -- gabarit : textes traduits, données passées par esc
+    // eslint-disable-next-line laststream/no-html-sink
     root.innerHTML = pageHTML(store.getState());
     paintWall();
     void ensureSocial().then(() => (store.getState().me ? undefined : store.refresh())).then(() => { paintWall(); return loadInvite(); }, () => {});
@@ -189,7 +171,6 @@ export function showFriendsWall() {
 
 const sidebar = (): Promise<Sidebar> => ensureSocial().then(() => import('./socialSidebar') as Promise<Sidebar>);
 
-/** Action d'une demande (`act:pid`) : le store répond, un toast dit le résultat. */
 export async function runRequest(code: string) {
   const at = code.indexOf(':');
   const act = code.slice(0, at);
@@ -204,7 +185,6 @@ export async function runRequest(code: string) {
   }
 }
 
-/** « Ajouter » : Nom#TAG validé, demande envoyée (ou ami tout de suite si l'autre l'avait déjà demandé). */
 export async function addFriend(form: HTMLFormElement) {
   const input = form.elements.namedItem('handle') as HTMLInputElement | null;
   const msg = form.querySelector('.fw-add-msg');
@@ -223,7 +203,6 @@ export async function addFriend(form: HTMLFormElement) {
   }
 }
 
-/** Clic dans la page : tuile (fiche de l'ami), Rejoindre, onglets de la barre, demandes, copie du lien. */
 export function onWallClick(e: Event) {
   if (state.kind !== 'friends') return;
   const t = e.target instanceof Element ? e.target : null;

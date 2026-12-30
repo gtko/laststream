@@ -1,4 +1,3 @@
-/* Téléphone télécommande : état du lecteur envoyé au téléphone et commandes reçues. */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const actions = { onAction: vi.fn(), seekTo: vi.fn() };
@@ -57,7 +56,7 @@ describe('télécommande : commandes', () => {
     expect(remoteControl({ a: 'pause' })).toBe(true);
     expect(actions.onAction).toHaveBeenCalledWith('toggle-play');
     actions.onAction.mockClear();
-    remoteControl({ a: 'play' }); // déjà en lecture : rien
+    remoteControl({ a: 'play' });
     expect(actions.onAction).not.toHaveBeenCalled();
     remoteControl({ a: 'seek', by: -100 });
     expect(actions.seekTo).toHaveBeenLastCalledWith(0);

@@ -4,7 +4,6 @@ import { jikanTiming } from '../src/lt/filler.js';
 import { FRIBB_LIST_URL, malNumbers, parseMalIndex } from '../src/lt/mal.js';
 import { fakeLookup, json, KEYS, mockUpstream, type MockUpstream, type RunningApp, startApp, tokenFor } from './lt-harness.js';
 
-/** Entrées Fribb : anime en plusieurs cours (saison 3 partagée entre deux fiches), OVA, film, série longue, hors anime. */
 const FRIBB = [
   { type: 'TV', mal_id: 16498, kitsu_id: 7442, themoviedb_id: { tv: 1429 }, season: { tvdb: 1, tmdb: 1 } },
   { type: 'OVA', mal_id: 18397, themoviedb_id: { tv: 1429 }, season: { tvdb: 0, tmdb: 0 } },
@@ -17,7 +16,6 @@ const FRIBB = [
   { type: 'TV', mal_id: 77, themoviedb_id: { movie: 5 } },
 ];
 
-/** Structure plate : `counts[i]` épisodes dans la saison i + 1, identifiants de flux `tt1:S:E`. */
 function structure(counts: number[], source: SeriesEpisodes['source'] = 'tmdb', specials = 0): SeriesEpisodes {
   let absolute = 0;
   const episode = (season: number, n: number): SeriesEpisode => ({
@@ -50,7 +48,6 @@ describe('index des fiches MAL (liste Fribb)', () => {
     expect(index['1429']?.map((e) => e.mal)).toEqual([16498, 25777, 35760, 38524]);
     expect(index['1429']?.[0]).toEqual({ mal: 16498, kitsu: 7442, tvdb: { season: 1, offset: 0 }, tmdb: { season: 1, offset: 0 } });
     expect(index['1429']?.[3]).toMatchObject({ mal: 38524, tmdb: { season: 3, offset: 2 } });
-    // Série longue : pas de saison, numérotation continue.
     expect(index['37854']).toEqual([{ mal: 21, kitsu: 12, tvdb: { offset: 0 }, tmdb: { offset: 0 } }]);
   });
 
@@ -145,7 +142,6 @@ describe('routes : anime renuméroté d’après MAL', () => {
           episodes: [1, 2, 3, 4].map((n) => ({ season_number: 1, episode_number: n, name: `E${n}`, overview: '', air_date: '2020-01-01', runtime: 24, still_path: null })),
         }),
       [`${JIKAN}/901/episodes`]: () => json({ pagination: { has_next_page: false }, data: [{ mal_id: 2, filler: true, recap: false }] }),
-      // Deuxième cours : son épisode 1 (épisode 3 de la saison TMDB) est un récap.
       [`${JIKAN}/902/episodes`]: () => json({ pagination: { has_next_page: false }, data: [{ mal_id: 1, filler: false, recap: true }] }),
     });
     Object.assign(jikanTiming, { pageGapMs: 0, retryDefaultMs: 5, retryMaxMs: 5 });

@@ -1,4 +1,3 @@
-// Modale « Crédits » (ui/credits.js) : accessibilité, focus piégé et rendu, Échap, voile, et mêmes données que la liste d'origine.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';

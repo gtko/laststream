@@ -1,9 +1,7 @@
 import type { SqlDb, SqlRow } from './sql.js';
 
-/** Type de fiche partagée : film ou série (même vocabulaire que la clé R2 meta/<type>/<tmdbId>.json). */
 export type MetaIndexType = 'movie' | 'series';
 
-/** Une ligne de l'index des fiches : identifiants croisés et champs de tri/recherche. Aucune donnée personnelle. */
 export interface MetaIndexRow {
   type: MetaIndexType;
   tmdbId: number;
@@ -13,22 +11,14 @@ export interface MetaIndexRow {
   originalTitle: string | null;
   year: number | null;
   status: string | null;
-  /** Date ISO de la dernière écriture de la ligne. */
   updatedAt: string;
-  /** Date de sortie du prochain épisode (AAAA-MM-JJ), séries en cours. */
   nextAirDate: string | null;
-  /** Empreinte du contenu de la fiche stockée dans R2. */
   etag: string;
 }
 
-/**
- * Index des fiches partagées (table meta_index, base des données utilisateur). Écrit seulement quand le contenu d'une
- * fiche change (voir lt/meta.ts) ; lu par identifiant TMDB, IMDb ou TVDB.
- */
 export class MetaStore {
   constructor(private readonly db: SqlDb) {}
 
-  /** Insère ou met à jour la ligne d'une fiche (clé : type + identifiant TMDB). */
   upsert(row: MetaIndexRow): void {
     this.db
       .prepare(
@@ -54,13 +44,11 @@ export class MetaStore {
       );
   }
 
-  /** Ligne d'une fiche par type et identifiant TMDB, ou undefined. */
   find(type: MetaIndexType, tmdbId: number): MetaIndexRow | undefined {
     const row = this.db.prepare('SELECT * FROM meta_index WHERE type = ? AND tmdb_id = ?').get(type, tmdbId);
     return row === undefined ? undefined : rowOf(row);
   }
 
-  /** Fiches portant cet identifiant IMDb (un film ou une série par type). */
   findByImdb(imdbId: string): MetaIndexRow[] {
     return this.db
       .prepare('SELECT * FROM meta_index WHERE imdb_id = ? ORDER BY type, tmdb_id')
@@ -68,7 +56,6 @@ export class MetaStore {
       .map(rowOf);
   }
 
-  /** Fiches portant cet identifiant TVDB. */
   findByTvdb(tvdbId: number): MetaIndexRow[] {
     return this.db
       .prepare('SELECT * FROM meta_index WHERE tvdb_id = ? ORDER BY type, tmdb_id')

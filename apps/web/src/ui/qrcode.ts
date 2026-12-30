@@ -1,7 +1,3 @@
-/* QR code généré localement (aucun service externe) : mode octets, correction d'erreurs M, versions 1 à 10 (jusqu'à 213 octets),
- * construction selon la norme ISO 18004 (même démarche que le générateur de référence de Project Nayuki, domaine public).
- * `qrMatrix(texte)` renvoie une matrice de booléens (true = module sombre) ; `qrSvg(texte)` un élément SVG prêt à poser. */
-
 import { t } from '../i18n';
 const ECC_PER_BLOCK_M = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26];
 const BLOCKS_M = [0, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5];
@@ -40,7 +36,6 @@ function rsDivisor(degree: number): number[] {
   }
   return res;
 }
-/** Reste de la division des données par le polynôme générateur (octets de correction d'erreurs). */
 export function rsRemainder(data: readonly number[], divisor: readonly number[]): number[] {
   const res = divisor.map(() => 0);
   for (const b of data) {
@@ -51,9 +46,8 @@ export function rsRemainder(data: readonly number[], divisor: readonly number[])
   return res;
 }
 
-/** Bits de format (15 bits) pour la correction M et le masque donné. */
 export function formatBits(mask: number): number {
-  const data = (0 << 3) | mask; // M = 00
+  const data = (0 << 3) | mask;
   let rem = data;
   for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
   return ((data << 10) | rem) ^ 0x5412;
@@ -120,7 +114,6 @@ const MASKS: ((x: number, y: number) => boolean)[] = [
   (x, y) => ((((x + y) % 2) + ((x * y) % 3)) % 2) === 0,
 ];
 
-/** Pénalité simplifiée (suites de modules, blocs 2×2, équilibre) : sert seulement à départager les masques. */
 function penalty(m: boolean[][]) {
   const n = m.length;
   let p = 0;
@@ -145,7 +138,6 @@ function penalty(m: boolean[][]) {
   return p;
 }
 
-/** Matrice du QR code de `text` (UTF-8). Lève une erreur au-delà de 213 octets. */
 export function qrMatrix(text: string): boolean[][] {
   const bytes = utf8(text);
   let ver = 1;
@@ -226,7 +218,6 @@ export function qrMatrix(text: string): boolean[][] {
     if (sc < bestScore) { bestScore = sc; best = m; }
   }
   const out = masked(best);
-  // Bits de format du masque retenu, par-dessus la version provisoire.
   const bits = formatBits(best);
   const bit = (i: number) => ((bits >>> i) & 1) !== 0;
   const put = (x: number, y: number, v: boolean) => { out[y][x] = v; };
@@ -239,7 +230,6 @@ export function qrMatrix(text: string): boolean[][] {
   return out;
 }
 
-/** Élément SVG du QR code (marge de 4 modules, fond blanc, modules sombres). */
 export function qrSvg(text: string, label?: string | null): SVGSVGElement {
   const m = qrMatrix(text);
   const n = m.length;

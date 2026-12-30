@@ -1,13 +1,9 @@
-// Catalogue factice des captures : titres inventés en français, jaquettes et fonds générés par IA pour chaque titre
-// (guides-capture/posters/titres et posters/fonds), avec repli sur les images de thème. Servi uniquement par page.route() dans le navigateur de test : aucun appel TMDB,
-// aucune clé, aucune image tierce. Les formes de réponse suivent celles lues par l'app (ui/catalog.js,
-// ui/registry.js, data/rows.ts, lastAddon src/lt/top10.ts).
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const POSTERS = resolve(here, 'posters'); // copie locale : les affiches ont quitté public/assets
+const POSTERS = resolve(here, 'posters');
 const THEMES = new Set(['anime', 'famille', 'fantasy', 'horreur', 'noir', 'ocean', 'scifi', 'western']);
 const imageCache = new Map();
 
@@ -16,12 +12,6 @@ function cached(path) {
   return imageCache.get(path);
 }
 
-/**
- * Image pour un chemin TMDB factice (`/<thème>-<id>.jpg` ou `/<thème>-<id>-fond.jpg`).
- * Ordre : jaquette propre au titre (`posters/titres/<id>.webp`), fond propre au titre (`posters/fonds/<id>.webp`),
- * puis jaquette du titre en guise de fond, puis image du thème. Jaquettes et fonds générés par IA (OpenRouter,
- * meta/muse-image) avec les titres inventés de ce catalogue : aucune affiche réelle.
- */
 export function posterBuffer(pathname) {
   const name = (pathname.split('/').pop() || '').replace(/\.\w+$/, '');
   const [theme, id, kind] = name.split('-');
@@ -45,9 +35,6 @@ const GENRE_NAME = {
 const CERT_AGE = { U: 0, 10: 10, 12: 12, 16: 16, 18: 18 };
 const ALWAYS_EMPTY = ['with_companies', 'with_networks', 'with_keywords', 'with_watch_providers', 'with_type', 'with_status'];
 
-// [id, titre, thème d'affiche, genres, classification FR, date de sortie, minutes, note, votes, synopsis]
-// Règle des captures : fantasy, horreur, noir et western sont classés 16+ (hors profil enfant de 12 ans) ; les titres
-// visibles par un enfant ont une affiche famille, anime ou ocean.
 const MOVIE_ROWS = [
   [1001, 'Les Gardiens du phare', 'ocean', [12, 14], '12', '2025-03-14', 118, 7.6, 1840, 'Sur une île battue par les tempêtes, deux gardiens découvrent que le phare veille sur bien plus qu’une côte.'],
   [1002, 'Nuit polaire', 'noir', [53, 80], '16', '2024-11-06', 104, 7.1, 980, 'Isolée dans une station arctique, une enquêtrice doit découvrir qui a éteint les lumières.'],
@@ -74,7 +61,6 @@ const MOVIE_ROWS = [
   [1023, 'La Course des cerfs-volants', 'famille', [10751, 12], '10', '2025-06-25', 95, 6.8, 290, 'Un concours de cerfs-volants oppose deux villages voisins sur une colline venteuse.'],
 ];
 
-// [id, nom, thème, genres, classification FR, date de première diffusion, saisons, minutes par épisode, note, votes, pays, synopsis]
 const SERIES_ROWS = [
   [2001, 'La Côte des Murmures', 'ocean', [18, 10765], '12', '2024-04-03', 3, 48, 8.1, 1700, 'FR', 'Dans un port breton, une enquête sur un naufrage réveille les secrets de quatre familles.'],
   [2002, 'Station Orion', 'scifi', [10765], '12', '2025-01-17', 2, 52, 7.9, 2200, 'US', 'Les équipiers d’une station spatiale découvrent un signal venu de l’intérieur de leur propre base.'],
@@ -96,8 +82,6 @@ const SERIES = SERIES_ROWS.map(([id, name, theme, genres, cert, date, seasons, r
 }));
 const find = (type, id) => (type === 'movie' ? MOVIES : SERIES).find((it) => it.id === Number(id));
 
-// Identifiant IMDb factice (tt…) : c'est lui qui sert à chercher les sources (flux Stremio `tt…`). Seul le film 1001
-// en a un, pour le guide « Ajouter une source » ; les autres titres restent sans identifiant IMDb, comme avant.
 const IMDB_IDS = { 'movie:1001': 'tt9001001' };
 const imdbOf = (it) => IMDB_IDS[`${it.type}:${it.id}`] ?? null;
 
@@ -186,7 +170,6 @@ function detail(it) {
   };
 }
 
-/** Âge minimal d'une valeur `certification.lte` (FR : U, 10, 12, 16, 18). */
 const lteAge = (v) => (v === 'U' ? 0 : Number(v));
 
 function passes(it, p) {
@@ -244,7 +227,6 @@ function tmdb(path, p) {
   }
   const list = /^(movie|tv)\/(.+)$/.exec(path);
   if (list) {
-    // Sorties à venir : aucune donnée inventée pour l'instant (la rangée « Prochainement » reste absente).
     if (list[2] === 'upcoming') return listResponse([], page);
     return listResponse(list[1] === 'movie' ? MOVIES : SERIES, page);
   }
@@ -260,10 +242,6 @@ function top10(scope, p) {
   return { page, raw: first ? 20 : 0, results: first ? pool.slice(0, 10).map(toList) : [] };
 }
 
-/**
- * Réponse factice pour une URL de l'API lastAddon (`/lt/tmdb/...` ou `/lt/top10/...`), ou null si l'URL n'est pas
- * une route catalogue. Renvoie { status, body }.
- */
 export function catalogResponse(pathname, searchParams) {
   const m = /\/lt\/(tmdb|top10)\/(.+)$/.exec(pathname);
   if (!m) return null;

@@ -1,4 +1,3 @@
-// Version Google Play (LaststreamStore/play) : l'écran d'abonnement n'affiche ni prix ni bouton de paiement.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../src/data/userApi', async (orig) => ({

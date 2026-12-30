@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { fbank, frameCount } from '../src/karaoke/fbank';
 import ref from './fixtures/karaoke-fbank.json';
 
-/** Même signal que celui passé à kaldi-native-fbank pour produire la référence. */
 function signal(): Float32Array {
   const x = new Float32Array(4800);
   for (let i = 0; i < x.length; i++) {

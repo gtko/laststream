@@ -22,12 +22,9 @@ const NOW = '2026-05-01T10:00:00.000Z';
 const START = Date.parse(NOW);
 const EPISODE_QUERY = '?type=series&tmdbId=1399&season=2&episode=4';
 const EMOJI = '\u{1F600}';
-/** Séquence ZWJ (famille) : un seul graphème. */
 const FAMILY = '\u{1F468}‍\u{1F469}‍\u{1F467}';
-/** Drapeau (indicateurs régionaux CH) : un seul graphème. */
 const FLAG_CH = '\u{1F1E8}\u{1F1ED}';
 
-/** Événements émis pendant le test (gestionnaire injecté dans l'application). */
 const emitted: Emitted[] = [];
 
 let app: RunningApp;
@@ -54,7 +51,6 @@ afterEach(async () => {
   await app.close();
 });
 
-/** Place l'horloge à `ms` après le début du scénario. */
 const at = (ms: number): void => {
   vi.setSystemTime(new Date(START + ms));
 };
@@ -335,7 +331,6 @@ describe('événements temps réel (gestionnaire injecté)', () => {
   });
 });
 
-/** Note telle qu'un autre profil la lit : titre, et `hidden` quand l'anti-spoiler la masque. */
 interface FriendNoteBody extends NoteBody {
   media: { type: 'movie' | 'series'; tmdbId: number; season?: number; episode?: number };
   hidden?: true;
@@ -346,9 +341,7 @@ const friendNotes = (who: Acting, pid: string, query = '') =>
 const setPrefs = (who: Acting, body: Record<string, unknown>) => as<ErrorBodyV2>(app, who, 'PUT', '/user/social/prefs', { body });
 const spoilersOff = (who: Acting) => setPrefs(who, { antiSpoiler: false });
 const writeProgress = (who: Acting, body: Record<string, unknown>) => request(app, 'PUT', `/user/profiles/${who.profile}/progress`, { token: who.token, body });
-/** Progression sur S2E4 de « Game of Thrones » (la note de `episodeNote` est à 754 s). */
 const EPISODE_PROGRESS = { type: 'series', tmdbId: 1399, season: 2, episode: 4, durationSec: 3600 };
-/** Date de création de la note la plus ancienne d'une page (curseur `before`). */
 const oldest = (notes: FriendNoteBody[]): number => notes[notes.length - 1]?.createdAt ?? 0;
 
 describe('notes d’un ami (GET /user/social/friends/:pid/notes)', () => {
@@ -386,7 +379,6 @@ describe('notes d’un ami (GET /user/social/friends/:pid/notes)', () => {
 
   it('pagination : ?limit= (1 à 50, 30 par défaut) et ?before= (createdAt exclu) ; valeurs incorrectes refusées', async () => {
     await spoilersOff(cast.alice);
-    // 31 notes de bob, réparties sur deux minutes pour rester sous le quota de 20 par minute.
     for (let i = 0; i < 31; i++) {
       at(i < 20 ? 1_000 + i : 61_000 + i);
       await post(cast.bob, episodeNote({ body: `n${i}` }));

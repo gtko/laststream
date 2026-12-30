@@ -1,7 +1,3 @@
-/* Premier lancement de l'application Android : « Connecter mon serveur Laststream ».
- * Par défaut, l'app utilise le serveur Laststream (PUBLIC_BASE) sans rien demander ; l'écran de saisie n'apparaît
- * que si ce serveur ne répond pas. Un serveur perso (lastAddon sur ton PC, ou un autre) peut être saisi ici ou
- * dans les réglages. */
 import { getBase, getConfig, PUBLIC_BASE, saveSettings } from '../data/config';
 import { PUBLIC_PROBE_MS, prepareServer, probeHealth } from '../data/serverMode';
 import { testServer } from '../data/serverTest';
@@ -21,7 +17,6 @@ function html(value: string, msg: string, ok: boolean) {
     '<button type="submit" class="btn btn-primary">' + t('Connecter') + '</button></div></form></div>';
 }
 
-/** Affiche l'écran jusqu'à ce qu'une adresse joignable soit enregistrée (PUBLIC_BASE pré-rempli). */
 function runServerSetup() {
   return new Promise((resolve) => {
     const root = document.createElement('div');
@@ -31,7 +26,7 @@ function runServerSetup() {
     document.body.classList.add('modal-open');
     let value = PUBLIC_BASE;
     const draw = (msg: string, ok: boolean) => {
-      root.innerHTML = html(value, msg, ok); // eslint-disable-line laststream/no-html-sink -- gabarit fixe, saisies passées par esc()
+      root.innerHTML = html(value, msg, ok); // eslint-disable-line laststream/no-html-sink
       const input = root.querySelector<HTMLInputElement>('input[name="base"]');
       if (input) input.addEventListener('input', () => { value = input.value; });
     };
@@ -40,7 +35,6 @@ function runServerSetup() {
       const m = root.querySelector('#srv-msg');
       if (m && on) m.textContent = label;
     };
-    // Config chiffrée conservée seulement si l'adresse ne change pas (elle est propre à chaque serveur).
     const finish = (base: string, mode: 'public' | 'custom') => {
       const keep = getBase() === base;
       saveSettings({ mode, base, config: keep ? getConfig() : '', ...(mode === 'custom' ? { custom: base } : {}) });
@@ -56,7 +50,6 @@ function runServerSetup() {
       draw(r.message, r.ok);
       return r;
     };
-    // « Réessayer » interroge le serveur Laststream (la saisie reste telle quelle).
     const retry = async () => {
       busy(true, t('Connexion au serveur Laststream…'));
       if (await probeHealth(PUBLIC_BASE, PUBLIC_PROBE_MS)) finish(PUBLIC_BASE, 'public');
@@ -76,7 +69,6 @@ function runServerSetup() {
   });
 }
 
-/** Android, au démarrage : rien d'affiché si une adresse utilisable est prête, sinon l'écran de saisie. Hors Android : rien. */
 export async function ensureServerSetup() {
   if (!(await prepareServer())) await runServerSetup();
 }

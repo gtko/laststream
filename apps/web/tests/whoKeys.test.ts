@@ -1,4 +1,3 @@
-// « Qui est à l'écran ? » : droite / gauche dans une ligne de la filmographie (titre ↔ bouton « plus tard »).
 import { describe, expect, it } from 'vitest';
 import { worksSideways } from '../src/player/whoKeys';
 

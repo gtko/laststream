@@ -1,6 +1,4 @@
 // @vitest-environment node
-// Lecture d'en-tête réelle (mediabunny) : fichiers générés par ffmpeg local dans un dossier temporaire (rien de binaire commité).
-// ffmpeg est exigé (tests/ffmpeg.ts) : la suite n'est jamais ignorée.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -12,7 +10,6 @@ import type { RangeReader } from '../src/relay/player/types';
 
 requireFfmpeg();
 
-/** Lecteur de plages sur un fichier local : seules les plages demandées sont lues, comme un lien HTTP. */
 function rangeReader(bytes: Uint8Array): RangeReader {
   return {
     size: async () => bytes.byteLength,

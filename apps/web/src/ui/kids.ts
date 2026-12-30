@@ -1,4 +1,3 @@
-/* Accueil et navigation du profil enfant : rangées TMDB (certification + genres jeunesse), héros sûr, pages « Tout voir ». */
 import { isServerMode, kidMaxAge, kidSection } from '../data/auth';
 import { kidAllows } from '../data/kid';
 import { getRegion } from '../data/prefs';
@@ -15,14 +14,12 @@ import { esc } from './util';
 import { t } from '../i18n';
 import type { Json } from '../data/lt';
 
-/** Mise en avant : titres jeunesse autorisés qui ont une bande-annonce, pris à tour de rôle dans chaque rangée. */
 async function pickKidHeroes(pool: Json[]) {
   const cands = pool.filter((it, i) => it.backdropPath && pool.findIndex((x) => x.key === it.key) === i).slice(0, 12);
   const details = await Promise.all(cands.map((it) => getDetail(it).catch(() => null)));
   return cands.filter((_, n) => details[n] && kidAllows(details[n].cert, kidMaxAge() as number) && details[n].trailer).slice(0, HERO_MAX);
 }
 
-/** Badge des diapositives du profil enfant. */
 export const kidHeroLabel = () => t('Pour toi, {name}', { name: userStore.currentProfile().name });
 
 export async function loadKidsHome() {
@@ -31,13 +28,12 @@ export async function loadKidsHome() {
   const settled = await Promise.allSettled(ids.map((id) => resolveHomeRow(rowById(id) as RowDef, 1, ctx)));
   if (ids.length && settled.every((s) => s.status === 'rejected')) throw new Error(t('catalogue indisponible'));
   const lists = settled.map((s) => (s.status === 'fulfilled' && s.value ? s.value.items.slice(0, 4) : []));
-  const pool: Json[] = []; // entrelacé (1er de chaque rangée, puis 2e…) : films, dessins animés et nouveautés alternent
+  const pool: Json[] = [];
   for (let k = 0; k < 4; k++) lists.forEach((l) => { if (l[k]) pool.push(l[k]); });
   const heroes = await pickKidHeroes(pool);
   return { kids: true, heroes, rows: {} };
 }
 
-// ---------- Vue ----------
 export function headerKids() {
   const links = ([['dessins', t('Dessins animés')], ['famille', t('Films')], ['jeunesse-series', t('Séries')]] as [string, string][]).filter(([id]) => kidSection(id === 'jeunesse-series' ? 'series' : id))
     .map(([id, label]) => '<a href="#' + id + '" data-scroll="' + id + '">' + label + '</a>').join('');

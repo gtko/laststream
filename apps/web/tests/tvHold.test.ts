@@ -1,5 +1,3 @@
-// « OK maintenu » en mode TV, partout où l'application a un menu : appui court = action habituelle, appui long = menu,
-// avec un contour qui se remplit pendant l'appui (variante A, 2026-12-12).
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -13,7 +11,7 @@ beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   window.scrollTo = () => undefined;
-  await import('../src/ui/ctxmenu'); // s'inscrit auprès de ctxProbe : les cibles du menu
+  await import('../src/ui/ctxmenu');
   hold = await import('../src/ui/tvHold');
   ring = await import('../src/ui/holdRing');
   ({ REMOTE_SKIP } = await import('../src/remote/spatial'));
@@ -34,13 +32,12 @@ function episode(): { main: HTMLButtonElement; click: ReturnType<typeof vi.fn>; 
   sandbox().appendChild(li);
   const main = li.querySelector('.ep-main') as HTMLButtonElement;
   const click = vi.fn();
-  const menu = vi.fn((e: Event) => e.stopPropagation()); // le vrai menu (ctxmenu.ts) n'est pas le sujet ici
+  const menu = vi.fn((e: Event) => e.stopPropagation());
   main.addEventListener('click', click);
   main.addEventListener('contextmenu', menu);
   return { main, click, menu };
 }
 
-/** Vignette de titre (carte role=button) : activée par un gestionnaire de touche, pas par le navigateur. */
 function tile(): { el: HTMLElement; keys: ReturnType<typeof vi.fn>; click: ReturnType<typeof vi.fn>; menu: ReturnType<typeof vi.fn> } {
   const el = document.createElement('div');
   el.className = 'card tile';
@@ -57,7 +54,6 @@ function tile(): { el: HTMLElement; keys: ReturnType<typeof vi.fn>; click: Retur
   return { el, keys, click, menu };
 }
 
-/** Appui dispatché sur l'élément, comme une vraie touche (le test force `trusted`). */
 function press(el: HTMLElement, init: KeyboardEventInit = {}): KeyboardEvent {
   const e = key('keydown', 'Enter', init);
   Object.defineProperty(e, 'target', { value: el });
@@ -122,10 +118,10 @@ describe('OK sur une carte d’épisode en mode TV', () => {
   it('branché sur le document, en capture', () => {
     const { main, click } = episode();
     hold.startTvHold();
-    hold.startTvHold(); // une seule fois
+    hold.startTvHold();
     main.dispatchEvent(key('keydown'));
     main.dispatchEvent(key('keyup'));
-    expect(click).not.toHaveBeenCalled(); // touche dispatchée par un script : non réelle, laissée au navigateur
+    expect(click).not.toHaveBeenCalled();
   });
 
   it('les petits boutons de la carte et les liens vers le web ne sont jamais atteints à la télécommande', () => {
@@ -151,7 +147,7 @@ describe('OK maintenu partout : vignettes de titre', () => {
     hold.onHoldUp(key('keyup'));
     expect(keys).toHaveBeenCalledTimes(1);
     expect((keys.mock.calls[0]?.[0] as KeyboardEvent | undefined)?.key).toBe('Enter');
-    expect(click).toHaveBeenCalledTimes(1); // un seul clic : pas de clic forcé en plus sur une carte role=button
+    expect(click).toHaveBeenCalledTimes(1);
     expect(menu).not.toHaveBeenCalled();
   });
 
@@ -194,10 +190,10 @@ describe('contour qui se remplit pendant l’appui', () => {
     vi.advanceTimersByTime(ring.RING_DELAY_MS);
     const svg = document.querySelector('svg.hold-ring') as SVGSVGElement;
     expect(svg).not.toBeNull();
-    expect(svg.style.left).toBe('93px'); // 100 - écart 5 - moitié du trait 2
+    expect(svg.style.left).toBe('93px');
     expect(svg.getAttribute('aria-hidden')).toBe('true');
     const bar = svg.querySelectorAll('rect')[1] as SVGRectElement;
-    expect(bar.style.transition).toContain(`${500 - ring.RING_DELAY_MS}ms`); // plein au moment où le menu s'ouvre
+    expect(bar.style.transition).toContain(`${500 - ring.RING_DELAY_MS}ms`);
     hold.onHoldUp(key('keyup'));
     expect(document.querySelector('svg.hold-ring')).toBeNull();
   });

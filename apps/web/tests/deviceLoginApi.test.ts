@@ -1,4 +1,3 @@
-// Client des routes /user/device-login (data/deviceLoginApi.ts) : chemins, corps et session.
 import { describe, expect, it, vi } from 'vitest';
 
 const call = vi.hoisted(() => vi.fn(async () => undefined));

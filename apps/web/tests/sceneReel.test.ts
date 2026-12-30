@@ -1,5 +1,3 @@
-// Enchaînement des scènes cultes en plein écran (ui/sceneReel.ts) : ouverture, boucle, commandes, clavier, glissé.
-// Le parcours complet depuis la page est dans scenesPage.test.ts ; ici l'enchaînement seul, avec des lectures simulées.
 import { describe, expect, it, vi } from 'vitest';
 import type { SceneFilm } from '../src/data/scenes';
 import type { PreviewOptions } from '../src/ui/scenePreview';
@@ -58,7 +56,7 @@ describe('enchaînement des scènes', () => {
     expect(r.calls[0]?.v.muted).toBe(false);
     (r.root.querySelector('[data-rlpause]') as HTMLElement).click();
     expect(r.root.querySelector('[data-rlpause]')?.getAttribute('aria-pressed')).toBe('true');
-    r.calls[0]?.o.onEnd(); // en pause : on reste sur la scène
+    r.calls[0]?.o.onEnd();
     expect(r.kick()).toBe('Scène 1 sur 3 · Test');
     r.key(' ');
     await new Promise((res) => setTimeout(res, 300));
@@ -93,8 +91,7 @@ describe('enchaînement des scènes', () => {
     stage.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, clientX: 400 }) as PointerEvent);
     r.root.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, clientX: 200 }) as PointerEvent);
     expect(r.kick()).toBe('Scène 2 sur 3 · Test');
-    // Illisibles : message, puis la suivante ; au tour complet sans rien de lisible, l'enchaînement s'arrête sur un message.
-    (r.root.querySelector('[data-rlpause]') as HTMLElement).click(); // en pause : reprise plus bas
+    (r.root.querySelector('[data-rlpause]') as HTMLElement).click();
     for (const c of r.calls) c.o.onFail('Illisible');
     expect(r.root.querySelector('.sc-rl-nx small')?.textContent).toContain('Indisponible');
     (r.root.querySelector('[data-rlpause]') as HTMLElement).click();

@@ -1,5 +1,3 @@
-// Édition du profil social (Social v3, lot F2) : modèle (différences, validation, cooldown, réordonnancement) et formulaire DOM
-// (validation, corps envoyé, cooldown du tag, favoris, échappement). Le store, l'API TMDB et le studio d'avatars sont remplacés.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({
@@ -137,12 +135,10 @@ describe('cadrage de la bannière (modèle)', () => {
     expect(bannerPosCss(undefined)).toBe('center 50%');
   });
   it('convertit un glissé en cadrage selon la hauteur d’image visible (16/9)', () => {
-    // zone 640×96 : image affichée 360 px de haut, 264 px de course.
     expect(panBannerY(50, -66, 640, 96)).toBe(75);
     expect(panBannerY(50, 66, 640, 96)).toBe(25);
     expect(panBannerY(90, -500, 640, 96)).toBe(100);
     expect(panBannerY(10, 500, 640, 96)).toBe(0);
-    // zone plus haute que large en 16/9 : rien à cadrer.
     expect(panBannerY(40, 30, 160, 200)).toBe(40);
     expect(panBannerY(40, 30, 0, 0)).toBe(40);
   });
@@ -238,7 +234,6 @@ describe('formulaire du profil social', () => {
     expect(h.store.setStatus).toHaveBeenCalledWith('away');
     expect(h.saveAuthProfile).toHaveBeenCalledWith('p1', { avatar: 'col:pokemon:pikachu' });
     expect(h.store.saveProfile).toHaveBeenCalledWith({ avatarColor: '#ffd9cf' });
-    // ODY-169 : le store (sidebar, chat) est informé du nouvel avatar sans rechargement.
     expect(h.store.setMyAvatar).toHaveBeenCalledWith('col:pokemon:pikachu');
   });
 

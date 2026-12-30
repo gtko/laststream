@@ -1,4 +1,3 @@
-// Aperçus en direct des Réglages (Lecture, Langues) et résumés du menu.
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { setAutoplay, setResolutionCap, setSkipPref } from '../src/data/prefs';
@@ -18,7 +17,7 @@ describe('aperçu de Lecture', () => {
     expect(qualityPresetOf('720p')).toBe('eco');
     expect(qualityPresetOf('auto')).toBe('balanced');
     expect(qualityPresetOf('2160p')).toBe('best');
-    expect(qualityPresetOf('1080p')).toBe(''); // réglage fin : aucun préréglage coché
+    expect(qualityPresetOf('1080p')).toBe('');
     expect(capOfPreset('eco')).toBe('720p');
     expect(capOfPreset('nope')).toBeNull();
   });

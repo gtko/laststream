@@ -1,25 +1,15 @@
-/* Commandes de la page invitée d'une watch party : overlay posé sur le cadre vidéo `stage` (le plein écran s'applique au cadre).
- * Habillage repris du lecteur principal (classes `lp-*` de player-ui.css / player.css, icônes `LI` de player/icons.ts).
- * Le composant ne parle ni au salon ni au lecteur : il affiche l'état qu'on lui donne (setState, setInfo…) et transmet les
- * actions de l'invité (handlers). Aucune URL ni jeton ici. */
-// Lecteur invité du salon : mêmes styles que le lecteur pour les notes et le salon.
 import '../styles/notes.css';
 import '../styles/social-player.css';
 import { LI } from '../player/icons';
 import { formatClock } from '../player/progress';
 import { t as tr } from '../i18n';
 
-/** Les commandes se masquent après ce délai sans mouvement (souris, doigt, clavier) ; la pause les garde affichées. */
 export const IDLE_MS = 3000;
-/** Deux clics sur la vidéo à moins de ce délai : plein écran (le premier clic a déjà basculé la lecture). */
 const DOUBLE_MS = 320;
-/** Pas des flèches et des boutons de saut, en secondes. */
 const KEY_SEEK_S = 5;
 const BUTTON_SEEK_S = 10;
 
-/** Lignes du panneau « i » : clé du champ, libellé. */
 type InfoKey = 'rate' | 'bytesHost' | 'bytesPeers' | 'videoCodec' | 'audioCodec' | 'bufferAhead';
-/** Valeurs du panneau « i » (octets, octets/s, noms de codecs, secondes). */
 export type GuestInfo = { [K in InfoKey]?: unknown };
 const INFO_ROWS: Array<[InfoKey, string]> = [
   ['rate', tr('Débit')],
@@ -47,7 +37,6 @@ const INFO_FMT: Record<InfoKey, (i: GuestInfo) => string> = {
   bufferAhead: (i) => fmtSecs(i.bufferAhead),
 };
 
-/** Bouton icône du lecteur (même classes que le lecteur principal). Libellés fixes, icônes SVG fixes : rien d'externe. */
 const iconBtn = (...[role, icon, label, cls = '', extra = '']: [role: string, icon: string, label: string, cls?: string, extra?: string]) =>
   '<button type="button" class="lp-btn lp-btn-s' + (cls ? ' ' + cls : '') + '" data-gp="' + role + '" aria-label="' + label + '" data-tip="' + label + '"' + extra + '>' + icon + '</button>';
 
@@ -81,12 +70,6 @@ function skeleton() {
     '</div>';
 }
 
-/**
- * Crée les commandes dans `stage` (conteneur vidéo). Retourne l'API ; `destroy()` retire l'overlay et les écouteurs.
- * handlers : { onPlay(), onPause(), onSeek(positionSeconds), onVolume(0..1), onMute(muted: boolean) }.
- * Volume et sourdine ne s'affichent que si `onVolume` ou `onMute` est fourni (sinon il n'y a rien à régler).
- */
-/** Actions de l'invité transmises par les commandes. */
 export interface GuestHandlers {
   onPlay?: () => void;
   onPause?: () => void;
@@ -94,9 +77,7 @@ export interface GuestHandlers {
   onVolume?: (volume: number) => void;
   onMute?: (muted: boolean) => void;
 }
-/** État du lecteur affiché (champs absents : valeur gardée). */
 export interface GuestState { playing?: unknown; ready?: unknown; position?: unknown; duration?: unknown }
-/** Bouton ajouté au groupe de droite. */
 export interface MenuButton { id?: unknown; icon?: string; label?: unknown; onClick?: () => void }
 
 export function createGuestControls(stage: HTMLElement, handlers: GuestHandlers | null = {}) {
@@ -106,7 +87,6 @@ export function createGuestControls(stage: HTMLElement, handlers: GuestHandlers 
   const fsSupported = typeof stage.requestFullscreen === 'function';
   const fsActive = () => doc.fullscreenElement === stage;
 
-  /** État du lecteur (fourni par setState). */
   const st = { playing: false, position: 0, duration: 0, ready: false };
   const vol = { volume: 1, muted: false };
   let info: GuestInfo = {};
@@ -116,7 +96,7 @@ export function createGuestControls(stage: HTMLElement, handlers: GuestHandlers 
   let idleTimer: ReturnType<typeof setTimeout> | undefined;
   let lastTap = 0;
   let lastPointer = 'mouse';
-  type Fn = (e: any) => void; // eslint-disable-line @typescript-eslint/no-explicit-any -- écouteurs d'événements variés
+  type Fn = (e: any) => void; // eslint-disable-line @typescript-eslint/no-explicit-any
   const listeners: Array<[EventTarget, string, Fn, boolean]> = [];
   const on = (target: EventTarget, type: string, fn: Fn, capture = false) => {
     target.addEventListener(type, fn, capture);
@@ -127,7 +107,7 @@ export function createGuestControls(stage: HTMLElement, handlers: GuestHandlers 
   root.className = 'gp';
   root.setAttribute('role', 'group');
   root.setAttribute('aria-label', tr('Commandes du lecteur'));
-  root.innerHTML = skeleton(); // eslint-disable-line laststream/no-html-sink -- icônes SVG et gabarit fixes, aucune donnée externe
+  root.innerHTML = skeleton(); // eslint-disable-line laststream/no-html-sink
   stage.appendChild(root);
   stage.classList.add('gp-host', 'is-ui');
 
@@ -144,7 +124,6 @@ export function createGuestControls(stage: HTMLElement, handlers: GuestHandlers 
 
   const canSeek = () => st.ready && st.duration > 0;
 
-  // ---------- Affichage ----------
   function render() {
     const dur = st.duration;
     const frac = dur > 0 ? clamp(st.position / dur, 0, 1) : 0;
@@ -159,15 +138,15 @@ export function createGuestControls(stage: HTMLElement, handlers: GuestHandlers 
     el.seek.setAttribute('aria-disabled', String(!st.ready));
     el.time.textContent = formatClock(st.position) + ' / ' + formatClock(dur);
     const label = st.playing ? tr('Pause (Espace)') : tr('Lecture (Espace)');
-    el.play.innerHTML = st.playing ? LI.pause : LI.play; // eslint-disable-line laststream/no-html-sink -- icônes SVG et gabarit fixes, aucune donnée externe
+    el.play.innerHTML = st.playing ? LI.pause : LI.play; // eslint-disable-line laststream/no-html-sink
     el.play.setAttribute('aria-label', label);
     el.play.dataset.tip = label;
     el.center.hidden = st.playing || !st.ready;
     for (const b of [el.play, el.back, el.fwd, el.center]) b.disabled = !st.ready;
-    el.full.innerHTML = fsActive() ? LI.fullExit : LI.full; // eslint-disable-line laststream/no-html-sink -- icônes SVG et gabarit fixes, aucune donnée externe
+    el.full.innerHTML = fsActive() ? LI.fullExit : LI.full; // eslint-disable-line laststream/no-html-sink
     el.full.setAttribute('aria-label', fsActive() ? tr('Quitter le plein écran (F)') : tr('Plein écran (F)'));
     el.full.hidden = !fsSupported;
-    el.mute.innerHTML = vol.muted || vol.volume === 0 ? LI.mute : LI.vol; // eslint-disable-line laststream/no-html-sink -- icônes SVG et gabarit fixes, aucune donnée externe
+    el.mute.innerHTML = vol.muted || vol.volume === 0 ? LI.mute : LI.vol; // eslint-disable-line laststream/no-html-sink
     el.mute.classList.toggle('is-active', vol.muted);
     el.volume.value = String(Math.round(vol.volume * 100));
   }
@@ -176,8 +155,6 @@ export function createGuestControls(stage: HTMLElement, handlers: GuestHandlers 
     for (const [k] of INFO_ROWS) infoVals[k].textContent = INFO_FMT[k](info);
   }
 
-  // ---------- Masquage automatique ----------
-  /** Réaffiche les commandes et relance le compte à rebours (sans effet sur la pause, qui les garde). */
   function show() {
     if (destroyed) return;
     stage.classList.add('is-ui');
@@ -188,13 +165,11 @@ export function createGuestControls(stage: HTMLElement, handlers: GuestHandlers 
   function idleHide() {
     idleTimer = undefined;
     if (destroyed || !st.playing || dragging || infoOpen) return;
-    // Un curseur ou un champ focalisé au clavier garde les commandes visibles.
     const a = doc.activeElement;
     if (a && (a === el.seek || a === el.volume)) return;
     stage.classList.remove('is-ui');
   }
 
-  // ---------- Actions ----------
   function togglePlay() {
     if (!st.ready) return;
     if (st.playing) h.onPause?.();
@@ -204,7 +179,6 @@ export function createGuestControls(stage: HTMLElement, handlers: GuestHandlers 
   function seekTo(t: number) {
     if (!canSeek()) return;
     const target = clamp(t, 0, st.duration);
-    // Affichage immédiat ; le prochain état du salon le recale.
     st.position = target;
     render();
     h.onSeek?.(target);
@@ -235,11 +209,9 @@ export function createGuestControls(stage: HTMLElement, handlers: GuestHandlers 
       const p = fsActive() ? doc.exitFullscreen?.() : stage.requestFullscreen();
       if (p && typeof p.catch === 'function') p.catch(() => undefined);
     } catch {
-      // plein écran refusé par le navigateur : rien à faire
     }
   }
 
-  // ---------- Écouteurs ----------
   on(stage, 'pointerdown', (e) => {
     lastPointer = e.pointerType || 'mouse';
     if (lastPointer !== 'touch') show();
@@ -249,7 +221,6 @@ export function createGuestControls(stage: HTMLElement, handlers: GuestHandlers 
   });
   on(stage, 'focusin', () => show());
 
-  // Clic sur la vidéo : bascule lecture (souris) ou commandes (doigt). Deux clics rapides : plein écran.
   on(stage, 'click', (e) => {
     if (destroyed) return;
     const t = e.target instanceof Element ? e.target : null;
@@ -283,7 +254,6 @@ export function createGuestControls(stage: HTMLElement, handlers: GuestHandlers 
   on(el.infoBtn, 'click', () => toggleInfo());
   on(el.full, 'click', toggleFullscreen);
 
-  // Barre de progression : clic ou glissé = saut à la position relevée au relâchement.
   const frac = (e: PointerEvent) => {
     const r = el.seek.getBoundingClientRect();
     return clamp((e.clientX - r.left) / (r.width || 1), 0, 1);
@@ -303,7 +273,6 @@ export function createGuestControls(stage: HTMLElement, handlers: GuestHandlers 
     try {
       el.seek.setPointerCapture?.(e.pointerId);
     } catch {
-      // capture indisponible : le glissé reste mesuré sur la barre
     }
     previewAt(frac(e));
     show();
@@ -327,8 +296,6 @@ export function createGuestControls(stage: HTMLElement, handlers: GuestHandlers 
     if (!dragging) el.hover.hidden = true;
   });
 
-  // Échap ferme « i » ou quitte le plein écran : phase de capture, pour que l'événement ne remonte pas au gestionnaire global
-  // (events.js) qui quitterait la page. Le plein écran est quitté par le navigateur ; ici on ne fait que consommer la touche.
   on(doc, 'keydown', (e) => {
     if (e.key !== 'Escape' || !(infoOpen || fsActive())) return;
     e.preventDefault();
@@ -336,8 +303,6 @@ export function createGuestControls(stage: HTMLElement, handlers: GuestHandlers 
     if (infoOpen) toggleInfo(false);
   }, true);
 
-  // Raccourcis : Espace / K lecture-pause, flèches ±5 s, F plein écran, M muet.
-  // Ignorés pendant la saisie (pseudo, curseur de volume) et quand le cadre est masqué par la page.
   on(doc, 'keydown', (e) => {
     if (destroyed || e.ctrlKey || e.altKey || e.metaKey || stage.closest('[hidden]')) return;
     const t = e.target instanceof Element ? e.target : null;
@@ -375,8 +340,6 @@ export function createGuestControls(stage: HTMLElement, handlers: GuestHandlers 
   renderInfo();
   el.volBox.hidden = !canVolume;
 
-  // ---------- API ----------
-  /** Met à jour lecture, position, durée et disponibilité des commandes. Les champs absents gardent leur valeur. */
   function setState(patch: GuestState = {}) {
     if (destroyed) return;
     const wasPlaying = st.playing;
@@ -394,7 +357,6 @@ export function createGuestControls(stage: HTMLElement, handlers: GuestHandlers 
     render();
   }
 
-  /** Panneau « i » : débit, octets reçus de l'hôte et des pairs, codecs, tampon (s). Un champ absent s'affiche « — ». */
   function setInfo(next: GuestInfo = {}) {
     if (destroyed) return;
     info = { ...info, ...next };
@@ -402,25 +364,21 @@ export function createGuestControls(stage: HTMLElement, handlers: GuestHandlers 
     render();
   }
 
-  /** Bandeau central « En attente de… » ; `null` ou vide le retire. */
   function setWait(text?: string | null) {
     el.wait.hidden = !text;
     el.waitText.textContent = text || '';
   }
 
-  /** Spinner central pendant la mise en tampon. */
   function setBuffering(on: boolean) {
     el.spin.hidden = !on;
   }
 
-  /** Volume et sourdine affichés (sans appel de handler). */
   function setVolume({ volume, muted }: { volume?: unknown; muted?: unknown } = {}) {
     if (isNum(volume)) vol.volume = clamp(volume, 0, 1);
     if (typeof muted === 'boolean') vol.muted = muted;
     render();
   }
 
-  /** Bouton ajouté au groupe de droite (ex. Sous-titres). `icon` est un SVG fixe ; `label` sert d'infobulle et d'étiquette. */
   function addMenuButton({ id, icon, label, onClick }: MenuButton = {}) {
     const b = doc.createElement('button');
     b.type = 'button';
@@ -429,7 +387,7 @@ export function createGuestControls(stage: HTMLElement, handlers: GuestHandlers 
     b.dataset.id = String(id ?? '');
     b.setAttribute('aria-label', String(label ?? ''));
     b.dataset.tip = String(label ?? '');
-    b.innerHTML = icon || ''; // eslint-disable-line laststream/no-html-sink -- icônes SVG et gabarit fixes, aucune donnée externe
+    b.innerHTML = icon || ''; // eslint-disable-line laststream/no-html-sink
     b.addEventListener('click', () => {
       if (!destroyed) onClick?.();
     });
@@ -437,7 +395,6 @@ export function createGuestControls(stage: HTMLElement, handlers: GuestHandlers 
     return b;
   }
 
-  /** Pastille de messages non lus sur le bouton d'identifiant « chat » (ajouté avec addMenuButton). 0 la retire. */
   function setChatBadge(n: unknown) {
     const b = el.menu.querySelector('[data-id="chat"]');
     if (!b) return;
@@ -462,7 +419,6 @@ export function createGuestControls(stage: HTMLElement, handlers: GuestHandlers 
     try {
       if (fsActive() && typeof doc.exitFullscreen === 'function') void doc.exitFullscreen()?.catch?.(() => undefined);
     } catch {
-      // sortie du plein écran impossible : sans effet
     }
     root.remove();
     stage.classList.remove('gp-host', 'is-ui');
@@ -470,9 +426,7 @@ export function createGuestControls(stage: HTMLElement, handlers: GuestHandlers 
 
   return {
     root,
-    /** Calque des sous-titres (bas-centre, il remonte quand les commandes sont visibles). */
     subtitleLayer: el.subs,
-    /** Emplacement d'un tiroir latéral (chat) à droite, au-dessus de la barre. */
     sideSlot: el.side,
     setState,
     setInfo,

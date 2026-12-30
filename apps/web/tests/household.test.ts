@@ -1,5 +1,3 @@
-// Invitations sur un profil du foyer, côté hôte : panneau « Inviter sur ce profil » (durées, lien, copie, révocation),
-// liste « Invitations du foyer » (états) et visibilité : pas pour le profil principal ni un profil enfant, rien en session verrouillée.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as householdApi from '../src/data/householdApi';
 import { UserApiError } from '../src/data/userApi';
@@ -13,7 +11,6 @@ vi.mock('../src/data/householdApi', async (importOriginal) => ({
   revokeHouseholdInvite: vi.fn(),
 }));
 
-// Modules d'interface : importés une fois le DOM posé (dom.js lit #detail, #toast… à l'import).
 let house: typeof import('../src/ui/household');
 let picker: typeof import('../src/ui/auth-ui');
 let invites: typeof import('../src/ui/invites');
@@ -39,21 +36,19 @@ function setAccount(opts: { locked?: boolean; active?: Profile } = {}): void {
   authMod.auth.locked = !!opts.locked;
 }
 
-/** Ferme ce qui reste ouvert (le panneau et l'éditeur gardent un état de module ou restent dans le DOM). */
 function closeAll(): void {
   $<HTMLElement>('[data-hh-done]')?.click();
   $<HTMLElement>('[data-pfe-cancel]')?.click();
   $('.hh-back')?.remove();
 }
 
-/** Ouvre l’éditeur d’un profil par le chemin réel : Gérer les profils, puis la tuile. */
 async function openEditorFor(p: Profile): Promise<void> {
   picker.openPicker();
   $<HTMLElement>('[data-pf-manage]')!.click();
   await tick();
   $<HTMLElement>(`[data-pf="${p.id}"]`)!.click();
   await tick();
-  expect($('.pf-editor')).not.toBeNull(); // sans éditeur ouvert, l'absence du bouton ne prouverait rien
+  expect($('.pf-editor')).not.toBeNull();
 }
 
 beforeAll(async () => {
@@ -179,14 +174,13 @@ describe('liste « Invitations du foyer »', () => {
 });
 
 describe('éditeur de profil : bouton et indicateur', () => {
-  /** Ouvre l'éditeur d'un profil par le chemin réel : Gérer les profils, puis la tuile. */
   async function openEditor(p: Profile): Promise<void> {
     picker.openPicker();
     $<HTMLElement>('[data-pf-manage]')!.click();
     await tick();
     $<HTMLElement>(`[data-pf="${p.id}"]`)!.click();
     await tick();
-    expect($('.pf-editor')).not.toBeNull(); // sans éditeur ouvert, l'absence du bouton ne prouverait rien
+    expect($('.pf-editor')).not.toBeNull();
   }
 
   it('le bouton n’apparaît que pour un profil adulte non principal', async () => {
@@ -223,7 +217,7 @@ describe('éditeur de profil : bouton et indicateur', () => {
     await openEditor(ADULT);
     await tick();
     expect($('[data-hh-state]')!.textContent).toBe('Son propre accès');
-    expect($('[data-hh-invite]')).toBeNull(); // le profil a déjà son accès : plus de bouton d’invitation
+    expect($('[data-hh-invite]')).toBeNull();
   });
 
   it('le bouton ouvre le panneau du profil', async () => {

@@ -4,9 +4,7 @@ import { addonCatalogHash, addonMetaHash, addonSlug, parseAddonHash, resolveAddo
 
 const KEY = 'https://addon.example.test/cfg-abc';
 const OTHER = 'https://addon.example.test/cfg-xyz';
-/** Empreinte FNV-1a 64 bits de KEY : valeur fixée, le slug ne doit pas changer d'une version à l'autre. */
 const SLUG = '5db8ab527dfabfa2';
-/** Ancienne forme de route (clé encodée en base64url) : ne doit plus être reconnue. */
 const OLD_B64_KEY = 'aHR0cHM6Ly9hZGRvbi5leGFtcGxlLnRlc3QvY2ZnLWFiYw';
 
 const ENTRY: AddonCatalogEntry = {

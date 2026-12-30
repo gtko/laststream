@@ -1,6 +1,3 @@
-// Android TV (Chromecast Google TV 4K — S905D3, 2 Go RAM, pas d'AV1 matériel) :
-// classement matériel des sources, 0 sonde réseau serverAlive(), 0 attente 400 ms mpv,
-// 0 écriture DOM HUD quand les contrôles sont masqués, et démarrage parallélisé.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -85,9 +82,7 @@ describe('classement matériel Android TV (AV1, DV seul, REMUX 2 Go, cache)', ()
     const hevc = makeStream({ name: 'Film.1080p.WEB-DL.HEVC.mkv', codec: 'HEVC', score: 600 });
     expect(isAv1Info({ codec: 'AV1', filename: 'x' })).toBe(true);
     expect(pickAutoplay([av1, hevc], null, 'fr', { hwCaps: CCGTV_CAPS })?.stream).toBe(hevc);
-    // Sans autre choix, l'AV1 reste utilisable.
     expect(pickAutoplay([av1], null, 'fr', { hwCaps: CCGTV_CAPS })?.stream).toBe(av1);
-    // Avec AV1 matériel (ou sans hwCaps), le meilleur score gagne.
     expect(pickAutoplay([av1, hevc], null, 'fr', { hwCaps: SHIELD_CAPS })?.stream).toBe(av1);
     expect(pickAutoplay([av1, hevc], null, 'fr', { hwCaps: null })?.stream).toBe(av1);
   });
@@ -108,7 +103,6 @@ describe('classement matériel Android TV (AV1, DV seul, REMUX 2 Go, cache)', ()
     expect(isHeavyRemuxInfo({ source: 'REMUX', filename: '', estBitrateKbps: 35_000 })).toBe(true);
     expect(isHeavyRemuxInfo({ source: 'REMUX', filename: '', estBitrateKbps: 15_000 })).toBe(false);
     expect(pickAutoplay([remux, uncached, webdl], null, 'fr', { hwCaps: CCGTV_CAPS })?.stream).toBe(webdl);
-    // Sur >= 4 Go, le REMUX au meilleur score reste prioritaire.
     expect(pickAutoplay([remux, uncached, webdl], null, 'fr', { hwCaps: SHIELD_CAPS })?.stream).toBe(remux);
   });
 
@@ -118,7 +112,6 @@ describe('classement matériel Android TV (AV1, DV seul, REMUX 2 Go, cache)', ()
     const views = toSourceViews([av1, h264]);
     expect(recommend(views, null, 'fr', { hwCaps: CCGTV_CAPS })?.view.codec).toBe('AVC');
 
-    // Simule Android (inShell = true via LaststreamMpv)
     vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
     vi.spyOn(Capacitor, 'isPluginAvailable').mockImplementation((name) => name === 'LaststreamMpv');
     setDeviceHardwareCapsForTest(CCGTV_CAPS);
@@ -171,7 +164,6 @@ describe('démarrage rapide Android (serverAlive, MpvEngine, chooseEngine, polli
         slang: mpvLangPref(['fr']),
       }).then(() => { resolved = true; });
       await Promise.resolve();
-      // Résolu immédiatement sans avancer d'horloge (pas de setTimeout 400 ms)
       await p;
       expect(resolved).toBe(true);
       const idxAlang = sent.findIndex(([e, a]) => e === 'mpv-set-prop' && Array.isArray(a) && a[0] === 'alang' && a[1] === 'fr,fra,fre');
@@ -181,7 +173,6 @@ describe('démarrage rapide Android (serverAlive, MpvEngine, chooseEngine, polli
       expect(idxSlang).toBeGreaterThanOrEqual(0);
       expect(idxAlang).toBeLessThan(idxLoad);
       expect(idxSlang).toBeLessThan(idxLoad);
-      // Syntaxe moderne (-1) utilisée sur Android même avant mpv-version
       expect(sent[idxLoad]?.[1]).toEqual(['loadfile', 'https://cdn.example.com/movie.mkv', 'replace', '-1', 'start=+42']);
     } finally {
       vi.useRealTimers();
@@ -219,7 +210,6 @@ describe('player/ui.ts : 0 mutation DOM de la barre quand les contrôles sont ma
     const ends = ui.root.querySelector<HTMLElement>('.lp-ends')!;
     expect(played.style.width).toBe('10%');
 
-    // Masquage des contrôles (lecture plein écran) : aucune écriture DOM sur les updates suivants
     ui.hideControls();
     expect(ui.root.classList.contains('is-ui')).toBe(false);
     ui.setEndsAt('Fin à 22 h 30');
@@ -231,7 +221,6 @@ describe('player/ui.ts : 0 mutation DOM de la barre quand les contrôles sont ma
     expect(seek.getAttribute('aria-valuenow')).toBe('10');
     expect(ends.textContent).toBe('');
 
-    // Réveil des contrôles : une synchronisation unique met tout à jour
     ui.wake();
     expect(ui.root.classList.contains('is-ui')).toBe(true);
     expect(played.style.width).toBe('50%');

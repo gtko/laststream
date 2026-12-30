@@ -173,11 +173,11 @@ describe('sonde Range d’un octet (CORS)', () => {
 describe('CORS refusé : meilleure source alternative au son lisible', () => {
   const v = (index: number, filename: string, extra: Record<string, unknown> = {}) => ({ index, filename, playable: true, stream: { url: 'https://h/' + index }, ...extra });
   const views = [
-    v(0, 'Film.2023.1080p.WEB-DL.DDP5.1.x264.mkv'), // la source en cours (E-AC-3)
+    v(0, 'Film.2023.1080p.WEB-DL.DDP5.1.x264.mkv'),
     v(1, 'Film.2023.2160p.REMUX.HEVC.DTS-HD.MA.mkv'),
     v(2, 'Film.2023.1080p.BluRay.x264.DD5.1.mkv'),
     v(3, 'Film.2023.1080p.WEB-DL.AAC.x264.mp4'),
-    v(4, 'Film.2023.720p.WEB.x264.mp4'), // son non identifié
+    v(4, 'Film.2023.720p.WEB.x264.mp4'),
     v(5, 'Film.2023.720p.WEB.OPUS.x264.webm'),
   ];
 
@@ -240,12 +240,11 @@ describe('sélecteur de sources en mode web : badge et priorité', () => {
     const views = withWebPlayback(toSourceViews(list), caps, { appAudio: true });
     const rec = recommend(views, 100_000, 'fr', { preferDirect: true })!;
     expect(rec.view.index).not.toBe(0);
-    expect(rec.view.index).toBe(2); // 720p AAC lu directement
+    expect(rec.view.index).toBe(2);
     const noAac = withWebPlayback(toSourceViews(list.slice(0, 2)), caps, { appAudio: true });
     const rec2 = recommend(noAac, 100_000, 'fr', { preferDirect: true })!;
-    expect(rec2.view.index).toBe(1); // le DTS 1080p mieux noté ne passe pas devant l’E-AC-3
+    expect(rec2.view.index).toBe(1);
     expect(rec2.reason).toContain('son décodé par l’app');
-    // Seule une source DTS : elle est recommandée à défaut.
     const solo = withWebPlayback(toSourceViews([list[0]!]), caps, { appAudio: true });
     expect(recommend(solo, 100_000, 'fr', { preferDirect: true })!.view.index).toBe(0);
   });

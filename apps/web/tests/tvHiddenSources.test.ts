@@ -40,7 +40,7 @@ describe('listes GitHub (Free-TV, iptv-org) masquées', () => {
     const [a] = withoutHiddenSources(list, new Set(['freetv']));
     expect(a).toMatchObject({ source: 'iptvorg', url: 'https://a/io.m3u8', flaky: true, alternatives: [] });
     expect(a?.direct).toBeUndefined();
-    expect(list[0]?.source).toBe('freetv'); // liste d'origine intacte
+    expect(list[0]?.source).toBe('freetv');
   });
   it('retire une chaîne sans autre flux, et les flux secondaires masqués', () => {
     const list = [ch('A', 'iptvorg'), ch('B', 'freetv', [{ url: 'https://b/io.m3u8', source: 'iptvorg' }]), ch('C', 'samsung', [{ url: 'https://c/p.m3u8', source: 'pluto' }])];

@@ -1,7 +1,3 @@
-/* Parcours d'accueil (« Premiers pas ») : carte en tête de l'accueil (prochaine étape, avancement), fenêtre du guide
- * (étapes à gauche, vidéo de démonstration et gestes à droite) qui s'ouvre d'elle-même à la première arrivée, et
- * « Montre-moi où » qui mène à l'endroit et le met en lumière (ui/onboardingSpot.ts). Règles : data/onboardingCore.ts ;
- * état et suivi PostHog : data/onboarding.ts. Module chargé à la demande par l'accueil. */
 import './onboarding.css';
 import { onboardingState, trackOnboarding, updateSaved } from '../data/onboarding';
 import { nextStep, settledCount, shouldWelcome, type StepId, type StepState } from '../data/onboardingCore';
@@ -17,18 +13,14 @@ const SLOT = 'onb-slot';
 const contentOf = (id: StepId): StepContent => stepContents().find((c) => c.id === id) as StepContent;
 const now = (): number => Date.now();
 
-/** Pastille d'une étape : faite (coche), passée (tiret) ou numéro. */
 function mark(s: StepState, i: number): string {
   if (s.done) return '<span class="onb-mark is-done">' + CHECK + '</span>';
   return '<span class="onb-mark' + (s.skipped ? ' is-skipped' : '') + '">' + (s.skipped ? '–' : String(i + 1)) + '</span>';
 }
 
-/** Avancement « 2 sur 4 », pour l'anneau et la barre. */
 function ratio(steps: readonly StepState[]): number {
   return Math.round((settledCount(steps) / steps.length) * 100);
 }
-
-// ---------- Carte de l'accueil ----------
 
 export function cardHTML(steps: readonly StepState[]): string {
   const next = nextStep(steps) ?? 'film';
@@ -53,7 +45,6 @@ export function celebrateHTML(): string {
     '<div class="onb-card-act"><button type="button" class="btn btn-primary" data-onb-celebrated>' + tr('Merci !') + '</button></div></section>';
 }
 
-/** Pose (ou retire) la carte en tête de l'accueil. Ouvre la bienvenue à la première arrivée. */
 export function mountOnboarding(): void {
   const { steps, view, saved } = onboardingState(now());
   const old = document.getElementById(SLOT);
@@ -63,7 +54,7 @@ export function mountOnboarding(): void {
   const slot = old ?? document.createElement('div');
   slot.id = SLOT;
   if (!old) anchor.before(slot);
-  // eslint-disable-next-line laststream/no-html-sink -- gabarits de ce module, textes échappés par esc
+  // eslint-disable-next-line laststream/no-html-sink
   slot.innerHTML = view === 'celebrate' ? celebrateHTML() : cardHTML(steps);
   if (!old) slot.addEventListener('click', onCardClick);
   if (view === 'celebrate') void trackOnboarding('guide_termine');
@@ -90,8 +81,6 @@ function onCardClick(e: Event): void {
   }
 }
 
-// ---------- Fenêtre du guide ----------
-
 function stepListHTML(steps: readonly StepState[], active: StepId): string {
   return steps.map((s, i) => {
     const c = contentOf(s.id);
@@ -102,7 +91,6 @@ function stepListHTML(steps: readonly StepState[], active: StepId): string {
   }).join('');
 }
 
-/** Vidéo de démonstration (ou illustration animée pour l'étape du compte). */
 export function mediaHTML(c: StepContent): string {
   if (!c.video) {
     return '<div class="onb-media onb-devices" aria-hidden="true"><span class="onb-dev onb-dev-tv"></span><span class="onb-dev onb-dev-pc"></span>' +
@@ -139,7 +127,6 @@ export function guideHTML(steps: readonly StepState[], active: StepId, welcome: 
 
 let active: StepId = 'membres';
 
-/** Ouvre le guide sur une étape. */
 export function openGuide(step: StepId, welcome = false, opener?: Element | null): void {
   active = step;
   const { steps } = onboardingState(now());
@@ -155,15 +142,14 @@ function redraw(): void {
   const { steps } = onboardingState(now());
   const list = root.querySelector('.onb-steps');
   const pane = root.querySelector('[data-onb-pane]');
-  // eslint-disable-next-line laststream/no-html-sink -- gabarits de ce module, textes échappés par esc
+  // eslint-disable-next-line laststream/no-html-sink
   if (list) list.innerHTML = stepListHTML(steps, active);
-  // eslint-disable-next-line laststream/no-html-sink -- gabarits de ce module, textes échappés par esc
+  // eslint-disable-next-line laststream/no-html-sink
   if (pane) pane.innerHTML = paneHTML(steps, active);
   bindVideo(root);
   (root.querySelector<HTMLElement>('.onb-step.is-active') ?? root).focus?.();
 }
 
-/** Vidéo vue aux trois quarts : comptée une fois par étape ; vidéo absente : l'illustration prend sa place. */
 function bindVideo(root: ParentNode): void {
   const v = root.querySelector<HTMLVideoElement>('.onb-video');
   if (!v) return;
@@ -197,9 +183,6 @@ function skipStep(id: StepId): void {
   mountOnboarding();
 }
 
-// ---------- « Montre-moi où » ----------
-
-/** Ce qu'il faut ouvrir, puis l'élément à mettre en lumière et le message. */
 interface Showcase {
   open: () => Promise<void>;
   targets: string[];

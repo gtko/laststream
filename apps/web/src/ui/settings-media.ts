@@ -1,7 +1,3 @@
-/* Réglages > Sources > « Mes serveurs de médias » (LAST-1667) : Plex, Jellyfin, Emby et dossiers de l'ordinateur ou du NAS.
- * Autant de serveurs que voulu, dans l'ordre choisi : leurs fichiers passent en tête des sources de chaque fiche. Tout reste
- * sur cet appareil (adresses, jetons, index), rien n'est envoyé au compte ni à lastAddon. Les adresses ne sont pas affichées
- * en entier (seul l'hôte), les jetons jamais. */
 import { rowAttrs } from './sourcesTv';
 import '../styles/media-library.css';
 import { checkPlexPin, createPlexPin, listPlexServers, PlexError } from '../data/migration/plex';
@@ -30,27 +26,19 @@ import { intlLocale, t as tr } from '../i18n';
 const PLEX_POLL_MS = 2000;
 const PLEX_WAIT_MS = 5 * 60_000;
 
-/** Connexion Plex en cours : code à valider, puis serveurs du compte. */
 interface PlexFlow { pin?: Json; authUrl?: string; servers?: Json[] }
 interface MediaUi {
   adding: string; peek: string; find: string; plex: PlexFlow | null; progress: Record<string, Json>; msg: string;
   openUnmatched: string; menu: string; renaming: string; confirm: string; errors: Record<string, string>;
 }
 
-/**
- * État de l'écran. `adding` : '' (liste), 'choose' (choix du type de source), 'plex', 'jellyfin' ou 'emby' (connexion guidée).
- * `menu` : serveur dont le menu « … » est ouvert ; `renaming` : serveur en cours de renommage ; `confirm` : retrait à confirmer ;
- * `errors` : dernière erreur de lecture par serveur (affichée sur sa ligne).
- */
 const ui: MediaUi = { adding: '', peek: '', find: '', plex: null, progress: {}, msg: '', openUnmatched: '', menu: '', renaming: '', confirm: '', errors: {} };
 
 const hostOf = (url: string) => { try { return new URL(url).host; } catch (_) { return ''; } };
 
 
-/** Pastille du logo d'une source (vrai logo de la marque, ou pictogramme générique). Couleur : `data-kind` (settings.css). */
 const icon = (kind: string) => '<span class="ms-ic" data-kind="' + esc(kind) + '">' + logoOf(kind) + '</span>';
 
-/** Variantes WebDAV : logo et nom affichés (partage d'un NAS, Nextcloud, pCloud). */
 const DAV_FLAVORS: string[] = ['webdav', 'nextcloud', 'pcloud'];
 const DAV_NAME: Record<string, string> = { webdav: 'WebDAV', nextcloud: 'Nextcloud', pcloud: 'pCloud' };
 const iconKind = (sv: MediaServer) => (sv.kind === 'debrid' ? sv.debrid || 'realdebrid' : sv.kind === 'ftp' ? 'share' : sv.kind === 'webdav' ? (sv.dav === 'nextcloud' || sv.dav === 'pcloud' ? sv.dav : 'share') : sv.kind);
@@ -65,7 +53,6 @@ function whenLabel(at: number) {
   return new Date(at).toLocaleString(intlLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
-/** État affiché sous le nom : { dot, text } (dot : ok, ko, load, unk, off). */
 function stateOf(sv: MediaServer) {
   const prog = ui.progress[sv.id];
   if (prog !== undefined) {
@@ -138,7 +125,6 @@ function unmatchedHTML(sv: MediaServer, list: Json[]) {
     (list.length > 100 ? '<p class="set-hint">' + esc(tr('… et {n} autre(s).', { n: list.length - 100 })) + '</p>' : '') + '</div>';
 }
 
-/** Badge d'état d'une tuile : « Bientôt » ou la plateforme qui manque. */
 const BADGE = (): Record<string, string> => ({ soon: tr('Bientôt'), off: tr('Indisponible ici') });
 
 function tileHTML(it: Json) {
@@ -151,14 +137,12 @@ function tileHTML(it: Json) {
     '<span>' + esc(desc) + '</span>' + (it.state !== 'off' && it.note ? '<span class="ms-tile-note">' + esc(it.note) + '</span>' : '') + '</span></button>';
 }
 
-/** Ce que fera une source « bientôt », sous sa catégorie. */
 function peekHTML(it: Json) {
   return '<div class="ms-peek" role="note" data-kind="' + esc(it.id) + '">' + icon(it.id) + '<div><p><strong>' + esc(tr('{name} arrive bientôt.', { name: it.name })) + '</strong> ' + esc(soonDetail(it.id)) + '</p>' +
     (it.note ? '<p class="ms-tile-note">' + esc(it.note) + '</p>' : '') + '</div>' +
     '<button type="button" class="btn btn-ghost btn-sm" data-ms-peek-close>' + tr('Fermer') + '</button></div>';
 }
 
-/** « Que veux-tu ajouter ? » : toutes les sources, rangées par catégories, avec un champ de recherche. */
 function chooserHTML(hasList: boolean) {
   const cats = sourceCatalog();
   return '<div class="ms-choose">' +
@@ -174,7 +158,6 @@ function chooserHTML(hasList: boolean) {
     '<p class="set-hint ms-none" hidden>' + tr('Aucune source ne correspond.') + '</p></div>';
 }
 
-/** Filtre les tuiles sans redessiner (le champ garde le focus). */
 function filterTiles(q: string) {
   const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let any = false;
@@ -193,14 +176,12 @@ function filterTiles(q: string) {
   if (none) none.hidden = any;
 }
 
-/** Une extension Stremio s'ajoute dans la même liste : nouvelle ligne, champ d'adresse ouvert. */
 function goStremio() {
   ui.adding = '';
   paint();
   addSource();
 }
 
-/** Les chaînes TV sont dans la même page, sous la liste (section « TV et chaînes ») : on y va et on place le curseur. */
 function goM3u() {
   ui.adding = '';
   paint();
@@ -215,7 +196,6 @@ function flowHead(kind: string, title: string, desc: string) {
   return '<div class="ms-flow-h">' + icon(kind) + '<div><h4>' + esc(title) + '</h4>' + (desc ? '<p>' + esc(desc) + '</p>' : '') + '</div></div>';
 }
 
-/** Connexion guidée à un serveur (Plex, Jellyfin, Emby). */
 function davFormHTML(flavor: string) {
   const pass = (hint: string) => fieldRow(tr('Mot de passe'), hint, (id) => '<input class="set-input" id="' + id + '" type="password" data-ms-pass autocomplete="current-password">', { stack: true });
   const user = (label: string, hint: string) => fieldRow(label, hint, (id) => '<input class="set-input" id="' + id + '" type="text" data-ms-user autocomplete="username" spellcheck="false">', { stack: true });
@@ -242,14 +222,12 @@ function davFormHTML(flavor: string) {
 
 const formActions = (label: string) => '<div class="set-actions"><button type="button" class="btn btn-primary btn-sm" data-ms-login>' + label + '</button><button type="button" class="btn btn-ghost btn-sm" data-ms-back>' + tr('Retour') + '</button></div>';
 
-/** Partage réseau : WebDAV, FTP ou SMB (un onglet chacun). */
 function protoTabs() {
   return '<div class="ms-proto" role="tablist" aria-label="' + esc(tr('Protocole du partage')) + '">' +
     [['webdav', 'WebDAV'], ['ftp', 'FTP'], ['smb', 'SMB']].map(([k, label]) =>
       '<button type="button" role="tab" aria-selected="' + (ui.adding === k) + '" data-ms-proto="' + k + '">' + label + '</button>').join('') + '</div>';
 }
 
-/** FTP : adresse, identifiant, mot de passe. Non chiffré : réseau local. */
 function ftpFormHTML() {
   return '<div class="ms-flow" data-ms-form="ftp">' +
     flowHead('share', tr('Ajouter un partage réseau'), tr('Le mot de passe reste sur cet appareil. Les vidéos sont lues directement sur le partage.')) + protoTabs() +
@@ -260,7 +238,6 @@ function ftpFormHTML() {
     formActions(tr('Se connecter')) + '</div>';
 }
 
-/** SMB : lu comme un dossier par le système (Windows, macOS, Linux), donc ajouté avec le sélecteur de dossier. */
 function smbHTML() {
   return '<div class="ms-flow" data-ms-form="smb">' +
     flowHead('share', tr('Ajouter un partage réseau'), tr('Un partage SMB (Windows, Synology, Freebox…) se lit comme un dossier de ton ordinateur.')) + protoTabs() +
@@ -279,7 +256,6 @@ async function loginFtp() {
   say(tr('Connexion…'));
   const sv: MediaServer = { id: newServerId(), kind: 'ftp', name: target.host, url: ftpUrl(target), token: pass, userId: user, enabled: true, addedAt: Date.now() };
   try {
-    // La lecture complète vérifie l'accès : le partage n'est ajouté que si elle réussit.
     const { files } = await scanFtp(sv);
     if (!files.length) { say(tr('Aucune vidéo trouvée dans ce dossier.')); return; }
     ui.adding = '';
@@ -290,7 +266,6 @@ async function loginFtp() {
   }
 }
 
-/** Lien direct : une adresse de vidéo ou un magnet, lu tout de suite (rien n'est ajouté à la médiathèque). */
 function linkFormHTML() {
   const debrids = linkDebrids().map((s) => debridLabel(s.debrid));
   return '<div class="ms-flow" data-ms-form="link">' +
@@ -320,7 +295,6 @@ async function playLink() {
   }
 }
 
-/** Kodi : l'adresse de son contrôle à distance par HTTP, son identifiant et son mot de passe. */
 function kodiFormHTML() {
   return '<div class="ms-flow" data-ms-form="kodi">' +
     flowHead('kodi', tr('Connecter Kodi'), tr('Dans Kodi : Paramètres › Services › Contrôle, active « Autoriser le contrôle à distance par HTTP ». Kodi doit rester allumé pendant la lecture.')) +
@@ -331,10 +305,8 @@ function kodiFormHTML() {
     '<div class="set-actions"><button type="button" class="btn btn-primary btn-sm" data-ms-login>' + tr('Se connecter') + '</button><button type="button" class="btn btn-ghost btn-sm" data-ms-back>' + tr('Retour') + '</button></div></div>';
 }
 
-/** Page du compte où copier la clé d'API de chaque débrideur. */
 const DEBRID_KEY_PAGE: Record<string, string> = { realdebrid: 'https://real-debrid.com/apitoken', alldebrid: 'https://alldebrid.com/apikeys/', torbox: 'https://torbox.app/settings' };
 
-/** Bibliothèque d'un débrideur : la clé d'API du compte, rien d'autre. */
 function debridFormHTML(p: DebridLib) {
   const name = debridLabel(p);
   return '<div class="ms-flow" data-ms-form="' + p + '">' +
@@ -379,18 +351,14 @@ function flowHTML() {
 function bodyHTML() {
   const msg = '<p class="set-msg" id="ms-msg" role="status">' + esc(ui.msg) + '</p>';
   if (ui.adding && ui.adding !== 'choose') return flowHTML() + msg;
-  // Rien encore dans la liste : la grille d'ajout est ouverte d'emblée.
   const empty = !getServers().length && !detailEl.querySelector('#set-sources .src-card');
   return (empty || ui.adding === 'choose' ? chooserHTML(!empty) : '') + msg;
 }
 
-/** Zone d'ajout sous la liste des sources (grille « Que veux-tu ajouter ? » et connexions guidées). Les serveurs eux-mêmes
- * sont des lignes de la liste unique (settings-sources.js), dessinées par `mediaRowHTML`. */
 export function mediaServersCardHTML() {
   return '<div id="ms-dyn">' + bodyHTML() + '</div>';
 }
 
-/** Contenu d'une ligne de serveur dans la liste unique. */
 export function mediaRowHTML(id: string) {
   const sv = getServers().find((x) => x.id === id);
   return sv ? serverRow(sv) : '';
@@ -398,15 +366,14 @@ export function mediaRowHTML(id: string) {
 
 function paint() {
   const el = detailEl.querySelector('#ms-dyn');
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local : noms, chemins et messages échappés par esc
+  // eslint-disable-next-line laststream/no-html-sink
   if (el) el.innerHTML = bodyHTML();
-  // Lignes des serveurs : mises à jour en place (la liste des extensions et ses champs ouverts ne bougent pas).
   const ids = getServers().map((x) => x.id);
   const rows = Array.from(detailEl.querySelectorAll('#set-sources [data-ms-row]'));
   if (rows.length !== ids.length || rows.some((r) => !ids.includes(r.getAttribute('data-ms-row') || ''))) renderSources();
   else {
     rows.forEach((r) => {
-      // eslint-disable-next-line laststream/no-html-sink -- gabarit local : noms, chemins et messages échappés par esc
+      // eslint-disable-next-line laststream/no-html-sink
       r.outerHTML = mediaRowHTML(r.getAttribute('data-ms-row') as string);
     });
   }
@@ -417,7 +384,6 @@ function paint() {
   if (ui.find) filterTiles(ui.find);
 }
 
-/** « Ajouter une source » en tête de la liste : ouvre la grille sous la liste. */
 function openChooser() {
   say('');
   ui.adding = 'choose';
@@ -549,7 +515,6 @@ async function loginKodi() {
   }
 }
 
-/** Envoi du formulaire de connexion affiché (Jellyfin, Emby, WebDAV ou débrideur). */
 function submitForm() {
   const kind = detailEl.querySelector('[data-ms-form]')?.getAttribute('data-ms-form') || '';
   if (DAV_FLAVORS.includes(kind)) loginDav(kind);
@@ -614,11 +579,10 @@ function onServersChanged() {
 
 if (typeof window !== 'undefined') window.addEventListener(MEDIA_SERVERS_CHANGED, onServersChanged);
 
-/** Pose la carte dans le panneau Sources (`#ms-card`), puis lit les index d'IndexedDB pour les nombres de titres. */
 export function mountMediaServers() {
   const slot = detailEl.querySelector('#ms-card');
   if (!slot) return;
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local : noms, chemins et messages échappés par esc
+  // eslint-disable-next-line laststream/no-html-sink
   slot.innerHTML = mediaServersCardHTML();
   setMediaRowRenderer(mediaRowHTML);
   Promise.all(getServers().map((sv) => getIndex(sv.id))).then(() => paint()).catch(() => undefined);
@@ -725,7 +689,6 @@ detailEl.addEventListener('focusout', (e) => {
   if (t instanceof HTMLInputElement && t.dataset.msRename && ui.renaming) finishRename(t);
 });
 
-// Entrée dans un champ de cette carte : pas d'envoi du formulaire des réglages du serveur qui l'entoure. Échap : ferme menu, renommage, confirmation.
 detailEl.addEventListener('keydown', (e) => {
   const t = e.target;
   if (!(t instanceof Element) || !t.closest('#ms-dyn, [data-ms-row]')) return;

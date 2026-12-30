@@ -1,5 +1,3 @@
-// Mise à jour de l'interface (ODY-249) : détection du build déployé (silencieuse en cas d'échec), snooze 6 h, bannière masquée
-// pendant la lecture / le plein écran, application (caches vidés, route conservée) et préférences locales.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   applyUpdate, currentBuild, fetchDeployedBuild, hasNewBuild, isSnoozed, readSnooze, reloadUrl, shouldShowBanner, SNOOZE_MS,
@@ -229,7 +227,6 @@ describe('bannière', () => {
     await vi.advanceTimersByTimeAsync(2100);
     expect(apply).toHaveBeenCalledTimes(1);
     expect(sessionStorage.getItem('laststream.uiupdate.tried')).toBe('b-2');
-    // « rechargement » : toujours l'ancien build a-1, le marqueur existe
     document.body.innerHTML = '';
     const report = vi.fn();
     start(async () => 'b-2', { report });
@@ -238,7 +235,7 @@ describe('bannière', () => {
     t += 30 * 60_000;
     await vi.advanceTimersByTimeAsync(2100);
     expect(apply).toHaveBeenCalledTimes(1);
-    expect(visible()).toBe(true); // bandeau manuel toujours là
+    expect(visible()).toBe(true);
   });
   it('anti-boucle : marqueur effacé quand le build visé est atteint', async () => {
     sessionStorage.setItem('laststream.uiupdate.tried', 'b-2');
@@ -262,6 +259,6 @@ describe('bannière', () => {
     await settle();
     setUiUpdateAuto(false);
     i.refresh();
-    expect(vi.getTimerCount()).toBe(1); // seul le contrôle périodique de 10 min reste
+    expect(vi.getTimerCount()).toBe(1);
   });
 });

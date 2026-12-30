@@ -7,8 +7,6 @@ import type { MediaCaps } from './server';
 
 export type { DeviceHardwareCaps };
 
-/* Capacités réelles du navigateur (MediaSource.isTypeSupported, canPlayType) et décodeurs matériels Android. */
-
 let cached: MediaCaps | null = null;
 
 export function browserCaps(): MediaCaps {
@@ -16,7 +14,6 @@ export function browserCaps(): MediaCaps {
   const v = document.createElement('video');
   const ms = (globalThis as { MediaSource?: { isTypeSupported?: (m: string) => boolean } }).MediaSource;
   const chromium = !!(globalThis as { chrome?: unknown }).chrome;
-  // Canaux réellement disponibles sur la sortie audio (2 en stéréo, 6 sur un ampli 5.1) ; Firefox sait toujours mixer 5.1.
   let channels = 2;
   if (/firefox/i.test(navigator.userAgent)) channels = 6;
   else {
@@ -27,17 +24,13 @@ export function browserCaps(): MediaCaps {
   return cached;
 }
 
-/** Coque Windows (mpv) ou application Android (mpv) : le lecteur natif lit tous les conteneurs, sans règle de lecture directe web. */
 export const inShell = (): boolean => isShellEnvironment() || isNativePlayer();
-
-// ---------- Capacités matérielles Android (LaststreamDisplay.getCapabilities) ----------
 
 export interface LaststreamDisplayPlugin {
   getOutput(): Promise<{ width: number; height: number }>;
   getCapabilities?(): Promise<unknown>;
 }
 
-/** Instance unique du plugin natif `LaststreamDisplay` (partagée avec `sources/nativeScreen.ts`). */
 export const NativeDisplay = registerPlugin<LaststreamDisplayPlugin>('LaststreamDisplay');
 
 let hwCaps: DeviceHardwareCaps | null = null;
@@ -63,16 +56,13 @@ function parseHardwareCaps(raw: unknown): DeviceHardwareCaps | null {
   };
 }
 
-/** Capacités matérielles lues sur Android (RAM, TV, décodeurs matériels), ou null hors Android / avant lecture. */
 export const deviceHardwareCaps = (): DeviceHardwareCaps | null => hwCaps;
 
-/** Tests : injecte ou réinitialise les capacités matérielles sans appeler le plugin natif. */
 export function setDeviceHardwareCapsForTest(next: DeviceHardwareCaps | null): void {
   hwCaps = next;
   hwInitPromise = null;
 }
 
-/** Interroge `LaststreamDisplay.getCapabilities()` une fois sur Android ; renvoie null ailleurs ou sur un APK ancien. */
 export function initDeviceHardwareCaps(plugin: Pick<LaststreamDisplayPlugin, 'getCapabilities'> = NativeDisplay): Promise<DeviceHardwareCaps | null> {
   if (hwCaps) return Promise.resolve(hwCaps);
   if (hwInitPromise) return hwInitPromise;
@@ -91,4 +81,3 @@ export function initDeviceHardwareCaps(plugin: Pick<LaststreamDisplayPlugin, 'ge
   })();
   return hwInitPromise;
 }
-

@@ -1,6 +1,3 @@
-// Régression « La TV en direct ne marche plus » : le serveur refuse (400) un filtre de langue à deux lettres (« fr »),
-// il attend l'ISO 639-3 (« fra »). Ce test charge la page TV avec un lastAddon simulé aussi strict que le vrai,
-// vérifie l'ordre des chaînes (TNT d'abord, avec leur numéro) et le démarrage d'une chaîne (URL du proxy signée).
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -11,11 +8,11 @@ vi.mock('hls.js', () => {
     static isSupported = () => true;
     static Events = { FRAG_LOADED: 'f', ERROR: 'e', MANIFEST_PARSED: 'm' };
     static ErrorTypes = { NETWORK_ERROR: 'n', MEDIA_ERROR: 'd' };
-    on() { /* ignoré */ }
+    on() {}
     loadSource(u: string) { hlsLoads.push(u); }
-    attachMedia() { /* ignoré */ }
-    startLoad() { /* ignoré */ }
-    destroy() { /* ignoré */ }
+    attachMedia() {}
+    startLoad() {}
+    destroy() {}
   }
   return { default: FakeHls };
 });
@@ -26,7 +23,6 @@ const ch = (id: string, name: string, extra: Record<string, unknown> = {}) => ({
   epgId: id.replace(/^fr:/, ''), flaky: false, country: 'FR', countryName: 'France', languages: fra, categories: [{ id: 'generaliste', label: 'Généraliste' }],
   reliability: 'high', alternatives: [], sig: 'SIG_' + id.replace(/\W/g, ''), ...extra,
 });
-// Ordre du serveur : alphabétique.
 const CHANNELS = [
   ch('fr:4Afghanistan.fr', '4 Afghanistan', { cat: 'Autre', categories: [{ id: 'autre', label: 'Autre' }], languages: [{ code: 'pus', name: 'pachto' }, { code: 'fra', name: 'français' }] }),
   ch('fr:6ter.fr', '6ter'),
@@ -43,7 +39,7 @@ function mockFetch(url: string): Response {
   const u = new URL(url);
   if (u.pathname.endsWith('/lt/tv/channels')) {
     const lang = u.searchParams.get('language');
-    if (lang !== null && !/^[a-z]{3}$/.test(lang)) return json({ error: 'bad_request' }, 400); // comme le vrai serveur
+    if (lang !== null && !/^[a-z]{3}$/.test(lang)) return json({ error: 'bad_request' }, 400);
     const wanted = lang ? CHANNELS.filter((c) => c.languages.some((l) => l.code === lang)) : CHANNELS;
     return json({ total: wanted.length, page: 1, limit: Number(u.searchParams.get('limit') || 60), channels: wanted });
   }
@@ -68,7 +64,6 @@ beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   localStorage.setItem('laststream.lastaddon', JSON.stringify({ base: 'http://localhost:7000', config: 'CFG_tv-1' }));
-  // Un ancien réglage enregistré avec « fr » doit être migré, pas envoyé tel quel.
   localStorage.setItem('laststream.tvFilters', JSON.stringify({ country: 'FR', language: 'fr', source: '', q: '', reliable: true }));
   vi.stubGlobal('fetch', vi.fn(async (url: string) => mockFetch(String(url))));
   window.scrollTo = () => undefined;
@@ -87,9 +82,8 @@ describe('TV en direct', () => {
     expect(chanCalls.some((c) => c.includes('language=fra'))).toBe(true);
     const page = document.querySelector('#detail .tv-page')!;
     expect(page).not.toBeNull();
-    expect(page.querySelector('.row-msg')).toBeNull(); // pas de « Les chaînes n'ont pas pu être chargées »
+    expect(page.querySelector('.row-msg')).toBeNull();
     const rows = Array.from(page.querySelectorAll('.epg-row')).map((r) => r.getAttribute('data-chid'));
-    // TNT dans l'ordre officiel (TF1 1, M6 6, BFM TV 15, 6ter 22), puis le reste ; la chaîne persane est filtrée.
     expect(rows).toEqual(['fr:TF1.fr', 'fr:M6.fr', 'fr:BFMTV.fr', 'fr:6ter.fr', 'fr:4Afghanistan.fr']);
     const nums = Array.from(page.querySelectorAll('.epg-name .ch-num')).map((n) => n.textContent);
     expect(nums).toEqual(['1', '6', '15', '22']);
@@ -103,7 +97,7 @@ describe('TV en direct', () => {
     tvMod.tv.epgPending.clear();
     const c = { id: 'fr:TF1.fr', name: 'TF1', source: 'freetv' };
     const first = tvMod.ensureEpg([c]);
-    await tvMod.ensureEpg([c]); // 2e appel : ne redemande rien mais n'attend pas moins que le 1er
+    await tvMod.ensureEpg([c]);
     expect(tvMod.tv.epg.get('fr:TF1.fr')?.length).toBe(1);
     await first;
   });
@@ -178,7 +172,6 @@ describe('TV en direct', () => {
 });
 
 describe('TV en direct : serveur sans proxy HLS (Workers, sig nul)', () => {
-  // Le flux principal exige le relais (pas de CORS) ; le flux de repli est lisible directement.
   const noProxy = () => ch('fr:Direct.fr', 'Direct', {
     sig: null,
     direct: false,
@@ -219,7 +212,7 @@ describe('TV en direct : serveur sans proxy HLS (Workers, sig nul)', () => {
     openPlayer(c, [c], null);
     await settle(200);
     expect(opened).toHaveLength(1);
-    expect(opened[0]!.url).toBe('https://up.example/fr:Direct.fr.m3u8'); // flux principal conservé, même marqué « exige le relais »
+    expect(opened[0]!.url).toBe('https://up.example/fr:Direct.fr.m3u8');
     closePlayer(true);
     delete (globalThis as unknown as { Capacitor?: unknown }).Capacitor;
   });
@@ -286,7 +279,7 @@ describe('TV en direct : guide, filtres et logos', () => {
   it('guide injoignable : message d’erreur', async () => {
     const tvMod = await import('../src/ui/tv');
     vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('hors ligne'); }));
-    tvMod.initFilters().country = 'ZZ'; // adresse jamais demandée : pas de réponse en cache
+    tvMod.initFilters().country = 'ZZ';
     await tvMod.showTvLive();
     expect(document.querySelector('#detail')!.textContent).toContain('La TV en direct n’a pas pu être chargée.');
     vi.stubGlobal('fetch', vi.fn(async (url: string) => mockFetch(String(url))));

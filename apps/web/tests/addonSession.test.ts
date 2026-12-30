@@ -1,5 +1,3 @@
-// Lecture d'un titre d'addon (ODY-252) dans la vraie session du lecteur : sources de l'addon seulement, aucun appel TMDB / IMDb / serveur,
-// aucune écriture dans la progression TMDB, et `playSource` avec une demande addon ne lève pas.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,7 +10,6 @@ vi.mock('../src/data/sources', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../src/data/sources')>();
   return { ...actual, measureBandwidthKbps: async () => 50_000 };
 });
-// Espions qui laissent passer l'appel réel : le nom de l'addon transmis à la lecture, et les demandes de note.
 vi.mock('../src/sources/addonSources', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../src/sources/addonSources')>();
   return { ...actual, loadAddonSources: vi.fn(actual.loadAddonSources) };
@@ -45,13 +42,11 @@ function network() {
     throw new Error('appel inattendu ' + url);
   }));
 }
-/** Toute route qui passerait par TMDB, IMDb ou les sources du serveur lastAddon. */
 const forbidden = (u: string) => /themoviedb|imdb|\/lt\/(meta|tmdb|streams)|\/stream\/|\/series\//i.test(u) && u !== STREAM_URL;
 const videoOf = () => Array.from(document.querySelectorAll('video')).find((v) => v.getAttribute('src') || v.src);
 const videoSrc = () => Array.from(document.querySelectorAll('video')).map((v) => v.getAttribute('src') || v.src).find((s) => s);
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-// Film TMDB (id et IMDb), sources lues chez un addon de l'appareil : même montage que playBestSeek.test.ts.
 const TMDB_REQUEST = { type: 'movie', id: '10', name: 'Nosferatu', key: 'movie:10', imdb: 'tt0013442' };
 const TMDB_ADDON = 'https://mur.example.test/stream/movie/tt0013442.json';
 const TMDB_MEDIA = 'https://archive.test/film.mp4';
@@ -68,7 +63,6 @@ function tmdbNetwork() {
 
 beforeEach(() => {
   localStorage.clear();
-  // lastAddon configuré (miniatures, état du serveur) mais sans réponse : le titre d'addon n'en dépend pas.
   localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ base: 'http://localhost:7000', config: 'CFG' }));
   reloadSettings(); clearCache(); clearSourceCache();
   const proto = HTMLMediaElement.prototype as unknown as Record<string, unknown>;
@@ -114,7 +108,7 @@ describe('session : titre d’addon', () => {
     const video = Array.from(document.querySelectorAll('video')).find((v) => v.getAttribute('src') || v.src) as HTMLVideoElement;
     Object.defineProperty(video, 'currentTime', { configurable: true, get: () => 120 });
     Object.defineProperty(video, 'duration', { configurable: true, get: () => 1000 });
-    closePlayer(); // la fermeture enregistre la position
+    closePlayer();
     expect(getAddonProgress('addon:anime:fk:123')).toMatchObject({ t: 120, d: 1000, episode: { season: 1, episode: 1 } });
     expect(localStorage.getItem(PROGRESS_KEY)).toBeNull();
   });

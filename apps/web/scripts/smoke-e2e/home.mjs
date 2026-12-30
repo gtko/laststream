@@ -1,9 +1,3 @@
-// Test de fumée e2e : sert le build de production (dist/, comme `vite preview`) et l'ouvre dans Chromium headless.
-// Vérifie que l'application monte son premier écran (la page « Connexion », accueil d'un visiteur sans compte) et
-// qu'aucune erreur JavaScript n'échappe au chargement. Aucun réseau externe : polices, Sentry et serveur Laststream
-// sont bloqués, le test ne dépend donc ni d'internet ni d'un lastAddon. Pas de fenêtre visible (headless).
-//
-// Usage : npm run build && npm run smoke:e2e
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,7 +29,6 @@ const base = server.resolvedUrls.local[0].replace(/\/$/, '');
 let browser;
 try {
   browser = await chromium.launch({ headless: true });
-  // Navigateur en français : l'interface suit la langue du navigateur (LAST-1658), le test vérifie le texte source.
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block', locale: 'fr-FR' });
   const page = await context.newPage();
   const pageErrors = [];

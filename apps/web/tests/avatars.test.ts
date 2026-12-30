@@ -18,7 +18,6 @@ const DICEBEAR =
     join(__dirname, '..', '..', '..', 'node_modules', '.bun', 'node_modules', '@dicebear'),
   ].find((dir) => existsSync(join(dir, 'lorelei', 'LICENSE'))) ?? join(__dirname, '..', 'node_modules', '@dicebear');
 
-/** Licence de l'illustration déclarée dans le LICENSE du paquet @dicebear/<style>. */
 function packageLicense(id: string): AvatarLicense | 'autre' {
   const text = readFileSync(join(DICEBEAR, id, 'LICENSE'), 'utf8');
   const line = /License: (.*)/.exec(text)?.[1] ?? '';
@@ -116,7 +115,6 @@ describe('rendu : illustration entière dans la tuile', () => {
     expect(minY).toBe(0);
     expect(root.getAttribute('width')).toBe('100%');
     expect(root.getAttribute('height')).toBe('100%');
-    // Le wrapper de centrage porte l'échelle commune : au plus 100 %, jamais d'agrandissement.
     const wrapper = root.querySelector(`g[transform*="scale(${AVATAR_SCALE / 100})"]`);
     expect(wrapper, 'wrapper de centrage').not.toBeNull();
     const scale = Number(/scale\(([\d.]+)\)/.exec(wrapper!.getAttribute('transform') ?? '')?.[1]);
@@ -150,7 +148,6 @@ describe('génération locale', () => {
     expect(a).not.toBe(c);
     const svg = decodeURIComponent(a.split(',')[1] as string);
     expect(svg.startsWith('<svg')).toBe(true);
-    // Aucune ressource externe (les URL des métadonnées de licence ne sont que du texte).
     expect(svg).not.toMatch(/(?:href|src)=["']https?:/);
     expect(svg).not.toContain('<image');
     expect(fetchSpy).not.toHaveBeenCalled();
@@ -186,7 +183,6 @@ describe('rendu de repli', () => {
     await hydrateAvatars(document);
     expect(x.dataset.art).toBe('1');
     expect(x.style.backgroundImage).toContain('data:image/svg+xml');
-    // Second rendu : l'illustration est déjà en cache, posée dès le HTML.
     expect(avatarAttrs('dicebear:thumbs:Mimi', '#7b5bf5')).toContain('data-art="1"');
   });
 });
@@ -230,10 +226,6 @@ describe('éditeur de profil : sélecteur d’avatars (dans le studio)', () => {
     return document.querySelector('.pf-editor') as HTMLFormElement;
   }
 
-  /**
-   * Ouvre le studio depuis l'éditeur, puis « Illustrés » > « Générés ». Le catalogue est injoignable dans ce test : le studio
-   * tombe alors sur ces avatars générés, seuls disponibles.
-   */
   async function openGenerated(kidFirst = false) {
     const form = await openEditor();
     if (kidFirst) {
@@ -254,12 +246,10 @@ describe('éditeur de profil : sélecteur d’avatars (dans le studio)', () => {
     expect(studio.querySelector('.as-notice')?.textContent).toContain('Les collections d\'avatars ne sont pas disponibles');
     const tabs = Array.from(studio.querySelectorAll('[data-av-tab]')).map((b) => (b as HTMLElement).dataset.avTab);
     expect(tabs).toEqual(['heroes', 'enfants', 'personnages', 'illustres', 'robots', 'fun']);
-    // Premier onglet : Héros, avec ses quatre sous-filtres.
     expect(Array.from(studio.querySelectorAll('[data-av-sub]')).map((b) => (b as HTMLElement).dataset.avSub)).toEqual(['heros', 'vilains', 'scifi', 'fantasy']);
     expect((studio.querySelector('.av-tile') as HTMLElement).dataset.avPick).toMatch(/^hero:heros:/);
     (studio.querySelector('[data-av-sub="vilains"]') as HTMLElement).click();
     expect((studio.querySelector('.av-tile') as HTMLElement).dataset.avPick).toMatch(/^hero:vilains:/);
-    // Paginé : 48 tuiles d'abord, « Voir plus » en ajoute.
     expect(studio.querySelectorAll('.av-tile').length).toBe(48);
     (studio.querySelector('[data-av-more]') as HTMLElement).click();
     expect(studio.querySelectorAll('.av-tile').length).toBeGreaterThan(48);
@@ -268,14 +258,12 @@ describe('éditeur de profil : sélecteur d’avatars (dans le studio)', () => {
     expect(first.dataset.avPick).toMatch(/^dicebear:(bottts|bottts-neutral|pixel-art|pixel-art-neutral):/);
     first.click();
     expect((studio.querySelector('.av-tile[aria-pressed="true"]') as HTMLElement).dataset.avPick).toBe(first.dataset.avPick);
-    // Recherche : le mot devient la première graine ; « Au hasard » en tire une.
     const search = studio.querySelector('input[name="avsearch"]') as HTMLInputElement;
     search.value = 'Zélie';
     search.dispatchEvent(new Event('input', { bubbles: true }));
     expect((studio.querySelector('.av-tile') as HTMLElement).dataset.avPick).toMatch(/:Zelie$/);
     (studio.querySelector('[data-av-random]') as HTMLElement).click();
     expect(search.value).toMatch(/^[a-z2-9]{8}$/);
-    // Choix, puis « Utiliser cet avatar » : le studio se ferme et l'éditeur garde l'avatar.
     (studio.querySelector('.av-tile') as HTMLElement).click();
     const chosen = (studio.querySelector('.av-tile[aria-pressed="true"]') as HTMLElement).dataset.avPick;
     (studio.querySelector('[data-as-use]') as HTMLElement).click();

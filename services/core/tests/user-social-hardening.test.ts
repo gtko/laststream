@@ -13,8 +13,6 @@ import { MIGRATIONS } from '../src/user/migrations.js';
 import type { SqlDb } from '../src/user/sql.js';
 import { type ProfileFields, UserStore } from '../src/user/store.js';
 
-/** Node uniquement (node:sqlite). Durcissement Social v2 : révocation legacy, ticket live à usage unique, validation, quota des demandes. */
-
 const NOW = '2026-05-01T10:00:00.000Z';
 
 const adult = (name: string): ProfileFields => ({ name, avatarColor: '#000000', avatar: null, isKid: false, kidMaxAge: null, pinHash: null, allowedCatalogs: [] });
@@ -26,7 +24,6 @@ function account(db: SqlDb, id: string): void {
 const pidOf = (db: SqlDb, profileId: string): string => (db.prepare('SELECT pid FROM profiles WHERE id = ?').get(profileId) as { pid: string }).pid;
 const legacyCount = (db: SqlDb): number => Number((db.prepare('SELECT COUNT(*) AS n FROM friendships').get() as { n: number }).n);
 
-/** a1 (principal p1, second adulte p1b) et a2 (principal p2). */
 function twoAccounts(): { db: SqlDb; users: UserStore; p1: string; p1b: string; p2: string } {
   const db = openUserDb(':memory:');
   account(db, 'a1');

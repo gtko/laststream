@@ -8,8 +8,6 @@ import { DOLBY_LINK } from '../src/player/webaudio/controller';
 
 import { rangeDenied, resetRangeMemory } from '../src/sources/hostRange';
 
-/* Sélection du mode et repli CORS, avec des mocks : sonde de plage, en-tête et moteur sont injectés. */
-
 const caps = { audioCodecs: ['aac', 'mp3', 'opus'], videoCodecs: ['h264'] };
 const URL_ = 'https://hote.example/film.mkv';
 
@@ -78,9 +76,8 @@ describe('controller du son de repli', () => {
     const inspect = vi.fn();
     const h = await startWebAudio(host, input, { probeRange: async () => 'denied', inspect });
     expect(h.plan).toEqual({ mode: 'cors', note: NOTE_CORS });
-    expect(inspect).not.toHaveBeenCalled(); // l'en-tête est illisible : pas d'essai
+    expect(inspect).not.toHaveBeenCalled();
     expect(host.attach).not.toHaveBeenCalled();
-    // Source E-AC-3 : la note dit où l'ouvrir pour entendre le son (lien vers l'app).
     expect(host.setMode).toHaveBeenCalledWith('cors', NOTE_CORS + ' · ' + DOLBY_HINT, DOLBY_LINK);
     expect(host.toast).toHaveBeenCalledWith(NOTE_CORS, 9000);
     await vi.waitFor(() => expect((host.toast as ReturnType<typeof vi.fn>).mock.calls.length).toBe(2));
@@ -166,7 +163,7 @@ describe('controller du son de repli', () => {
     await vi.waitFor(() => expect((host.toast as ReturnType<typeof vi.fn>).mock.calls.some((c) => String(c[0]).includes('source 1'))).toBe(true));
     resolveLate({ ...inspected('eac3'), close: closeLate });
     await vi.advanceTimersByTimeAsync(10);
-    expect(closeLate).toHaveBeenCalled(); // l'ouverture tardive est libérée
+    expect(closeLate).toHaveBeenCalled();
   });
 
   it('hôte refusé : mémorisé (sans chemin ni requête) pour le sélecteur', async () => {

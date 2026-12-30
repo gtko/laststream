@@ -1,5 +1,3 @@
-/* Tableau des fonctions (#/fonctions) : texte, icône et lien de chaque fonction, et ce qui la rend disponible ici.
- * Identifiants et groupes dans data/featuresCore.ts ; déblocage dans data/features.ts. */
 import { hasCommunity, isServerMode } from '../data/auth';
 import type { FeatureGroup, FeatureId } from '../data/featuresCore';
 import { t as tr } from '../i18n';
@@ -7,18 +5,14 @@ import { ICON } from './icons';
 
 export interface FeatureInfo {
   title: string;
-  /** Ce que la fonction apporte, en une phrase. */
   desc: string;
-  /** Comment s'en servir (et donc débloquer le badge). */
   how: string;
   icon: string;
-  /** Page où l'essayer, s'il y en a une. */
   go?: string;
 }
 
 const svg = (d: string): string => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 
-/** Icônes propres au tableau (les autres viennent de icons.ts). */
 const ART = {
   face: svg('<circle cx="12" cy="9" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/><path d="M3 3h3M3 3v3M21 3h-3M21 3v3"/>'),
   spark: svg('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>'),
@@ -42,7 +36,6 @@ const ART = {
   scene: svg('<path d="M4 8h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 8l2-4h3l-2 4M10 8l2-4h3l-2 4M16 8l2-4h2v4"/>'),
 };
 
-/** Textes et icône de chaque fonction (traduits à l'appel : la langue peut changer pendant la session). */
 export function featureInfo(id: FeatureId): FeatureInfo {
   const all: Record<FeatureId, FeatureInfo> = {
     'qui-ecran': { title: tr('Qui est à l’écran ?'), desc: tr('Les acteurs et personnages de la scène, reconnus sur l’image.'), how: tr('Mets un film en pause : les visages s’entourent, touche-en un.'), icon: ART.face },
@@ -78,12 +71,10 @@ export function featureInfo(id: FeatureId): FeatureInfo {
   return all[id];
 }
 
-/** Titre de chaque groupe. */
 export function groupTitle(g: FeatureGroup): string {
   return { film: tr('Pendant le film'), ensemble: tr('À plusieurs'), trouver: tr('Trouver quoi regarder'), perso: tr('Ton Laststream') }[g];
 }
 
-/** Fonctions proposées ici : le forum demande le service en ligne ; foyer, télécommande et synchro, un compte. */
 export function featureAvailable(id: FeatureId): boolean {
   if (id === 'forum') return hasCommunity();
   if (id === 'famille' || id === 'telecommande' || id === 'trakt') return isServerMode();

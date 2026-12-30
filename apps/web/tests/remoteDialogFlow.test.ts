@@ -1,5 +1,3 @@
-// Fenêtre « Piloter avec mon téléphone » ouverte depuis les Réglages : code en préparation, QR code affiché puis retiré,
-// téléphones appairés (déconnecter un, tous, ne plus utiliser la télécommande), arrêt du code quand la fenêtre se ferme.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';

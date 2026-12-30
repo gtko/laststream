@@ -1,5 +1,3 @@
-// « À regarder plus tard » (LAST-1696) : liste à part de la bibliothèque, sur le compte (repli local si le serveur ne la
-// connaît pas), et retrait automatique d'un titre une fois vu.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { setSession } from '../src/data/session';
@@ -80,7 +78,7 @@ describe('« À regarder plus tard » : retrait une fois vu', () => {
     const { leaveIfWatched, setAutoRemove } = await import('../src/data/watchLater');
     s.toggleLater(film);
     s.toggleLibrary(film);
-    expect(await leaveIfWatched('movie:550')).toBe(false); // pas encore vu
+    expect(await leaveIfWatched('movie:550')).toBe(false);
     await s.setWatched('movie:550', null, true);
     setAutoRemove(false);
     expect(await leaveIfWatched('movie:550')).toBe(false);

@@ -1,5 +1,3 @@
-// Lot 9 de la migration TypeScript de ui/ : bande-annonce d'ambiance de la fiche (repli, son, visibilité), pagination de
-// la console, focus gardé après réécriture.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -11,11 +9,11 @@ let ioCb: ((entries: { isIntersecting: boolean }[]) => void) | null = null;
 beforeAll(() => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
-  (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class { observe() { /* sans effet */ } disconnect() { /* sans effet */ } };
+  (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class { observe() {} disconnect() {} };
   (globalThis as unknown as { IntersectionObserver: unknown }).IntersectionObserver = class {
     constructor(cb: (entries: { isIntersecting: boolean }[]) => void) { ioCb = cb; }
     observe(el: Element) { observed.push(el); }
-    disconnect() { /* sans effet */ }
+    disconnect() {}
   };
 });
 
@@ -25,7 +23,6 @@ afterEach(() => {
   ioCb = null;
 });
 
-/** Message de l'API IFrame YouTube venu de l'iframe. */
 function ytMessage(iframe: HTMLIFrameElement, data: unknown) {
   window.dispatchEvent(new MessageEvent('message', { origin: YT, source: iframe.contentWindow, data: JSON.stringify(data) }));
 }

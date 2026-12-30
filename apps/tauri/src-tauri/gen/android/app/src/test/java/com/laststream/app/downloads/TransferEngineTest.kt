@@ -57,7 +57,6 @@ class TransferEngineTest {
         ex.send(status, body)
     }
 
-    /** Serveur de fichier avec plages. `honorRange` faux = serveur qui ignore Range et répond 200. */
     private fun serveFile(path: String = "/file", etag: String? = "\"v1\"", honorRange: Boolean = true, type: String = "video/mp4") {
         on(path) { ex ->
             val h = LinkedHashMap<String, String>()
@@ -101,7 +100,6 @@ class TransferEngineTest {
         assertEquals("\"v1\"", r.etag)
         assertArrayEquals(content, partBytes())
         assertEquals("bytes=0-", ranges.first())
-        // au moins le dernier évènement, avec la taille finale
         assertEquals(content.size.toLong(), seen.last().bytesDone)
     }
 
@@ -133,7 +131,6 @@ class TransferEngineTest {
     }
 
     @Test fun rangeMismatchWhenRestartKeepsHappening() {
-        // 206 qui répond toujours une mauvaise plage
         on("/file") { ex ->
             ex.responseHeaders.put("Content-Type", "video/mp4")
             ex.responseHeaders.put("Content-Range", "bytes 5-9/100")
@@ -141,14 +138,13 @@ class TransferEngineTest {
         }
         files.write(id, 0, ByteArray(50))
         expectCode("range_mismatch") { run(req()) }
-        assertEquals(0L, files.size(id)) // le seul redémarrage a vidé le fichier
+        assertEquals(0L, files.size(id))
         assertEquals(2, requests.get())
     }
 
     @Test fun rangeNotSatisfiableAtEndOfFileMeansDone() {
         serveFile()
         files.write(id, 0, content)
-        // taille inconnue : le serveur dit 416 */total avec total == offset
         val r = run(req())
         assertEquals(content.size.toLong(), r.bytesDone)
         assertEquals(content.size.toLong(), r.bytesTotal)
@@ -189,7 +185,7 @@ class TransferEngineTest {
     @Test fun htmlPageMeansLinkExpired() {
         on("/file") { ex -> send(ex, 200, "<html>expired</html>".toByteArray(), mapOf("Content-Type" to "text/html; charset=utf-8")) }
         expectCode("link_expired") { run(req()) }
-        assertEquals(0L, files.size(id)) // jamais écrite comme fichier
+        assertEquals(0L, files.size(id))
     }
 
     @Test fun serviceUnavailableAndTooManyRequestsAreNetwork() {
@@ -250,18 +246,14 @@ class TransferEngineTest {
     }
 
     @Test fun redirectToHttpIsRefusedWhenInsecureIsNotAllowed() {
-        // Le départ est en http (refusé tout de suite) : la règle de rétrogradation https vers http est testée dans DownloadLogicTest.
         on("/file") { ex -> ex.responseHeaders.put("Location", "http://127.0.0.1:1/x"); send(ex, 302, ByteArray(0)) }
         expectCode("content") { run(req(), TransferEngine(files, allowInsecure = false)) }
         assertEquals(0, requests.get())
     }
 
-    // --- Cibles autorisées (ODY-232) : jamais le réseau local, ni par le lien de départ ni par une redirection ---
-
     private fun ipv4(vararg b: Int): InetAddress = InetAddress.getByAddress(ByteArray(4) { b[it].toByte() })
     private val publicIp = ipv4(93, 184, 216, 34)
 
-    /** Moteur strict (https public seulement), résolveur injecté qui compte ses appels : aucune connexion réelle n'est possible. */
     private fun strictEngine(calls: AtomicInteger, answer: (String) -> List<InetAddress>) =
         TransferEngine(files, allowInsecure = false, resolver = { host -> calls.incrementAndGet(); answer(host) })
 
@@ -281,7 +273,7 @@ class TransferEngineTest {
     @Test fun publicNameResolvingToPrivateAddressIsContentWithoutAnyConnection() {
         for (bad in listOf(ipv4(127, 0, 0, 1), ipv4(10, 1, 2, 3), ipv4(192, 168, 1, 20), ipv4(169, 254, 169, 254), InetAddress.getByName("::1"), InetAddress.getByName("fd00::1"))) {
             val calls = AtomicInteger()
-            val strict = strictEngine(calls) { listOf(publicIp, bad) } // une seule adresse privée parmi les réponses suffit à refuser
+            val strict = strictEngine(calls) { listOf(publicIp, bad) }
             expectCode("content") { run(TransferRequest(id, "https://cdn.example.com/f?token=$token"), strict) }
             assertEquals(1, calls.get())
         }
@@ -298,7 +290,6 @@ class TransferEngineTest {
         val hits = AtomicInteger()
         on("/start") { ex -> ex.responseHeaders.put("Location", "http://localhost:${server.port}/internal?token=$token"); send(ex, 302, ByteArray(0)) }
         on("/internal") { ex -> hits.incrementAndGet(); send(ex, 200, content) }
-        // Le départ (127.0.0.1) est présenté comme public ; la redirection vers « localhost » se résout vers le loopback.
         val e = TransferEngine(files, allowInsecure = true, checkAddresses = true, resolver = { host ->
             if (host == "127.0.0.1") listOf(publicIp) else listOf(InetAddress.getByName("127.0.0.1"))
         })
@@ -334,7 +325,6 @@ class TransferEngineTest {
     }
 
     @Test fun maxBytesDuringStreamKeepsPart() {
-        // Corps sans taille annoncée (chunked) : le plafond est vérifié sur la progression.
         on("/file") { ex ->
             ex.responseHeaders.put("Content-Type", "video/mp4")
             ex.sendChunked(200, content)
@@ -360,7 +350,6 @@ class TransferEngineTest {
     }
 
     @Test fun differentEtagRestartsOnceFromZero() {
-        // ETag courant « v2 » ; l'ancien .part (dernier lien) venait de « v1 ».
         serveFile(etag = "\"v2\"")
         files.write(id, 0, content.copyOfRange(0, 200_000))
         val r = run(req(total = content.size.toLong(), etag = "\"v1\""))
@@ -390,10 +379,9 @@ class TransferEngineTest {
         var now = 0L
         val e = TransferEngine(files, allowInsecure = true, clock = { now })
         val seen = mutableListOf<Progress>()
-        run(req(), e) { seen += it } // l'horloge est figée : premier évènement + final
+        run(req(), e) { seen += it }
         assertEquals(2, seen.size)
         assertEquals(content.size.toLong(), seen.last().bytesDone)
-        // avec une horloge qui avance de 2 s à chaque lecture : un évènement par tampon
         files.remove(id)
         val e2 = TransferEngine(files, allowInsecure = true, clock = { now += 2_000; now })
         val seen2 = mutableListOf<Progress>()
@@ -412,7 +400,6 @@ class TransferEngineTest {
     }
 
     @Test fun diskFullAndDiskFailureCodesComeFromTheException() {
-        // Le mapping disque est testé sur la fonction pure ; ici on vérifie qu'un dossier devenu fichier donne store_failed.
         serveFile()
         val dir = File(root, "downloads")
         dir.deleteRecursively()
@@ -437,7 +424,7 @@ class TransferEngineTest {
         }
         t.start()
         val waitEnd = System.currentTimeMillis() + 5_000
-        while (files.size(id) == 0L && System.currentTimeMillis() < waitEnd) Thread.sleep(10) // le client est bloqué en lecture
+        while (files.size(id) == 0L && System.currentTimeMillis() < waitEnd) Thread.sleep(10)
         assertTrue(files.size(id) > 0)
         stop.set(true)
         abortRef.get()?.invoke()
@@ -445,6 +432,6 @@ class TransferEngineTest {
         assertFalse("le transfert doit finir", t.isAlive)
         assertEquals("cancelled", outcome.get())
         assertTrue("action de coupure enregistrée", registeredOnce.get())
-        assertTrue(files.size(id) > 0) // .part conservé
+        assertTrue(files.size(id) > 0)
     }
 }

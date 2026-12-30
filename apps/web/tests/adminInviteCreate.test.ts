@@ -1,8 +1,5 @@
-// Console d'administration, Invitations › « Créer une invitation » : lien de l'administration créé, affiché, copiable ;
-// billets ajoutés au compte de l'administrateur, plafonnés à 100.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// `dom.js` (toast) lit la page à l'import : on pose le squelette minimal avant de charger le module.
 document.body.innerHTML = '<div id="app"></div><div id="detail" hidden></div><div id="modal" hidden><div class="modal"><div id="modal-body"></div></div><button id="modal-close"></button></div><div id="toast"></div>';
 
 const api = vi.hoisted(() => ({

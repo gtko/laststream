@@ -1,8 +1,3 @@
-/* Panneau « Saisir » du mode TV (maquette B, 2026-12-12) : OK sur un champ de texte l'ouvre à droite de l'écran.
- * - Aucun téléphone connecté : grand QR code de la télécommande (lisible du canapé) et ses trois étapes, ou « Clavier de
- *   la TV » (focus de départ : un seul OK pour qui n'a pas de téléphone).
- * - Téléphone connecté (après le scan, ou déjà là) : le texte tapé s'affiche en très grand, Valider / Effacer.
- * Retour ou Échap ferme sans rien changer. Les textes venus du téléphone sont posés en textContent. */
 import { qrSvg } from './qrcode';
 import { pushLayer } from './backStack';
 import { ask, fieldLabel, focusQuietly, loadScreen, onlinePhones, release, scopeField, setPanelOpen, setValue, submit, useTvKeyboard, watch } from './tvInput';
@@ -31,7 +26,6 @@ function panelHTML(): string {
     '<button type="button" class="btn btn-ghost tvin-tvkb" data-tvin-tvkb>' + t('Clavier de la TV') + '</button></section>';
 }
 
-/** Texte affiché en grand : points pour un mot de passe, tiret quand rien n'est encore tapé. */
 export function shownText(f: Field): string {
   if (!f.value) return '—';
   return f instanceof HTMLInputElement && f.type === 'password' ? '•'.repeat(Math.min(f.value.length, 24)) : f.value;
@@ -39,15 +33,11 @@ export function shownText(f: Field): string {
 
 let openOne: (() => void) | null = null;
 
-/**
- * Ouvre le panneau pour ce champ ; une seule fois à la fois. `back` : élément qui reprend le focus à la fermeture, pour un
- * champ hors du parcours de la télécommande (recherche TV) ; sinon le champ lui-même.
- */
 export function openTvInputPanel(field: Field, back?: HTMLElement): void {
   if (openOne) return;
   const root = document.createElement('div');
   root.className = 'tvin-root';
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit fixe, textes traduits ; ce qui vient du téléphone passe par textContent
+  // eslint-disable-next-line laststream/no-html-sink
   root.innerHTML = panelHTML();
   document.body.append(root);
   setPanelOpen(true);
@@ -68,7 +58,6 @@ export function openTvInputPanel(field: Field, back?: HTMLElement): void {
     if (v) paintQr(v);
     if (next !== mode) {
       mode = next;
-      // Téléphone arrivé : Valider au focus, la demande part vers lui. Sinon « Clavier de la TV ».
       ($(next === 'live' ? '[data-tvin-ok]' : '[data-tvin-tvkb]') as HTMLButtonElement).focus();
       if (phone) ask(field, false);
     }
@@ -126,5 +115,4 @@ export function openTvInputPanel(field: Field, back?: HTMLElement): void {
   });
 }
 
-/** Ferme le panneau ouvert (tests, navigation). */
 export function closeTvInputPanel(): void { openOne?.(); }

@@ -41,7 +41,7 @@ describe('pagination par section de la recherche', () => {
     expect(hasMore(18, 18, true)).toBe(false);
     expect(hasMore(10, 18, true)).toBe(false);
     expect(hasMore(25, 18, true)).toBe(true);
-    expect(hasMore(10, 18, false)).toBe(true); // d’autres pages peuvent encore arriver
+    expect(hasMore(10, 18, false)).toBe(true);
   });
 
   it('le libellé indique ce qu’il reste, avec « + » tant que la liste n’est pas finie', () => {

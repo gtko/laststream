@@ -1,7 +1,3 @@
-// Résolveur de titre (ODY-220) : titre et affiche d'un film ou d'une série à partir de son identifiant TMDB, quand le serveur
-// n'en a pas (activité d'un ami hors de sa bibliothèque). Ordre : titre déjà connu de l'app (catalogue, bibliothèque) →
-// mémoire locale enregistrée (localStorage, survit au rechargement) → TMDB. Un titre résolu par TMDB est enregistré pour ne
-// plus être redemandé ; un échec réseau n'est jamais enregistré.
 import type { MetaFetcher } from './friendHistoryView';
 
 type Raw = Awaited<ReturnType<MetaFetcher>>;
@@ -30,11 +26,11 @@ export function createTitleResolver(fetchMeta: MetaFetcher, opts: Opts = {}): Me
   };
   const save = (key: string, v: Stored): void => {
     const all = load();
-    delete all[key]; // réinsérée en dernier : les plus anciennes sortent d'abord
+    delete all[key];
     all[key] = v;
     const keys = Object.keys(all);
     for (const k of keys.slice(0, Math.max(0, keys.length - max))) delete all[k];
-    try { store?.setItem(TITLE_CACHE_KEY, JSON.stringify(all)); } catch { /* quota : la mémoire suffit */ }
+    try { store?.setItem(TITLE_CACHE_KEY, JSON.stringify(all)); } catch {}
   };
   return async (kind, id) => {
     const key = kind + ':' + id;

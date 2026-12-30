@@ -1,5 +1,3 @@
-// Guide TV (« Ce soir à la TV », « Émissions du moment ») : seulement les chaînes présentes dans le catalogue. Une chaîne
-// TNT retirée par le test de santé du serveur (aucun flux qui marche) n'y apparaît plus, même si son numéro existe.
 import { describe, expect, it } from 'vitest';
 import { mainChannels, type LocalCh } from '../src/data/showsApi';
 

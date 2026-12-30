@@ -1,9 +1,3 @@
-/* Chaînes YouTube et Twitch (LAST-1738, flag « youtube-twitch ») : pages chargées à la demande.
- *  - #/chaines[/yt|/tw] : suivre des chaînes (adresse, @pseudo, login Twitch, import des abonnements Google Takeout) ;
- *  - #/video/yt/<id>    : une vidéo dans le lecteur officiel YouTube (youtube-nocookie), publicités comprises ;
- *  - #/live/tw/<login>  : un live dans le lecteur officiel Twitch, avec le chat officiel en panneau masquable (touche C) ;
- *  - #/chaines/tv       : mode TV, les vidéos s'enchaînent comme une chaîne ; ▲▼ change de chaîne, ◀▶ de vidéo.
- * Le serveur ne relaie aucune vidéo : tout passe par les lecteurs intégrés des plateformes et leurs règles. */
 import { avatarHTML, laterCardHTML, paintAvatars, videoCardHTML } from './cards';
 import { showStreaming } from './streaming';
 import {
@@ -29,17 +23,13 @@ import type { Json } from '../../data/lt';
 import type { Feed } from '../../data/channels';
 import type { PlayerOpts, YtPlayer } from './ytWatch';
 
-/** Vidéo ou live d'une chaîne du mode TV (kind « yt » ou « tw »). */
 type TvItem = Json;
 type TvChan = { name: string; items: TvItem[] };
-/** API IFrame de YouTube posée par son script sur window. */
 type YtWindow = Window & { YT?: Json; onYouTubeIframeAPIReady?: () => void };
 const ytWin = window as YtWindow;
 
-/** Nettoyage de la page affichée (lecteurs, écouteurs) : appelé en la quittant. */
 let cleanup: (() => void) | null = null;
 const view = { tab: 'yt', msg: '', err: false, busy: false };
-/** Recherche et découverte de chaînes (discover.ts). */
 const discover = new Discover({
   root: () => detailEl,
   tab: () => (view.tab === 'tw' ? 'tw' : 'yt'),
@@ -52,11 +42,9 @@ export function teardownChannels() {
 }
 
 function off() {
-  // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() (cards.js, page.js)
+  // eslint-disable-next-line laststream/no-html-sink
   detailEl.innerHTML = topBar(false) + '<div class="ch-page"><p class="row-msg">' + tr('Les chaînes YouTube et Twitch ne sont pas disponibles pour le moment.') + '</p></div>';
 }
-
-// ---------- Mes chaînes ----------
 
 function manageHTML() {
   const list = getChannels();
@@ -100,7 +88,7 @@ function paintManage(focusSel?: string) {
   const keep = detailEl.querySelector('#ch-q');
   const value = keep instanceof HTMLInputElement ? keep.value : '';
   if (!focusSel && keep && document.activeElement === keep) focusSel = '#ch-q';
-  // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc()
+  // eslint-disable-next-line laststream/no-html-sink
   detailEl.innerHTML = manageHTML();
   const q = detailEl.querySelector('#ch-q');
   if (q instanceof HTMLInputElement) q.value = value;
@@ -206,10 +194,7 @@ function showChannels(tab: string) {
   };
 }
 
-// ---------- Lecteurs officiels ----------
-
 let ytApi: Promise<Json> | null = null;
-/** API IFrame officielle de YouTube, chargée une fois à la première vidéo. */
 function loadYoutubeApi() {
   if (ytWin.YT && ytWin.YT.Player) return Promise.resolve(ytWin.YT);
   ytApi ??= new Promise((resolve, reject) => {
@@ -224,7 +209,6 @@ function loadYoutubeApi() {
   return ytApi;
 }
 
-/** Lecteur YouTube dans `host` ; `onEnd` à la fin de la vidéo. Renvoie le lecteur (ou null si l'API n'a pas pu charger). */
 async function youtubePlayer(host: HTMLElement, id: string, { onEnd, onReady, onState, vars }: Partial<PlayerOpts> = {}): Promise<YtPlayer | null> {
   try {
     const YT = await loadYoutubeApi();
@@ -241,14 +225,12 @@ async function youtubePlayer(host: HTMLElement, id: string, { onEnd, onReady, on
       },
     });
   } catch {
-    // API bloquée (bloqueur, réseau) : simple lecteur intégré, sans enchaînement automatique.
-    // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() (cards.js, page.js)
+    // eslint-disable-next-line laststream/no-html-sink
     if (host.isConnected) host.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + esc(id) + '?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen title="YouTube"></iframe>';
     return null;
   }
 }
 
-/** Vidéo YouTube dans le lecteur officiel, habillée comme le lecteur des films (ytWatch.ts). */
 function showVideo(id: string) {
   teardownChannels();
   teardownFiche();
@@ -279,10 +261,9 @@ function showLive(login: string) {
   const urls = twitchFrames(login);
   const shown = chatShown();
   const chatLabel = (on: boolean) => (on ? tr('Masquer le chat (C)') : tr('Afficher le chat (C)'));
-  // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() (cards.js, page.js)
+  // eslint-disable-next-line laststream/no-html-sink
   detailEl.innerHTML = '<div class="ch-watch ch-live" role="dialog" aria-modal="true" aria-label="Twitch"><div class="lp ch-lp ch-stage is-ui"><div class="ch-frame">' +
     '<iframe src="' + esc(urls.player) + '" allow="autoplay; fullscreen" allowfullscreen title="' + esc(tr('Live de {name}', { name })) + '"></iframe></div>' +
-    // Zone du haut : réveille la barre au survol (l'iframe Twitch garde ses propres contrôles en bas).
     '<div class="ch-wake" aria-hidden="true"></div>' +
     '<div class="lp-top">' + lpBtn('back', LI.back, tr('Retour (Échap)'), { extra: ' data-ch-back', cls: 'lp-close' }) +
       '<div class="lp-heading"><p class="lp-title">' + esc(name) + '</p><p class="lp-sub"><span class="ch-live-dot" aria-hidden="true"></span>' + tr('En direct sur Twitch') + '</p></div>' +
@@ -298,9 +279,9 @@ function showLive(login: string) {
     if (!aside) return;
     const on = aside.hidden === true;
     aside.hidden = !on;
-    // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() (cards.js, page.js)
+    // eslint-disable-next-line laststream/no-html-sink
     if (on && !aside.querySelector('iframe')) aside.insertAdjacentHTML('beforeend', '<iframe src="' + esc(urls.chat) + '" title="' + esc(tr('Chat du live')) + '"></iframe>');
-    try { localStorage.setItem(CHAT_KEY, on ? '1' : '0'); } catch { /* réglage gardé pour cette page */ }
+    try { localStorage.setItem(CHAT_KEY, on ? '1' : '0'); } catch {}
     const b = detailEl.querySelector('.lp-top [data-ch-chat]');
     if (b) { b.setAttribute('aria-pressed', String(on)); b.classList.toggle('is-active', on); b.setAttribute('aria-label', chatLabel(on)); b.setAttribute('data-tip', chatLabel(on)); }
   };
@@ -325,9 +306,6 @@ function showLive(login: string) {
   };
 }
 
-// ---------- Mode TV ----------
-
-/** Chaînes du mode TV : « Mes abonnements » (tout, du plus récent), « En direct », puis une par chaîne YouTube suivie. */
 export function tvChannels(feed: Feed): TvChan[] {
   const out: TvChan[] = [];
   if (feed.videos.length) out.push({ name: tr('Mes abonnements'), items: feed.videos.map((v) => ({ kind: 'yt', ...v })) });
@@ -347,7 +325,7 @@ function showTv() {
   state.kind = 'channel-tv';
   if (!channelsOn()) { off(); return; }
   document.title = tr('Mode TV · Laststream');
-  // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() (cards.js, page.js)
+  // eslint-disable-next-line laststream/no-html-sink
   detailEl.innerHTML = '<div class="ch-tv" role="dialog" aria-modal="true" aria-label="' + esc(tr('Mode TV')) + '"><div class="ch-frame" data-ch-frame></div>' +
     '<div class="ch-tv-ui" data-ch-ui></div></div>';
   const root = detailEl.querySelector('.ch-tv') as HTMLElement;
@@ -360,13 +338,13 @@ function showTv() {
     const ch = tv.chans[tv.c];
     const it = current();
     if (!ch || !it) {
-      // eslint-disable-next-line laststream/no-html-sink -- texte fixe
+      // eslint-disable-next-line laststream/no-html-sink
       ui.innerHTML = '<div class="ch-tv-empty"><div><p>' + tr('Rien à enchaîner pour l’instant : suis des chaînes pour remplir le mode TV.') + '</p><p><a class="btn btn-primary" href="#/chaines" data-go>' + tr('Ajouter des chaînes') + '</a></p></div></div>' +
         '<button type="button" class="ch-round ch-tv-close" data-ch-back aria-label="' + esc(tr('Quitter le mode TV')) + '">' + ICON.close + '</button>';
       return;
     }
     const next = ch.items.slice(tv.i + 1, tv.i + 5);
-    // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() et cards.js
+    // eslint-disable-next-line laststream/no-html-sink
     ui.innerHTML = '<nav class="ch-tv-nav" aria-label="' + esc(tr('Chaînes')) + '"><h2>' + tr('CHAÎNES') + '</h2>' +
       tv.chans.map((x, n: number) => '<button type="button" class="ch-tv-ch" data-ch-tv="' + n + '"' + (n === tv.c ? ' aria-current="true"' : '') + '><b>' + (n + 1) + '</b><span><strong>' + esc(x.name) + '</strong><small>' + esc(x.items[n === tv.c ? tv.i : 0]?.title || '') + '</small></span></button>').join('') +
       '</nav><button type="button" class="ch-round ch-tv-close" data-ch-back aria-label="' + esc(tr('Quitter le mode TV')) + '">' + ICON.close + '</button>' +
@@ -380,7 +358,7 @@ function showTv() {
     tv.idle = window.setTimeout(() => root.classList.add('is-idle'), 5000);
   };
   const play = () => {
-    try { tv.player?.destroy(); } catch { /* déjà parti */ }
+    try { tv.player?.destroy(); } catch {}
     tv.player = null;
     const it = current();
     paintUi();
@@ -388,11 +366,11 @@ function showTv() {
     if (!it) { frame.replaceChildren(); return; }
     if (it.kind === 'tw') {
       const urls = twitchFrames(it.login);
-      // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() (cards.js, page.js)
+      // eslint-disable-next-line laststream/no-html-sink
       frame.innerHTML = '<iframe src="' + esc(urls.player) + '" allow="autoplay; fullscreen" allowfullscreen title="Twitch"></iframe>';
       return;
     }
-    void youtubePlayer(frame, it.id, { onEnd: () => step(1) }).then((p) => { if (tv.alive) tv.player = p; else try { p?.destroy(); } catch { /* */ } });
+    void youtubePlayer(frame, it.id, { onEnd: () => step(1) }).then((p) => { if (tv.alive) tv.player = p; else try { p?.destroy(); } catch {} });
   };
   const step = (d: number) => {
     const ch = tv.chans[tv.c];
@@ -437,7 +415,7 @@ function showTv() {
     clearTimeout(tv.idle);
     document.removeEventListener('keydown', onKey);
     detailEl.removeEventListener('click', onClick, true);
-    try { tv.player?.destroy(); } catch { /* déjà parti */ }
+    try { tv.player?.destroy(); } catch {}
   };
   ui.innerHTML = '<div class="ch-tv-empty"><p role="status">' + tr('Chargement de tes chaînes…') + '</p></div>';
   void loadChannels().then(() => loadFeed()).then((feed) => {
@@ -452,7 +430,6 @@ function showTv() {
   });
 }
 
-/** Espace Streaming (#/streaming[/live|/videos|/plus-tard]). */
 function openStreaming(tab: string) {
   teardownChannels();
   teardownFiche();
@@ -460,7 +437,6 @@ function openStreaming(tab: string) {
   cleanup = showStreaming(tab || 'pour-toi', tvChannels);
 }
 
-/** Adresse du routeur (#/chaines(/yt|/tw|/tv), #/video/yt/<id>, #/live/tw/<login>) vers la vue qui lui correspond. */
 export function showRoute(h: string) {
   const [, a, b, c] = h.split('/');
   if (a === 'streaming') openStreaming(b || '');

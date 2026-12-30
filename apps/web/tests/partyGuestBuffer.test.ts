@@ -1,5 +1,3 @@
-// Rapport de tampon de l'invité (watch party) : attente au démarrage et après un saut, reprise au seuil du salon,
-// sous-alimentation avec hystérésis, fin de fichier, battement sans spam et arrêt du lecteur. Horloge factice (ms).
 import { describe, expect, it } from 'vitest';
 import {
   BUFFER_REPORT_MS,
@@ -18,11 +16,9 @@ function setup() {
   return {
     reporter,
     sent,
-    /** Avance l'horloge (ms) sans rien envoyer. */
     advance: (ms: number) => {
       now += ms;
     },
-    /** Met à jour le lecteur (valeurs par défaut : en lecture, pas de saut). */
     update: (patch: Partial<BufferUpdate>) => {
       reporter.update({ ahead: 0, playing: true, seeking: false, ...patch });
     },
@@ -69,7 +65,6 @@ describe('createBufferReporter : démarrage', () => {
       advance(1000);
       update({ ahead: 3, playing: false });
     }
-    // Annonce initiale à 0 s, puis battements à 2 s et 4 s.
     expect(sent).toEqual([[false, 0], [false, 3], [false, 3]]);
   });
 
@@ -119,7 +114,6 @@ describe('createBufferReporter : sous-alimentation pendant la lecture', () => {
     update({ ahead: 1.5, playing: true });
     expect(sent.at(-1)).toEqual([false, 1.5]);
 
-    // Entre 2 s et le seuil : toujours en attente, rien n’est renvoyé.
     const count = sent.length;
     update({ ahead: 5, playing: true });
     expect(sent).toHaveLength(count);

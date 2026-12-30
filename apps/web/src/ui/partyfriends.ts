@@ -1,5 +1,3 @@
-/* Invitation ciblée d'un ami dans une watch party (Social v3) : liste d'amis avec bouton « Inviter », partagée par le salon
- * d'attente et le panneau du lecteur. Les pseudos passent par esc(). Rien pour un profil enfant ni hors compte. */
 import { auth, isKidProfile, isServerMode } from '../data/auth';
 import { inviteFriendToParty } from '../data/socialApi';
 import { getState as socialState } from '../data/socialStore';
@@ -11,17 +9,14 @@ import { avatarHTML, nameOf, SEEN_LABEL } from './socialFmt';
 import { esc } from './util';
 import { t, intlLocale } from '../i18n';
 
-/** Amis déjà invités dans le salon affiché (pid). */
 export const invitedPids = new Set<string>();
 
-/** Amis (et profils du foyer) triés : en ligne d'abord. */
 export function sortedFriends() {
   const st = socialState();
   const rank: Record<string, number> = { online: 0, away: 1, dnd: 2, offline: 3 };
   return [...st.friends, ...st.household].sort((a, b) => (rank[a.status] ?? 3) - (rank[b.status] ?? 3) || a.handle.full.localeCompare(b.handle.full, intlLocale()));
 }
 
-/** Liste des amis à inviter (HTML) ; message si le social n'est pas disponible. `attr` : nom de l'attribut des boutons (sans « data- »). */
 export function friendsListHTML(attr: string) {
   if (isKidProfile() || !isServerMode()) return '<p class="pl-empty">' + t('Les invitations d’amis ne sont pas disponibles ici.') + '</p>';
   const friends = sortedFriends();
@@ -34,7 +29,6 @@ export function friendsListHTML(attr: string) {
   }).join('') + '</ul>';
 }
 
-/** Amis à inviter dès la création (cartes à cocher, avatar avec présence) ; vide pour un profil enfant, hors compte ou sans ami. */
 export function friendPickerHTML() {
   if (isKidProfile() || !isServerMode()) return '';
   const friends = sortedFriends();
@@ -45,7 +39,6 @@ export function friendPickerHTML() {
     '<input type="checkbox" name="friend" value="' + esc(f.pid) + '" aria-label="' + t('Inviter {f}', { f: esc(nameOf(f)) }) + '"><span class="pld-check" aria-hidden="true"></span></label></li>').join('') + '</ul>';
 }
 
-/** Invite l'ami `pid` dans le salon `roomId` (message dans la discussion directe et alerte en direct) ; vrai si l'invitation est partie. */
 export async function inviteInto(roomId: string, pid: string) {
   const me = auth.profile ? auth.profile.id : '';
   try {

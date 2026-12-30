@@ -1,19 +1,14 @@
 import { DEFAULT_INVITE_QUOTA } from './social-store.js';
 import type { SqlDb } from './sql.js';
 
-/** Réglages globaux de l'application, stockés dans la table `app_settings` (clé → JSON). */
 export interface MaintenanceSetting {
   enabled: boolean;
-  /** Message affiché aux utilisateurs (texte brut, 500 caractères au plus). */
   message: string;
 }
 
 export interface AppSettings {
-  /** Quota de liens de parrainage donné aux nouveaux comptes. */
   inviteDefaultQuota: number;
-  /** Inscriptions par lien de parrainage ouvertes (le premier compte et le mode d'inscription libre ne sont pas concernés). */
   invitesOpen: boolean;
-  /** Stock de clés d'invitation de la bêta (page laststream.app/beta/). null : valeur de LASTADDON_BETA_KEYS (0 si absente). */
   betaKeyStock: number | null;
   maintenance: MaintenanceSetting;
 }
@@ -40,7 +35,6 @@ function parse(raw: string | undefined): unknown {
   }
 }
 
-/** Réglages courants (valeurs par défaut pour toute clé absente ou illisible). */
 export function readAppSettings(db: SqlDb): AppSettings {
   const rows = db.prepare('SELECT key, value FROM app_settings').all();
   const raw = new Map(rows.map((row) => [String(row.key), String(row.value)]));
@@ -60,7 +54,6 @@ export function readAppSettings(db: SqlDb): AppSettings {
   };
 }
 
-/** Écrit les réglages fournis (les autres restent inchangés) et renvoie l'état résultant. */
 export function writeAppSettings(db: SqlDb, patch: Partial<AppSettings>): AppSettings {
   const upsert = (key: string, value: unknown): void => {
     db.prepare('INSERT INTO app_settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value').run(key, JSON.stringify(value));

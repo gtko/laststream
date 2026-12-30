@@ -1,5 +1,3 @@
-// Rail latéral du mode TV (maquette A) : entrées, page marquée, amis en ligne, ouverture à la flèche gauche, haut / bas,
-// sortie par la droite ou Retour, profil enfant sans rail.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({ kid: false, subs: new Set<(s: any) => void>(), st: { friends: [] as any[], household: [] as any[] } }));
@@ -28,7 +26,6 @@ const key = (el: Element | Window, k: string) => {
   return e;
 };
 
-/** jsdom ne calcule aucune boîte : chaque élément reçoit la sienne. */
 function place(el: HTMLElement, left: number, top: number, width = 120, height = 50) {
   el.getBoundingClientRect = () => ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({}) }) as DOMRect;
   el.getClientRects = () => [el.getBoundingClientRect()] as unknown as DOMRectList;
@@ -150,7 +147,6 @@ describe('à la télécommande', () => {
     expect(openTvRail()).toBe(true);
     key(document.activeElement!, 'Escape');
     expect(document.activeElement!.id).toBe('other');
-    // Gauche depuis « Autre » : le bouton de gauche de la page, pas le rail.
     onTvArrow(key(window, 'ArrowLeft'));
     expect(document.activeElement!.id).toBe('play');
   });
@@ -224,7 +220,7 @@ describe('sur bureau, à la souris', () => {
     expect(r.querySelector('[data-tvr="series"]')!.getAttribute('aria-current')).toBe('page');
     r.dispatchEvent(new MouseEvent('mouseenter'));
     expect(r.classList.contains('is-open')).toBe(true);
-    expect(document.documentElement.classList.contains('tv-rail-open')).toBe(false); // pas de couche Retour au survol
+    expect(document.documentElement.classList.contains('tv-rail-open')).toBe(false);
     r.dispatchEvent(new MouseEvent('mouseleave'));
     expect(r.classList.contains('is-open')).toBe(false);
   });

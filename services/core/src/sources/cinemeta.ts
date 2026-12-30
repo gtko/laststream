@@ -10,11 +10,8 @@ const IMDB_ID = /^tt\d+$/;
 
 interface MetaRuntimes {
   runtimeSeconds: number | undefined;
-  /** Durée par épisode, clé « saison:épisode », uniquement si Cinemeta la fournit. */
   episodes: Map<string, number>;
-  /** Nombre d'épisodes par saison (saison 1 et suivantes), d'après la liste des vidéos. */
   seasonCounts: Map<number, number>;
-  /** Titre et année de sortie (ou de début), si Cinemeta les fournit : repli de recherche sans jeton TMDB. */
   title?: string;
   year?: number;
 }
@@ -22,7 +19,6 @@ interface MetaRuntimes {
 export interface CinemetaOptions {
   fetch?: typeof fetch;
   timeoutMs?: number;
-  /** Cache partagé (par défaut : celui de l'isolat). */
   cache?: TtlCache;
 }
 
@@ -31,10 +27,6 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 const episodeKey = (season: number, episode: number): string => `${season}:${episode}`;
 
-/**
- * Convertit une durée Cinemeta en secondes : « 142 min », « 1h 22min », « 2h ».
- * Un nombre seul est lu comme des minutes. Renvoie undefined si rien n'est reconnu.
- */
 export function parseRuntimeSeconds(value: unknown): number | undefined {
   if (typeof value === 'number') return Number.isFinite(value) && value > 0 ? Math.round(value * 60) : undefined;
   if (typeof value !== 'string') return undefined;
@@ -70,13 +62,11 @@ function summarize(json: unknown): MetaRuntimes | undefined {
 
 async function fetchMeta(ref: ContentRef, fetchFn: typeof fetch, timeoutMs: number): Promise<unknown> {
   let timer: ReturnType<typeof setTimeout> | undefined;
-  // La course garantit le délai ; fetchText applique aussi son propre délai (AbortController).
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => reject(new Error('timeout')), timeoutMs);
   });
   const request = (async (): Promise<unknown> => {
     const url = `${CINEMETA_META_URL}/${ref.type}/${encodeURIComponent(ref.imdbId)}.json`;
-    // Passe par fetchText : redirections revalidées et corps borné (2 Mo).
     const response = await fetchText(fetchFn, url, {}, timeoutMs);
     if (!response.ok) return undefined;
     return JSON.parse(response.text);
@@ -88,16 +78,10 @@ async function fetchMeta(ref: ContentRef, fetchFn: typeof fetch, timeoutMs: numb
   }
 }
 
-/**
- * Durée en secondes pour un film ou un épisode, via Cinemeta. Pour une série, la durée de l'épisode
- * est utilisée si elle est fournie, sinon la durée de la série. Ne lève jamais : erreur ⇒ undefined.
- */
-/** Fiche Cinemeta résumée (cache 24 h, une requête partagée par identifiant). Undefined si inconnue ou en erreur. */
 async function loadMeta(ref: ContentRef, opts: CinemetaOptions): Promise<MetaRuntimes | undefined> {
   if (ref.type !== 'movie' && ref.type !== 'series') return undefined;
   if (!IMDB_ID.test(ref.imdbId)) return undefined;
 
-  // Une seule requête par titre, même pour des appels simultanés (cache partagé, requêtes en vol dédoublonnées).
   return (opts.cache ?? sharedCache()).get<MetaRuntimes | undefined>(
     `${ref.type}:${ref.imdbId}`,
     (runtimes) => (runtimes === undefined ? 0 : TTL_MS),
@@ -106,10 +90,6 @@ async function loadMeta(ref: ContentRef, opts: CinemetaOptions): Promise<MetaRun
   );
 }
 
-/**
- * Durée en secondes pour un film ou un épisode, via Cinemeta. Pour une série, la durée de l'épisode
- * est utilisée si elle est fournie, sinon la durée de la série. Ne lève jamais : erreur ⇒ undefined.
- */
 export async function getRuntimeSeconds(ref: ContentRef, opts: CinemetaOptions = {}): Promise<number | undefined> {
   try {
     const runtimes = await loadMeta(ref, opts);
@@ -124,10 +104,6 @@ export async function getRuntimeSeconds(ref: ContentRef, opts: CinemetaOptions =
   }
 }
 
-/**
- * Titre et année d'un film ou d'une série via Cinemeta (même requête et même cache que la durée). Sert de repli
- * de recherche quand TMDB ne donne aucun titre (jeton absent ou en panne). Ne lève jamais : erreur ⇒ undefined.
- */
 export async function getCinemetaTitle(ref: ContentRef, opts: CinemetaOptions = {}): Promise<TitleInfo | undefined> {
   try {
     const runtimes = await loadMeta(ref, opts);
@@ -138,10 +114,6 @@ export async function getCinemetaTitle(ref: ContentRef, opts: CinemetaOptions = 
   }
 }
 
-/**
- * Nombre d'épisodes par saison d'une série (Cinemeta, même requête et même cache que la durée). Sert à estimer la taille
- * par épisode d'un pack. Film, erreur ou fiche sans vidéos : table vide. Ne lève jamais.
- */
 export async function getSeasonEpisodeCounts(ref: ContentRef, opts: CinemetaOptions = {}): Promise<Map<number, number>> {
   if (ref.type !== 'series') return new Map();
   try {

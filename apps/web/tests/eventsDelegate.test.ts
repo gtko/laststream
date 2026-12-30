@@ -1,5 +1,3 @@
-// Gestionnaire global des clics et du clavier (ui/events) : défilement, réglages TV, biographie,
-// rappels de sortie, repli d'image, navigation au clavier dans une fiche, grille TV.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -74,7 +72,7 @@ describe('repli des images', () => {
   it('laisse les tuiles de collections gérer leur propre repli', () => {
     detail().innerHTML = '<div class="ct"><img class="logo-img" alt="Logo"></div>';
     const img = detail().querySelector('img')!;
-    img.dispatchEvent(new Event('error')); // écouteur en capture sur document
+    img.dispatchEvent(new Event('error'));
     expect(detail().querySelector('img.logo-img')).not.toBeNull();
   });
 });
@@ -109,11 +107,11 @@ describe('grille TV et formulaires', () => {
   it('clic sur un programme : détail au bureau, lancement de la chaîne en TV (le détail suit le focus)', () => {
     detail().innerHTML = '<div id="tv-detail"><p>indice</p></div><button data-tvprog="inconnue|0">Prog</button>';
     const cell = detail().querySelector<HTMLElement>('[data-tvprog]')!;
-    cell.click(); // bureau : showProg, sans chaîne connue le détail ne change pas
+    cell.click();
     expect(detail().querySelector('#tv-detail')!.textContent).toBe('indice');
     document.documentElement.dataset.device = 'tv';
     try {
-      cell.click(); // TV : lecture, rien ne s'ouvre sans chaîne connue
+      cell.click();
       expect(document.getElementById('tv-player')?.hidden ?? true).toBe(true);
     } finally {
       delete document.documentElement.dataset.device;

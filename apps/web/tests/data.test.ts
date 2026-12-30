@@ -110,7 +110,6 @@ describe('délai des requêtes', () => {
   });
 
   it('rejette une requête sans réponse à l’échéance et libère son créneau', async () => {
-    // fetch qui ne répond jamais et ignore le signal : seul le délai peut la terminer.
     vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => {})));
     await expect(requestJson('http://x/lent', { timeoutMs: 30 })).rejects.toMatchObject({ kind: 'network' });
     expect(inFlightCount()).toBe(0);
@@ -205,14 +204,14 @@ describe('recommandations du jour', () => {
 
 describe('qualité des rangées et graines', () => {
   it('écarte actualités, talk-shows, téléréalité et titres trop peu votés', () => {
-    expect(passesQuality({ type: 'tv', genreIds: [10763], votes: 5000 })).toBe(false); // Tagesschau
-    expect(passesQuality({ type: 'tv', genreIds: [10767, 35], votes: 900 })).toBe(false); // talk-show
+    expect(passesQuality({ type: 'tv', genreIds: [10763], votes: 5000 })).toBe(false);
+    expect(passesQuality({ type: 'tv', genreIds: [10767, 35], votes: 900 })).toBe(false);
     expect(passesQuality({ type: 'tv', genreIds: [10764], votes: 900 })).toBe(false);
     expect(passesQuality({ type: 'tv', genreIds: [18], votes: 99 })).toBe(false);
     expect(passesQuality({ type: 'tv', genreIds: [18], votes: 100 })).toBe(true);
     expect(passesQuality({ type: 'movie', genreIds: [28], votes: 199 })).toBe(false);
     expect(passesQuality({ type: 'movie', genreIds: [28], votes: 200 })).toBe(true);
-    expect(passesQuality({ type: 'movie', genreIds: [28] })).toBe(true); // nombre de votes inconnu
+    expect(passesQuality({ type: 'movie', genreIds: [28] })).toBe(true);
   });
   it('envoie la disponibilité du pays et l’exclusion des genres bruit dans les requêtes génériques', () => {
     const ctx = makeCtx('CH', null, new Date(2026, 9, 18));
@@ -273,7 +272,7 @@ describe('nouveaux épisodes et calendrier', () => {
     expect(episodeIndex(seasons, 2, 1)).toBe(11);
   });
   it('construit la grille du mois (semaines du lundi)', () => {
-    const weeks = monthGrid(2026, 10); // 1er octobre 2026 : jeudi
+    const weeks = monthGrid(2026, 10);
     expect(weeks).toHaveLength(5);
     expect(weeks[0]![0]).toEqual({ date: '2026-09-28', inMonth: false });
     expect(weeks[0]![3]).toEqual({ date: '2026-10-01', inMonth: true });

@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- corps JSON de tests */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetFlagsForTests } from '../src/flags/flags.js';
 import { afterOnboardingResponse } from '../src/user/onboarding/routes.js';
@@ -6,8 +6,6 @@ import { captureOnboarding, onboardingDistinctId } from '../src/user/onboarding/
 import { startApp, type RunningApp } from './lt-harness.js';
 import { bootstrapOwner } from './social-harness.js';
 import { createProfileVia, loginAs, request } from './user-harness.js';
-
-/** Parcours d'accueil : événements relayés à PostHog au nom d'un identifiant pseudonyme du compte. */
 
 const KEY = 'phc_CdUtwtpNQWprmURfmQJRsJRMyeUiqTyUyfaWsRFX7v5a';
 
@@ -22,7 +20,6 @@ let app: RunningApp | undefined;
 
 const realFetch = globalThis.fetch;
 
-/** Faux PostHog : flags vides, événements notés ; les autres requêtes (l'app de test elle-même) passent. */
 function fakePosthog() {
   return vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
     const href = String(url);
@@ -32,7 +29,6 @@ function fakePosthog() {
   });
 }
 
-/** Les envois partent après la réponse : on attend qu'ils soient tous arrivés. */
 const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
 const names = () => sent.map((s) => s.event);
 
@@ -104,13 +100,11 @@ describe('événements constatés par le serveur et signalés par l’app', () =
     expect(sent.at(-1)).toMatchObject({ event: 'onboarding_film_lance', properties: { etape: 'film', plateforme: 'web', version: '1.0.208', role: 'titulaire' } });
     expect(ids.has(sent.at(-1)!.distinct_id)).toBe(true);
 
-    // Tableau des fonctions : badge obtenu, avec l'identifiant de la fonction.
     const badge = await request(app, 'POST', '/user/onboarding/event', { token: owner.token, body: { event: 'fonction_debloquee', fonction: 'qui-ecran', plateforme: 'windows' } });
     expect(badge.status).toBe(204);
     await settle();
     expect(sent.at(-1)).toMatchObject({ event: 'onboarding_fonction_debloquee', properties: { fonction: 'qui-ecran', plateforme: 'windows', role: 'titulaire' } });
 
-    // Widget « À découvrir » de l'accueil : fonction proposée touchée.
     const widget = await request(app, 'POST', '/user/onboarding/event', { token: owner.token, body: { event: 'fonction_widget_essayee', fonction: 'karaoke', plateforme: 'web' } });
     expect(widget.status).toBe(204);
     await settle();

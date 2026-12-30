@@ -5,8 +5,6 @@ import { refreshRowsFromEnv } from '../src/platform/workers/index.js';
 import type { WorkerEnv } from '../src/platform/workers/env.js';
 import { startApp } from './harness.js';
 
-/** Rangées d'accueil communes sous Workers : cron dans le bucket R2 META, puis route servie sans appel TMDB. */
-
 const workerEnv = env as unknown as WorkerEnv;
 const TMDB = 'https://api.themoviedb.org/3';
 const TRENDING_KEY = 'rows/lastaddon-trending.json';
@@ -44,14 +42,11 @@ describe('rangées communes sous Workers (R2 META)', () => {
     const body = await (await workerEnv.META?.get(TRENDING_KEY))?.text();
     expect(JSON.parse(body ?? '')).toEqual({ metas: [MATRIX, GOT] });
 
-    // Passage suivant, contenu inchangé : aucune réécriture.
     const uploaded = head?.uploaded.getTime();
     const again = await refreshRowsFromEnv(workerEnv, { fetch: upstream.fetch, token: KEYS.tmdbToken, secret: SECRET });
     expect(Object.values(again ?? {})).toEqual(['unchanged', 'unchanged', 'unchanged']);
     expect((await workerEnv.META?.head(TRENDING_KEY))?.uploaded.getTime()).toBe(uploaded);
 
-    // Contenu de R2 remplacé par un marqueur : la route doit le servir tel quel. Le cache partagé de TMDB (KV) ne masque
-    // donc pas la lecture de R2, et un appel TMDB ne peut pas produire ce corps.
     const marker = JSON.stringify({ metas: [{ id: 'tt0000001', type: 'movie', name: 'Marqueur R2' }] });
     const markerEtag = '"00000000000000000000000000000001"';
     await workerEnv.META?.put(TRENDING_KEY, marker, {

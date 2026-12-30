@@ -1,15 +1,8 @@
 import { encodeConfig } from '../src/config/codec.js';
 import type { ConfigInput } from '../src/config/schema.js';
 
-/**
- * Éléments de test indépendants de l'hôte (aucun import node:*) : partagés entre le harnais Node (lt-harness.ts) et le
- * harnais Workers (tests-workers/harness.ts).
- */
-
-/** Secret de chiffrement des configurations de test (jamais un secret réel). */
 export const SECRET = 'lt-test-secret-with-more-than-32-chars';
 
-/** Clés factices utilisées par les tests lt. */
 export const KEYS = {
   tmdbToken: 'tmdb-token-abc123',
   tmdbApiKey: 'tmdb-v3-key-456',
@@ -19,13 +12,11 @@ export const KEYS = {
   fanartApiKey: 'fanart-key-222',
 } as const;
 
-/** Jeton de configuration (chiffré) pour une liste de services. */
 export function tokenFor(services: Record<string, string> = {}): string {
   const config: ConfigInput = { services };
   return encodeConfig(config, SECRET);
 }
 
-/** Configuration avec tous les services de test. */
 export function fullToken(): string {
   return tokenFor({ ...KEYS, openrouterModel: 'test/model' });
 }
@@ -42,24 +33,17 @@ export type Handler = (call: UpstreamCall) => Response | Promise<Response>;
 export interface MockUpstream {
   fetch: typeof fetch;
   calls: UpstreamCall[];
-  /** Appels dont l'URL (origine + chemin) correspond à `prefix`. */
   callsTo(prefix: string): UpstreamCall[];
 }
 
-/** Réponse JSON. */
 export function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 }
 
-/** Réponse texte. */
 export function text(body: string | Uint8Array, status = 200, contentType = 'text/plain'): Response {
   return new Response(body as ConstructorParameters<typeof Response>[0], { status, headers: { 'content-type': contentType } });
 }
 
-/**
- * fetch simulé : routage par origine + chemin exact (sans la query). Toute URL non prévue répond 599
- * et reste visible dans `calls`, pour que les tests échouent clairement.
- */
 export function mockUpstream(handlers: Record<string, Handler>): MockUpstream {
   const calls: UpstreamCall[] = [];
   const fetchImpl = async (input: string | URL | Request, init: RequestInit = {}): Promise<Response> => {
@@ -86,7 +70,6 @@ export function mockUpstream(handlers: Record<string, Handler>): MockUpstream {
   };
 }
 
-/** DNS simulé : chaque hôte renvoie l'adresse donnée, ou une adresse publique par défaut. */
 export function fakeLookup(map: Record<string, string> = {}) {
   return async (hostname: string): Promise<readonly string[]> => [map[hostname] ?? '93.184.216.34'];
 }
@@ -96,10 +79,8 @@ export interface RunningApp {
   close: () => Promise<void>;
 }
 
-/** Limites /user/* élevées par défaut, pour que les tests fonctionnels ne soient pas bridés. */
 export const DEFAULT_USER_RATE_LIMITS = { read: 10_000, write: 10_000, sensitive: 10_000, loginPerUsername: 10_000, authPerIp: 10_000 };
 
-/** Corps JSON d'une requête POST. */
 export function postJson(body: unknown, headers: Record<string, string> = {}): RequestInit {
   return { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) };
 }

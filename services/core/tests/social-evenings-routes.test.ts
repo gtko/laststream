@@ -3,22 +3,12 @@ import type { Evening, EveningPage } from '@laststream/protocol/social';
 import { type RunningApp, startApp } from './lt-harness.js';
 import { as, type Acting, befriend, block, type Cast, castOf, type ErrorBodyV2, HOOK_TIMEOUT_MS, type Persona } from './social-v2-harness.js';
 
-/**
- * Routes des soirées planifiées (LAST-198, lot L2) : les onze routes `/user/social/evenings*`, de bout en bout (HTTP).
- * Droits : non-participant 404 `evening_not_found` ; invité qui modifie 403 `not_host` ; non-ami, demande en attente, blocage
- * dans un sens ou dans l'autre, et foyer : le même 403 `not_friend` ; profil enfant 403 `kid_profile` sur les onze routes.
- * Chaque assertion « absent » a un témoin « présent » dans le même test.
- */
-
 const NOW_MS = Date.parse('2026-05-01T10:00:00.000Z');
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
-/** Soirée ponctuelle à venir : deux heures après NOW. */
 const START = NOW_MS + 2 * HOUR;
-/** Mardi 5 mai 2026, 20:00 à Paris : première occurrence des séries de test (le jour et l'heure de la règle en viennent). */
 const ANCHOR = Date.parse('2026-05-05T18:00:00.000Z');
-/** Identifiant de soirée bien formé, mais inconnu. */
 const UNKNOWN_ID = '00000000-0000-4000-8000-000000000000';
 const EVENINGS = '/user/social/evenings';
 const NOT_FRIEND = { status: 403, body: { error: 'not_friend' } };
@@ -45,20 +35,16 @@ afterEach(async () => {
   await app.close();
 });
 
-/** Chemin d'une soirée. */
 const evening = (id: string): string => `${EVENINGS}/${id}`;
 
-/** Corps valide d'une soirée ponctuelle à venir, sauf les champs donnés. */
 function draft(overrides: Json = {}): Json {
   return { title: 'Film du soir', startsAt: START, tz: 'Europe/Paris', guests: [], ...overrides };
 }
 
-/** Corps valide d'une série hebdomadaire qui commence à ANCHOR. */
 function seriesDraft(overrides: Json = {}): Json {
   return draft({ startsAt: ANCHOR, recurrence: { freq: 'weekly', interval: 1 }, ...overrides });
 }
 
-/** Crée une soirée et renvoie son corps (201 attendu). */
 async function createEvening(who: Acting, body: Json): Promise<EveningReply> {
   const res = await as<EveningReply>(app, who, 'POST', EVENINGS, { body });
   expect(res.status).toBe(201);
@@ -68,14 +54,12 @@ async function createEvening(who: Acting, body: Json): Promise<EveningReply> {
 const detailOf = (who: Acting, id: string) => as<EveningReply>(app, who, 'GET', evening(id));
 const listOf = (who: Acting, query = '') => as<PageReply>(app, who, 'GET', `${EVENINGS}${query}`);
 
-/** Identifiants de la liste à venir de `who` (50 au plus). */
 async function upcomingIds(who: Acting): Promise<string[]> {
   const res = await listOf(who, '?limit=50');
   expect(res.status).toBe(200);
   return res.body.items.map((item) => item.id);
 }
 
-/** Occurrences d'une série visibles par `who` dans sa liste à venir. */
 async function seriesItems(who: Acting, seriesId: string | undefined): Promise<Evening[]> {
   const res = await listOf(who, '?limit=50');
   expect(res.status).toBe(200);
@@ -86,27 +70,22 @@ async function statusesOf(who: Acting, seriesId: string | undefined): Promise<st
   return (await seriesItems(who, seriesId)).map((item) => item.status);
 }
 
-/** Invité `pid` d'une soirée, tel que le protocole le renvoie. */
 function guestOf(body: Evening, pid: string) {
   return body.guests.find((guest) => guest.profile.pid === pid);
 }
 
-/** Statut et corps seuls d'une réponse (les en-têtes ne se comparent pas). */
 function shape(res: { status: number; body: unknown }): { status: number; body: unknown } {
   return { status: res.status, body: res.body };
 }
 
-/** Création d'une soirée qui invite `guest` : statut et corps. */
 async function createInviting(guest: Persona) {
   return shape(await as(app, cast.alice, 'POST', EVENINGS, { body: draft({ guests: [guest.pid] }) }));
 }
 
-/** Ajout de `guest` aux invités d'une soirée existante d'Alice : statut et corps. */
 async function addInvite(id: string, guest: Persona) {
   return shape(await as(app, cast.alice, 'POST', `${evening(id)}/guests`, { body: { pids: [guest.pid] } }));
 }
 
-/** Route de soirée, appelée sur une soirée `id` avec un corps valide. */
 interface RouteCall {
   name: string;
   method: string;
@@ -114,7 +93,6 @@ interface RouteCall {
   body?: Json;
 }
 
-/** Les onze routes des soirées. */
 const ROUTES: RouteCall[] = [
   { name: 'GET liste', method: 'GET', path: () => EVENINGS },
   { name: 'GET détail', method: 'GET', path: evening },
@@ -129,10 +107,8 @@ const ROUTES: RouteCall[] = [
   { name: 'POST open', method: 'POST', path: (id) => `${evening(id)}/open` },
 ];
 
-/** Routes qui agissent sur une soirée existante (sans la liste ni la création). */
 const ON_EVENING = ROUTES.filter((route) => route.name !== 'GET liste' && route.name !== 'POST création');
 
-/** Routes réservées à l'hôte, plus la suppression de série (même route que DELETE, `?scope=series`). */
 const HOST_ONLY: RouteCall[] = [
   ...ROUTES.filter((route) => ['PATCH', 'DELETE', 'POST invités', 'DELETE invité', 'POST stop'].includes(route.name)),
   { name: 'DELETE série', method: 'DELETE', path: (id) => `${evening(id)}?scope=series` },
@@ -158,7 +134,6 @@ describe('lecture : liste et détail', () => {
     const first = await listOf(cast.bob, '?limit=2');
     expect(first.status).toBe(200);
     expect(first.body.items.map((item) => item.id)).toEqual(ids.slice(0, 2));
-    // Témoin « présent » : la première page annonce une suite.
     expect(typeof first.body.nextCursor).toBe('string');
     const cursor = String(first.body.nextCursor);
     const second = await listOf(cast.bob, `?limit=2&cursor=${encodeURIComponent(cursor)}`);
@@ -195,8 +170,6 @@ describe('lecture : liste et détail', () => {
   });
 
   it('party : absent du JSON tant qu aucun salon n est rattaché', async () => {
-    // Témoin « présent » de `party` : impossible par HTTP à ce lot, puisqu aucune route ne rattache de salon
-    // (EveningStore.attachParty, testé au niveau du store). Le témoin porte ici sur les champs optionnels voisins.
     const one = await createEvening(cast.alice, draft({ guests: [cast.bob.pid] }));
     expect(one).not.toHaveProperty('party');
     expect(one).toMatchObject({ id: one.id, host: { pid: cast.alice.pid } });
@@ -218,7 +191,6 @@ describe('lecture : liste et détail', () => {
     async (query) => {
       await createEvening(cast.alice, draft({ guests: [cast.bob.pid] }));
       expect(await listOf(cast.alice, query)).toMatchObject({ status: 400, body: { error: 'invalid_body' } });
-      // Témoin : les bornes valides passent.
       expect(await listOf(cast.alice, '?limit=50&scope=upcoming')).toMatchObject({ status: 200 });
     },
   );
@@ -242,7 +214,6 @@ describe('création (POST)', () => {
     expect(guestOf(res.body, cast.alice.pid)?.response).toBe('yes');
     expect(guestOf(res.body, cast.bob.pid)?.response).toBe('pending');
     expect(res.body).not.toHaveProperty('myResponse');
-    // Témoin « présent » : l invité, lui, voit sa réponse.
     expect((await detailOf(cast.bob, res.body.id)).body).toHaveProperty('myResponse', 'pending');
   });
 
@@ -269,7 +240,6 @@ describe('création (POST)', () => {
   ])('400 invalid_body : %s', async (_label, overrides) => {
     const res = await as(app, cast.alice, 'POST', EVENINGS, { body: draft(overrides) });
     expect(res).toMatchObject({ status: 400, body: { error: 'invalid_body' } });
-    // Témoin : rien n a été créé, et le même corps valide passe.
     expect(await upcomingIds(cast.alice)).toEqual([]);
     expect((await as(app, cast.alice, 'POST', EVENINGS, { body: draft() })).status).toBe(201);
   });
@@ -311,7 +281,6 @@ describe('création (POST)', () => {
       status: 429,
       body: { error: 'too_many_evenings' },
     });
-    // Témoin : une soirée ponctuelle reste possible.
     expect((await as(app, cast.alice, 'POST', EVENINGS, { body: draft() })).status).toBe(201);
   });
 
@@ -377,7 +346,6 @@ describe('modification (PATCH)', () => {
     const id = (await createEvening(cast.alice, draft())).id;
     expect(await as(app, cast.alice, 'PATCH', evening(id), { body })).toMatchObject({ status: 400, body: { error: 'invalid_body' } });
     expect((await detailOf(cast.alice, id)).body.title).toBe('Film du soir');
-    // Témoin : un corps valide passe sur la même soirée.
     expect(await as(app, cast.alice, 'PATCH', evening(id), { body: { title: 'Accepté', scope: 'occurrence' } })).toMatchObject({
       status: 204,
     });
@@ -472,7 +440,6 @@ describe('sortie (POST leave)', () => {
       status: 400,
       body: { error: 'invalid_body' },
     });
-    // Témoin : bob est toujours invité, réponse inchangée.
     expect((await detailOf(cast.bob, id)).body).toHaveProperty('myResponse', 'pending');
   });
 
@@ -508,7 +475,6 @@ describe('invités (POST et DELETE …/guests)', () => {
   ])('400 invalid_body : %s', async (_label, body) => {
     const id = (await createEvening(cast.alice, draft())).id;
     expect(await as(app, cast.alice, 'POST', `${evening(id)}/guests`, { body })).toMatchObject({ status: 400, body: { error: 'invalid_body' } });
-    // Témoin : 19 pids inconnus passent le schéma et tombent en refus d ami.
     const nineteen = Array.from({ length: 19 }, (_, i) => `pid-${i}`);
     expect(await as(app, cast.alice, 'POST', `${evening(id)}/guests`, { body: { pids: nineteen } })).toMatchObject({
       status: 403,
@@ -543,7 +509,6 @@ describe('réponse (PUT /response)', () => {
     const before = guestOf((await detailOf(cast.alice, id)).body, cast.bob.pid);
     expect(before).toMatchObject({ response: 'pending' });
     expect(before).not.toHaveProperty('respondedAt');
-    // Témoin « présent » : la date existe pour l hôte, dont la réponse est posée à la création.
     expect(guestOf((await detailOf(cast.alice, id)).body, cast.alice.pid)).toHaveProperty('respondedAt', NOW_MS);
     for (const response of ['yes', 'maybe', 'no'] as const) {
       expect(await as(app, cast.bob, 'PUT', `${evening(id)}/response`, { body: { response } })).toMatchObject({ status: 204 });
@@ -561,7 +526,6 @@ describe('réponse (PUT /response)', () => {
     const id = (await createEvening(cast.alice, draft({ guests: [cast.bob.pid] }))).id;
     expect(await as(app, cast.bob, 'PUT', `${evening(id)}/response`, { body })).toMatchObject({ status: 400, body: { error: 'invalid_body' } });
     expect((await detailOf(cast.bob, id)).body).toHaveProperty('myResponse', 'pending');
-    // Témoin : une réponse valide passe.
     expect(await as(app, cast.bob, 'PUT', `${evening(id)}/response`, { body: { response: 'yes' } })).toMatchObject({ status: 204 });
   });
 
@@ -583,7 +547,6 @@ describe('droits', () => {
       status: 404,
       body: { error: 'evening_not_found' },
     });
-    // Témoins : l invité la voit, et rien n a bougé pour l hôte.
     expect((await detailOf(cast.bob, id)).status).toBe(200);
     expect((await detailOf(cast.alice, id)).body).toMatchObject({ title: 'Film du soir', status: 'scheduled' });
   });
@@ -594,7 +557,6 @@ describe('droits', () => {
       status: 403,
       body: { error: 'not_host' },
     });
-    // Témoins : bob lit toujours la soirée, et elle n a pas changé.
     expect((await detailOf(cast.bob, id)).status).toBe(200);
     expect((await detailOf(cast.alice, id)).body).toMatchObject({ title: 'Film du soir', status: 'scheduled' });
   });
@@ -621,7 +583,6 @@ describe('profil enfant', () => {
       status: 403,
       body: { error: 'kid_profile' },
     });
-    // Témoin : rien n a bougé, et le même profil sans enfant lit toujours la soirée.
     expect((await detailOf(cast.alice, id)).body).toEqual(before);
   });
 });
@@ -630,7 +591,6 @@ describe('ouverture du salon (POST /open)', () => {
   it('non-participant : 404 ; sans service de salons (Node), l hôte reçoit 501 party_unavailable dans la fenêtre d ouverture', async () => {
     const id = (await createEvening(cast.alice, draft({ guests: [cast.bob.pid] }))).id;
     expect(await as(app, cast.carol, 'POST', `${evening(id)}/open`)).toMatchObject({ status: 404, body: { error: 'evening_not_found' } });
-    // Le détail de l'ouverture (hôte, fenêtre, salon, trames) est couvert par social-evenings-live.test.ts.
     vi.setSystemTime(START - MINUTE);
     expect(await as(app, cast.alice, 'POST', `${evening(id)}/open`)).toMatchObject({ status: 501, body: { error: 'party_unavailable' } });
   });

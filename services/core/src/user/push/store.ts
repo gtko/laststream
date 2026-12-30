@@ -1,24 +1,10 @@
 import type { SqlDb, SqlRow } from '../sql.js';
 
-/**
- * Abonnements aux notifications push (LAST-1701) : PushStore, sur la même base que UserStore. Un abonnement relie un profil à un appareil :
- * navigateur (Web Push : adresse du service de push et ses deux clés) ou app Android (FCM : jeton d'appareil, dans
- * `endpoint`). Un même appareil peut être abonné pour plusieurs profils (télé ou tablette du foyer).
- *
- * Sujets (`topics`) : ce que l'appareil veut recevoir pour ce profil. Seul « recap » (récap mensuel) existe ; un nouveau
- * sujet (nouvel épisode, soirée…) s'ajoute à PUSH_TOPICS et à son job d'envoi (push/jobs.ts).
- *
- * `push_sent` : une ligne par profil et par envoi (clé « recap:2026-11 »), posée avant l'envoi : un job relancé ne renvoie
- * jamais deux fois la même notification.
- */
-
 export const PUSH_TOPICS = ['recap'] as const;
 export type PushTopic = (typeof PUSH_TOPICS)[number];
 type PushKind = 'web' | 'fcm';
 
-/** Abonnements gardés par profil : au-delà, les plus anciens sont retirés. */
 const MAX_PER_PROFILE = 12;
-/** Échecs d'envoi consécutifs avant de retirer un abonnement (appareil perdu, jeton jamais renouvelé). */
 const MAX_FAILURES = 6;
 
 export interface PushSubscriptionInput {
@@ -32,7 +18,6 @@ export interface PushSubscriptionInput {
   now: number;
 }
 
-/** Abonnement tel que l'envoi en a besoin. */
 export interface PushTarget {
   id: string;
   kind: PushKind;
@@ -42,7 +27,6 @@ export interface PushTarget {
   lang: string;
 }
 
-/** Profil à prévenir de son récap, avec ses chiffres du mois et ses appareils. */
 export interface RecapPushJob {
   profileId: string;
   name: string;
@@ -52,13 +36,11 @@ export interface RecapPushJob {
   targets: PushTarget[];
 }
 
-/** Identifiant stable d'un abonnement : empreinte de l'appareil et du profil (même appareil, même profil = même ligne). */
 async function subscriptionId(profileId: string, endpoint: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(profileId + '\n' + endpoint));
   return Array.from(new Uint8Array(digest).slice(0, 16), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** Empreinte calculée hors transaction (WebCrypto est asynchrone, les stores ne le sont pas). */
 export function pushSubscriptionId(profileId: string, endpoint: string): Promise<string> {
   return subscriptionId(profileId, endpoint);
 }
@@ -83,15 +65,9 @@ function toTarget(row: SqlRow): PushTarget {
   };
 }
 
-/** Lecture qui compte pour le récap : mêmes règles que UserStore.yearPlays (vraie lecture, au moins 5 min ou terminée). */
 const RECAP_MIN_SEC = 300;
-/** Film regardé moins longtemps sur le mois : seulement ouvert, il ne compte pas (LAST-1702). */
 const RECAP_MOVIE_MIN_SEC = 600;
 
-/**
- * Chiffres du mois d'un profil. Un film vu moins de 10 min au total sur le mois ne compte pas (LAST-1702, comme
- * data/retro.ts côté client), sauf s'il est terminé sans durée connue.
- */
 const RECAP_STATS_SQL = `WITH r AS (
     SELECT type, tmdb_id, finished, duration_sec,
       CASE WHEN finished = 1 THEN MAX(duration_sec, position_sec)
@@ -108,14 +84,12 @@ const RECAP_STATS_SQL = `WITH r AS (
   SELECT COALESCE(SUM(plays), 0) AS plays, COUNT(*) AS titles, COALESCE(SUM(secs), 0) AS seconds
   FROM t WHERE type <> 'movie' OR secs >= ? OR keep = 1`;
 
-/** Profils adultes abonnés au récap et pas encore servis pour `key` (un de plus que `limit`, pour savoir s'il en reste). */
 const RECAP_CANDIDATES_SQL = `SELECT p.id, p.name FROM profiles p
   WHERE p.is_kid = 0
     AND EXISTS (SELECT 1 FROM push_subscriptions s WHERE s.profile_id = p.id AND s.topics LIKE '%"recap"%')
     AND NOT EXISTS (SELECT 1 FROM push_sent x WHERE x.profile_id = p.id AND x.key = ?)
   ORDER BY p.id LIMIT ?`;
 
-/** Récap d'un profil sur la période ; undefined s'il n'a rien regardé (pas de notification). */
 function recapJob(db: SqlDb, row: SqlRow, from: string, to: string): RecapPushJob | undefined {
   const profileId = String(row.id);
   const stats = db.prepare(RECAP_STATS_SQL).get(profileId, from, to, RECAP_MIN_SEC, RECAP_MOVIE_MIN_SEC);
@@ -128,7 +102,6 @@ function recapJob(db: SqlDb, row: SqlRow, from: string, to: string): RecapPushJo
   return { profileId, name: String(row.name), plays, titles: Number(stats?.titles ?? 0), seconds: Math.round(Number(stats?.seconds ?? 0)), targets };
 }
 
-/** Lot de récaps à réserver (voir PushStore.claimRecapPush). */
 export interface RecapClaim {
   key: string;
   from: string;
@@ -137,11 +110,9 @@ export interface RecapClaim {
   limit: number;
 }
 
-/** Abonnements et envois push d'un profil. Appelé par les routes et les jobs via PushRepo (voir user/repo.ts). */
 export class PushStore {
   constructor(private readonly db: SqlDb) {}
 
-  /** Ajoute ou met à jour l'abonnement `id` (voir pushSubscriptionId). Sans sujet, l'abonnement est retiré. */
   savePushSubscription(id: string, input: PushSubscriptionInput): void {
     const db = this.db;
     db.transaction(() => {
@@ -162,27 +133,20 @@ export class PushStore {
     });
   }
 
-  /** Sujets de l'abonnement `id` pour ce profil ; null s'il n'existe pas. */
   pushSubscriptionTopics(id: string, profileId: string): PushTopic[] | null {
     const row = this.db.prepare('SELECT topics FROM push_subscriptions WHERE id = ? AND profile_id = ?').get(id, profileId);
     return row === undefined ? null : parseTopics(row.topics);
   }
 
-  /** Abonnement `id` du profil, pour un envoi d'essai ; undefined s'il n'existe pas. */
   pushTarget(id: string, profileId: string): PushTarget | undefined {
     const row = this.db.prepare('SELECT * FROM push_subscriptions WHERE id = ? AND profile_id = ?').get(id, profileId);
     return row === undefined ? undefined : toTarget(row);
   }
 
-  /** Retire l'abonnement `id` du profil ; false s'il n'existait pas. */
   removePushSubscription(id: string, profileId: string): boolean {
     return Number(this.db.prepare('DELETE FROM push_subscriptions WHERE id = ? AND profile_id = ?').run(id, profileId).changes) > 0;
   }
 
-  /**
-   * Bilan d'un envoi : les abonnements morts (`gone`) sont retirés, les échecs passagers comptés (retirés au-delà de
-   * MAX_FAILURES d'affilée), les réussites remettent le compteur à zéro.
-   */
   recordPushResults(results: { gone: readonly string[]; failed: readonly string[]; ok: readonly string[] }): void {
     const db = this.db;
     db.transaction(() => {
@@ -193,13 +157,6 @@ export class PushStore {
     });
   }
 
-  /**
-   * Réserve un lot d'au plus `limit` profils à prévenir de leur récap (`key` : « recap:AAAA-MM », lectures entre `from`
-   * inclus et `to` exclu, dates ISO ; `now` : horodatage des marques). Profils adultes ayant un appareil abonné au sujet « recap » et pas encore servis pour cette clé.
-   * Chaque profil examiné est marqué servi dans la même transaction, qu'il ait des lectures ou non : un job relancé ne le
-   * reprend pas. Seuls ceux qui ont regardé quelque chose dans le mois sont renvoyés.
-   * `more` : d'autres profils restent à examiner.
-   */
   claimRecapPush(claim: RecapClaim): { jobs: RecapPushJob[]; more: boolean } {
     const { key, from, to, now, limit } = claim;
     const db = this.db;
@@ -211,7 +168,6 @@ export class PushStore {
         const job = recapJob(db, row, from, to);
         if (job !== undefined) jobs.push(job);
       }
-      // Les marques de plus de 400 jours ne servent plus (une clé de récap ne revient jamais).
       db.prepare('DELETE FROM push_sent WHERE sent_at < ?').run(now - 400 * 86_400_000);
       return { jobs, more: candidates.length > limit };
     });

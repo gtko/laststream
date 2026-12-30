@@ -1,5 +1,3 @@
-/* Barre du haut (accueil adulte et enfant) : menu « Explorer », menu du profil, clavier, défilement.
- * Le rendu est fonctionnel : les appelants passent les indicateurs (enfant, amis, propriétaire, serveur). */
 import { hasCommunity, isKidProfile, isProfileLocked, signOut } from '../data/auth';
 import { feedbackAvailable } from '../data/feedback';
 import { channelsOn } from '../data/flags';
@@ -15,19 +13,12 @@ import { initTopnavFit } from './topnavFit';
 
 const TOP_DROP = '.topbar [data-drop]';
 
-/** Lien d'un menu : icône + libellé. */
 type NavEntry = [string, string, string, keyof typeof ICON, string];
 
 const menuLink = (href: string, attrs: string, icon: keyof typeof ICON, label: string) =>
   '<a href="' + href + '"' + attrs + '>' + ICON[icon] + '<span>' + label + '</span></a>';
 
-/** Menu principal : [identifiant, adresse, attributs du lien, icône, libellé].
- * Collections et Découvrir vivent dans la Recherche (vide) et sur l'accueil ; « Choisir pour moi » est le bouton « Ce soir ? ».
- * « TV » regroupe le direct, le guide, la soirée, le replay et les émissions ; « Streaming » les chaînes YouTube et Twitch
- * (seulement avec le flag « youtube-twitch »). */
 const NAV_TV: NavEntry = ['tv', '#/tele', ' data-go', 'play', tr('TV')];
-/** « Scènes cultes » (LAST-1728) : dans le menu principal, juste après Films, pour la mettre en avant (jamais sur le profil enfant,
- * dont la barre ne passe pas par mainNav). */
 const NAV_SCENES: NavEntry = ['scenes', '#/scenes', ' data-go', 'film', tr('Scènes cultes')];
 const NAV_STREAMING: NavEntry = ['streaming', '#/streaming', ' data-go', 'tv', tr('Streaming')];
 const mainNav = (): NavEntry[] => [
@@ -39,14 +30,10 @@ const mainNav = (): NavEntry[] => [
   ['documentaires', '#/documentaires', ' data-go', 'info', tr('Documentaires')],
 ];
 
-/** Attributs d'état du lien de la page affichée (`current` : identifiant de mainNav()). */
 const currentAttrs = (id: string, current: string | undefined) => (id === current ? ' aria-current="page"' : '');
 
-/** Entrée « Ensemble » (comptes connectés hors profil enfant) : [identifiant, adresse, attributs, icône, libellé], après Documentaires. */
 const ENSEMBLE_NAV: NavEntry = ['ensemble', '#/ensemble', ' data-go', 'users', tr('Ensemble')];
 
-/** Menu « Explorer » : les entrées hors menu principal ; les entrées du menu principal (et Ensemble si social) qui ne tiennent
- * plus dans la barre s'y ajoutent (classe nav-pop-compact, affichées une à une par topnavFit). */
 function exploreMenuHTML(idSuffix: string, current: string | undefined, social: unknown) {
   const compact = '<ul class="nav-pop-list nav-pop-compact" hidden>' +
     (social ? [...mainNav(), ENSEMBLE_NAV] : mainNav()).map(([id, href, attrs, icon, label]) => '<li data-nav-id="' + id + '" hidden>' + menuLink(href, attrs + currentAttrs(id, current), icon, label) + '</li>').join('') + '</ul>';
@@ -59,11 +46,6 @@ function exploreMenuHTML(idSuffix: string, current: string | undefined, social: 
     '<div class="nav-pop nav-pop-explore" id="nav-explore' + idSuffix + '" hidden>' + main + compact + '</div></div>';
 }
 
-/**
- * Liens de la barre du haut (adulte) : Séries, Films, Scènes cultes, TV, Streaming (flag), Documentaires, Ensemble (point d'accent, si `social`), puis le menu « Explorer ».
- * `current` : identifiant de l'entrée de la page affichée (soulignée, aria-current), vide sur l'accueil (le logo y ramène).
- * `social` : compte connecté hors profil enfant (voir socialAvailable).
- */
 export function mainNavHTML({ current = '', idSuffix = '', social = false } = {}) {
   const ens = social
     ? '<a href="' + ENSEMBLE_NAV[1] + '"' + ENSEMBLE_NAV[2] + ' data-nav-id="ensemble" class="nav-wide nav-ens' + (current === 'ensemble' ? ' is-current' : '') + '"' + currentAttrs('ensemble', current) +
@@ -74,27 +56,19 @@ export function mainNavHTML({ current = '', idSuffix = '', social = false } = {}
     ens + exploreMenuHTML(idSuffix, current, social);
 }
 
-/** Bouton « Ce soir ? » (#/choisir) : un titre proposé tout de suite. Libellé masqué sur les écrans étroits (icône seule). */
 const tonightButtonHTML = () =>
   '<a href="#/choisir" data-go class="nav-tonight" aria-label="' + tr('Ce soir ? Choisir pour moi') + '">' + ICON.dice + '<span>' + tr('Ce soir ?') + '</span></a>';
 
-/**
- * Recherche (loupe, ou champ fourni par `search` : page Recherche), Amis (si social), puis l'avatar qui ouvre le menu du profil.
- * kid : profil enfant (seulement « Changer de profil »). social : bouton Amis (barre latérale, pastille). server : profil de compte (changement, déconnexion). owner : propriétaire du serveur.
- */
 export function topActionsHTML({ kid = false, social = false, server = false, owner = false, search = '', idSuffix = '' } = {}) {
   const current = userStore.currentProfile();
   const name = current.name || '?';
   const initial = name.slice(0, 1).toUpperCase();
   const bg = current.avatarColor || current.avatar ? avatarAttrs(current.avatar, current.avatarColor) : '';
-  // Rétrospective de l'année et carte du goût : accessibles depuis la page Statistiques, plus dans ce menu (allégé).
   const items = [
     kid ? '' : menuLink('#/stats', ' data-go', 'stats', tr('Statistiques')),
-    // Tableau des fonctions, façon succès Steam : chaque fonction essayée donne un badge.
     kid ? '' : menuLink('#/fonctions', ' data-go', 'star', tr('Fonctions et badges')),
     kid ? '' : menuLink('#/settings', ' data-go', 'gear', tr('Réglages')),
     owner && !kid ? menuLink('#/admin', ' data-go', 'shield', tr('Administration')) : '',
-    // Feedback (LAST-1654) : seulement s'il a une destination (Sentry ou forum), jamais pour un profil enfant.
     !kid && feedbackAvailable() ? '<button type="button" class="nav-pop-item" data-nav-feedback>' + ICON.feedback + '<span>' + tr('Envoyer un feedback') + '</span></button>' : '',
     server && !isProfileLocked() ? '<button type="button" class="nav-pop-item" data-nav-switch>' + ICON.switch + '<span>' + tr('Changer de profil') + '</span></button>' : '',
     server && !kid ? '<button type="button" class="nav-pop-item" data-nav-logout>' + ICON.logout + '<span>' + tr('Se déconnecter') + '</span></button>' : '',
@@ -111,12 +85,10 @@ export function topActionsHTML({ kid = false, social = false, server = false, ow
     items + '</div></div></div>';
 }
 
-// ---------- Comportement ----------
 const topDrops = () => Array.from(document.querySelectorAll<HTMLElement>(TOP_DROP));
 const panelOf = (drop: Element) => drop.querySelector('.nav-pop') as HTMLElement;
 const triggerOf = (drop: Element) => drop.querySelector('[data-drop-btn]') as HTMLElement;
 const isOpen = (drop: Element) => !panelOf(drop).hidden;
-/** Éléments du menu dans l'ordre affiché : les liens d'accès rapide (écrans étroits) sont en tête. */
 const itemsOf = (drop: Element) => Array.from(panelOf(drop).querySelectorAll<HTMLElement>('a[href], button:not([disabled])'))
   .sort((a, b) => Number(!a.closest('.nav-pop-compact')) - Number(!b.closest('.nav-pop-compact')));
 
@@ -138,7 +110,6 @@ function closeAll(keep: Element | null = null) {
   topDrops().forEach((d) => { if (d !== keep) closeDrop(d); });
 }
 
-/** Flèche haut/bas : passe à l'élément suivant ou précédent du menu (les éléments masqués sont ignorés). */
 function moveFocus(drop: Element, dir: number) {
   const list = itemsOf(drop);
   const n = list.length;
@@ -159,7 +130,7 @@ async function onClick(e: MouseEvent) {
   if (trigger) {
     const drop = trigger.closest(TOP_DROP) as Element;
     if (isOpen(drop)) closeDrop(drop);
-    else openDrop(drop, e.detail === 0); // clavier (Entrée, Espace) : on entre dans le menu
+    else openDrop(drop, e.detail === 0);
     return;
   }
   const sw = t.closest('[data-nav-switch]');
@@ -187,7 +158,7 @@ async function onClick(e: MouseEvent) {
     return;
   }
   if (t.closest('.topbar .nav-pop')) {
-    if (t.closest('a')) closeAll(); // un lien ferme le menu ; le reste du menu reste ouvert
+    if (t.closest('a')) closeAll();
     return;
   }
   closeAll();
@@ -215,7 +186,6 @@ function onKeyDown(e: KeyboardEvent) {
   }
 }
 
-/** Le focus quitte le menu : on le referme (un clic hors zone est géré par onClick). */
 function onFocusOut(e: FocusEvent) {
   const open = topDrops().find(isOpen);
   if (!open) return;
@@ -223,14 +193,12 @@ function onFocusOut(e: FocusEvent) {
   if (next instanceof Element && !open.contains(next)) closeDrop(open);
 }
 
-/** Fond opaque et flou dès qu'on défile ; transparent tant qu'on est en haut de page. (Plusieurs barres : accueil masqué + page Recherche.) */
 export function syncTopbar() {
   const scrolled = window.scrollY > 8;
   document.querySelectorAll('.topbar').forEach((bar) => bar.classList.toggle('is-scrolled', scrolled));
 }
 
 let ready = false;
-/** Branche les écouteurs une seule fois (menus, clavier, défilement). */
 export function initTopnav() {
   if (ready) return;
   ready = true;

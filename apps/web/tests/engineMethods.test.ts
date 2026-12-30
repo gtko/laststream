@@ -1,5 +1,3 @@
-// Moteurs de lecture (engines) : commandes de base, pistes audio et sous-titres du `<video>` et de hls.js, fin de lecture mpv
-// en erreur, envois facultatifs au lecteur natif. Les tests de chaque moteur en situation sont ailleurs (native, desktopEngine…).
 import { describe, expect, it, vi } from 'vitest';
 import { HtmlEngine, MpvEngine, NativeEngine } from '../src/player/engines';
 

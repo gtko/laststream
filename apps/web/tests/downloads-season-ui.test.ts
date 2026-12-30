@@ -1,5 +1,3 @@
-// « Télécharger la saison » (ODY-234) : bouton de l'en-tête des épisodes, feuille unique avec taille estimée et une seule
-// confirmation. Service mocké (planSeasonDownload / requestSeasonDownload).
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -78,7 +76,6 @@ const detail = () => document.getElementById('detail')!;
 const flush = () => new Promise((r) => setTimeout(r, 0));
 const sheetText = () => document.querySelector('.dl-sheet')?.textContent ?? '';
 
-/** Monte l'en-tête d'une saison de 3 épisodes diffusés et ouvre la feuille d'un clic. */
 async function mountSeason(extraEps: Array<{ episode_number: number; air_date?: string }> = []) {
   const ui = await import('../src/ui/downloadBtn');
   detail().innerHTML = '<div class="f-eps-head">' + ui.seasonDownloadHTML() + '</div>';
@@ -91,7 +88,7 @@ describe('bouton « Télécharger la saison »', () => {
   it('visible, avec une cible par épisode diffusé : les épisodes futurs sont exclus', async () => {
     const ui = await import('../src/ui/downloadBtn');
     const targets = ui.airedSeasonTargets(show, 2, [...eps, { episode_number: 4, air_date: '2099-01-01' }, { episode_number: 5 }], '2024-06-01');
-    expect(targets.map((t: { episode: number }) => t.episode)).toEqual([1, 2, 3, 5]); // sans date : traité comme diffusé
+    expect(targets.map((t: { episode: number }) => t.episode)).toEqual([1, 2, 3, 5]);
     expect(targets.every((t: { season: number; key: string }) => t.season === 2 && t.key === 'tv:9')).toBe(true);
     const { btn } = await mountSeason([{ episode_number: 4, air_date: '2099-01-01' }]);
     expect(btn).not.toBeNull();
@@ -119,7 +116,7 @@ describe('bouton « Télécharger la saison »', () => {
     h.s.items = [1, 2, 3].map((n) => ({ id: `tv:9:2:${n}`, metaId: 'tv:9', title: 'Nuits', state: n === 3 ? 'pending' : 'done', bytesDone: 0, source: { copies: [] } }));
     const { btn } = await mountSeason();
     expect(btn!.disabled).toBe(true);
-    expect(btn!.textContent).toContain('Saison en file'); // un épisode encore en file : pas « téléchargée »
+    expect(btn!.textContent).toContain('Saison en file');
     btn!.click();
     await flush();
     expect(document.querySelector('.dl-layer')).toBeNull();
@@ -177,7 +174,7 @@ describe('feuille de confirmation', () => {
     const go = document.querySelector('[data-dl-go]') as HTMLButtonElement;
     expect(go.textContent).toContain('Télécharger · 6 Go');
     go.click();
-    go.click(); // double clic : toujours une seule mise en file
+    go.click();
     await flush();
     expect(vi.mocked(svc.requestSeasonDownload)).toHaveBeenCalledTimes(1);
     expect(vi.mocked(svc.requestSeasonDownload)).toHaveBeenCalledWith(h.s.plan);

@@ -1,4 +1,3 @@
-// Le duel « Choisir pour moi » : pile chargée ou gardée d'un swipe, 5 tours au clic, résultat, rejouer, pile trop courte.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -38,7 +37,6 @@ describe('duel', () => {
     for (let i = 0; i < 5 && !detail.querySelector('.pk-result'); i += 1) await pickSide(i % 2 ? 'right' : 'left');
     expect(detail.querySelector('.pk-result')).toBeTruthy();
     expect(detail.querySelector('.pk-res-t')!.textContent).toMatch(/^Film /);
-    // Retour d'une fiche : le résultat est gardé.
     await duel.showDuel();
     expect(detail.querySelector('.pk-result')).toBeTruthy();
     detail.querySelector<HTMLElement>('[data-pk-replay]')!.click();

@@ -1,4 +1,3 @@
-// Collections : page du hub, page d'un dossier (tri, type, compteur, erreurs), rangées « En vedette » et « Services » de l'accueil.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -80,7 +79,6 @@ describe('page d’un dossier', () => {
     expect(detail().querySelector('[data-cfmedia="tv"]')?.getAttribute('aria-pressed')).toBe('true');
     await flush();
     expect(m.resolveUntil.mock.calls.at(-1)?.[2]).toMatchObject({ sort: 'rating', media: 'tv' });
-    // Fond et logo cassés : le titre redevient visible, le fond disparaît.
     detail().querySelector('.cf-logo')?.dispatchEvent(new Event('error'));
     detail().querySelector('.cf-bg')?.dispatchEvent(new Event('error'));
     expect(detail().querySelector('#svc-title')?.classList.contains('sr-only')).toBe(false);
@@ -92,7 +90,7 @@ describe('page d’un dossier', () => {
     await col.showCollection('svc0');
     await flush();
     expect(detail().textContent).toContain('Rien à voir ici pour le moment');
-    expect(detail().querySelector('#cf-count')?.textContent).toBe(''); // plus de « 0 titre »
+    expect(detail().querySelector('#cf-count')?.textContent).toBe('');
   });
 
   it('grille vidée par les filtres de l’accueil : « Tout afficher » relance sans filtre', async () => {
@@ -126,7 +124,7 @@ describe('page d’un dossier', () => {
     const all = m.resolveUntil.mock.calls.at(-1)![0] as Folder;
     expect(all.sources).toHaveLength(2);
     await col.showCollection('st0');
-    expect(detail().querySelector('[data-cfgenre]')).toBeNull(); // hors services : pas de genres
+    expect(detail().querySelector('[data-cfgenre]')).toBeNull();
   });
 
   it('dossier généré, introuvable, ou catalogue en panne', async () => {

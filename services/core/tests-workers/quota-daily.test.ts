@@ -1,11 +1,9 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- stub RPC du Durable Object et lignes SQL de tests */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { env } from 'cloudflare:workers';
 import { runInDurableObject } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 import type { WorkerEnv } from '../src/platform/workers/env.js';
 import { workersQuotaGate } from '../src/platform/workers/metrics.js';
-
-/** Budget quotidien global (table quota_daily du Durable Object Metrics, SQLite, runtime Workers). */
 
 const workerEnv = env as unknown as WorkerEnv;
 
@@ -15,7 +13,6 @@ const metricsStub = () => {
   return namespace.getByName(`quota-${crypto.randomUUID()}`) as any;
 };
 
-/** Compteur lu directement dans le stockage du Durable Object (undefined : aucune ligne). */
 const usedOf = (stub: any, provider: string, day: string) =>
   runInDurableObject(stub, (_instance, state) => {
     const row = state.storage.sql.exec('SELECT used FROM quota_daily WHERE provider = ? AND day = ?', provider, day).toArray()[0];
@@ -38,7 +35,6 @@ describe('Durable Object Metrics : budget quotidien par fournisseur', () => {
     await stub.quotaTake('mdblist', '2026-10-18', 1);
     expect(await stub.quotaTake('mdblist', '2026-10-18', 1)).toBe(false);
     expect(await usedOf(stub, 'mdblist', '2026-10-18')).toBe(1);
-    // Un budget relevé d'un cran laisse passer exactement un appel de plus.
     expect(await stub.quotaTake('mdblist', '2026-10-18', 2)).toBe(true);
     expect(await stub.quotaTake('mdblist', '2026-10-18', 2)).toBe(false);
     expect(await usedOf(stub, 'mdblist', '2026-10-18')).toBe(2);

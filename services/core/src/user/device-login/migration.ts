@@ -1,6 +1,5 @@
 import type { Migration } from '../migrations.js';
 
-/** Connexion d'un appareil par QR code : demandes en attente, ajoutée à MIGRATIONS (migrations.ts). */
 export const DEVICE_LOGIN_MIGRATION: Migration = {
   version: 48,
   name: 'connexion par QR code : demandes des appareils en attente de validation',

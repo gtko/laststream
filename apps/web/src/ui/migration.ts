@@ -1,8 +1,3 @@
-/* Carte « Importer depuis une autre app » (Réglages > Compte) : Stremio (compte ou fichier d'export), Nuvio, Simkl, Plex.
- * Étapes : choix de la source, avertissement (Stremio), lecture sur l'appareil, aperçu avec choix de ce qui est importé
- * (jamais « tout » en silence), import élément par élément avec reprise après coupure, rapport détaillé. L'import des addons
- * est une étape séparée, désactivée par défaut et absente des versions de store ; ses adresses restent sur l'appareil.
- * Les identifiants Stremio vont de l'appareil à Stremio seulement ; le jeton Plex reste en mémoire. Rien n'est journalisé. */
 import '../styles/migration.css';
 import { refreshRemote } from '../data/auth';
 import { emitDataEvent } from '../data/events';
@@ -28,9 +23,7 @@ import type { PlexPin, PlexServer } from '../data/migration/plex';
 import type { MigrationJob } from '../data/migration/runner';
 import type { MigrationBundle, MigrationItem } from '../data/migration/types';
 
-/** Autorisation Plex en cours (pin, page à rouvrir) puis jeton et serveurs du compte. */
 type PlexState = { pin?: PlexPin; authUrl?: string; waiting?: boolean; token?: string; servers?: PlexServer[] };
-/** État de la carte d'import. */
 type UiState = {
   phase: string; source: string; error: string; step: string; bundle: MigrationBundle | null; cats: Set<string>; addonsOn: boolean;
   addonsPicked: Set<string>; readAddons: boolean; job: MigrationJob | null; addonLog: AddonLogEntry[] | null; plex: PlexState | null;
@@ -38,7 +31,6 @@ type UiState = {
 };
 
 const OPEN_KEY = 'laststream.migrationOpen';
-/** Page publique du programme bêta des migrants (site laststream.app). */
 export const BETA_URL = 'https://laststream.app/beta-migrants/';
 const PLEX_POLL_MS = 2000;
 const PLEX_WAIT_MS = 5 * 60_000;
@@ -51,7 +43,6 @@ const SOURCES = [
   { id: 'plex', label: tr('Serveur Plex'), hint: tr('Titres vus et leurs dates, après ton autorisation.') },
 ];
 
-/** Catégories de l'aperçu, cochées par défaut. */
 const CATS = [
   { id: 'library', label: tr('Bibliothèque'), test: (i: MigrationItem) => i.action === 'library' },
   { id: 'watchlist', label: tr('Liste « À voir »'), test: (i: MigrationItem) => i.action === 'list' && i.list === 'watchlist' },
@@ -60,7 +51,6 @@ const CATS = [
   { id: 'progress', label: tr('Progression de lecture'), test: (i: MigrationItem) => i.action === 'progress' },
 ];
 
-/** État de la carte : survit aux re-rendus de la page Réglages et aux navigations. */
 const ui: UiState = {
   phase: 'choose',
   source: '',
@@ -106,8 +96,6 @@ const note = (title: string, lines: string[]) => '<div class="si-priv"><span cla
 const alertHTML = () => '<div class="si-alert" id="mg-alert" role="alert"' + (ui.error ? '' : ' hidden') + '>' + esc(ui.error) + '</div>';
 const back = (label = tr('Retour')) => '<button type="button" class="btn btn-ghost" data-mg-back>' + esc(label) + '</button>';
 
-// ---------- Écrans ----------
-
 function chooseHTML() {
   const j = ui.job;
   const resume = j && j.status === 'paused'
@@ -120,7 +108,6 @@ function chooseHTML() {
     '<p class="set-hint mg-beta">' + tr('Tu arrives de Stremio ?') + ' <a href="' + BETA_URL + '" target="_blank" rel="noopener">' + tr('Programme bêta des migrants') + '</a> ' + tr(': tes retours et nos corrections, publiés et datés.') + '</p>';
 }
 
-/** Avertissement avant la saisie des identifiants Stremio (lecture seule, rien n'est modifié sur le compte). */
 function warnHTML() {
   return '<div class="mg-warn" role="note"><p class="mg-warn-t">' + tr('Avant de continuer') + '</p>' +
     '<p>' + tr('L’import <strong>lit</strong> ta bibliothèque Stremio. Il ne modifie jamais ton compte Stremio : aucun titre, addon, réglage ni historique n’y est changé ou supprimé, et tu peux continuer à utiliser Stremio comme avant.') + '</p>' +
@@ -183,7 +170,6 @@ function previewHTML() {
     (total ? tr('Importer {total}', { total }) + (total > 1 ? ' ' + tr('éléments') : ' ' + tr('élément')) : tr('Importer les addons')) + '</button>' + back(tr('Annuler')) + '</div>';
 }
 
-/** Étape séparée des addons : désactivée par défaut, aucun addon coché d'avance, rien de recommandé. */
 function addonsStepHTML() {
   const list = ui.bundle!.addons;
   if (!list.length || !addonImportAvailable()) return '';
@@ -229,7 +215,6 @@ function bodyHTML() {
   }
 }
 
-/** HTML de la carte (repliée ou dépliée selon la dernière visite ; dépliée si un import est en cours). */
 export function migrationCard() {
   restoreJob();
   const open = isOpen() || ui.busy;
@@ -244,7 +229,7 @@ function paint(focusSel?: string) {
   if (!c) return;
   const inner = c.querySelector('#mg-in') as HTMLElement;
   inner.dataset.phase = ui.phase;
-  // eslint-disable-next-line laststream/no-html-sink -- titres, noms d'addons et raisons échappés par esc dans chaque gabarit
+  // eslint-disable-next-line laststream/no-html-sink
   inner.innerHTML = bodyHTML();
   c.querySelector('#mg-sum')!.textContent = summary();
   const f = focusSel && inner.querySelector<HTMLElement>(focusSel);
@@ -273,10 +258,8 @@ function setOpen(open: boolean) {
     if (body.contains(document.activeElement)) c.querySelector<HTMLElement>('[data-mg-toggle]')!.focus();
     body.setAttribute('inert', '');
   }
-  try { localStorage.setItem(OPEN_KEY, open ? '1' : '0'); } catch { /* stockage indisponible */ }
+  try { localStorage.setItem(OPEN_KEY, open ? '1' : '0'); } catch {}
 }
-
-// ---------- Lecture des sources ----------
 
 function showPreview(bundle: MigrationBundle) {
   ui.bundle = bundle;
@@ -362,15 +345,13 @@ async function readPlex(form: Json) {
   go('reading');
   try {
     const bundle = await readPlexHistory(server, p!.token as string, { onProgress: (d, t) => { ui.step = tr('Identification des titres : {d} sur {t}', { d, t }); paint(); } });
-    ui.plex = null; // jeton oublié dès la lecture terminée
+    ui.plex = null;
     showPreview(bundle);
   } catch (err) {
     ui.phase = 'plex';
     fail(err instanceof PlexError ? err.message : tr('Lecture de l’historique impossible.'));
   }
 }
-
-// ---------- Import ----------
 
 let resumeOnline: (() => void) | null = null;
 
@@ -397,7 +378,6 @@ async function execute(job: MigrationJob) {
   }
   if (job.status === 'paused') {
     paint();
-    // Retour du réseau : reprise automatique, une seule fois par pause.
     if (!resumeOnline) {
       resumeOnline = () => { resumeOnline = null; if (ui.job === job && job.status === 'paused') void execute(job); };
       window.addEventListener('online', resumeOnline, { once: true });
@@ -430,8 +410,6 @@ function download(text: string) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-
-// ---------- Évènements ----------
 
 detailEl.addEventListener('click', (e) => {
   const t = e.target instanceof Element ? e.target : null;

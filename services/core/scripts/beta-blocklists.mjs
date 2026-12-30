@@ -1,11 +1,4 @@
 #!/usr/bin/env node
-/**
- * Régénère les listes publiques utilisées par la page des clés bêta (LAST-1745), dans src/beta/blocklists.generated.ts :
- *   - domaines d'adresses jetables : disposable-email-domains (domaine public, CC0) ;
- *   - réseaux d'hébergeurs, de centres de données et de VPN : numéros d'AS de X4BNet/lists_vpn (input/datacenter/ASN.txt),
- *     sans les lignes « - » (AS retirés de la liste par ses mainteneurs).
- * Seuls les noms de domaine et les numéros d'AS sont repris. Usage : node scripts/beta-blocklists.mjs
- */
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

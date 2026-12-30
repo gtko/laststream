@@ -1,5 +1,3 @@
-// Titres des rangées ajoutées à l'accueil (data/homeRowSources.ts) : chaque source, exports CSV IMDb et Letterboxd,
-// genres et règles.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const lt = vi.hoisted(() => ({ api: vi.fn(), postLt: vi.fn(), tmdb: vi.fn() }));

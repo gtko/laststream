@@ -1,26 +1,18 @@
 import type { HiddenEntry } from './homeFilters';
 
-/*
- * Vue « Titres masqués » (#/hidden) : filtre, tri et compteurs en mémoire sur toute la liste. Pur (ni DOM ni stockage),
- * donc testable. Les milliers d'entrées sont traitées d'un bloc ; seul le rendu, dans l'interface, est paginé.
- */
-
 export type HiddenType = 'all' | 'movie' | 'tv';
 type HiddenSort = 'recent' | 'title' | 'year';
 
 export interface HiddenViewOptions {
-  /** Texte cherché dans le titre, sans accents ni casse. */
   query?: string;
   type?: HiddenType;
   sort?: HiddenSort;
-  /** Année connue d'un titre (clé `movie:ID`), ou '' si inconnue. Les titres sans année vont en dernier. */
   yearOf?: (key: string) => string;
 }
 
 const folded = new Map<string, string>();
 const FOLD_MAX = 20000;
 
-/** Forme de comparaison d'un texte : sans accents, en minuscules, espaces réduits (œ = oe, æ = ae). Mise en cache (la recherche se refait à chaque frappe). */
 export function foldText(s: string): string {
   let v = folded.get(s);
   if (v === undefined) {
@@ -33,7 +25,6 @@ export function foldText(s: string): string {
 
 const isTv = (h: HiddenEntry): boolean => h.key.startsWith('tv:');
 
-/** Compteurs par type, pour le texte cherché (le total, les films et les séries). */
 export function hiddenCounts(list: readonly HiddenEntry[], query = ''): Record<HiddenType, number> {
   const q = foldText(query);
   let movie = 0;
@@ -46,7 +37,6 @@ export function hiddenCounts(list: readonly HiddenEntry[], query = ''): Record<H
   return { all: movie + tv, movie, tv };
 }
 
-/** Liste filtrée et triée (un nouveau tableau ; la liste d'origine n'est pas modifiée). */
 export function hiddenView(list: readonly HiddenEntry[], opts: HiddenViewOptions = {}): HiddenEntry[] {
   const q = foldText(opts.query ?? '');
   const type = opts.type ?? 'all';

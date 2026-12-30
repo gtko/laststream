@@ -1,8 +1,3 @@
-// Concept 1 — DDD : chaque domaine (premier dossier sous src/) a des dépendances explicites.
-// La carte des dépendances autorisées entre domaines est figée dans baselines.json (« domain-dependencies ») :
-// une nouvelle flèche entre deux domaines fait échouer la CI ; une flèche disparue doit être retirée de la carte.
-// Les fichiers à la racine de src/ (points d'entrée, composition) peuvent importer n'importe quel domaine.
-// Aucun package ne peut importer les fichiers d'un autre par chemin relatif (passer par son nom de package).
 import test from 'node:test';
 
 import { extractStaticImports, resolveRelativeImport, walkFiles } from './helpers.mjs';
@@ -14,7 +9,6 @@ const BOUNDED_CONTEXTS = [
 ];
 const PACKAGE_ROOTS = ['apps/web', 'apps/site', 'apps/tauri', 'apps/webos', 'services/core', 'services/edge', 'packages/protocol'];
 
-/** @param {string} file @param {string} root */
 function domainOf(file, root) {
   const parts = file.slice(root.length + 1).split('/');
   return parts.length > 1 ? parts[0] : '<racine>';
