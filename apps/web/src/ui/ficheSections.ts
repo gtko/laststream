@@ -159,19 +159,19 @@ function markFillers(list: Element, n: number, kinds: Map<string, string>) {
   }
 }
 
-/** Pastille « VF » / « Pas encore de VF » dans la ligne de détails ; rien tant qu'on ne sait pas. */
+/** Petit label (« VF », « EN »…) sur les épisodes disponibles dans la langue audio principale du profil ; rien sur les autres. */
 function markDubs(list: Element, n: number, marks: Map<number, DubMark>, lang: string) {
-  const v = dubName(lang);
   for (const [e, mark] of marks) {
     const meta = list.querySelector('.ep[data-ep="' + n + ':' + e + '"] .ep-meta');
     if (!meta) continue;
     let badge = meta.querySelector<HTMLElement>('.ep-dub');
+    if (!mark.dubbed) { badge?.remove(); continue; }
     if (!badge) {
       badge = document.createElement('span');
-      meta.append(meta.textContent ? ' · ' : '', badge);
+      badge.className = 'ep-dub';
+      meta.append(' ', badge);
     }
-    badge.className = 'ep-dub' + (mark.dubbed ? ' is-on' : '');
-    badge.textContent = mark.dubbed ? v : t('Pas encore de {v}', { v });
+    badge.textContent = lang === 'fr' ? dubName(lang) : lang.toUpperCase();
     badge.title = mark.sure ? t('Vérifié dans tes sources') : t('Déduit des épisodes voisins');
   }
 }

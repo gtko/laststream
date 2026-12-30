@@ -12195,9 +12195,6 @@
  "Pas encore de série sur cette période.": [
   "src/ui/admin/pilotage.ts"
  ],
- "Pas encore de {v}": [
-  "src/ui/ficheSections.ts"
- ],
  "Pas encore disponible en streaming (sortie numérique prévue le {label}).": [
   "src/data/sources.ts"
  ],

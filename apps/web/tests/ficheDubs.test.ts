@@ -1,4 +1,4 @@
-// Fiche série : pastille « VF » / « Pas encore de VF » sur les épisodes diffusés (data/dubAvail.ts).
+// Fiche série : petit label sur les épisodes disponibles dans la langue principale (data/dubAvail.ts).
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -51,6 +51,7 @@ describe('fiche série : doublage par épisode', () => {
     expect(o).toMatchObject({ season: 1, lang: 'fr' });
     expect(o.alive()).toBe(true);
     o.onMarks(new Map([[1, { dubbed: true, sure: true }], [2, { dubbed: false, sure: false }]]));
+    expect(li(1, 2).querySelector('.ep-dub')).toBeNull();
     o.onMarks(new Map([[1, { dubbed: true, sure: true }], [2, { dubbed: true, sure: true }]]));
     expect(li(1, 1).querySelector('.ep-dub')?.textContent).toBe('VF');
     expect(li(1, 2).querySelectorAll('.ep-dub')).toHaveLength(1);
@@ -58,6 +59,16 @@ describe('fiche série : doublage par épisode', () => {
     expect(li(1, 3).querySelector('.ep-dub')).toBeNull();
     await loadSeason(show(), 1, state.token);
     expect(o.alive()).toBe(false);
+  });
+
+  it('suit la langue audio principale du profil', async () => {
+    localStorage.setItem('laststream.langprefs', JSON.stringify({ audio: 'es' }));
+    await loadSeason(show(), 1, state.token);
+    await vi.waitFor(() => expect(seasonDubs).toHaveBeenCalledTimes(1));
+    const o = seasonDubs.mock.calls[0]![0];
+    expect(o.lang).toBe('es');
+    o.onMarks(new Map([[1, { dubbed: true, sure: true }]]));
+    expect(li(1, 1).querySelector('.ep-dub')?.textContent).toBe('ES');
   });
 
   it('série déjà dans la langue du profil : aucune recherche', async () => {
