@@ -20,6 +20,7 @@ import { go } from './router';
 import { state } from './state';
 import { fallbackHTML } from './typo';
 import { ensureEpg, epgKey, favSnaps, getFavs, logoOf, normChannel, snapChannel, tv } from './tv';
+import { settleBlock } from './homeGhost';
 import { esc, fmtMin } from './util';
 import { t as tr, intlLocale } from '../i18n';
 import type { Json } from '../data/lt';
@@ -149,8 +150,8 @@ window.addEventListener('ls:tv-favs', () => {
 export function renderTvRows() {
   if (isKidProfile() || state.status !== 'ready') return;
   setTimeout(() => {
-    renderTonightRow().catch(() => {});
-    renderShowsRow().catch(() => {});
+    void renderTonightRow().catch(() => {}).finally(() => settleBlock('tonight'));
+    void renderShowsRow().catch(() => {}).finally(() => settleBlock('shows'));
   }, 600);
 }
 

@@ -1,4 +1,5 @@
 import { getLayout } from '../data/homeLayout';
+import { settleBlock } from './homeGhost';
 import { socialAvailable } from './socialButton';
 
 export const homeSocialSlotHTML = () => (socialAvailable() ? '<div id="social-slot" class="hsr-slot"></div>' : '');
@@ -9,5 +10,5 @@ export const homeSocialNowSlotHTML = () => (socialAvailable() && !getLayout().hi
 
 export function mountHomeSocial() {
   if (!['social-slot', 'social-mobile', 'social-now'].some((id) => document.getElementById(id)) || !socialAvailable()) return;
-  void import('./homeSocialRows').then((m) => m.paintHomeSocial()).catch(() => undefined);
+  void import('./homeSocialRows').then((m) => m.paintHomeSocial()).catch(() => undefined).finally(() => { settleBlock('social'); settleBlock('cont'); });
 }

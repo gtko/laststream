@@ -9,6 +9,7 @@ import { filterAvailable } from './avail';
 import { listOf, register, toItem } from './catalog';
 import { addDays, isReleasedItem, releasedParams, todayStr } from './dates';
 import { row } from './fragments';
+import { settleBlock } from './homeGhost';
 import { observeTiles, posterCard, upCard } from './tiles';
 import { state } from './state';
 import { esc } from './util';
@@ -39,7 +40,7 @@ function whenNear(el: Element, run: () => void) {
 }
 
 export function mountHomeEditorial() {
-  void renderUpcoming();
+  void renderUpcoming().finally(() => settleBlock('up'));
   if (isKidProfile()) return;
   const slot = (id: string, anchor: string, where: 'after' | 'before') => {
     let el = document.getElementById(id);
@@ -49,8 +50,8 @@ export function mountHomeEditorial() {
   };
   const ed = slot('ed-slot', 'promo-slot', 'after');
   const wk = slot('wk-slot', 'up-slot', 'before');
-  if (ed) whenNear(ed, () => { void renderEditorial(ed); });
-  if (wk) whenNear(wk, () => { void renderWeek(wk); });
+  if (ed) whenNear(ed, () => { void renderEditorial(ed).catch(() => undefined).finally(() => settleBlock('ed')); });
+  if (wk) whenNear(wk, () => { void renderWeek(wk).catch(() => undefined).finally(() => settleBlock('wk')); });
 }
 
 let editoJson: Promise<{ collections?: EditoCollection[] }> | null = null;

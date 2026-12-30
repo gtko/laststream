@@ -5,6 +5,7 @@ import { channelsOn } from '../data/flags';
 import { filterAvailable } from './avail';
 import { register, toItem } from './catalog';
 import { row, section } from './fragments';
+import { settleBlock } from './homeGhost';
 import { mountRowMenus } from './homeRowMenu';
 import { socialAvailable } from './socialButton';
 import { observeTiles, posterCard } from './tiles';
@@ -51,7 +52,7 @@ export function mountHomeCustom(deps: CustomDeps): void {
   const byId = new Map(getLayout().rows.map((r) => [r.id, r]));
   rows.querySelectorAll<HTMLElement>('.hc-slot[data-hc]').forEach((slot) => {
     const r = byId.get(slot.dataset.hc ?? '');
-    if (r) whenNear(slot, () => { void fillCustomRow(slot, r); });
+    if (r) whenNear(slot, () => { void fillCustomRow(slot, r).catch(() => false).finally(() => settleBlock(r.id)); });
   });
   stopMenus?.();
   stopMenus = mountRowMenus(rows, { rerender: deps.rerender, social: socialAvailable(), channels: channelsOn() });

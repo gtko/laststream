@@ -18,7 +18,6 @@ import { renderLater, renderLibrary } from './library';
 import { closeModal } from './modal';
 import { closePlayer } from './player';
 import { cancelDwell, setupPreviews, stopPreview } from './preview';
-import { showCollection, showCollections } from './collections';
 import { parseAddonHash, resolveAddonSlug } from './addonRoutes';
 import { showService, showServices } from './services';
 import { state } from './state';
@@ -54,6 +53,7 @@ const lazy = {
   search: lazyView('search', () => import('./search')),
   downloads: lazyView('downloads', () => import('./downloads')),
   person: lazyView('person', () => import('./person')),
+  collections: lazyView('collections', () => import('./collections')),
   discover: lazyView('discover', () => import('./discover')),
   addonCatalog: lazyView('addonCatalog', () => import('./addonCatalogPage')),
   addonFiche: lazyView('addonFiche', () => import('./addonFiche')),
@@ -128,8 +128,8 @@ export function showView(r: Route) {
   cancelPendingView();
   if (r.kind === 'service') showService(r.slug);
   else if (r.kind === 'services') showServices();
-  else if (r.kind === 'collections') showCollections(r.cat);
-  else if (r.kind === 'collection') showCollection(r.id);
+  else if (r.kind === 'collections') open(lazy.collections, (m) => { void m.showCollections(r.cat); });
+  else if (r.kind === 'collection') open(lazy.collections, (m) => { void m.showCollection(r.id); });
   else if (r.kind === 'discover') open(lazy.discover, (m) => m.showDiscover());
   else if (r.kind === 'pick') open(lazy.pick, (m) => m.showPick(r.view, r.mood));
   else if (r.kind === 'scenes') open(lazy.scenes, (m) => m.showScenes(r.id));

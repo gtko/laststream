@@ -14,6 +14,7 @@ import { listOf, register } from './catalog';
 import { detailEl } from './dom';
 import { teardownFiche } from './fiche';
 import { row, section, topBar } from './fragments';
+import { ghostRegistry, settleRegistry } from './homeGhost';
 import { loadServices } from './services';
 import { state } from './state';
 import { observeTiles, posterCard, tileCard, topCard } from './tiles';
@@ -30,6 +31,8 @@ type Source = { key: string; type: string; id: string | number; title: string };
 type RowRes = { title: string; raw?: number; items: Item[] };
 
 const AHEAD_PX = 1400;
+const aheadPx = () => Math.max(AHEAD_PX, window.innerHeight * 2);
+const WARM = 3;
 
 const probes = new Map<string, Promise<boolean>>();
 
@@ -193,6 +196,7 @@ export async function resolveHomeRow(def: Def, page = 1, ctx?: RowCtx) {
 const reg = {
   token: 0,
   queue: [] as Def[],
+  warm: new Map<string, ReturnType<typeof resolveHomeRow>>(),
   prevKeys: new Set<string>(),
   loaded: 0,
   lastRow: null as Element | null,
@@ -213,13 +217,14 @@ export function stopRegistry() {
   if (reg.onScroll) window.removeEventListener('scroll', reg.onScroll);
   reg.onScroll = null;
   reg.queue = [];
+  reg.warm.clear();
   reg.sentinel = null;
 }
 
 const near = () => {
   if (!reg.sentinel) return true;
   if (reg.lastRow && reg.lastRow.getBoundingClientRect().height === 0 && reg.loaded >= 6) return false;
-  return reg.sentinel.getBoundingClientRect().top < window.innerHeight + AHEAD_PX;
+  return reg.sentinel.getBoundingClientRect().top < window.innerHeight + aheadPx();
 };
 
 function renderDef(def: Def, title: string, items: Item[]) {
@@ -249,35 +254,59 @@ function dropDocTile(key: string) {
 
 const markDocs = (def: { docs?: boolean }, el: Element | null) => { if (def.docs && el) el.setAttribute('data-docs', ''); };
 
+function firstPage(def: Def) {
+  let p = reg.warm.get(def.id);
+  if (!p) {
+    const ctx = reg.ctx;
+    p = def.needs?.length ? rowAvailable(def).then((ok) => (ok ? resolveHomeRow(def, 1, ctx) : null)) : resolveHomeRow(def, 1, ctx);
+    p.then((res) => (res && def.fetch.k !== 'top10' && def.fetch.k !== 'addon' ? filterAvailable(res.items, { cinema: def.cinema }) : null)).catch(() => undefined);
+    reg.warm.set(def.id, p);
+  }
+  return p;
+}
+
 async function loadNext() {
   const def = reg.queue.shift();
   const token = reg.token;
   if (!def) return;
+  const first = firstPage(def);
+  reg.queue.slice(0, WARM).filter((d) => d.fetch.k !== 'addon').forEach(firstPage);
   try {
-    if (!(await rowAvailable(def))) return;
-    const res = await fillRow<Item>(
-      async (page) => (token === reg.token ? resolveHomeRow(def, page, reg.ctx) : null),
-      rowWant(def),
-      async (fresh, need) => {
-        const open = fresh.filter((it) => reg.appear.canShow(it.key) && !reg.prevKeys.has(it.key));
-        return def.fetch.k === 'top10' || def.fetch.k === 'addon' ? open : playable(def, open, need);
-      },
-    );
-    if (token !== reg.token || !res) return;
-    const items = res.items;
-    if (items.length < (def.minItems || MIN_ITEMS)) return;
-    items.forEach((it: Item) => reg.appear.commit(it.key));
-    reg.prevKeys = new Set(items.map((it: Item) => it.key));
-    const holder = document.createElement('div');
-    holder.innerHTML = renderDef(def, res.title, items); // eslint-disable-line laststream/no-html-sink
-    const el = holder.firstElementChild as HTMLElement;
-    markDocs(def, el);
-    reg.sentinel!.parentNode!.insertBefore(el, reg.sentinel);
+    const el = await buildRow(def, first, token);
+    if (token !== reg.token || !reg.sentinel) return;
+    const slot = reg.sentinel.parentNode!;
+    settleRegistry(slot, def.id, el);
+    if (!el) return;
+    slot.insertBefore(el, reg.sentinel);
     observeTiles(el);
     reg.loaded += 1;
     reg.lastRow = el;
     closeHover();
-  } catch (_) {}
+  } catch (_) {
+    if (token === reg.token) reg.sentinel?.parentNode?.querySelector('.hg[data-hg="' + CSS.escape(def.id) + '"]')?.remove();
+  }
+}
+
+async function buildRow(def: Def, first: ReturnType<typeof resolveHomeRow>, token: number): Promise<HTMLElement | null> {
+  if (!(await rowAvailable(def))) return null;
+  const res = await fillRow<Item>(
+    async (page) => (token !== reg.token ? null : page === 1 ? first : resolveHomeRow(def, page, reg.ctx)),
+    rowWant(def),
+    async (fresh, need) => {
+      const open = fresh.filter((it) => reg.appear.canShow(it.key) && !reg.prevKeys.has(it.key));
+      return def.fetch.k === 'top10' || def.fetch.k === 'addon' ? open : playable(def, open, need);
+    },
+  );
+  if (token !== reg.token || !res) return null;
+  const items = res.items;
+  if (items.length < (def.minItems || MIN_ITEMS)) return null;
+  items.forEach((it: Item) => reg.appear.commit(it.key));
+  reg.prevKeys = new Set(items.map((it: Item) => it.key));
+  const holder = document.createElement('div');
+  holder.innerHTML = renderDef(def, res.title, items); // eslint-disable-line laststream/no-html-sink
+  const el = holder.firstElementChild as HTMLElement;
+  markDocs(def, el);
+  return el;
 }
 
 async function pump() {
@@ -296,14 +325,19 @@ async function pump() {
   }
 }
 
+function registryDefs(ctx: RowCtx): Def[] {
+  const kid = isKidProfile();
+  return [...activeRows(ctx, kid, kidSection), ...(kid ? [] : addonHomeRows())];
+}
+
+export const registryGhosts = (): string => ghostRegistry(registryDefs(makeCtx(getRegion().code, kidMaxAge())) as { id: string; title: string }[]);
+
 export function startRegistry(opts: { onDone?: () => void; seen?: string[] } = {}) {
   stopRegistry();
   const slot = document.getElementById('reg-slot');
   if (!slot) { if (opts.onDone) opts.onDone(); return; }
-  const kid = isKidProfile();
   reg.ctx = makeCtx(getRegion().code, kidMaxAge());
-  reg.queue = activeRows(reg.ctx, kid, kidSection).slice();
-  if (!kid) reg.queue.push(...addonHomeRows());
+  reg.queue = registryDefs(reg.ctx);
   reg.prevKeys = new Set();
   reg.loaded = 0;
   reg.lastRow = null;
@@ -314,10 +348,10 @@ export function startRegistry(opts: { onDone?: () => void; seen?: string[] } = {
   reg.onDone = opts.onDone || null;
   (opts.seen || []).forEach((k: string) => reg.appear.commit(k));
   state.top10.forEach((_, k) => reg.appear.commit(k));
-  slot.innerHTML = '<div class="reg-sentinel" aria-hidden="true"></div>';
+  slot.innerHTML = '<div class="reg-sentinel" aria-hidden="true"></div>' + (document.documentElement.dataset.device === 'tv' ? '' : ghostRegistry(reg.queue as { id: string; title: string }[])); // eslint-disable-line laststream/no-html-sink
   reg.sentinel = slot.firstElementChild;
   if ('IntersectionObserver' in window) {
-    reg.io = new IntersectionObserver(() => { pump(); }, { rootMargin: '0px 0px ' + AHEAD_PX + 'px 0px' });
+    reg.io = new IntersectionObserver(() => { pump(); }, { rootMargin: '0px 0px ' + aheadPx() + 'px 0px' });
     reg.io.observe(reg.sentinel!);
   }
   reg.onScroll = () => { pump(); };
