@@ -1,5 +1,5 @@
 /* Aperçu façon Netflix (ui/tvPeek.ts, maquette « B · Le fond devient l'aperçu ») : le haut de l'écran, au-dessus de la
- * rangée, montre l'image puis la bande-annonce du titre (focus en mode TV, survol sur ordinateur). Tailles en vh : une TV
+ * rangée, montre l'image puis la bande-annonce du titre (mode TV : focus, ou survol à la souris). Tailles en vh : une TV
  * peut n'avoir que 540 px de haut.
  * Bas de l'aperçu : pas de bord net. Un voile flou et sombre masque la page dessous, et les calques s'effacent en dégradé
  * sur leurs derniers 8 vh, sous les textes (qui restent sur fond plein, lisibles) : la page réapparaît floutée puis nette
@@ -95,7 +95,7 @@
 #tv-peek.is-short .tp-info { bottom: 9vh; }
 @media (max-height: 600px) { .tp-ov { -webkit-line-clamp: 2; } }
 
-/* Ordinateur (survol) : l'aperçu reçoit la souris, ses boutons sont cliquables et un clic ailleurs ouvre la fiche. */
+/* Souris en mode TV (survol) : l'aperçu reçoit la souris, ses boutons sont cliquables et un clic ailleurs ouvre la fiche. */
 #tv-peek.is-mouse { pointer-events: auto; cursor: pointer; }
 .tp-actions { margin-top: 0.4vh; }
 .tp-actions .hc-btn { width: 44px; height: 44px; }

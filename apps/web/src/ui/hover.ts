@@ -7,8 +7,10 @@ import { REDUCE, STILL, ambientOn } from './constants';
 import { modal } from './dom';
 import { ICON } from './icons';
 import { inLib, laterButtonHTML, libButton } from './library';
-import { ambientSrc, noCaptions, postYT, whenEnded, whenPlaying } from './preview';
-import { textFade } from './playback';
+import { ambientSrc, noCaptions, paintSound, postYT, setPreviewSound, whenEnded, whenPlaying } from './preview';
+import { textFade, watchTime } from './playback';
+import { hdUrl } from './hdImage';
+import { flipPeekSound, peekSound } from './peekSound';
 import { guardAmbient, hideTrailerButtons } from './trailerFallback';
 import { summaryChip } from './ratings';
 import { trailersAllowed } from '../player/playerState';
@@ -36,12 +38,24 @@ interface HoverState {
   unguard?: Stop | null;
   unplay?: Stop | null;
   unloop?: Stop | null;
+  untime?: Stop | null;
 }
 
 export const HOVER_OPEN_MS = 900;
-/** Aperçu au survol : extrait de 10 s (20 à 30 s, après les logos) rejoué en boucle ; bande-annonce trop courte : depuis 0. */
-const clipSrc = (k: string) => ambientSrc(k, false) + '&start=20&end=30';
-function loopClip(fr: HTMLIFrameElement, at = 20, t0 = Date.now()) {
+/** Aperçu au survol : extrait de 30 s (20 à 50 s, après les logos) rejoué en boucle ; bande-annonce trop courte : depuis 0. */
+const CLIP_START = 20;
+const CLIP_END = 50;
+const clipSrc = (k: string) => ambientSrc(k, false) + '&start=' + CLIP_START + '&end=' + CLIP_END;
+/** Avancement de l'extrait (0 à 1) ; avant 20 s, c'est une bande-annonce courte rejouée depuis le début. */
+export function clipProgress(time: number, duration: number): number {
+  const p = time >= CLIP_START ? (time - CLIP_START) / (CLIP_END - CLIP_START) : time / (duration || CLIP_START);
+  return Math.min(1, Math.max(0, p));
+}
+/** Largeur de la grande carte : 40 % de la fenêtre, bornée pour que l'image 16:9 et les textes tiennent en hauteur. */
+export function cardWidth(vw: number, vh: number): number {
+  return Math.round(Math.min(Math.max(480, Math.min(vw * 0.4, 1120)), Math.max(320, ((vh - 200) * 16) / 9), vw - 24));
+}
+function loopClip(fr: HTMLIFrameElement, at = CLIP_START, t0 = Date.now()) {
   hv.unloop = whenEnded(fr, () => {
     at = Date.now() - t0 < 4e3 ? 0 : at;
     postYT(fr, 'seekTo', [at, true]);
@@ -51,12 +65,12 @@ function loopClip(fr: HTMLIFrameElement, at = 20, t0 = Date.now()) {
 }
 export const HOVER_FOCUS_MS = 1200;
 export const HOVER_CLOSE_MS = 250;
-/** Aperçu du haut de l'écran déjà ouvert, autre affiche survolée : il suit après ce court arrêt. */
+/** Aperçu du haut de l'écran déjà ouvert, autre affiche survolée : le suivant s'ouvre après ce court arrêt. */
 export const HOVER_SWAP_MS = 350;
 
 /**
- * Aperçu du haut de l'écran sur ordinateur (ui/tvPeek.ts, même aperçu qu'en mode TV) : branché par tvPeek au chargement,
- * il remplace la carte de survol sur les rangées quand il y a la place au-dessus. `open` renvoie faux sinon (carte).
+ * Aperçu du haut de l'écran en mode TV (ui/tvPeek.ts) : branché par tvPeek au chargement, il remplace la carte de survol.
+ * `open` renvoie faux sur ordinateur : la grande carte s'ouvre sous le curseur.
  */
 export interface PeekHook { open: (tile: HTMLElement) => boolean; close: () => void; owns: (t: EventTarget | null) => boolean; isOpen: () => boolean; follows: (tile: HTMLElement) => boolean }
 let peek: PeekHook | null = null;
@@ -93,6 +107,7 @@ function closeCard() {
   if (hv.unguard) { hv.unguard(); hv.unguard = null; }
   if (hv.unplay) { hv.unplay(); hv.unplay = null; }
   if (hv.unloop) { hv.unloop(); hv.unloop = null; }
+  if (hv.untime) { hv.untime(); hv.untime = null; }
   if (hv.el) {
     const el = hv.el;
     hv.el = null;
@@ -136,6 +151,24 @@ function openInPeek(tile: HTMLElement, key: string, it: Json): boolean {
   return true;
 }
 
+/** Contenu de la carte d'après l'élément du catalogue ; le détail (logo, notes, bande-annonce) le complète ensuite. */
+function cardHTML(it: Json, key: string, src: string | undefined): string {
+  const on = inLib(key);
+  const lb = libButton(on);
+  return '<div class="hc-stage"><div class="hc-media">' + (src ? '<img src="' + esc(src) + '" alt="" decoding="async">' : '') + '<div class="hc-video"></div><div class="hc-shade"></div><div class="hc-bar" hidden><i></i></div></div>' +
+    '<div class="hc-title"><span class="hc-name">' + esc(it.name) + '</span></div>' +
+    '<button type="button" class="hc-btn hc-sound" data-hcsound hidden data-tip="' + tr('Bande-annonce avec son') + '" aria-label="' + tr('Bande-annonce avec son') + '">' + ICON.sound + '</button></div>' +
+    '<div class="hc-body"><div class="hc-line"><div class="hc-facts"><ul class="rates hc-rates"></ul><p class="hc-meta">' + esc([it.year, it.type === 'tv' ? tr('Série') : tr('Film')].filter(Boolean).join(' · ')) + '</p></div>' +
+    '<div class="hc-actions">' +
+    '<button type="button" class="hc-btn hc-play" data-play>' + ICON.play + '<span>' + tr('Lecture') + '</span></button>' +
+    '<button type="button" class="hc-btn' + (on ? ' is-on' : '') + '" data-hclib="' + esc(key) + '" aria-pressed="' + on + '" data-tip="' + lb.tip + '" aria-label="' + lb.label + '">' + lb.icon + '</button>' +
+    laterButtonHTML(key, 'hc-btn') +
+    followBtn(key, 'hc-btn') +
+    '<button type="button" class="hc-btn hc-more" data-open="' + esc(key) + '" data-tip="' + tr('Plus d’infos') + '" aria-label="' + tr('Plus d’infos') + '">' + ICON.chev + '</button></div></div>' +
+    '<p class="hc-ov"' + (it.overview ? '>' + esc(it.overview) : ' hidden>') + '</p>' +
+    (it.reason ? '<p class="hc-reason">' + esc(it.reason) + '</p>' : '') + '</div>';
+}
+
 export function openHover(tile: HTMLElement) {
   if (!tile.isConnected || !(modal as HTMLElement).hidden || !(playerEl as HTMLElement).hidden || state.ctxMenu || !trailersAllowed()) return;
   const key = tile.dataset.tile || '';
@@ -149,32 +182,19 @@ export function openHover(tile: HTMLElement) {
   hv.key = key;
   hv.anchor = layoutPos(tile);
   const anchor = tile.querySelector('.card-media, .up-media') || tile;
-  const rect = anchor.getBoundingClientRect();
-  const w = Math.round(Math.max(360, Math.min(620, rect.width * 1.9)));
   const el = document.createElement('div');
   el.id = 'hovercard';
   el.className = 'hc';
-  el.style.width = w + 'px';
+  el.style.width = cardWidth(window.innerWidth, window.innerHeight) + 'px';
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-label', tr('Aperçu : {name}', { name: it.name }));
   const src = it.backdrop || it.poster;
-  const on = inLib(key);
-  const lb = libButton(on);
-  el.innerHTML = // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
-    '<div class="hc-media">' + (src ? '<img src="' + esc(src) + '" alt="" decoding="async">' : '') + '<div class="hc-video"></div></div>' +
-    '<div class="hc-body"><div class="hc-title"><span class="hc-name">' + esc(it.name) + '</span></div>' +
-    '<ul class="rates hc-rates"></ul>' + (it.reason ? '<p class="hc-reason">' + esc(it.reason) + '</p>' : '') + '<p class="hc-meta">' + esc([it.year, it.type === 'tv' ? tr('Série') : tr('Film')].filter(Boolean).join(' · ')) + '</p>' +
-    '<div class="hc-actions">' +
-    '<button type="button" class="hc-btn hc-play" data-play data-tip="' + tr('Lecture') + '" aria-label="' + tr('Lecture') + '">' + ICON.play + '</button>' +
-    '<button type="button" class="hc-btn' + (on ? ' is-on' : '') + '" data-hclib="' + esc(key) + '" aria-pressed="' + on + '" data-tip="' + lb.tip + '" aria-label="' + lb.label + '">' + lb.icon + '</button>' +
-    laterButtonHTML(key, 'hc-btn') +
-    followBtn(key, 'hc-btn') +
-    '<button type="button" class="hc-btn hc-sound" data-hcvid hidden data-tip="' + tr('Bande-annonce avec son') + '" aria-label="' + tr('Bande-annonce avec son') + '">' + ICON.sound + '</button>' +
-    '<button type="button" class="hc-btn hc-more" data-open="' + esc(key) + '" data-tip="' + tr('Plus d’infos') + '" aria-label="' + tr('Plus d’infos') + '">' + ICON.chev + '</button></div></div>';
+  el.innerHTML = cardHTML(it, key, src); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
   document.body.appendChild(el);
   hv.el = el;
   placeHover(el, anchor);
   requestAnimationFrame(() => el.classList.add('is-on'));
+  sharpen(el, src);
   state.ficheName = it.name; // nom affiché dans le tiroir « Sources »
 
   getDetail(it, { ratings: true }).then((d: Json) => {
@@ -188,8 +208,10 @@ export function openHover(tile: HTMLElement) {
     if (rates) { rates.innerHTML = summaryChip(d.ratings, fb); if (!rates.innerHTML) rates.hidden = true; } // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
     const meta = card.querySelector('.hc-meta');
     if (meta) meta.innerHTML = hoverMeta(it, d); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
+    const ov = card.querySelector<HTMLElement>('.hc-ov');
+    if (ov && ov.hidden && d.overview) { ov.textContent = d.overview; ov.hidden = false; }
     if (d.trailer) {
-      const sb = card.querySelector<HTMLElement>('[data-hcvid]');
+      const sb = card.querySelector<HTMLElement>('[data-hcsound]');
       if (sb) {
         sb.hidden = false;
         sb.dataset.vid = d.trailer;
@@ -201,13 +223,21 @@ export function openHover(tile: HTMLElement) {
         vbox.innerHTML = '<iframe title="' + tr('Aperçu vidéo sans son') + '" tabindex="-1" allow="autoplay; encrypted-media" src="' + esc(clipSrc(d.trailer)) + '"></iframe>'; // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
         const fr = vbox.querySelector('iframe') as HTMLIFrameElement;
         noCaptions(fr);
+        // Le son ne part qu'avec l'image : muette tant qu'elle est cachée, puis le choix gardé s'applique.
+        const reveal = () => whenPlaying(fr, () => {
+          if (token !== hv.token) return;
+          vbox.classList.add('is-on');
+          setPreviewSound(fr, peekSound());
+        });
+        if (sb) paintSound(sb, !peekSound());
         fr.addEventListener('load', () => {
           if (token !== hv.token) return;
           postYT(fr, 'mute');
           postYT(fr, 'playVideo');
           // Affichée seulement une fois la lecture lancée et les surimpressions YouTube (titre, boutons) disparues.
-          hv.unplay = whenPlaying(fr, () => { if (token === hv.token) vbox.classList.add('is-on'); });
-          // Les textes de la carte s'estompent pendant la lecture effective (voir playback.js).
+          hv.unplay = reveal();
+          hv.untime = watchTime(fr, (time, duration) => paintBar(card, clipProgress(time, duration)));
+          // Le titre rétrécit pendant la lecture effective (voir playback.js).
           hv.unfade = textFade(card, fr);
           loopClip(fr);
         }, { once: true });
@@ -226,7 +256,7 @@ export function openHover(tile: HTMLElement) {
             postYT(fr, 'mute');
             postYT(fr, 'playVideo');
             if (hv.unplay) hv.unplay();
-            hv.unplay = whenPlaying(fr, () => { if (token === hv.token) vbox.classList.add('is-on'); });
+            hv.unplay = reveal();
           },
           onExhausted: () => {
             if (hv.unplay) { hv.unplay(); hv.unplay = null; }
@@ -234,6 +264,7 @@ export function openHover(tile: HTMLElement) {
             if (hv.unfade) { hv.unfade(); hv.unfade = null; }
             vbox.classList.remove('is-on');
             vbox.innerHTML = '';
+            card.querySelector('.hc-bar')?.remove();
             hideTrailerButtons(card);
           },
         });
@@ -242,6 +273,40 @@ export function openHover(tile: HTMLElement) {
     placeHover(card, anchor);
   });
 }
+
+/** Grande image de fond : elle remplace la petite, déjà affichée, une fois chargée. */
+function sharpen(el: HTMLElement, src: string | undefined) {
+  const img = el.querySelector<HTMLImageElement>('.hc-media > img');
+  const hd = src ? hdUrl(src) : '';
+  if (!img || !hd || hd === src) return;
+  const big = new Image();
+  big.onload = () => { img.src = hd; };
+  big.src = hd;
+}
+
+/** Barre d'avancement de l'extrait, au bas de l'image. */
+function paintBar(card: HTMLElement, p: number) {
+  const bar = card.querySelector<HTMLElement>('.hc-bar');
+  if (!bar) return;
+  bar.hidden = false;
+  (bar.firstElementChild as HTMLElement).style.transform = 'scaleX(' + p + ')';
+}
+
+/**
+ * Bouton son de la carte : coupe ou remet le son sur place (choix gardé pour les suivantes). Sans vidéo dans la carte
+ * (aperçus vidéo désactivés), le clic continue et ouvre la bande-annonce en grand (data-vid).
+ */
+document.addEventListener('click', (e) => {
+  const btn = e.target instanceof Element ? e.target.closest('#hovercard [data-hcsound]') : null;
+  const fr = btn && hv.el ? hv.el.querySelector<HTMLIFrameElement>('.hc-video iframe') : null;
+  if (!btn || !fr) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const on = flipPeekSound();
+  // Vidéo encore cachée : le choix sera appliqué quand l'image apparaîtra.
+  if (fr.parentElement?.classList.contains('is-on')) setPreviewSound(fr, on);
+  paintSound(btn, !on);
+}, true);
 
 export function hoverTileOf(target: EventTarget | null): HTMLElement | null {
   if (!(target instanceof Element)) return null;
@@ -314,10 +379,11 @@ document.addEventListener('pointerover', (e) => {
     if ((hv.el || peekOpen()) && hv.tile === tile) { clearTimeout(hv.closeTimer ?? undefined); hv.closeTimer = null; return; }
     if (hv.tile === tile && hv.openTimer) return;
     // Affiche d'une autre rangée : l'aperçu du haut s'efface, il reviendra après le temps d'arrêt habituel.
-    if (hv.el || (peekOpen() && peek && !peek.follows(tile))) closeHover();
+    const browsing = !!hv.el;
+    if (browsing || (peekOpen() && peek && !peek.follows(tile))) closeHover();
     hv.tile = tile;
-    // Aperçu du haut ouvert : il suit l'affiche survolée sans se refermer.
-    scheduleHover(tile, peekOpen() ? HOVER_SWAP_MS : HOVER_OPEN_MS);
+    // Aperçu déjà ouvert : le suivant s'ouvre après un court arrêt.
+    scheduleHover(tile, browsing || peekOpen() ? HOVER_SWAP_MS : HOVER_OPEN_MS);
     return;
   }
   clearTimeout(hv.openTimer ?? undefined);

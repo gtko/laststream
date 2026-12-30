@@ -57,7 +57,7 @@ describe('tvPeek : hdSize() jamais original sur TV + backStack + Ken Burns par d
   });
 
   it('hdSize() renvoie w780 sur box Android TV et w1280 sur autre TV, jamais original', async () => {
-    const { hdSize } = await import('../src/ui/tvPeek');
+    const { hdSize } = await import('../src/ui/hdImage');
     document.documentElement.dataset.device = 'tv';
     document.documentElement.dataset.tvLite = '1';
     expect(hdSize()).toBe('w780');
