@@ -214,10 +214,7 @@ pub enum PlayerCall {
     Set(&'static str, Setting),
     Command(MediaCommand),
     GpuProcessing(bool),
-    Frame {
-        id: u64,
-        max_width: u32,
-    },
+    Frame { id: u64, max_width: u32 },
 }
 
 fn known_property(value: &Value) -> Result<(&'static str, PropKind), String> {
