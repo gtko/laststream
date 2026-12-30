@@ -2,12 +2,12 @@
 import { filterAvailable } from './avail';
 import { isReleasedItem } from './dates';
 import { continueCardHTML, continueSig, hydrateContinue, isSeriesEnded } from './continue';
-import { renderFollowRow } from './calendar';
 import { starsText } from './rate';
 import { RECS_COUNT, HOME_ROW_COUNT, compactItems, excludeList, rawOf, readRecs, saveRecs, todayLocal } from '../data/recs';
 import { HERO_MAX, heroCarousel, initHero, stopHero } from './hero';
 import { kidHeroLabel, loadKidsHome, viewKids } from './kids';
-import { startRegistry, stopRegistry } from './registry';
+import { registryGhosts, startRegistry, stopRegistry } from './registry';
+import { ghostBlock, openMemory, settleBlock, watchGhosts } from './homeGhost';
 import { canAdmin, isKidProfile, isServerMode, refreshRemote } from '../data/auth';
 import { isConfigured, subscribe } from '../data/config';
 import { onDataEvent } from '../data/events';
@@ -216,14 +216,14 @@ subscribe(() => { if (state.status === 'error' && isConfigured()) void load(); }
 // ---------- Recommandations IA ----------
 /** Titres au moins dans la rangée IA de l'accueil (complétée par les tendances). */
 const AI_MIN = 8;
-export function aiSkeleton() {
-  return '<section class="row-section" aria-busy="true"><h2 class="row-title">' + t('Recommandé pour toi par l’IA') + '</h2>' +
-    '<div class="row">' + '<span class="sk sk-card"></span>'.repeat(5) + '</div></section>';
-}
-
 export function renderAI() {
   const slot = document.getElementById('ai-slot');
   if (!slot) return;
+  paintAI(slot);
+  if (state.ai.status !== 'idle' && state.ai.status !== 'loading') settleBlock('ai');
+}
+
+function paintAI(slot: HTMLElement) {
   const ai = state.ai;
   if (ai.status === 'none') {
     const start = state.data && keepVisible(state.data.rows.start);
@@ -238,10 +238,7 @@ export function renderAI() {
     slot.innerHTML = '';
     return;
   }
-  if (ai.status !== 'ready') {
-    slot.innerHTML = aiSkeleton(); // eslint-disable-line laststream/no-html-sink -- gabarits locaux, textes passés par esc() ou t()
-    return;
-  }
+  if (ai.status !== 'ready') return;
   // Peu de recommandations encore visibles (déjà vues, masquées) : la rangée est complétée par les tendances pour ne pas
   // laisser une affiche seule sur toute la largeur.
   const shown = items.slice(0, HOME_ROW_COUNT);
@@ -289,8 +286,23 @@ export function viewA(d: HomeData) {
     svc: '<div id="svc-slot"></div>',
     col: '<div id="col-slot"></div>',
     lib: '<div id="lib-slot"></div>',
-  }, { social: socialAvailable(), channels: true }, '<div id="promo-slot"></div>') +
+  }, { social: socialAvailable(), channels: true, ghost: readyGhost }, '<div id="promo-slot"></div>') +
     '</div></main>';
+}
+
+const isTv = () => document.documentElement.dataset.device === 'tv';
+
+function readyGhost(id: string, title?: string) {
+  if (isTv() && id !== 'ai') return '';
+  if (id === 'top' || id === 'later' || id === 'reg' || id === 'lib' || (id === 'chan' && !channelsOn())) return '';
+  return ghostBlock(id, title, id === 'cont' ? 'reprendre' : '');
+}
+
+function renderLists() {
+  void renderHomeCollections().then((ok) => (ok || state.status !== 'ready' ? undefined : renderServices())).finally(() => { settleBlock('svc'); settleBlock('col'); });
+  renderLibrary();
+  settleBlock('lib');
+  renderLater();
 }
 
 /**
@@ -333,10 +345,11 @@ export const footer = () =>
   '<footer class="foot"><p>' + t('Données films et séries : TMDb. Ce produit utilise l’API TMDb mais n’est ni approuvé ni certifié par TMDb. Notes : MDBList. Recommandations : OpenRouter.') + ' ' + creditsLinkHTML() + '</p></footer>';
 
 export function skeletonView() {
-  const cards = '<div class="row">' + '<span class="sk sk-card"></span>'.repeat(6) + '</div>';
+  const rows = isTv() ? ghostBlock('ai') + ghostBlock('top')
+    : isKidProfile() ? registryGhosts()
+    : arrangeHome({ reg: '<div id="reg-slot">' + registryGhosts() + '</div>' }, { social: socialAvailable(), channels: channelsOn(), ghost: (id, title) => (id === 'reg' ? '' : ghostBlock(id, title)) }, '');
   return '<main id="main" class="sk-page"><p class="sr-only" role="status">' + t('Chargement du catalogue…') + '</p>' +
-    '<div class="sk sk-hero"></div><div class="rows"><div class="sk sk-line"></div>' + cards +
-    '<div class="sk sk-line short"></div>' + cards + '</div></main>';
+    '<div class="sk sk-hero"></div><div class="rows">' + rows + '</div></main>';
 }
 
 export function errorView() {
@@ -385,6 +398,7 @@ export function renderHome() {
   if (deviceOffline()) { showOffline(); return; }
   stopOffline();
   prefetchOffline();
+  openMemory();
   if (state.status === 'loading') {
     app.innerHTML = skeletonView(); // eslint-disable-line laststream/no-html-sink -- gabarits locaux, textes passés par esc() ou t()
     return;
@@ -399,17 +413,20 @@ export function renderHome() {
     return;
   }
   const d = visibleHome(state.data);
+  const held = !!app.querySelector('.hg');
   homeStale = false;
   startHomeLive();
   app.innerHTML = (d.kids ? viewKids(d) : viewA(d)) + footer(); // eslint-disable-line laststream/no-html-sink -- gabarits locaux, textes passés par esc() ou t()
+  if (held) app.querySelectorAll<HTMLElement>('.row-section').forEach((el) => { el.dataset.mSeen = '1'; });
+  watchGhosts(app);
   syncTopbar();
   motionHooks.shell();
   hydrateContinue(document.getElementById('cont-slot'));
   void refreshHome(true); // ouverture de l'accueil : la rangée reflète le compte sans attendre le prochain tour (60 s)
   renderAI();
-  if (!state.data.kids) renderFeatured();
-  renderLive();
-  if (!state.data.kids) { renderFollowRow(); renderTvRows(); void import('./cloud-promo').then((m) => m.renderCloudPromo(), () => {}); void import('./homeEditorial').then((m) => m.mountHomeEditorial(), () => {}); void import('./homeScenes').then((m) => m.mountHomeScenes(), () => {}); void import('./recapCard').then((m) => m.mountRecapCard(), () => {}); void import('./onboarding').then((m) => m.mountOnboarding(), () => {}); void import('./featureHome').then((m) => m.mountFeatureHome(), () => {}); void import('./homeCustom').then((m) => m.mountHomeCustom({ rerender: renderHome, onScreen: homeOnScreen }), () => {}); if (channelsOn()) mountChan(); }
+  if (!state.data.kids) void renderFeatured().finally(() => settleBlock('feat'));
+  void renderLive().finally(() => settleBlock('live'));
+  if (!state.data.kids) { void import('./calendar').then((m) => m.renderFollowRow()).catch(() => undefined).finally(() => settleBlock('follow')); renderTvRows(); void import('./cloud-promo').then((m) => m.renderCloudPromo(), () => {}); void import('./homeEditorial').then((m) => m.mountHomeEditorial(), () => ['ed', 'wk', 'up'].forEach(settleBlock)); void import('./homeScenes').then((m) => m.mountHomeScenes(), () => settleBlock('scenes')); void import('./recapCard').then((m) => m.mountRecapCard(), () => {}); void import('./onboarding').then((m) => m.mountOnboarding(), () => {}); void import('./featureHome').then((m) => m.mountFeatureHome(), () => {}); void import('./homeCustom').then((m) => m.mountHomeCustom({ rerender: renderHome, onScreen: homeOnScreen }), () => {}); if (channelsOn()) mountChan(); }
   observeTiles(app);
   initHomeVirtualizer(app);
   setupPreviews();
@@ -421,8 +438,8 @@ export function renderHome() {
     startRegistry({ seen: d.heroes.map((x: Item) => x.key) });
   } else {
     initHero(d.heroes);
-    // Services de streaming puis Ma bibliothèque terminent la page, une fois les rangées chargées.
-    startRegistry({ seen: d.heroes.map((x: Item) => x.key), onDone: () => { renderHomeCollections().then((ok) => { if (!ok && state.status === 'ready') renderServices(); }); renderLibrary(); renderLater(); } });
+    if (!isTv()) renderLists();
+    startRegistry({ seen: d.heroes.map((x: Item) => x.key), onDone: isTv() ? renderLists : undefined });
   }
 }
 export const initialOf = () => (userStore.currentProfile().name || '?').slice(0, 1).toUpperCase();

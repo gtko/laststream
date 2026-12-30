@@ -7,6 +7,7 @@ import { isKidProfile } from '../data/auth';
 import { DAILY_COUNT, SCENES, dailyPick, dayKey, resolveScene, sceneLine, seenScenes, type SceneFilm } from '../data/scenes';
 import { userStore } from '../data/userStore';
 import { IMG } from './constants';
+import { settleBlock } from './homeGhost';
 import { esc } from './util';
 import { getLocale, t } from '../i18n';
 
@@ -53,11 +54,11 @@ async function render(slot: HTMLElement): Promise<void> {
 export function mountHomeScenes(): void {
   const slot = document.getElementById('scenes-slot');
   if (!slot || isKidProfile()) return;
-  if (!('IntersectionObserver' in window)) { void render(slot).catch(() => undefined); return; }
+  if (!('IntersectionObserver' in window)) { void render(slot).catch(() => undefined).finally(() => settleBlock('scenes')); return; }
   const io = new IntersectionObserver((entries) => {
     if (!entries.some((e) => e.isIntersecting)) return;
     io.disconnect();
-    void render(slot).catch(() => undefined);
+    void render(slot).catch(() => undefined).finally(() => settleBlock('scenes'));
   }, { rootMargin: AHEAD });
   io.observe(slot);
 }
