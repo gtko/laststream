@@ -5685,6 +5685,9 @@
  "Décris-la, l’IA la remplit": [
   "src/ui/homeAdd.ts"
  ],
+ "Déduit des épisodes voisins": [
+  "src/ui/ficheSections.ts"
+ ],
  "Définir": [
   "src/ui/admin/users.ts"
  ],
@@ -12191,6 +12194,9 @@
  ],
  "Pas encore de série sur cette période.": [
   "src/ui/admin/pilotage.ts"
+ ],
+ "Pas encore de {v}": [
+  "src/ui/ficheSections.ts"
  ],
  "Pas encore disponible en streaming (sortie numérique prévue le {label}).": [
   "src/data/sources.ts"
@@ -18786,6 +18792,9 @@
  ],
  "Vérifier à nouveau": [
   "src/ui/subscribe-ui.ts"
+ ],
+ "Vérifié dans tes sources": [
+  "src/ui/ficheSections.ts"
  ],
  "WEB · source web": [
   "src/sources/badges.ts"

@@ -259,8 +259,24 @@ export function configureVfChecks(o: { profile: () => string; onFound: (f: VfFou
   foundHook = o.onFound;
 }
 
+/** Accès réels d'une recherche (searchDub) ; partagés avec les pastilles « VF » des fiches (dubAvail.ts). */
+export function searchDeps(): Parameters<typeof searchDub>[1] {
+  return {
+    wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    streams: async (imdb, x) => {
+      const ids = await episodeIds({ id: x.key.slice(3), season: x.season, episode: x.episode }, imdb);
+      // Torrents sans lien demandés aussi : lastAddon n'appelle jamais le débrideur, on ne regarde que les noms.
+      return fetchStreamsResult('tv', imdb, ids.season, ids.episode, { torrents: true, streamId: ids.streamId, altIds: ids.altIds });
+    },
+    device: async (targets) => {
+      const out: Stream[] = [];
+      await fetchDeviceStreams(targets, { onAddon: (_t, streams) => { out.push(...streams); } });
+      return out;
+    },
+  };
+}
+
 function defaultDeps(): VfCheckDeps {
-  const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
   return {
     now: () => Date.now(),
     today: localToday,
@@ -268,18 +284,6 @@ function defaultDeps(): VfCheckDeps {
     canon: (id) => fetchCanon(id),
     onFound: (f) => foundHook(f),
     predict: (w, canon) => askPrediction(w, canon, Date.now()),
-    dubOf: (w) => searchDub(w, {
-      wait,
-      streams: async (imdb, x) => {
-        const ids = await episodeIds({ id: x.key.slice(3), season: x.season, episode: x.episode }, imdb);
-        // Torrents sans lien demandés aussi : lastAddon n'appelle jamais le débrideur, on ne regarde que les noms.
-        return fetchStreamsResult('tv', imdb, ids.season, ids.episode, { torrents: true, streamId: ids.streamId, altIds: ids.altIds });
-      },
-      device: async (targets) => {
-        const out: Stream[] = [];
-        await fetchDeviceStreams(targets, { onAddon: (_t, streams) => { out.push(...streams); } });
-        return out;
-      },
-    }).catch(() => undefined),
+    dubOf: (w) => searchDub(w, searchDeps()).catch(() => undefined),
   };
 }
