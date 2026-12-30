@@ -1,12 +1,3 @@
-/*
- * Moteur de « Qui est à l'écran ? » (LAST-1692), chargé seulement au premier usage : face-api (licence MIT) et les poids
- * de ses modèles (détection SSD MobileNet et Tiny, 68 repères, empreintes dlib ResNet), environ 13 Mo mis en cache par le
- * navigateur, et le second avis SFace (sface.ts, ~10 Mo plus ONNX Runtime). Rien n'est à la charge du démarrage de l'app.
- *
- * Données biométriques (RGPD, art. 9) : tout se passe sur l'appareil, sur demande explicite, image par image. Les empreintes
- * des photos du casting restent en mémoire le temps de la lecture et sont oubliées à la fermeture du lecteur (forget) ;
- * l'image analysée n'est ni gardée ni envoyée, et aucune empreinte ne part dans les journaux ou les rapports d'erreur.
- */
 import * as faceapi from '@vladmandic/face-api';
 import ssdBin from '@vladmandic/face-api/model/ssd_mobilenetv1_model.bin?url';
 import ssdManifest from '@vladmandic/face-api/model/ssd_mobilenetv1_model-weights_manifest.json?url';
@@ -22,52 +13,23 @@ import { upsideDownPrint } from './turned';
 import { distance, isProfile, largerPhoto, overlapRatio, plausibleFace, tiles, UNNAMED_MIN_SCORE, type CastPerson, type CastRef, type FaceFound, type FaceSpot } from './match';
 import { netFetch } from './net';
 
-/** Visage trop petit dans l'image (pixels) : empreinte peu fiable, on l'ignore. */
 const MIN_FACE_PX = 36;
-/**
- * Image analysée ramenée à cette largeur au plus : les petits visages des plans larges restent assez grands pour une
- * empreinte (la détection, elle, passe par des tuiles), sans payer une image 4K.
- */
 const MAX_FRAME_WIDTH = 1920;
-/** Au-delà de ce nombre de visages trouvés sur l'image entière, on ne cherche pas les petits visages par tuiles. */
 const TILE_UNTIL = 4;
 
-/**
- * Seuil du détecteur : 0,35 plutôt que 0,5 (visages de trois-quarts, maquillés ou dans l'ombre). Les faux visages qu'il
- * laisse passer ne ressemblent à aucun acteur : ils restent « non identifiés », sans nom inventé.
- */
 const detector = () => new faceapi.SsdMobilenetv1Options({ minConfidence: 0.35, maxResults: 12 });
-/**
- * Seuil plus strict sur les tuiles (plans larges) : vu de près, un motif du décor ressemble vite à un petit visage
- * (tapisserie de Maman, j'ai raté l'avion, LAST-1732).
- */
 const tileDetector = () => new faceapi.SsdMobilenetv1Options({ minConfidence: 0.6, maxResults: 12 });
-/** Second détecteur, plus léger, quand le premier ne trouve rien (il voit mieux certains visages maquillés). */
 const fallbackDetector = () => new faceapi.TinyFaceDetectorOptions({ inputSize: 608, scoreThreshold: 0.5 });
-/** Photos par acteur au plus (profil TMDB + autres profils) : plus d'angles, au prix d'un calcul plus long. */
 const MAX_PHOTOS = 6;
-/** Images du titre par acteur au plus (voir stillPrints). */
 const MAX_STILLS = 3;
-/** Sur une image du titre, le visage retenu doit ressembler aux portraits de l'acteur au moins à ce point… */
 const STILL_DISTANCE = 0.68;
-/** … et nettement plus que les autres visages de l'image (sinon on ne sait pas lequel c'est : on n'en garde aucun). */
 const STILL_MARGIN = 0.06;
-/** Visages confirmés retenus par acteur pendant la lecture (voir learn). */
 const MAX_LEARNED = 6;
-/** Acteurs dont les photos sont téléchargées d'avance pendant le calcul des empreintes du précédent. */
 const PREFETCH = 4;
-/** Pause entre deux acteurs pendant le calcul en arrière-plan (lecture en cours) : la vidéo et l'interface passent avant. */
 const WARM_GAP_MS = 250;
 
-/**
- * Le calcul (détection, empreintes) passe par une seule file, une étape à la fois, et rend la main au navigateur avant
- * chaque étape : l'interface et la lecture restent réactives (Fermer, Espace, reprise) même pendant un gros casting.
- * Lancer les 40 acteurs d'un coup figeait la page plusieurs secondes : chaque lecture synchrone du GPU attendait tout
- * le travail en file (LAST-1709).
- */
 let lane: Promise<unknown> = Promise.resolve();
 
-/** Rend la main au navigateur (évènements, rendu) avant de continuer. */
 export function breathe(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
@@ -78,7 +40,6 @@ function inLane<T>(job: () => Promise<T>): Promise<T> {
   return run;
 }
 
-/** Analyse arrêtée (Fermer, reprise, délai dépassé). */
 export class WhoAborted extends Error {
   constructor() { super('who-aborted'); }
 }
@@ -87,7 +48,6 @@ function check(signal?: AbortSignal): void {
   if (signal && signal.aborted) throw new WhoAborted();
 }
 
-/** Génération des empreintes : forget() la change, et un calcul lancé avant n'écrit plus rien. */
 let epoch = 0;
 
 interface ManifestGroup { weights: Parameters<typeof faceapi.tf.io.decodeWeights>[1] }
@@ -102,18 +62,15 @@ async function loadNet(net: { loadFromWeightMap(m: faceapi.tf.NamedTensorMap): v
 
 let ready: Promise<void> | null = null;
 
-/** Charge les modèles une fois pour toutes (ce ne sont pas des données personnelles : on les garde). */
 export function prepare(): Promise<void> {
   if (!ready) {
     ready = (async () => {
-      // Moteur de calcul (WebGL, sinon processeur) choisi par TensorFlow.js ; « ready » manque à ses types.
       await (faceapi.tf as unknown as { ready(): Promise<void> }).ready();
       await Promise.all([
         loadNet(faceapi.nets.ssdMobilenetv1, ssdBin, ssdManifest),
         loadNet(faceapi.nets.faceLandmark68Net, landmarksBin, landmarksManifest),
         loadNet(faceapi.nets.faceRecognitionNet, recognitionBin, recognitionManifest),
         loadNet(faceapi.nets.tinyFaceDetector, tinyBin, tinyManifest),
-        // Second avis : s'il ne se charge pas (WebAssembly refusé…), la reconnaissance marche avec dlib seul.
         prepareSface().then(() => { sfaceOn = true; }, () => { sfaceOn = false; }),
       ]);
       await warmUp();
@@ -123,10 +80,6 @@ export function prepare(): Promise<void> {
   return ready;
 }
 
-/**
- * Premier passage de chaque réseau sur une image vide : WebGL compile alors ses programmes, ce qui bloque la page un
- * moment. Fait au chargement (pendant la lecture), pas à la première pause.
- */
 async function warmUp(): Promise<void> {
   const blank = (size: number) => {
     const c = document.createElement('canvas');
@@ -144,21 +97,15 @@ async function warmUp(): Promise<void> {
     await breathe();
     await faceapi.computeFaceDescriptor(blank(150));
   } catch (_) {
-    // Rien de grave : la compilation se fera à la première analyse.
   }
 }
 
-/** Empreintes des photos du casting, par adresse de photo : mémoire seulement, vidée par forget(). */
 const photoPrints = new Map<string, Promise<Float32Array | null>>();
-/** Empreintes de tous les visages d'une image du titre, par adresse : mémoire seulement, vidée par forget(). */
 const stillFaces = new Map<string, Promise<Float32Array[]>>();
-/** Empreintes de visages vus dans ce titre et confirmés (sûrs, ou choisis par la personne), par acteur : mémoire seulement. */
 const learned = new Map<string, Float32Array[]>();
 
-/** Visage repéré avec ses 68 repères (face-api). */
 type Located = faceapi.WithFaceLandmarks<{ detection: faceapi.FaceDetection }>;
 
-/** SFace chargé : toutes les empreintes le portent alors, photos du casting comme image du film. */
 let sfaceOn = false;
 
 function mirrored(src: HTMLCanvasElement): HTMLCanvasElement {
@@ -172,10 +119,6 @@ function mirrored(src: HTMLCanvasElement): HTMLCanvasElement {
   return c;
 }
 
-/**
- * Empreinte d'un visage repéré : moyenne de l'empreinte du visage aligné et de celle de son reflet. Moins sensible au côté
- * éclairé, à la mèche ou au regard de biais, sur les photos de référence comme sur l'image du film.
- */
 async function printAt(input: HTMLCanvasElement | HTMLImageElement, face: Located): Promise<Float32Array> {
   const [crop] = await faceapi.extractFaces(input, [face.alignedRect]);
   const a = (await faceapi.computeFaceDescriptor(crop)) as Float32Array;
@@ -183,7 +126,6 @@ async function printAt(input: HTMLCanvasElement | HTMLImageElement, face: Locate
   const b = (await faceapi.computeFaceDescriptor(mirrored(crop))) as Float32Array;
   const dlib = new Float32Array(a.length);
   for (let i = 0; i < a.length; i++) dlib[i] = (a[i] + b[i]) / 2;
-  // Second avis SFace accolé à l'empreinte dlib (256 valeurs) ; s'il manque, dlib seul (voir match.ts, distance).
   if (!sfaceOn) return dlib;
   try {
     await breathe();
@@ -200,7 +142,7 @@ async function printAt(input: HTMLCanvasElement | HTMLImageElement, face: Locate
 function loadImage(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
-    img.crossOrigin = 'anonymous'; // sans CORS, l'image ne serait pas lisible par le modèle
+    img.crossOrigin = 'anonymous';
     img.decoding = 'async';
     img.onload = () => resolve(img);
     img.onerror = () => reject(new Error('photo'));
@@ -208,7 +150,6 @@ function loadImage(url: string): Promise<HTMLImageElement> {
   });
 }
 
-/** Photos téléchargées d'avance (voir PREFETCH), le temps d'en calculer l'empreinte. */
 const images = new Map<string, Promise<HTMLImageElement>>();
 
 function imageOf(url: string): Promise<HTMLImageElement> {
@@ -221,7 +162,6 @@ async function printOfPhoto(url: string): Promise<Float32Array | null> {
   try {
     const img = await imageOf(url);
     return await inLane(async () => {
-      // Plusieurs visages sur la photo (rare) : on garde le plus grand, celui de l'acteur.
       const all = await faceapi.detectAllFaces(img, detector()).withFaceLandmarks();
       const main = all.sort((a, b) => b.detection.box.area - a.detection.box.area)[0];
       if (!main) return null;
@@ -250,11 +190,6 @@ async function facesOfStill(url: string): Promise<Float32Array[]> {
   }
 }
 
-/**
- * Images du titre où l'acteur est identifié (TMDB) : on y retient le visage qui ressemble le plus à ses portraits, s'il leur
- * ressemble assez et nettement plus que les autres visages de l'image. Il apporte le maquillage, la coiffure et la lumière
- * du film, que les portraits n'ont pas.
- */
 async function stillPrints(person: CastPerson, anchors: Float32Array[]): Promise<Float32Array[]> {
   if (!anchors.length || !person.stills || !person.stills.length) return [];
   const out: Float32Array[] = [];
@@ -276,19 +211,16 @@ function printOf(url: string): Promise<Float32Array | null> {
     const at = epoch;
     p = printOfPhoto(url);
     photoPrints.set(url, p);
-    // Oublié entre-temps (fermeture du lecteur) : le résultat n'est pas gardé.
     void p.then(() => { if (epoch !== at) photoPrints.delete(url); });
   }
   return p;
 }
 
-/** Photos d'un acteur à comparer : son profil, puis ses autres photos, sans doublon. */
 function photosOf(person: CastPerson): string[] {
   const all = [person.photo, ...(person.photos || [])].filter((u): u is string => !!u).map(largerPhoto);
   return [...new Set(all)].slice(0, MAX_PHOTOS);
 }
 
-/** Empreintes d'un acteur déjà calculées pour ces photos et images du titre (clé : photos + images). */
 const readyRefs = new Set<string>();
 const readyKey = (person: CastPerson) => person.id + '|' + photosOf(person).join(',') + '|' + (person.stills || []).slice(0, MAX_STILLS).join(',');
 const isReady = (person: CastPerson) => readyRefs.has(readyKey(person));
@@ -305,15 +237,9 @@ function prefetch(people: CastPerson[]): void {
   for (const person of people) for (const url of photosOf(person)) if (!photoPrints.has(url)) imageOf(url);
 }
 
-/**
- * Empreintes du casting (photos TMDB), calculées une fois par lecture, acteur par acteur dans l'ordre du casting (les
- * premiers rôles d'abord). Un acteur sans photo exploitable n'en a aucune. `progress(fait, total)` suit le calcul ;
- * `signal` l'arrête entre deux acteurs (WhoAborted) : ce qui est déjà calculé reste pour la pause suivante.
- */
 export async function castPrints(cast: CastPerson[], progress?: (done: number, total: number, person: CastPerson) => void, signal?: AbortSignal): Promise<CastRef[]> {
   await prepare();
   const out: CastRef[] = [];
-  // Acteurs déjà calculés pendant la lecture d'abord (instantané) : un premier nom sort sans attendre les autres.
   const order = [...cast.filter(isReady), ...cast.filter((p) => !isReady(p))];
   for (let i = 0; i < order.length; i++) {
     check(signal);
@@ -327,12 +253,6 @@ export async function castPrints(cast: CastPerson[], progress?: (done: number, t
 
 let warming = 0;
 
-/**
- * Pendant la lecture : empreintes des portraits du casting calculées en arrière-plan, un acteur à la fois avec une pause
- * entre deux, pour que la première pause réponde tout de suite. Ce sont les photos publiques TMDB des acteurs, jamais
- * l'image du film (analysée seulement à la pause). Mémoire seulement, oubliée à la fermeture (forget). `alive()` faux :
- * on s'arrête (lecteur fermé, onglet caché).
- */
 export async function warm(cast: CastPerson[], alive: () => boolean): Promise<void> {
   const id = ++warming;
   const at = epoch;
@@ -340,18 +260,15 @@ export async function warm(cast: CastPerson[], alive: () => boolean): Promise<vo
   for (const person of cast) {
     if (id !== warming || at !== epoch || !alive()) return;
     if (isReady(person)) continue;
-    // Portraits et images du titre où l'acteur est tagué : tout ce que la pause comparera (LAST-1721).
     await refOf(person);
     await new Promise((r) => setTimeout(r, WARM_GAP_MS));
   }
 }
 
-/** L'image de la vidéo ne peut pas être lue (source d'une autre origine sans CORS) : on bascule sur le casting complet. */
 export class FrameProtectedError extends Error {
   constructor() { super('frame-protected'); }
 }
 
-/** Copie de l'image affichée, réduite au besoin. Lève FrameProtectedError si le navigateur en interdit la lecture. */
 export function grabFrame(video: HTMLVideoElement): HTMLCanvasElement {
   const w = video.videoWidth;
   const h = video.videoHeight;
@@ -371,7 +288,6 @@ export function grabFrame(video: HTMLVideoElement): HTMLCanvasElement {
   return c;
 }
 
-/** Copie de l'image aux niveaux corrigés (scènes sombres) ; l'image d'origine n'est pas modifiée. */
 function leveled(frame: HTMLCanvasElement): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = frame.width;
@@ -385,24 +301,15 @@ function leveled(frame: HTMLCanvasElement): HTMLCanvasElement {
   return c;
 }
 
-/**
- * Visages de l'image et leurs empreintes, en coordonnées de l'image analysée. Les visages sont cherchés sur l'image aux
- * niveaux corrigés (scènes sombres) ; l'empreinte est prise sur celle-ci et sur l'image d'origine, la comparaison retient
- * la plus proche (une image bien exposée n'est pas abîmée par la correction).
- */
 export async function facesIn(frame: HTMLCanvasElement, signal?: AbortSignal, spotted?: (faces: FaceSpot[]) => void): Promise<FaceFound[]> {
   await prepare();
   check(signal);
   const input = leveled(frame);
-  // Visage repéré et l'image (entière ou tuile) où il l'a été, avec le décalage de cette image dans l'image entière.
   type Spot = { f: Located; src: HTMLCanvasElement; orig: HTMLCanvasElement; dx: number; dy: number };
   const spots: Spot[] = [];
-  // Repères qui ne dessinent pas un visage humain (motif, objet) : écartés avant tout calcul d'empreinte (LAST-1732).
   const real = (f: Located) => plausibleFace(f.landmarks.positions, f.detection.box);
   const whole = (await inLane(async () => faceapi.detectAllFaces(input, detector()).withFaceLandmarks())).filter(real);
   for (const f of whole) spots.push({ f, src: input, orig: frame, dx: 0, dy: 0 });
-  // Scan instantané (LAST-1732) : les visages sûrs de l'image entière sont tracés tout de suite, avant les tuiles et les
-  // empreintes ; le nom arrive ensuite dans le cadre déjà posé.
   if (spotted) {
     const sure = whole.filter((f) => f.detection.score >= UNNAMED_MIN_SCORE).map((f) => {
       const b = f.detection.box;
@@ -410,7 +317,6 @@ export async function facesIn(frame: HTMLCanvasElement, signal?: AbortSignal, sp
     });
     if (sure.length) spotted(sure);
   }
-  // Plan large : petits visages cherchés tuile par tuile (LAST-1717).
   if (whole.length < TILE_UNTIL) {
     for (const t of tiles(input.width, input.height)) {
       check(signal);
@@ -425,8 +331,6 @@ export async function facesIn(frame: HTMLCanvasElement, signal?: AbortSignal, sp
     const found = await inLane(async () => faceapi.detectAllFaces(input, fallbackDetector()).withFaceLandmarks());
     for (const f of found.filter(real)) spots.push({ f, src: input, orig: frame, dx: 0, dy: 0 });
   }
-  // Un visage vu sur l'image entière et sur une tuile (ou sur deux tuiles) : l'image entière d'abord (une tuile peut
-  // couper un grand visage), puis la détection la plus sûre.
   const boxOf = (s: Spot) => { const b = s.f.detection.box; return { x: b.x + s.dx, y: b.y + s.dy, width: b.width, height: b.height }; };
   const kept: Spot[] = [];
   const order = [...spots].sort((a, b) => Number(a.src !== input) - Number(b.src !== input) || b.f.detection.score - a.f.detection.score);
@@ -449,7 +353,6 @@ export async function facesIn(frame: HTMLCanvasElement, signal?: AbortSignal, sp
   return out;
 }
 
-/** Morceau d'une image, en pleine résolution. */
 function cropOf(src: HTMLCanvasElement, t: { x: number; y: number; width: number; height: number }): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = t.width;
@@ -458,10 +361,6 @@ function cropOf(src: HTMLCanvasElement, t: { x: number; y: number; width: number
   return c;
 }
 
-/**
- * Visage confirmé dans ce titre (nom sûr, ou acteur choisi par la personne) : ses empreintes servent de référence en plus
- * des photos pour les pauses suivantes. Mémoire seulement, oubliée à la fermeture du lecteur (forget).
- */
 export function learn(personId: string | number, prints: Float32Array[]): void {
   const key = String(personId);
   const list = learned.get(key) || [];
@@ -469,7 +368,6 @@ export function learn(personId: string | number, prints: Float32Array[]): void {
   learned.set(key, list.slice(-MAX_LEARNED));
 }
 
-/** Image RGBA reçue d'ailleurs (coque mpv) mise dans un canevas, comme une image prise dans la page. */
 export function frameFromRgba(width: number, height: number, rgba: Uint8ClampedArray<ArrayBuffer>): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = width;
@@ -480,7 +378,6 @@ export function frameFromRgba(width: number, height: number, rgba: Uint8ClampedA
   return c;
 }
 
-/** Image JPEG (base64) envoyée par le lecteur natif Android, décodée dans un canevas. */
 export async function frameFromJpeg(base64: string): Promise<HTMLCanvasElement> {
   const bin = atob(base64);
   const bytes = new Uint8Array(bin.length);
@@ -496,7 +393,6 @@ export async function frameFromJpeg(base64: string): Promise<HTMLCanvasElement> 
   return c;
 }
 
-/** Fermeture du lecteur : on oublie toutes les empreintes calculées. */
 export function forget(): void {
   epoch++;
   readyRefs.clear();

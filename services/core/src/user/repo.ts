@@ -11,57 +11,37 @@ import type { SocialV2Store } from './social-v2-store.js';
 import type { SocialV3Store } from './social-v3-store.js';
 import type { UserStore } from './store.js';
 
-/**
- * Dépôts de données asynchrones : le code applicatif (routes /user, routes lt) n'appelle que ces interfaces, jamais
- * les stores SQL synchrones. Node : les stores locaux (node:sqlite) enveloppés par `asyncRepo`. Workers : un Durable
- * Object SQLite appelé en RPC (voir platform/workers/user-backend.ts). Les deux exposent les mêmes méthodes.
- */
-
-/** Version asynchrone d'une classe de store : mêmes méthodes publiques, résultat en Promise. */
 export type AsyncRepo<T> = {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- inférence des paramètres de méthodes arbitraires
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   [K in keyof T as T[K] extends (...args: any[]) => unknown ? K : never]: T[K] extends (...args: infer A) => infer R
     ? (...args: A) => Promise<Awaited<R>>
     : never;
 };
 
-/** Données des comptes, sessions, profils, bibliothèque, progression, suivis, notes et réglages. */
 export type UserRepo = AsyncRepo<Omit<UserStore, 'transaction' | 'close'>>;
 
-/** Segments de saut communautaires et détectés, empreintes de saison. */
 export type SkipRepo = AsyncRepo<Omit<SkipSegmentStore, 'close'>>;
 
-/** Parrainage, amis, présence, bibliothèque partagée, titres masqués, annuaire des salons. */
 export type SocialRepo = AsyncRepo<SocialStore>;
 
-/** Social v2 par profil : handles Nom#TAG, amitiés et foyer entre profils, présence par profil, bibliothèque et historique. */
 export type SocialV2Repo = AsyncRepo<SocialV2Store>;
 
-/** Partage (S3b) : messages de partage multiples, liens publics, listes partagées. */
 export type SocialV3Repo = AsyncRepo<SocialV3Store>;
 
-/** Soirées planifiées (LAST-198) : soirées ponctuelles et séries, invitations, réponses, rappels. */
 export type SocialEveningsRepo = AsyncRepo<EveningStore>;
 
-/** Administration : comptes, réglages globaux, journal d'audit, réinitialisation de mot de passe, signalements. */
 export type AdminRepo = AsyncRepo<AdminStore>;
 
-/** Forum communautaire (LAST-1651) : catégories, sujets, messages, réactions, signalements, modération. */
 export type ForumRepo = AsyncRepo<ForumStore>;
 
-/** Index des fiches partagées (R2 meta/…) : identifiants croisés, recherche par IMDb ou TVDB. */
 export type MetaRepo = AsyncRepo<MetaStore>;
 
-/** Notifications push (LAST-1701) : abonnements des appareils, envois déjà faits. */
 export type PushRepo = AsyncRepo<PushStore>;
 
-/** Recommandations : signaux récoltés, goût de chaque profil, entrées du classement. */
 export type RecoRepo = AsyncRepo<RecoStore>;
 
-/** Connexion d'un appareil par QR code : demandes en attente de validation par un téléphone connecté. */
 export type DeviceLoginRepo = AsyncRepo<DeviceLoginStore>;
 
-/** Accès aux dépôts, ouverts au premier besoin. */
 export interface UserBackend {
   users(): UserRepo;
   skips(): SkipRepo;
@@ -75,13 +55,10 @@ export interface UserBackend {
   push(): PushRepo;
   reco(): RecoRepo;
   deviceLogin(): DeviceLoginRepo;
-  /** Faux tant qu'aucune base n'existe (Node : fichier absent et jamais ouvert) : rien à lire, et lire n'en créerait pas. Absent = vrai. */
   hasData?(): boolean;
-  /** Libère les ressources (fichier fermé). Sans effet pour un Durable Object ; idempotent. */
   close(): void;
 }
 
-/** Enveloppe un store synchrone : chaque méthode renvoie une Promise (une exception devient un rejet). */
 export function asyncRepo<T extends object>(store: T): AsyncRepo<T> {
   const cache = new Map<string | symbol, unknown>();
   return new Proxy({} as AsyncRepo<T>, {
@@ -102,6 +79,5 @@ export function asyncRepo<T extends object>(store: T): AsyncRepo<T> {
       }
       return wrapped;
     },
-    // (« then » reste indéfini : un dépôt n'est jamais « thenable », `await repo` ne l'appelle pas.)
   });
 }

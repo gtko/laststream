@@ -1,7 +1,3 @@
-// Concept 7 — couverture des lignes modifiées : sur une PR, au moins 90 % des lignes exécutables ajoutées ou modifiées
-// dans le code source doivent être exécutées par les tests.
-// Usage : node scripts/arch/diff-coverage.mjs <ref-de-base> <projet> <lcov.info> [<projet> <lcov.info>…]
-//   ex. node scripts/arch/diff-coverage.mjs origin/main apps/web apps/web/coverage/lcov.info
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,7 +34,7 @@ for (let i = 0; i < pairs.length; i += 2) {
       continue;
     }
     for (const ln of lines) {
-      if (!hits.has(ln)) continue; // ligne non exécutable (type, commentaire, accolade)
+      if (!hits.has(ln)) continue;
       total++;
       if (hits.get(ln) > 0) covered++;
       else missed.push(`${file}:${ln}`);

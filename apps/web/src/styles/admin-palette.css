@@ -1,6 +1,3 @@
-/* Palette de commandes de la console d'administration (Ctrl/Cmd+K ou « / »), reproduite de la maquette « Plateforme + palette Ctrl K ».
- * Couleurs : jetons globaux de styles.css ; les trois valeurs propres à la palette sont définies une seule fois ici. */
-
 .adm-pal-layer {
   --adm-pal-scrim: rgba(var(--bg-rgb), 0.66);
   --adm-pal-active: var(--line);
@@ -133,7 +130,6 @@
   color: var(--dim);
 }
 
-/* Message d'action quand la palette n'a pas de toast de l'application (repli). */
 .adm-pal-status {
   position: fixed;
   left: 50%;

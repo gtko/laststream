@@ -20,16 +20,13 @@ import {
 } from '../../metrics/core.js';
 import { durableObjectSql } from './sql.js';
 
-/** Au plus cette durée (ms) ou ce nombre d'opérations KV par réveil : la purge reprend au réveil suivant. */
 const PURGE_STEP_BUDGET_MS = 20_000;
 const PURGE_STEP_OPS = 800;
 const PURGE_LIST_LIMIT = 100;
 const PRUNE_EVERY_MS = 10 * 60_000;
 const MAX_JOBS_KEPT = 20;
 
-/** Colonnes de l'histogramme de latence de santé (une par case de LATENCY_BOUNDS_MS, dépassement inclus). */
 const LATENCY_COLUMNS = Array.from({ length: LATENCY_BOUNDS_MS.length + 1 }, (_, index) => `lat${index}`);
-/** Santé des fournisseurs par heure UTC : appels réussis, échecs, dernier échec (0 = aucun), histogramme de latence. */
 const HEALTH_TABLE = `CREATE TABLE IF NOT EXISTS provider_hourly (
         hour INTEGER NOT NULL, provider TEXT NOT NULL, ok INTEGER NOT NULL, fail INTEGER NOT NULL, last_fail INTEGER NOT NULL DEFAULT 0,
         ${LATENCY_COLUMNS.map((column) => `${column} INTEGER NOT NULL DEFAULT 0`).join(', ')},
@@ -57,12 +54,6 @@ const toJob = (row: JobRow): PurgeJob => ({
   error: row.error,
 });
 
-/**
- * Durable Object « Metrics » : agrégation des métriques d'exploitation (tranches de 5 minutes, 7 jours de rétention,
- * 100 dernières erreurs 5xx), compteurs par fournisseur et par jour (30 jours), et purges de cache par préfixe,
- * asynchrones (alarme, lots, progression consultable).
- * Un seul objet global : les instances du Worker lui envoient des lots, jamais une requête par requête HTTP.
- */
 export class Metrics extends DurableObject {
   private readonly db;
   private lastPrune = 0;
@@ -83,10 +74,6 @@ export class Metrics extends DurableObject {
     `);
   }
 
-  /**
-   * Reçoit le lot d'une instance : additionne les compteurs par (tranche, nom) et par (jour, fournisseur, événement),
-   * et garde les dernières erreurs.
-   */
   ingest(batch: MetricsBatch): void {
     this.db.transaction(() => {
       const upsert = this.db.prepare(
@@ -129,7 +116,6 @@ export class Metrics extends DurableObject {
     }
   }
 
-  /** Lignes horaires de santé des fournisseurs, sur la rétention (heure courante incluse). */
   providerHours(now: number = Date.now()): ProviderHourRow[] {
     const rows = this.db
       .prepare(`SELECT hour, provider, ok, fail, last_fail, ${LATENCY_COLUMNS.join(', ')} FROM provider_hourly WHERE hour >= ?`)
@@ -144,11 +130,6 @@ export class Metrics extends DurableObject {
     }));
   }
 
-  /**
-   * Budget global d'un fournisseur pour la période `day` (jour UTC AAAA-MM-JJ, ou mois UTC AAAA-MM) : consomme une unité si
-   * le budget le permet (true), sinon refuse sans rien consommer (false). Les périodes antérieures de même sorte (jours ou
-   * mois, distingués par la longueur de la clé), tous fournisseurs confondus, sont purgées.
-   */
   quotaTake(provider: string, day: string, budget: number): boolean {
     return this.db.transaction(() => {
       this.db.prepare('DELETE FROM quota_daily WHERE length(day) = ? AND day < ?').run(day.length, day);
@@ -182,8 +163,6 @@ export class Metrics extends DurableObject {
     );
   }
 
-  // Purge de cache
-
   async startPurge(prefix: string): Promise<PurgeJob> {
     if (!isCachePrefix(prefix)) throw new Error('préfixe inconnu');
     const running = this.db.prepare("SELECT * FROM purge_jobs WHERE prefix = ? AND status = 'running'").get(prefix) as JobRow | undefined;
@@ -205,7 +184,6 @@ export class Metrics extends DurableObject {
     return (this.db.prepare('SELECT * FROM purge_jobs ORDER BY started_at DESC LIMIT ?').all(MAX_JOBS_KEPT) as unknown as JobRow[]).map(toJob);
   }
 
-  /** Réveil : avance la plus ancienne purge d'un lot (limites de temps et d'opérations), puis se reprogramme s'il en reste. */
   async alarm(): Promise<void> {
     const job = this.db.prepare("SELECT * FROM purge_jobs WHERE status = 'running' ORDER BY started_at LIMIT 1").get() as JobRow | undefined;
     if (job === undefined) return;

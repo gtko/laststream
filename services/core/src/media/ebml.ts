@@ -1,19 +1,7 @@
-/**
- * Parseur EBML minimal pour MKV/WebM : lit Segment > Info (durée) et Segment > Tracks > TrackEntry.
- *
- * - Tolérant à la troncature : seules les pistes entièrement présentes dans le buffer sont renvoyées.
- * - Tailles inconnues (VINT à tous les bits à 1, ex. 0x01FFFFFFFFFFFFFF) gérées pour Segment et Cluster.
- * - SeekHead, Cues, Void, Tags… sont sautés. La lecture s'arrête au premier Cluster (données média).
- * - Fonction pure : aucune E/S, aucune journalisation.
- */
-
-/** Magic EBML (en-tête de tout fichier Matroska/WebM). */
 const EBML_MAGIC = 0x1a45dfa3;
 
-/** Type de piste Matroska, réduit aux catégories utiles. */
 type MkvTrackType = 'video' | 'audio' | 'subtitle' | 'other';
 
-/** Drapeaux de piste Matroska. Valeurs par défaut selon la spécification. */
 interface MkvTrackFlags {
   enabled: boolean;
   default: boolean;
@@ -23,25 +11,19 @@ interface MkvTrackFlags {
   commentary: boolean;
 }
 
-/** Piste lue dans un TrackEntry (langue encore brute : ISO 639-2 et BCP 47 telles que stockées). */
 interface MkvTrack {
   number: number;
   type: MkvTrackType;
   codecId: string;
   name?: string;
-  /** Element Language (ISO 639-2). 'eng' si absent, valeur par défaut de Matroska. */
   language: string;
-  /** Element LanguageBCP47 (ex. 'fr-CA'). Prioritaire sur `language` quand il est présent. */
   languageIetf?: string;
-  /** Nombre de canaux (Audio > Channels). */
   channels?: number;
   flags: MkvTrackFlags;
 }
 
-/** Résultat du parseur MKV. */
 export interface MkvProbe {
   tracks: MkvTrack[];
-  /** Durée en secondes (Info > Duration × TimecodeScale), si présente. */
   durationSec?: number;
 }
 
@@ -69,7 +51,6 @@ const ID = {
   Cluster: 0x1f43b675,
 } as const;
 
-/** Valeur par défaut de TimecodeScale (1 ms, en nanosecondes). */
 const DEFAULT_TIMECODE_SCALE = 1_000_000;
 
 const TRACK_TYPES: ReadonlyMap<number, MkvTrackType> = new Map([
@@ -78,23 +59,16 @@ const TRACK_TYPES: ReadonlyMap<number, MkvTrackType> = new Map([
   [17, 'subtitle'],
 ]);
 
-/** Vrai si le buffer commence par le magic EBML (MKV/WebM). */
 export function isEbml(buf: Buffer): boolean {
   return buf.length >= 4 && buf.readUInt32BE(0) === EBML_MAGIC;
 }
 
-/** VINT lu à une position donnée. */
 interface Vint {
   value: number;
   length: number;
-  /** Taille inconnue (tous les bits de valeur à 1). Ne concerne que les tailles. */
   unknown: boolean;
 }
 
-/**
- * Lit un VINT. Pour un identifiant, le marqueur de longueur est conservé ; pour une taille, il est retiré.
- * Renvoie undefined si le VINT est invalide ou dépasse `limit`.
- */
 function readVint(buf: Buffer, pos: number, limit: number, isId: boolean): Vint | undefined {
   if (pos >= limit) return undefined;
   const first = buf[pos] ?? 0;
@@ -112,7 +86,6 @@ function readVint(buf: Buffer, pos: number, limit: number, isId: boolean): Vint 
   return { value, length, unknown: !isId && allOnes };
 }
 
-/** En-tête d'élément : identifiant, bornes des données. `dataEnd` peut dépasser la limite (troncature). */
 interface Element {
   id: number;
   dataStart: number;
@@ -134,10 +107,6 @@ function readElement(buf: Buffer, pos: number, limit: number): Element | undefin
   };
 }
 
-/**
- * Énumère les éléments consécutifs de [start, end). S'arrête à un en-tête invalide, à un élément tronqué
- * (dataEnd > end) ou à un élément de taille inconnue (sa fin ne peut pas être déterminée).
- */
 function* elements(buf: Buffer, start: number, end: number): Generator<Element> {
   let pos = start;
   while (pos < end) {
@@ -155,7 +124,6 @@ function readUint(buf: Buffer, start: number, end: number): number {
   return value;
 }
 
-/** Chaîne UTF-8 sans octets nuls de fin de remplissage. */
 function readString(buf: Buffer, start: number, end: number): string {
   let stop = end;
   while (stop > start && buf[stop - 1] === 0) stop--;
@@ -233,7 +201,6 @@ function parseTrackEntry(buf: Buffer, start: number, end: number): MkvTrack {
   return track;
 }
 
-/** Parcourt un élément Tracks : chaque TrackEntry complet est lu, un TrackEntry tronqué est ignoré. */
 function parseTracks(buf: Buffer, start: number, end: number, tracks: MkvTrack[]): void {
   for (const el of elements(buf, start, end)) {
     if (el.id === ID.TrackEntry && !el.unknownSize && el.dataEnd <= end) {
@@ -242,7 +209,6 @@ function parseTracks(buf: Buffer, start: number, end: number, tracks: MkvTrack[]
   }
 }
 
-/** Lit Info (TimecodeScale, Duration). Un Info tronqué est ignoré. */
 function parseInfo(buf: Buffer, start: number, end: number): { timecodeScale: number; duration?: number } {
   let timecodeScale = DEFAULT_TIMECODE_SCALE;
   let duration: number | undefined;
@@ -254,10 +220,6 @@ function parseInfo(buf: Buffer, start: number, end: number): { timecodeScale: nu
   return { timecodeScale, duration };
 }
 
-/**
- * Parse le début d'un fichier MKV/WebM. Renvoie les pistes complètement lues (aucune exception pour un buffer
- * tronqué ou invalide : tableau vide). La durée n'est renvoyée que si Info est complet.
- */
 export function parseMkv(buf: Buffer): MkvProbe {
   const tracks: MkvTrack[] = [];
   let info: { timecodeScale: number; duration?: number } = { timecodeScale: DEFAULT_TIMECODE_SCALE };

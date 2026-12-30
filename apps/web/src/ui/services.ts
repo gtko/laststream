@@ -1,4 +1,3 @@
-/* Port du prototype (voir tools/port-prototype.mjs). */
 import { releasedParams, todayStr } from './dates';
 import { tmdb } from '../data/lt';
 import { getRegion } from '../data/prefs';
@@ -13,7 +12,6 @@ import { esc } from './util';
 import { t } from '../i18n';
 import { loadCatalog, serviceFolderBySlug } from '../data/collections/catalog';
 
-// ---------- Services de streaming ----------
 const SERVICE_DEFS = [
   { slug: 'netflix', label: 'Netflix', re: /^netflix/, color: '#E50914' },
   { slug: 'prime-video', label: t('Prime Video'), re: /^(amazon )?prime video/, color: '#00A8E1' },
@@ -30,7 +28,6 @@ const SERVICE_DEFS = [
   { slug: 'mubi', label: 'MUBI', re: /^mubi/, color: '#17151f' },
   { slug: 'pluto-tv', label: t('Pluto TV'), re: /^pluto/, color: '#17151f' },
 ];
-/** Service de streaming affiché (tuile, page service). */
 export interface StreamingService { slug: string; name: string; color: string; outline: boolean; ids: number[]; logo: string }
 interface Provider { provider_id: number; provider_name?: string; logo_path?: string; display_priority?: number }
 type SvcRowDef = { title: string; land?: boolean; params: Record<string, string> };
@@ -88,9 +85,9 @@ export async function renderServices() {
     const list = await loadServices();
     const slot = document.getElementById('svc-slot');
     if (!slot || !list.length || state.status !== 'ready') return;
-    slot.innerHTML = '<section class="row-section" id="services" aria-labelledby="h-services"><h2 class="row-title" id="h-services">' + t('Services de streaming') + '</h2>' + // eslint-disable-line laststream/no-html-sink -- gabarit interne, textes échappés par esc()
+    slot.innerHTML = '<section class="row-section" id="services" aria-labelledby="h-services"><h2 class="row-title" id="h-services">' + t('Services de streaming') + '</h2>' + // eslint-disable-line laststream/no-html-sink
       row(list.map(svcTile).join('')) + '</section>';
-  } catch (_) { /* rangée absente si TMDB ne répond pas */ }
+  } catch (_) {}
 }
 
 const SVC_GENRES = [
@@ -135,7 +132,7 @@ async function loadSvcRow(sec: HTMLElement, sv: StreamingService, type: string, 
   }
   if (token !== state.token) return;
   if (!items.length) { sec.remove(); return; }
-  (sec.querySelector('.row') as HTMLElement).innerHTML = items.map((it) => (def.land ? tileCard(it, { variant: 'logo' }) : posterCard(it))).join(''); // eslint-disable-line laststream/no-html-sink -- gabarit interne, textes échappés par esc()
+  (sec.querySelector('.row') as HTMLElement).innerHTML = items.map((it) => (def.land ? tileCard(it, { variant: 'logo' }) : posterCard(it))).join(''); // eslint-disable-line laststream/no-html-sink
   observeTiles(sec);
 }
 
@@ -145,7 +142,7 @@ export function buildSvcRows(sv: StreamingService, type: string, token: number):
   const box = (detailEl as HTMLElement).querySelector('#svc-rows');
   if (!box) return;
   const defs = svcRows(type);
-  box.innerHTML = defs.map((d, i) => // eslint-disable-line laststream/no-html-sink -- gabarit interne, textes échappés par esc()
+  box.innerHTML = defs.map((d, i) => // eslint-disable-line laststream/no-html-sink
     '<section class="row-section svc-row" data-i="' + i + '" aria-label="' + esc(d.title) + '">' +
     '<h2 class="row-title">' + esc(d.title) + '</h2>' +
     '<div class="row f-posters" data-nav>' + '<span class="sk sk-card"></span>'.repeat(6) + '</div></section>').join('');
@@ -167,26 +164,25 @@ export async function showService(slug: string): Promise<void> {
   const detail = detailEl as HTMLElement;
   teardownFiche();
   const token = state.token;
-  // Le service a sa page dans le catalogue (dernières sorties, genres, tris) : l'ancienne page y renvoie, pour ne pas faire doublon.
   try {
     const folder = serviceFolderBySlug(await loadCatalog(), slug);
     if (token !== state.token) return;
     if (folder) { location.replace('#/collection/' + folder.id); return; }
-  } catch (_) { /* catalogue indisponible : ancienne page */ }
+  } catch (_) {}
   if (token !== state.token) return;
   state.kind = 'service';
-  detail.innerHTML = topBar(false) + '<article class="svc-page is-loading" aria-busy="true" tabindex="-1"><header class="svc-head"><span class="sk sk-title"></span></header></article>'; // eslint-disable-line laststream/no-html-sink -- gabarit interne, textes échappés par esc()
+  detail.innerHTML = topBar(false) + '<article class="svc-page is-loading" aria-busy="true" tabindex="-1"><header class="svc-head"><span class="sk sk-title"></span></header></article>'; // eslint-disable-line laststream/no-html-sink
   let list;
   try { list = await loadServices(); } catch (_) {
-    if (token === state.token) detail.innerHTML = svcError(t('Les services de streaming n’ont pas pu être chargés.')); // eslint-disable-line laststream/no-html-sink -- gabarit interne, textes échappés par esc()
+    if (token === state.token) detail.innerHTML = svcError(t('Les services de streaming n’ont pas pu être chargés.')); // eslint-disable-line laststream/no-html-sink
     return;
   }
   if (token !== state.token) return;
   const sv = list.find((x) => x.slug === slug);
-  if (!sv) { detail.innerHTML = svcError(t('Service introuvable.')); return; } // eslint-disable-line laststream/no-html-sink -- gabarit interne, textes échappés par esc()
+  if (!sv) { detail.innerHTML = svcError(t('Service introuvable.')); return; } // eslint-disable-line laststream/no-html-sink
   state.svc = { sv, type: 'movie' };
   document.title = t('{name} · Laststream', { name: sv.name });
-  detail.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink -- gabarit interne, textes échappés par esc()
+  detail.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink
     '<article class="svc-page" aria-labelledby="svc-title"><header class="svc-head" style="--svc:' + esc(sv.color) + '">' +
     (sv.logo ? '<img class="svc-logo" src="' + esc(sv.logo) + '" alt="">' : '') +
     '<div class="svc-head-t"><p class="svc-eyebrow">' + t('Services de streaming') + '</p>' +
@@ -206,14 +202,14 @@ export async function showServices(): Promise<void> {
   const token = state.token;
   state.kind = 'services';
   document.title = t('Services de streaming · Laststream');
-  detail.innerHTML = topBar(false) + '<article class="svc-page is-loading" aria-busy="true" tabindex="-1"><header class="svc-head"><span class="sk sk-title"></span></header></article>'; // eslint-disable-line laststream/no-html-sink -- gabarit interne, textes échappés par esc()
+  detail.innerHTML = topBar(false) + '<article class="svc-page is-loading" aria-busy="true" tabindex="-1"><header class="svc-head"><span class="sk sk-title"></span></header></article>'; // eslint-disable-line laststream/no-html-sink
   let list;
   try { list = await loadServices(); } catch (_) {
-    if (token === state.token) detail.innerHTML = svcError(t('Les services de streaming n’ont pas pu être chargés.')); // eslint-disable-line laststream/no-html-sink -- gabarit interne, textes échappés par esc()
+    if (token === state.token) detail.innerHTML = svcError(t('Les services de streaming n’ont pas pu être chargés.')); // eslint-disable-line laststream/no-html-sink
     return;
   }
   if (token !== state.token) return;
-  detail.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink -- gabarit interne, textes échappés par esc()
+  detail.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink
     '<article class="svc-page" aria-labelledby="svc-title"><header class="svc-head svc-head-plain">' +
     '<div class="svc-head-t"><h1 class="svc-title" id="svc-title" tabindex="-1">' + t('Services de streaming') + '</h1>' +
     '<p class="svc-eyebrow">' + t('Disponibles {where}', { where: getRegion().where }) + '</p></div></header>' +

@@ -1,6 +1,3 @@
-// Régénère les petits fichiers vidéo de tests/fixtures (démultiplexeur des miniatures). Usage :
-//   node tools/gen-thumb-fixtures.mjs [chemin/vers/ffmpeg]
-// Images clés toutes les 2 s exactement (-g 50 à 25 i/s), pas de détection de scène.
 import { spawnSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -17,8 +14,8 @@ const hevcSrc = ['-f', 'lavfi', '-i', 'testsrc2=size=256x144:rate=25:duration=6'
 const hevc = ['-c:v', 'libx265', '-preset', 'ultrafast', '-crf', '34', '-x265-params', 'keyint=50:min-keyint=50:scenecut=0:log-level=error', '-pix_fmt', 'yuv420p'];
 
 const jobs = [
-  [h264Src, h264, 'h264.mp4'], // moov en fin de fichier
-  [h264Src, [...h264, '-movflags', '+faststart'], 'h264-faststart.mp4'], // moov au début
+  [h264Src, h264, 'h264.mp4'],
+  [h264Src, [...h264, '-movflags', '+faststart'], 'h264-faststart.mp4'],
   [h264Src, h264, 'h264.mkv'],
   [hevcSrc, [...hevc, '-tag:v', 'hvc1'], 'hevc.mp4'],
   [hevcSrc, hevc, 'hevc.mkv'],

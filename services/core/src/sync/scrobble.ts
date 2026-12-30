@@ -1,12 +1,3 @@
-/**
- * Scrobbling Trakt et Simkl déduit des progressions déjà envoyées par l'app (PUT /user/profiles/:id/progress, toutes les 10 s
- * pendant la lecture) : le lecteur n'a rien à savoir des services. Règles :
- * - un titre (ou épisode) qui devient « vu » (90 %) envoie `stop` : le service l'ajoute à l'historique ;
- * - une lecture en cours envoie `start` au premier passage, puis au plus une fois toutes les 10 minutes, ou quand on
- *   change d'épisode : le profil apparaît « en train de regarder » sur le service.
- * Tout est fait après la réponse (waitUntil) et ne fait jamais échouer l'écriture de la progression.
- */
-
 import type { UserRepo } from '../user/repo.js';
 import type { MediaType } from '../user/store.js';
 import { accessToken, type SyncDeps } from './run.js';
@@ -14,7 +5,6 @@ import type { ScrobbleTarget, SyncProvider } from './provider.js';
 import type { SyncService } from './types.js';
 
 const RESTART_MS = 10 * 60_000;
-/** Profils sans lien : réponse gardée une minute par isolat, pour ne pas relire la base toutes les 10 s. */
 const NO_LINK_TTL_MS = 60_000;
 const noLink = new Map<string, number>();
 
@@ -36,7 +26,6 @@ export interface ProgressEvent {
 
 export type ScrobbleDecision = { action: 'start' | 'stop'; progress: number } | null;
 
-/** Décision pure : quoi envoyer pour cette progression, compte tenu du dernier scrobble. */
 export function scrobbleDecision(ev: ProgressEvent, last: { key: string; at: number } | undefined, key: string, now: number): ScrobbleDecision {
   if (!(ev.durationSec > 0)) return null;
   const pct = Math.min(100, Math.max(0, (ev.positionSec / ev.durationSec) * 100));
@@ -58,7 +47,6 @@ function targetOf(ev: ProgressEvent): ScrobbleTarget | null {
   return { kind: 'episode', show: ids, season: ev.season, episode: ev.episode };
 }
 
-/** Envoie le scrobble d'une progression à chaque service lié qui l'a activé. Ne lève jamais. */
 export async function scrobbleProgress(
   users: UserRepo,
   profileId: string,
@@ -89,10 +77,8 @@ export async function scrobbleProgress(
         await users.setScrobbleMark(profileId, link.service, { key, at: now });
         await provider.scrobble(token, decision.action, target, Math.round(decision.progress * 100) / 100);
       } catch {
-        // Service indisponible, jeton à renouveler : la synchro suivante rattrapera les vus.
       }
     }));
   } catch {
-    // Base indisponible : rien à faire, la progression est déjà enregistrée.
   }
 }

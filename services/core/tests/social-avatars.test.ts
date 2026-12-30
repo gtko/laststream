@@ -1,4 +1,3 @@
-// Avatars réels dans le social et le salon : GET /user/social/me, vues d'amis, tickets du salon (col:…), avatar d'invité.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { guestIdentity, signGuestToken, verifyGuestToken } from '../src/party/guest.js';
 import { signTicket, verifyTicket } from '../src/party/ticket.js';

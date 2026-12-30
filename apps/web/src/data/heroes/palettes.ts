@@ -1,17 +1,11 @@
-/* Palettes du générateur « Héros » : teints, cheveux, yeux, costumes (harmonisés avec le corail #ff5a36 de l'app). */
-
 export type HeroFamily = 'heros' | 'vilains' | 'scifi' | 'fantasy';
 
-/** Costume : [principale, secondaire, accent]. */
 export type Costume = readonly [string, string, string];
 
-/** Teints variés et inclusifs, du plus clair au plus foncé. */
 export const SKINS: readonly string[] = [
   '#ffe3cf', '#f8d2b3', '#efc097', '#e0a57a', '#cd8d62', '#b3744b', '#94583a', '#74402a', '#573020', '#3e2218',
 ];
-/** Teints fantastiques (extraterrestres, orcs). */
 export const ALIEN_SKINS: readonly string[] = ['#86d6a6', '#7fb8ec', '#b9a0f2', '#ee93c6', '#7fae5a'];
-/** Peaux d'androïdes. */
 export const ANDROID_SKINS: readonly string[] = ['#e8eef7', '#cfd8e6', '#b5c0d3', '#e7cf9c', '#a9dff0'];
 
 export const HAIRS: readonly string[] = [

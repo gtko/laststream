@@ -1,9 +1,7 @@
-// Floutage des scènes sensibles : un échec (modèle introuvable…) est annoncé une fois, sur toutes les plateformes.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PlayerSession } from '../src/player/sessionTypes';
 
 const toast = vi.fn();
-/** Comportement du faux analyseur : échec immédiat, ou scène à masquer (avec ou sans image d'aperçu). */
 let scanner: 'fail' | 'hide' | 'preview' = 'fail';
 const S: { ui: unknown; P: unknown } = { ui: null, P: null };
 

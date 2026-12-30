@@ -1,15 +1,10 @@
 import type { SkipKind, SkipSegment } from './skip';
 
-/* Repères propres au fichier lu : chapitres nommés du conteneur (MKV) et repères de l'intro / du générique donnés par le
- * serveur de médias (Plex, Jellyfin, Emby). Ils décrivent exactement ce fichier : ils passent devant les bases communautaires. */
-
-/** Confiance d'un repère du fichier : chapitre nommé, ou repère posé par le serveur de médias. */
 export const FILE_CONFIDENCE = 0.95;
 const MIN_SEGMENT = 5;
 
 export interface NamedChapter { start: number; end: number | null; title: string }
 
-/** Minuscules, sans accents ni ponctuation (les caractères CJK sont conservés). */
 function normalize(title: string): string {
   return title.normalize('NFD').replace(/[̀-ͯ]/g, '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
@@ -21,10 +16,6 @@ const RECAP_PHRASES = /(^| )(recap|resume|previously|precedemment|precedemment d
 
 type ChapterKind = 'intro' | 'recap' | 'credits' | 'preview';
 
-/**
- * Type d'un titre de chapitre (FR, EN, JA), 'bare' pour un « Générique » sans précision (intro en début d'épisode, fin sinon),
- * undefined pour tout le reste (« Chapitre 3 », prologue, cold open) : on ne saute que ce qui est nommé sans ambiguïté.
- */
 export function classifyChapterTitle(title: string): ChapterKind | 'bare' | undefined {
   const text = normalize(title);
   if (text === '') return undefined;
@@ -36,7 +27,6 @@ export function classifyChapterTitle(title: string): ChapterKind | 'bare' | unde
   return undefined;
 }
 
-/** Segments à sauter tirés des chapitres nommés : le premier de chaque type, 5 s au moins, bornés à la durée. */
 export function segmentsFromChapters(chapters: readonly NamedChapter[], duration: number): SkipSegment[] {
   const out: SkipSegment[] = [];
   const seen = new Set<SkipKind>();
@@ -62,10 +52,8 @@ function seg(kind: SkipKind, start: number | undefined, end: number | undefined)
   return { kind, start, end, confidence: FILE_CONFIDENCE };
 }
 
-/** Plex : `Marker[]` d'une fiche lue avec `includeMarkers=1` (type intro / credits, décalages en ms) et ses chapitres nommés. */
 const plexItem = (meta: unknown): Record<string, unknown> | undefined => (isObj(meta) && isObj(meta.MediaContainer) ? list(meta.MediaContainer.Metadata)[0] : isObj(meta) ? meta : undefined);
 
-/** Plex : chapitres nommés d'une fiche (`Chapter[]`, décalages en ms). */
 export function plexChapters(meta: unknown): NamedChapter[] {
   const m = plexItem(meta);
   if (!m) return [];
@@ -80,7 +68,6 @@ export function plexSegments(meta: unknown, duration: number): SkipSegment[] {
   for (const mk of list(m.Marker)) {
     const kind = mk.type === 'intro' ? 'intro' : mk.type === 'credits' ? 'credits' : null;
     if (!kind) continue;
-    // Plusieurs génériques possibles (scène post-générique) : le premier compte, `final` marque le dernier.
     if (kind === 'credits' && creditsDone) continue;
     const s = seg(kind, num(mk.startTimeOffset) !== undefined ? (mk.startTimeOffset as number) / 1000 : undefined, num(mk.endTimeOffset) !== undefined ? (mk.endTimeOffset as number) / 1000 : undefined);
     if (s && !out.some((o) => o.kind === kind)) { out.push(s); if (kind === 'credits') creditsDone = true; }
@@ -91,7 +78,6 @@ export function plexSegments(meta: unknown, duration: number): SkipSegment[] {
 const TICKS = 1e7;
 const JELLYFIN_TYPES: Partial<Record<string, SkipKind>> = { Intro: 'intro', Outro: 'credits', Recap: 'recap', Preview: 'preview' };
 
-/** Jellyfin 10.10+ : `/MediaSegments/{id}` (Intro, Outro, Recap, Preview ; temps en ticks de 100 ns). */
 export function jellyfinSegments(data: unknown): SkipSegment[] {
   const out: SkipSegment[] = [];
   for (const it of list(isObj(data) ? data.Items : undefined)) {
@@ -103,15 +89,10 @@ export function jellyfinSegments(data: unknown): SkipSegment[] {
   return out.sort((a, b) => a.start - b.start);
 }
 
-/**
- * Emby et Jellyfin plus ancien : chapitres de l'élément (`Fields=Chapters`). Emby pose des marqueurs (IntroStart, IntroEnd,
- * CreditsStart) ; sinon les chapitres nommés du fichier servent comme pour un MKV.
- */
 const embyList = (item: unknown): Array<{ at: number; marker: string; name: string }> => list(isObj(item) ? item.Chapters : undefined)
   .map((c) => ({ at: (num(c.StartPositionTicks) ?? -1) / TICKS, marker: typeof c.MarkerType === 'string' ? c.MarkerType : '', name: typeof c.Name === 'string' ? c.Name : '' }))
   .filter((c) => c.at >= 0).sort((a, b) => a.at - b.at);
 
-/** Emby / Jellyfin : chapitres nommés de l'élément (hors marqueurs d'intro et de générique). */
 export function embyChapters(item: unknown): NamedChapter[] {
   return embyList(item).filter((c) => !c.marker || c.marker === 'Chapter').map((c, i, all) => ({ start: c.at, end: all[i + 1]?.at ?? null, title: c.name }));
 }
@@ -130,10 +111,6 @@ export function embyChapterSegments(item: unknown, duration: number): SkipSegmen
   return mergeSegments(out, segmentsFromChapters(embyChapters(item), duration));
 }
 
-/**
- * Repères du fichier (`own`) d'abord : pour chaque type qu'il couvre, ceux des bases (`other`) sont écartés ; les autres types
- * des bases restent (par exemple le récap qu'aucun chapitre ne nomme).
- */
 export function mergeSegments(own: readonly SkipSegment[], other: readonly SkipSegment[]): SkipSegment[] {
   const kinds = new Set(own.map((s) => s.kind));
   return [...own, ...other.filter((s) => !kinds.has(s.kind))].sort((a, b) => a.start - b.start);

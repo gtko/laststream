@@ -1,4 +1,3 @@
-// « Qui est à l'écran ? » avec mpv (LAST-1692) : la coque annonce `frame`, la page demande l'image affichée par `mpv-frame`.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MpvEngine } from '../src/player/engines';
 import { grabMpvFrame } from '../src/player/mpvFrame';
@@ -37,7 +36,6 @@ describe('grabMpvFrame', () => {
     expect(asks).toEqual([{ id: 1, maxWidth: 640 }, { id: 2, maxWidth: 1280 }]);
     signal('mpv-frame', { id: 2, width: 1, height: 1, data: 'AQID/w==' });
     signal('mpv-frame', { id: 1, error: 'unavailable' });
-    // Pixels RGBA décodés du base64 (la coque Windows) ; l'app Android envoie un JPEG (`jpeg`), décodé de la même façon.
     await Promise.all([
       expect(second).resolves.toEqual({ width: 1, height: 1, rgba: new Uint8ClampedArray([1, 2, 3, 255]) }),
       expect(first).rejects.toThrow('frame-unavailable'),

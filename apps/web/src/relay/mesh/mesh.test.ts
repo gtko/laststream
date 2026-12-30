@@ -1,6 +1,4 @@
 // @vitest-environment node
-// Maillage entre invités : trames, morceaux et cache LRU, hachage, ordonnancement (cache, pair, hôte), repli vers l'hôte
-// (pair absent, lent, en erreur, falsifié), morceau rare envoyé à un seul invité, compatibilité (hôte ancien), signalisation.
 import { describe, expect, it } from 'vitest';
 import { RangeClient } from '../guest';
 import { RangeServer, type RangeSource } from '../host';
@@ -41,8 +39,6 @@ async function until(cond: () => boolean, ms = 3000): Promise<void> {
 
 const same = (a: Uint8Array, b: Uint8Array): boolean => a.byteLength === b.byteLength && a.every((v, i) => v === b[i]);
 
-// ---- Trames ----
-
 describe('trames du maillage', () => {
   it('aller-retour : MESH?, MESH, HAVE, LOCATE, LOCATED', () => {
     expect(decodeFrame(encodeMeshReq(7))).toEqual({ t: 'mesh_req', reqId: 7 });
@@ -64,12 +60,10 @@ describe('trames du maillage', () => {
     expect(decodeFrame(located.subarray(0, located.byteLength - 1))).toBeNull();
     expect(decodeFrame(new Uint8Array([35, 0, 0, 0, 1, 0, 0]))).toBeNull();
     const mesh = encodeMesh(0, 20, 'x');
-    mesh[5] = 3; // taille de morceau déraisonnable
+    mesh[5] = 3;
     expect(decodeFrame(mesh)).toBeNull();
   });
 });
-
-// ---- Morceaux, intervalles, cache ----
 
 describe('morceaux', () => {
   it('bornes : le dernier morceau est plus court, hors fichier refusé', () => {
@@ -101,12 +95,12 @@ describe('morceaux', () => {
     cache.put(1, new Uint8Array(100));
     cache.put(2, new Uint8Array(100));
     cache.put(3, new Uint8Array(100));
-    expect(cache.get(1)).not.toBeNull(); // 1 redevient le plus récent
-    cache.put(4, new Uint8Array(100)); // évince 2
+    expect(cache.get(1)).not.toBeNull();
+    cache.put(4, new Uint8Array(100));
     expect(cache.indexes().sort()).toEqual([1, 3, 4]);
     expect(cache.bytes).toBe(300);
     expect(cache.has(2)).toBe(false);
-    cache.put(5, new Uint8Array(1000)); // plus grand que la limite : ignoré
+    cache.put(5, new Uint8Array(1000));
     expect(cache.has(5)).toBe(false);
     expect(changes).toBe(4);
     cache.clear();
@@ -114,17 +108,12 @@ describe('morceaux', () => {
   });
 });
 
-// ---- Réseau en mémoire ----
-
-/** Couche de liaison factice : relie deux invités par une paire de canaux en mémoire. */
 class MemNet {
   readonly nodes = new Map<string, { incoming: Set<(id: string, ch: ChannelLike) => void>; allow: (id: string) => boolean }>();
-  /** Invités injoignables (la liaison échoue). */
   readonly down = new Set<string>();
 
   private readonly pairs = new Map<string, { ends: Record<string, MemoryChannel>; taken: Set<string> }>();
 
-  /** Une seule liaison par couple d'invités (comme RtcConnector) : un connect croisé reprend l'extrémité déjà créée. */
   connector(self: string, allow: (id: string) => boolean = () => true): PeerConnector {
     const incoming = new Set<(id: string, ch: ChannelLike) => void>();
     this.nodes.set(self, { incoming, allow });
@@ -160,9 +149,7 @@ class MemNet {
 interface Rig {
   bytes: Uint8Array;
   hostState: MeshHostState;
-  /** Octets lus dans la source de l'hôte. */
   sourceReads: { bytes: number };
-  /** Octets que le RangeServer a émis vers les invités. */
   served: Map<string, () => number>;
   net: MemNet;
   addGuest: (id: string, o?: Partial<MeshGuestOptions> & { legacyHost?: boolean }) => Promise<{ mesh: MeshGuest | null; client: RangeClient; hostCh: MemoryChannel }>;
@@ -250,14 +237,13 @@ describe('maillage : lecture par morceaux', () => {
     b.refresh();
     await readAll(a, SIZE);
     const hostSentA = r.served.get('A')!();
-    // A annonce ses morceaux à B (et à l'hôte), l'hôte connaît leurs hachages.
     await until(() => (b as unknown as { peers: Map<string, { have: Set<number> }> }).peers.get('A')?.have.size === pieceCount(SIZE));
     const out = await readAll(b, SIZE);
     expect(same(out, r.bytes)).toBe(true);
     const s = b.stats();
     expect(s.bytesFromPeers).toBe(SIZE);
     expect(s.bytesFromHost).toBe(0);
-    expect(r.served.get('B')!()).toBeLessThan(MIB); // seulement des LOCATE, aucun octet de fichier
+    expect(r.served.get('B')!()).toBeLessThan(MIB);
     expect(a.stats().bytesServed).toBe(SIZE);
     expect(hostSentA).toBeGreaterThanOrEqual(SIZE);
     expect(r.served.get('A')!()).toBe(hostSentA);
@@ -272,18 +258,15 @@ describe('maillage : lecture par morceaux', () => {
     a.refresh();
     b.refresh();
     await until(() => (b as unknown as { peers: Map<string, { ready: boolean }> }).peers.get('A')?.ready === true);
-    // A demande en premier (reste en tête) ; B demande les mêmes morceaux aussitôt : il patiente puis les prend chez A.
     const pa = a.reader().read(0, 3 * MIB);
     await new Promise((res) => setTimeout(res, 5));
     const pb = b.reader().read(0, 3 * MIB);
     const [ra, rb] = await Promise.all([pa, pb]);
     expect(same(ra, r.bytes)).toBe(true);
     expect(same(rb, r.bytes)).toBe(true);
-    // Chaque morceau n'a été lu à la source qu'une fois (par A) ; B l'a pris chez A.
     expect(r.sourceReads.bytes).toBe(3 * MIB);
     expect(b.stats().bytesFromHost).toBe(0);
     expect(b.stats().bytesFromPeers).toBe(3 * MIB);
-    // Le lecteur invité lit les mêmes compteurs (statistiques d'interface).
     expect(b.reader().bytesStats?.()).toEqual({ bytesFromHost: 0, bytesFromPeers: 3 * MIB });
     a.close();
     b.close();
@@ -299,7 +282,6 @@ describe('maillage : repli vers l’hôte', () => {
     b.refresh();
     await readAll(a, 3 * MIB);
     await until(() => (b as unknown as { peers: Map<string, { have: Set<number> }> }).peers.get('A')?.have.size === 3);
-    // L'hôte doit avoir les hachages avant que B s'adresse à A.
     await until(() => r.hostState.hashOf(0) !== null && r.hostState.hashOf(2) !== null);
     return { r, a, b };
   }
@@ -345,7 +327,6 @@ describe('maillage : repli vers l’hôte', () => {
     const out = await readAll(b, 3 * MIB);
     expect(same(out, r.bytes)).toBe(true);
     expect(b.stats().banned).toBe(1);
-    // Le morceau falsifié n'est jamais entré dans le cache de B ; les autres, sains, ont pu venir de A avant le bannissement.
     expect(same((b as unknown as { cache: PieceCache }).cache.get(0)!, r.bytes.subarray(0, PIECE_BYTES))).toBe(true);
     expect(b.admits('A')).toBe(false);
     a.close();
@@ -356,7 +337,6 @@ describe('maillage : repli vers l’hôte', () => {
     const r = rig(2 * MIB);
     const a = (await r.addGuest('A')).mesh!;
     const b = (await r.addGuest('B')).mesh!;
-    // A détient un morceau que l'hôte n'a jamais haché (injecté) : B ne peut pas le vérifier, il le lit chez l'hôte.
     (a as unknown as { cache: PieceCache }).cache.put(0, new Uint8Array(PIECE_BYTES).fill(9));
     a.refresh();
     b.refresh();
@@ -403,7 +383,6 @@ describe('maillage : limites et compatibilité', () => {
     new RangeServer(source, hostCh, { onOther: r.hostState.attach('legacy', hostCh, () => source.size()) });
     const legacy = new RangeClient(guestCh, { retryDelayMs: 1 });
     expect(same(await legacy.read(0, 1.5 * MIB), r.bytes.subarray(0, 1.5 * MIB))).toBe(true);
-    // Un invité récent peut coexister sur un autre canal.
     const g = await r.addGuest('A');
     expect(g.mesh).not.toBeNull();
     g.mesh!.close();
@@ -434,8 +413,6 @@ describe('maillage : limites et compatibilité', () => {
     expect(r.hostState.guests).toEqual(['g']);
   });
 });
-
-// ---- Signalisation ----
 
 function bus(): (self: string) => SignalTransport {
   const handlers = new Map<string, Set<(from: string, data: unknown) => void>>();
@@ -517,7 +494,7 @@ describe('signalisation du maillage', () => {
       for (const m of sent) expect(m).toMatchObject({ m: 'mesh' });
       const offers = sent.filter((m) => (m as { t: string }).t === 'offer') as Array<{ to: string }>;
       expect(offers).toHaveLength(1);
-      expect(offers[0]!.to).toBe('b'); // a < b : a offre à b
+      expect(offers[0]!.to).toBe('b');
       await until(() => incoming.length === 1);
       a.close();
       b.close();
@@ -581,6 +558,6 @@ describe('bascule de source et reconnexion', () => {
     theirs.send(encodeMesh(0, 20, 'un-autre-fichier'));
     await until(() => !x.peers.has('Z'));
     a.close();
-    expect(x.cache.bytes).toBe(0); // la reconnexion crée un MeshGuest neuf : rien du fichier précédent ne survit
+    expect(x.cache.bytes).toBe(0);
   });
 });

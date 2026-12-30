@@ -13,7 +13,6 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-/** Faux fetch : aucune requête réseau. Chaque appel est enregistré, la réponse vient du gestionnaire. */
 function mockFetch(handler: (url: string, init?: RequestInit) => Response | Promise<Response>) {
   const mock = vi.fn((input: string | URL | Request, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
@@ -30,7 +29,6 @@ function redirect(location: string, status = 302): Response {
   return new Response(null, { status, headers: { location } });
 }
 
-/** Erreur levée par la promesse ; échoue si elle se résout. */
 async function errorOf(promise: Promise<unknown>): Promise<Error> {
   try {
     await promise;

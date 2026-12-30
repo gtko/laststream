@@ -1,6 +1,3 @@
-// Panneau du lecteur (src/ui/partypanel.ts) branché sur un VRAI PartyClient du vrai salon (invité par lien), pour vérifier le trajet
-// WebSocket du salon -> élément flottant du DOM (scripts/relay-e2e/party.mjs, contrôle des réactions en direct).
-// Seul le lecteur vidéo manque : le panneau, le bridge et le client du salon sont ceux de l'application.
 import '../../../src/styles/styles.css';
 import '../../../src/styles/app.css';
 import '../../../src/styles/social.css';

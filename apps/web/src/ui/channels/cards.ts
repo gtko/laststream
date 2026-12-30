@@ -1,4 +1,3 @@
-/* Chaînes YouTube et Twitch (LAST-1738) : cartes 16:9 partagées par l'accueil, Ma liste et le mode TV. */
 import './channels.css';
 import { avatarOf, isLaterVideo, toggleLaterVideo, type Feed, type LaterVideo } from '../../data/channels';
 import { toast, toastError } from '../dom';
@@ -9,15 +8,10 @@ import { ICON } from '../icons';
 import { esc } from '../util';
 
 type Live = Feed['lives'][number];
-/** Champs d'une vidéo lus par la carte. */
 interface CardVideo { id: string; title: string; channel: string; published: string; thumb: string }
 
 const PALETTE = ['#7dd3fc', '#fcd34d', '#c4b5fd', '#fca5a5', '#86efac', '#fdba74', '#f9a8d4', '#a5b4fc'];
 
-/**
- * Pastille d'une chaîne : son image si on la connaît, posée sur ses initiales (couleur stable tirée de l'identifiant).
- * `id` : identifiant UC… ou login Twitch.
- */
 export function avatarHTML(id: string, name: string, cls = 'ch-ava'): string {
   let h = 0;
   for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
@@ -28,9 +22,6 @@ export function avatarHTML(id: string, name: string, cls = 'ch-ava'): string {
     (url ? '<img class="ch-ava-img" src="' + esc(url) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '') + '</span>';
 }
 
-/**
- * Ajoute les images arrivées après l'affichage (loadAvatars) aux pastilles de `root`.
- */
 export function paintAvatars(root: ParentNode): void {
   root.querySelectorAll('[data-ava]').forEach((el) => {
     if (el.querySelector('.ch-ava-img')) return;
@@ -46,12 +37,10 @@ export function paintAvatars(root: ParentNode): void {
   });
 }
 
-// Image qui ne charge pas (chaîne renommée, lien expiré) : les initiales restent.
 document.addEventListener('error', (e) => {
   if (e.target instanceof HTMLImageElement && e.target.classList.contains('ch-ava-img')) e.target.remove();
 }, true);
 
-/** « il y a 3 heures », « hier »… dans la langue de l'interface. */
 function ago(iso: string, now = Date.now()) {
   const diff = (Date.parse(iso) - now) / 1000;
   if (!Number.isFinite(diff)) return '';
@@ -65,7 +54,6 @@ function ago(iso: string, now = Date.now()) {
 
 const fmtCount = (n: number): string => new Intl.NumberFormat(intlLocale(), { notation: n >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(n);
 
-/** Vidéo YouTube : moins de 24 h = « Nouveau » (sauf déjà vue). Bouton horloge pour la mettre de côté, coche pour vu / pas vu. */
 export function videoCardHTML(v: CardVideo, opts: { noNew?: boolean; noLater?: boolean } = {}): string {
   const seen = isVideoSeen(v.id);
   const fresh = !seen && Date.now() - Date.parse(v.published) < 24 * 3600e3;
@@ -81,7 +69,6 @@ export function videoCardHTML(v: CardVideo, opts: { noNew?: boolean; noLater?: b
     '<span class="ch-sub">' + esc(v.channel) + (v.published ? ' · ' + esc(ago(v.published)) : '') + '</span></div></div></div>';
 }
 
-/** Live Twitch : badge EN DIRECT, spectateurs, catégorie. */
 export function liveCardHTML(l: Live): string {
   return '<a class="ch-card is-live" href="#/live/tw/' + esc(l.login) + '" data-go aria-label="' + esc(tr('{name} est en direct', { name: l.channel }) + ' · ' + l.title) + '">' +
     '<span class="ch-thumb">' + (l.thumb ? '<img src="' + esc(l.thumb) + '" alt="" loading="lazy" decoding="async">' : '') +
@@ -92,12 +79,10 @@ export function liveCardHTML(l: Live): string {
     '<span class="ch-sub">' + esc(l.channel + (l.game ? ' · ' + l.game : '')) + '</span></span></span></a>';
 }
 
-/** Vidéo mise de côté (sans image connue du serveur : celle de YouTube, par son identifiant). */
 export function laterCardHTML(v: LaterVideo): string {
   return videoCardHTML({ id: v.id, title: v.t || v.id, channel: v.c, published: '', thumb: 'https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg' }, { noNew: true });
 }
 
-/** Bouton horloge des cartes (où qu'elles soient) : met la vidéo de côté ou l'en retire, sur le compte. */
 document.addEventListener('click', (e) => {
   const b = e.target instanceof Element ? e.target.closest('[data-ch-later]') : null;
   if (!b) return;

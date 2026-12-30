@@ -1,4 +1,3 @@
-// Accueil éditorialisé (LAST-1694) : collections de la semaine (accroche, filtres de l'accueil) et frise des sorties.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const tmdbMock = vi.fn();
@@ -23,9 +22,9 @@ const movies = (from: number, n: number) => ({ total_pages: 1, results: Array.fr
 
 describe('frise : dates', () => {
   it('mondayOf donne le lundi de la semaine', () => {
-    expect(mondayOf('2026-12-01')).toBe('2026-11-30'); // mardi
-    expect(mondayOf('2026-11-30')).toBe('2026-11-30'); // lundi
-    expect(mondayOf('2026-12-06')).toBe('2026-11-30'); // dimanche
+    expect(mondayOf('2026-12-01')).toBe('2026-11-30');
+    expect(mondayOf('2026-11-30')).toBe('2026-11-30');
+    expect(mondayOf('2026-12-06')).toBe('2026-11-30');
   });
 
   it('regionalRelease garde la date de la région, du bon type, dans la semaine', () => {
@@ -48,12 +47,10 @@ describe('frise : dates', () => {
       ] },
     ] } };
     expect(regionalRelease(jeff, 'FR', [2, 3], '2026-12-07', '2026-12-13')).toBeNull();
-    // Déjà en numérique, puis une « sortie en salle » : pas une nouveauté non plus.
     const vod = { release_dates: { results: [{ iso_3166_1: 'FR', release_dates: [
       { type: 4, release_date: '2026-11-01T00:00:00.000Z' }, { type: 3, release_date: '2026-12-09T00:00:00.000Z' },
     ] }] } };
     expect(regionalRelease(vod, 'FR', [2, 3], '2026-12-07', '2026-12-13')).toBeNull();
-    // Avant-première (type 1) puis vraie sortie : gardée.
     const neuf = { release_dates: { results: [{ iso_3166_1: 'FR', release_dates: [
       { type: 1, release_date: '2026-11-20T00:00:00.000Z' }, { type: 3, release_date: '2026-12-09T00:00:00.000Z' },
     ] }] } };
@@ -85,7 +82,7 @@ describe('accueil éditorialisé', () => {
     tmdbMock.mockImplementation(async (path: string, params: Record<string, string>) => {
       if (path === 'discover/movie' && params.with_genres === '18') return movies(1, 12);
       if (path === 'discover/movie' && params.with_genres === '35') return movies(100, 3);
-      if (path === 'discover/movie' && params.with_origin_country === 'KR') return movies(5, 20); // 5..12 déjà dans la première
+      if (path === 'discover/movie' && params.with_origin_country === 'KR') return movies(5, 20);
       return { results: [] };
     });
     mountHomeEditorial();
@@ -95,7 +92,6 @@ describe('accueil éditorialisé', () => {
     expect(titles).toEqual(['Les pépites de 2026', 'Un film, un pays']);
     expect(slot.querySelectorAll('.ed-kicker').length).toBe(1);
     expect(slot.querySelector('.ed-pitch')!.textContent).toBe('Personne ne les a vues.');
-    // Région et disponibilité ajoutées à la recette ; la seconde collection ne répète pas les titres de la première.
     const call = tmdbMock.mock.calls.find((c) => c[1]?.with_genres === '18')!;
     expect(call[1].watch_region).toBeTruthy();
     expect(call[1]['primary_release_date.lte']).toBe(todayStr());
@@ -121,34 +117,31 @@ describe('accueil éditorialisé', () => {
     await flush();
     const slot = document.getElementById('wk-slot')!;
     const days = () => slot.querySelectorAll('.wk-day');
-    expect(days().length).toBe(2); // lundi et mercredi seulement
+    expect(days().length).toBe(2);
     expect(days()[0]!.querySelectorAll('.wk-card').length).toBe(1);
-    // Mercredi : 7 sorties lisibles (6 en salle + 1 en numérique), le titre en tamoul est écarté ; 4 affiches puis « +3 ».
     expect(slot.textContent).not.toContain('டிரெயின்');
     expect(days()[1]!.querySelectorAll('.wk-card').length).toBe(4);
     const more = days()[1]!.querySelector('.wk-more') as HTMLButtonElement;
     expect(more.textContent).toContain('+3');
     more.click();
     expect(days()[1]!.querySelectorAll('.wk-card').length).toBe(7);
-    expect(document.activeElement).toBe(days()[1]!.querySelectorAll('.wk-card')[4]); // télécommande : le focus suit
+    expect(document.activeElement).toBe(days()[1]!.querySelectorAll('.wk-card')[4]);
     expect(days()[1]!.querySelector('.wk-more')).toBeNull();
-    // Flèches : la rangée se parcourt carte par carte et ne déborde pas aux bouts.
     const all = [...slot.querySelectorAll<HTMLElement>('.wk-card')];
     all[0]!.focus();
     const key = (k: string) => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
-    expect(key('ArrowLeft')).toBe(false); // bout gauche : touche prise, focus inchangé
+    expect(key('ArrowLeft')).toBe(false);
     expect(document.activeElement).toBe(all[0]);
     key('ArrowRight');
     expect(document.activeElement).toBe(all[1]);
     all[all.length - 1]!.focus();
     key('ArrowRight');
     expect(document.activeElement).toBe(all[all.length - 1]);
-    // Mode TV : la touche est laissée à la navigation commune (ui/tvNav.ts), qui centre l'affiche.
     document.documentElement.dataset.device = 'tv';
     all[0]!.focus();
     expect(key('ArrowRight')).toBe(true);
     delete document.documentElement.dataset.device;
-    expect(slot.querySelectorAll('[data-wk]').length).toBe(4); // Tout + 3 voies
+    expect(slot.querySelectorAll('[data-wk]').length).toBe(4);
     (slot.querySelector('[data-wk="digital"]') as HTMLButtonElement).click();
     expect(slot.querySelectorAll('.wk-card').length).toBe(1);
     expect(days().length).toBe(1);

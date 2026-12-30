@@ -1,7 +1,3 @@
-/* Page « Mon carnet de mots » (#/mots, LAST-1729) : les mots touchés dans les sous-titres karaoké, et leurs révisions
- * espacées façon Anki. Chaque carte fait réentendre la vraie réplique du film (extrait gardé sur l'appareil), puis montre
- * les sens du mot ; on se note (À revoir, Difficile, Bien, Facile) et karaoke/notebook.ts planifie la suivante.
- * Module chargé à la demande, rien au démarrage. */
 import '../styles/words.css';
 import { CLIP_RATE, deleteCard, dueCards, listCards, putCard, schedule } from '../karaoke/notebook';
 import { detailEl } from './dom';
@@ -12,21 +8,18 @@ import { esc } from './util';
 import { t, tn } from '../i18n';
 import type { Grade, WordCard } from '../karaoke/notebook';
 
-/** Séance de révision : cartes restantes, cartes connues, face retournée, cartes révisées. */
 interface Review { queue: string[]; byId: Map<string, WordCard>; flipped: boolean; done: number }
 const root = detailEl as HTMLElement;
 
 let runId = 0;
 let ctx: AudioContext | null = null;
 let source: AudioBufferSourceNode | null = null;
-/** Révision en cours : cartes restantes et carte affichée (face cachée ou retournée). */
 let review: Review | null = null;
 
 function stopClip() {
-  if (source) { try { source.stop(); } catch (_) { /* déjà fini */ } source = null; }
+  if (source) { try { source.stop(); } catch (_) {} source = null; }
 }
 
-/** Joue l'extrait d'une carte (PCM 16 bits, 16 kHz). */
 function playClip(card: WordCard) {
   stopClip();
   if (!card.clip || !card.clip.length) return false;
@@ -44,7 +37,6 @@ function playClip(card: WordCard) {
   return true;
 }
 
-/** Réplique avec le mot mis en valeur (comparaison sans casse ni accents). */
 function sentenceHtml(card: WordCard) {
   const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const target = fold(card.word);
@@ -54,7 +46,6 @@ function sentenceHtml(card: WordCard) {
   }).join('');
 }
 
-/** Délai lisible avant la prochaine révision si l'on répond `grade`. */
 function delayLabel(card: WordCard, grade: Grade, now: number) {
   const ms = schedule(card, grade, now).due - now;
   if (ms < 3600e3) return t('{n} min', { n: Math.max(1, Math.round(ms / 60e3)) });
@@ -73,7 +64,7 @@ export function showWords() {
   teardownWords();
   state.kind = 'words';
   document.title = t('Mon carnet de mots · Laststream');
-  // eslint-disable-next-line laststream/no-html-sink -- HTML fixe
+  // eslint-disable-next-line laststream/no-html-sink
   root.innerHTML = topBar(false) +
     '<article class="svc-page words-page" aria-labelledby="words-title">' +
     '<header class="words-head"><p class="svc-eyebrow">' + t('Apprendre une langue') + '</p>' +
@@ -88,7 +79,7 @@ export function showWords() {
 async function refresh() {
   const mine = ++runId;
   let cards: WordCard[] = [];
-  try { cards = await listCards(); } catch (_) { /* stockage indisponible : carnet vide */ }
+  try { cards = await listCards(); } catch (_) {}
   if (mine !== runId) return;
   const body = root.querySelector<HTMLElement>('#words-body');
   if (!body) return;
@@ -101,7 +92,7 @@ async function refresh() {
     return;
   }
   cards.sort((a, b) => b.added - a.added);
-  // eslint-disable-next-line laststream/no-html-sink -- textes des cartes passés par esc()
+  // eslint-disable-next-line laststream/no-html-sink
   body.innerHTML =
     '<section class="words-review-cta">' +
     '<p><strong>' + tn(due.length, '{n} mot à réviser', '{n} mots à réviser', { n: due.length }) + '</strong> · ' +
@@ -139,7 +130,7 @@ function renderReview(body: HTMLElement) {
   if (!card) {
     const done = rv.done;
     review = null;
-    // eslint-disable-next-line laststream/no-html-sink -- HTML fixe
+    // eslint-disable-next-line laststream/no-html-sink
     body.innerHTML = '<div class="words-done"><p class="words-done-big">🎉</p><p><strong>' +
       tn(done, '{n} carte révisée', '{n} cartes révisées', { n: done }) + '</strong></p><button type="button" class="btn" data-words-back>' + t('Retour au carnet') + '</button></div>';
     body.querySelector('[data-words-back]')?.addEventListener('click', () => void refresh());
@@ -155,7 +146,7 @@ function renderReview(body: HTMLElement) {
         '<button type="button" class="btn words-grade g' + g + '" data-grade="' + g + '"><span>' + label + '</span><small>' + esc(delayLabel(card, g, now)) + '</small></button>').join('') +
       '</div>'
     : '<button type="button" class="btn btn-primary words-flip" data-words-flip>' + t('Voir le sens') + '</button>';
-  // eslint-disable-next-line laststream/no-html-sink -- textes de la carte passés par esc()
+  // eslint-disable-next-line laststream/no-html-sink
   body.innerHTML = '<section class="words-card" aria-label="' + esc(t('Carte de révision')) + '">' +
     '<p class="words-progress">' + t('{a} / {b}', { a: rv.done + 1, b: rv.done + rv.queue.length }) + '</p>' +
     '<p class="words-card-word">' + esc(card.word) + '</p>' +
@@ -168,7 +159,7 @@ function renderReview(body: HTMLElement) {
   if (flip) {
     flip.addEventListener('click', () => { rv.flipped = true; renderReview(body); });
     flip.focus({ preventScroll: true });
-    playClip(card); // la vraie voix d'abord
+    playClip(card);
   }
   body.querySelectorAll<HTMLElement>('[data-grade]').forEach((b) => b.addEventListener('click', async () => {
     const grade = Number(b.dataset.grade) as Grade;
@@ -176,7 +167,6 @@ function renderReview(body: HTMLElement) {
     rv.byId.set(card.id, next);
     await putCard(next).catch(() => undefined);
     rv.queue.shift();
-    // « À revoir » : la carte revient en fin de séance.
     if (grade === 0) rv.queue.push(card.id); else rv.done++;
     rv.flipped = false;
     renderReview(body);

@@ -1,4 +1,3 @@
-// Accueil social (LAST-193) : amis qui veulent voir un titre, soirée proposée, formats de la ligne du héros.
 import { afterEach, describe, expect, it } from 'vitest';
 import { initialSocialState, type SocialState } from '../src/data/socialStore';
 import { circleOf, eveningDay, eveningFor, eveningTime, friendName, hasEveningJoin, joinEvening, setEveningJoin, setEveningSource, wantNames, wantVerb, wantersOf, WANT_WINDOW_MS } from '../src/data/homeSocial';

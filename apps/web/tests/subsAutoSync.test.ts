@@ -3,8 +3,6 @@ import { findSync, syncTrusted, type LevelSample } from '../src/player/subsync';
 import { probLevels, recheckFromAudio, syncFromAudio, voiceSamples, SYNC_RATES } from '../src/karaoke/sync';
 import type { AudioReader } from '../src/karaoke/audio';
 
-/* Synchro automatique des sous-titres externes (LAST-1742) : grands décalages, choix de la version, vérification en cours de film. */
-
 type C = { start: number; end: number; text: string };
 const makeCues = (n = 60, seed = 3): C[] => {
   const cues: C[] = [];
@@ -26,7 +24,6 @@ const speech = (cues: C[], offset: number, from: number, until: number): LevelSa
   return out;
 };
 
-/** Faux son : un signal à 1 kHz pendant les répliques décalées de `offset`, silence ailleurs. */
 function fakeReader(cues: C[], offset: number, duration = 600): AudioReader & { reads: number } {
   const r = {
     size: 1e6, duration, startTime: 0, reads: 0,
@@ -75,7 +72,7 @@ describe('synchro auto des sous-titres externes', () => {
     const reader = fakeReader(cues, 0);
     const cache = new Map<number, LevelSample[]>();
     const a = await voiceSamples(reader, 10, 50, { cache });
-    expect(reader.reads).toBe(3); // 0-20, 20-40, 40-60
+    expect(reader.reads).toBe(3);
     expect(a.length).toBe(600);
     await voiceSamples(reader, 20, 60, { cache });
     expect(reader.reads).toBe(3);
@@ -88,7 +85,6 @@ describe('synchro auto des sous-titres externes', () => {
     const out = await syncFromAudio(reader, cues as never, 0, (t) => t, { cache });
     expect(syncTrusted(out!.result)).toBe(true);
     expect(Math.abs(out!.result!.offset - 4.2)).toBeLessThanOrEqual(0.2);
-    // Plus loin dans le film, le décalage a bougé (scène coupée) : la vérification le retrouve autour du calage en cours.
     const later = fakeReader(cues, 7.1);
     const r = await recheckFromAudio(later, cues as never, 200, 4.2, 1, { cache: new Map() });
     expect(syncTrusted(r)).toBe(true);
@@ -96,7 +92,6 @@ describe('synchro auto des sous-titres externes', () => {
   });
 
   it('probabilités de parole du modèle ramenées toutes les 100 ms', () => {
-    // 1 s, trames de 40 ms : parole de 0,4 à 0,6 s.
     const probs = new Float32Array(25).map((_, i) => (i >= 10 && i < 15 ? 0.9 : 0.05));
     const lv = probLevels(probs, 1, 30);
     expect(lv.length).toBe(10);
@@ -107,7 +102,6 @@ describe('synchro auto des sous-titres externes', () => {
   it('le détecteur du modèle remplace l\'énergie quand il est fourni (scène bruyante : musique forte, voix faible)', async () => {
     const cues = makeCues(120);
     const offset = 3.4;
-    // Son : musique forte partout (l'énergie ne voit rien) ; le « modèle » répond par la vraie parole.
     const reader: AudioReader = {
       size: 1e6, duration: 600, startTime: 0,
       async read(a: number, b: number) {

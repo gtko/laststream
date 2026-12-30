@@ -1,4 +1,3 @@
-// Social v3 : client aligné sur les règles serveur durcies (groupes à propriétaire, limites, liens publics, présence des inconnus).
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { auth } from '../src/data/auth';

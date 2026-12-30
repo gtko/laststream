@@ -10,19 +10,16 @@ const stream = (n: number, extra: Record<string, unknown> = {}) => ({
   laststream: { resolution: '1080p', height: 1080, source: 'WEB-DL', codec: 'AVC', hdr: [], languages: ['fr'], cached: true, score: 50 + n, estBitrateKbps: 5000, ...extra },
 });
 
-/** 720p non cachée : une source lisible, mais pas une « bonne correspondance ». */
 const MEH = (n: number) => stream(n, { cached: false, resolution: '720p', height: 720 });
 
 const REQ: SourceRequest = { type: 'movie', id: '1', name: 'Film', key: 'movie:1', imdb: 'tt0000001' };
 
 interface SimAddon {
   name: string;
-  /** Instant (ms depuis le début du test) où l'addon répond. */
   at: number;
   streams: unknown[];
 }
 
-/** Faux lastAddon à horloge simulée : un addon dont l'instant de réponse est passé apparaît dans la liste, les autres sont en attente. */
 function simulatedAddons(addons: SimAddon[]) {
   const start = Date.now();
   const elapsed = () => Date.now() - start;
@@ -46,7 +43,6 @@ const readable = (views: readonly SourceView[]) => views.some((v) => v.playable 
 const pick = (views: readonly SourceView[]) => recommend(views, null, 'fr');
 const good = (rec: ReturnType<typeof pick>) => isGoodMatch(rec);
 
-/** Lance l'attente, avance l'horloge simulée, et renvoie le choix avec l'instant (depuis le début) où il a été rendu. */
 async function launchAt(first: LoadedSources, start: number, horizonMs: number) {
   let doneAt = -1;
   const promise = awaitLaunchable(first, { request: REQ, since: start, readable, recommend: pick, good }).then((choice) => {

@@ -1,4 +1,3 @@
-// Menus contextuels : « Télécharger » n'est plus caché (ODY-238), astuce unique au premier usage.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';

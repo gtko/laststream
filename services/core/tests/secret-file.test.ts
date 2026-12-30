@@ -4,10 +4,6 @@ import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { getSecret, loadEnvFile } from '../src/platform/node/secret-file.js';
 
-// LASTADDON_SECRET chiffre toutes les configurations et signe les liens de lecture : une clé perdue ou remplacée par
-// erreur les rend toutes illisibles. Ces tests gardent l'écriture du .env (auto-hébergement, image Docker : /data/.env)
-// dans les cas que config-env.test.ts ne couvre pas : fichier déjà présent, ligne vide, autres réglages à préserver.
-
 let dir: string;
 let n = 0;
 const file = (content?: string): string => {

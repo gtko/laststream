@@ -4,7 +4,6 @@ import { renderTemplate, type StreamView, type TemplateId } from '../src/engine/
 const GIB = 1024 ** 3;
 const MIB = 1024 ** 2;
 
-/** Exemple de référence du brief : débridé en cache, REMUX, deux langues vérifiées. */
 const DETAILED: StreamView = {
   resolutionLabel: '4K',
   source: 'BluRay REMUX',
@@ -24,7 +23,6 @@ const DETAILED: StreamView = {
   debrid: true,
 };
 
-/** Vue minimale : 1080p WEB-DL, aucune langue, un seul exemplaire, flux P2P par défaut. */
 const view = (overrides: Partial<StreamView> = {}): StreamView => ({
   resolutionLabel: '1080p',
   source: 'WEB-DL',

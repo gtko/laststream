@@ -1,11 +1,7 @@
-/* Réglages > Apparence (ui/settings-appearance.js) : cartes de thème avec mini-aperçu, panneau « Personnalisé ».
- * Chaque carte et le panneau reçoivent leur couleur dans --a (style en ligne). Mini-aperçus aux couleurs fixes du thème sombre. */
-
 .set-ap { container-type: inline-size; display: flex; flex-direction: column; gap: 16px; padding: 18px 0; }
 .set-ap-head { display: flex; flex-direction: column; gap: 4px; }
 .set-ap-lbl { font-size: 13px; font-weight: 700; color: var(--muted); }
 
-/* ---------- Cartes de thème ---------- */
 .set-ap-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 .set-ap-th {
   --a: var(--muted);
@@ -19,7 +15,6 @@
 .set-ap-th:focus { outline: none; }
 .set-ap-th:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; border-radius: 14px; }
 
-/* Mini-aperçu : fond, carte avec pastille, bouton plein et bouton avec anneau de focus. */
 .set-ap-mini { display: flex; flex-direction: column; gap: 7px; padding: 9px; border-radius: 9px; background: var(--bg); pointer-events: none; }
 .set-ap-mini-card { display: flex; align-items: center; gap: 6px; height: 20px; padding: 0 7px; border-radius: 6px; background: var(--surface-low); }
 .set-ap-mini-l { flex: 1; height: 5px; border-radius: 3px; background: var(--line-3); }
@@ -36,12 +31,10 @@
 .set-ap-th[aria-checked="true"] .set-ap-ck { border-color: var(--a); background: var(--a); }
 .set-ap-th[aria-checked="true"] .set-ap-ck svg { opacity: 1; }
 
-/* « Personnalisé » non choisi : dégradé conique à la place de la couleur. */
 .set-ap-th.is-rainbow .set-ap-mini-btn,
 .set-ap-th.is-rainbow .set-ap-mini-dot,
 .set-ap-th.is-rainbow .set-ap-sw { background: conic-gradient(from 200deg, var(--accent), var(--gold), var(--success), var(--teal), #38bdf8, #7b5bf5, var(--accent)); }
 
-/* ---------- Panneau « Personnalisé » ---------- */
 .set-ap-custom { --a: var(--accent); display: flex; flex-direction: column; gap: 18px; padding: 18px; border-radius: 16px; border: 1px solid var(--line-2); background: var(--bg); }
 .set-ap-custom[hidden] { display: none; }
 .set-ap-c-top { display: flex; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
@@ -53,7 +46,6 @@
 .set-ap-err[hidden] { display: none; }
 .set-ap-reset { flex: none; min-height: 44px; margin-top: 24px; }
 
-/* Curseurs Teinte et Luminosité : la piste montre le résultat (--ap-track posé en ligne). */
 .set-ap-sliders { display: flex; flex-direction: column; gap: 6px; }
 .set-ap-sl { display: grid; grid-template-columns: 96px minmax(0, 1fr) 52px; align-items: center; gap: 14px; min-height: 44px; }
 .set-ap-val { font-size: 13px; font-weight: 700; color: var(--muted); text-align: end; font-variant-numeric: tabular-nums; }
@@ -66,7 +58,6 @@
 .set-ap-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); }
 .set-ap-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); }
 
-/* Contraste du texte sombre sur la couleur : vert si AA, ambre sinon (sans bloquer). */
 .set-ap-contrast { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; line-height: 1.35; }
 .set-ap-contrast.is-ok { color: var(--success); background: rgba(74, 222, 128, 0.1); }
 .set-ap-contrast.is-warn { color: var(--warning); background: rgba(251, 191, 36, 0.1); }
@@ -78,7 +69,6 @@
 .set-ap-fix { flex: none; min-height: 44px; font-family: inherit; }
 .set-ap-fix[hidden] { display: none; }
 
-/* Aperçu : bouton plein, bouton avec anneau de focus, lien et pastille. */
 .set-ap-prev { display: flex; flex-direction: column; gap: 8px; }
 .set-ap-prev-b { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 18px; padding: 16px; border-radius: 12px; background: var(--surface); }
 .set-ap-pv-btn, .set-ap-pv-ring { display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 10px; font-size: 14px; font-weight: 700; }
@@ -87,7 +77,6 @@
 .set-ap-pv-link { color: var(--a); font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .set-ap-pv-chip { display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: 999px; background: color-mix(in srgb, var(--a) 18%, transparent); color: var(--a); font-size: 12.5px; font-weight: 700; }
 
-/* ---------- Étroit : deux colonnes, « Personnalisé » sur toute la largeur ---------- */
 @container (max-width: 600px) {
   .set-ap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .set-ap-th[data-set-theme="custom"] { grid-column: 1 / -1; }
@@ -108,7 +97,6 @@
   .set-ap-th, .set-ap-ck { transition: none; }
 }
 
-/* ---------- Ambiances (thèmes complets) : chaque carte reçoit ses couleurs dans --p-* (style en ligne). ---------- */
 .set-ap-pals { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 8px; }
 @container (max-width: 460px) { .set-ap-pals { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .set-ap-pal {
@@ -136,7 +124,6 @@
 .set-ap-credit { margin: 10px 0 0; font-size: 12.5px; color: var(--dim); }
 .set-ap-credit:empty { display: none; }
 
-/* ---------- Mes ambiances : éditeur et import (ui/settings-theme-editor.js) ---------- */
 .set-ap-mine { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .set-ap-del { color: var(--danger); }
 .set-ap-editor, .set-ap-import { padding: 16px; border-radius: 14px; background: var(--surface-low); border: 1px solid var(--line-2); }

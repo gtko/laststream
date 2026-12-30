@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-/* Version Google Play : contrôle et lancement de la mise à jour par le Play Store (plugin natif simulé). */
 const plugin = { check: vi.fn(), start: vi.fn() };
 
 vi.mock('@capacitor/core', () => ({

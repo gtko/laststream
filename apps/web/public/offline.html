@@ -28,7 +28,6 @@
   <p class="status" id="status" role="status"></p>
 </main>
 <script>
-  // Adresse du serveur Laststream : la même que capacitor.config.json (server.url) et PUBLIC_BASE (src/data/config.ts).
   var SERVER = 'https://app.laststream.app/';
   var btn = document.getElementById('retry');
   var status = document.getElementById('status');
@@ -37,7 +36,6 @@
     status.textContent = 'Connexion…';
     var ctl = typeof AbortController === 'function' ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 6000);
-    // Sonde d'abord : si le serveur ne répond toujours pas, on reste ici au lieu de rebasculer sur la page d'erreur.
     fetch(SERVER + 'health', { mode: 'no-cors', cache: 'no-store', signal: ctl ? ctl.signal : undefined })
       .then(function () { location.replace(SERVER); })
       .catch(function () { status.textContent = 'Toujours hors ligne.'; btn.disabled = false; })

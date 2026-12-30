@@ -1,32 +1,19 @@
-/* Légende des touches en bas de l'écran (variante 1, choisie par gregoire le 2026-12-12) : ce que font les touches sur
- * l'élément choisi, sur toutes les vues. Elle suit le focus (vignette, épisode, chaîne, menu…), apparaît à la première
- * touche et s'efface après quelques secondes sans toucher.
- * Mode TV : télécommande (OK, OK maintenu, Retour, ◀ Menu au bord gauche). Chargée par ui/tvNav.ts.
- * Ordinateur : seulement au clavier (flèches, Tab), masquée dès que la souris reprend ; chargée par main.ts à la première
- * touche de navigation. Rien pendant la lecture ni dans une fenêtre (body.modal-open) : elles ont leurs propres touches.
- * Purement visuelle (aria-hidden) : les lecteurs d'écran annoncent déjà les rôles et les noms. */
 import { t as tr } from '../i18n';
 import { ctxTarget } from './ctxmenu';
 import { holdable } from './tvHold';
 import '../styles/keyLegend.css';
 
 export type LegendMode = 'tv' | 'desk';
-/** Une entrée : touches dessinées, petite précision (« maintenu »), action. */
 export interface LegendEntry { keys: string[]; sub?: string; label: string }
 
-/** Sans touche pendant ce délai, la légende s'efface. */
 export const LEGEND_HIDE_MS = 6000;
-/** Distance au bord gauche (après le menu en rail) sous laquelle « ◀ Menu » est proposé. */
 const EDGE_PX = 300;
 const DESK_NAV = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab']);
 const FIELD = 'input, textarea, select, [contenteditable="true"]';
-/** Petits boutons posés sur une carte (« … », « × ») : de simples boutons, pas la carte. */
 const CARD_BUTTON = '.t-more, .t-remove, [data-fiche-more], [data-continue-remove]';
 
-/** Cible du menu de l'élément lui-même (pas d'un petit bouton posé dessus). */
 const ownTarget = (el: Element): ReturnType<typeof ctxTarget> => (el.matches(CARD_BUTTON) ? null : ctxTarget(el));
 
-/** Verbe de OK selon ce qu'ouvre l'élément. */
 function openVerb(kind: string): string {
   if (kind === 'episode' || kind === 'video') return tr('Lire');
   if (kind === 'channel') return tr('Regarder');
@@ -38,7 +25,6 @@ const railOn = (): boolean => document.documentElement.classList.contains('has-t
 
 const ROW_SEL = '.row, .f-posters, .wk-track, .ch-row, .tvh-zap, .cast-row, .vid-row';
 
-/** Bord gauche : O(1) par rang dans une rangée (zéro getBoundingClientRect), repli géométrique ailleurs. */
 function nearLeftEdge(el: Element): boolean {
   const row = el.closest<HTMLElement>(ROW_SEL);
   if (row) {
@@ -63,7 +49,6 @@ function tvEntries(el: Element): LegendEntry[] {
   if (el.closest('[data-reorder]') && el.matches('[data-tile]')) {
     return [{ keys: ['OK'], label: tr('Ouvrir') }, { keys: ['OK'], sub: tr('maintenu'), label: tr('Déplacer') }, back];
   }
-  // Ligne de Sources (ui/sourcesTv.ts) : OK ouvre ses actions ; prise, ▲ ▼ la déplacent.
   if (el.matches('[data-src-row]')) {
     return el.closest('.is-grabbed') ? [{ keys: ['▲', '▼'], label: tr('Déplacer') }, { keys: ['OK'], label: tr('Poser') }]
       : [{ keys: ['OK'], label: tr('Actions') }, back];
@@ -91,7 +76,6 @@ function deskEntries(el: Element): LegendEntry[] {
   return [{ keys: ['Entrée'], label: tr('Valider') }, { keys: ['Tab'], label: tr('Suivant') }];
 }
 
-/** Entrées de la légende pour l'élément choisi. Exportée pour les tests. */
 export function legendFor(el: Element | null, mode: LegendMode): LegendEntry[] {
   if (!(el instanceof HTMLElement) || el === document.body) return [];
   return mode === 'tv' ? tvEntries(el) : deskEntries(el);
@@ -147,18 +131,15 @@ function wake(): void {
   shown = true;
   clearTimeout(hideTimer);
   hideTimer = window.setTimeout(hide, LEGEND_HIDE_MS);
-  // Après les gestionnaires de la touche : le focus a déjà bougé.
   requestAnimationFrame(paint);
 }
 
-/** Touche : seules les vraies comptent (pas celles rejouées par un script). Exportée pour les tests. */
 export function onLegendKey(e: KeyboardEvent, trusted = e.isTrusted): void {
   if (!trusted) return;
   if (mode === 'desk' && !DESK_NAV.has(e.key) && !shown) return;
   wake();
 }
 
-/** Monte la légende (une seule fois) ; `awake` : la touche qui l'a chargée l'affiche déjà. */
 export function startKeyLegend(m: LegendMode, awake = false): void {
   if (bar) return;
   mode = m;

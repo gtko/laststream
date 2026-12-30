@@ -1,5 +1,3 @@
-// Rangée « Avec tes amis, maintenant » de l'accueil : modèle (salons, amis qui regardent, en ligne), HTML échappé, montage
-// dans #social-now, « Rejoindre » qui demande une watch party, salons non répétés dans « Ensemble, ce soir ».
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -92,7 +90,7 @@ describe('HTML de la rangée', () => {
 });
 
 describe('montage sur l\'accueil', () => {
-  beforeAll(async () => { // dom.js lit des éléments de la page au chargement
+  beforeAll(async () => {
     const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
     document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
     await import('../src/ui/homeSocialRows');

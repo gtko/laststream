@@ -1,8 +1,3 @@
-/* Gestionnaire des téléchargements hors ligne (ODY-198) : file, concurrence, reprise, re-résolution du lien, quota.
- *
- * Ne parle à aucun serveur Laststream : le réseau passe par `http` injecté, le stockage par `store`, l'index par `index`.
- * Un lien débridé n'existe qu'en mémoire (`links`) : jamais persisté, jamais dans une erreur, jamais dans le journal (`onLog`).
- * Pas d'import de src/data ni du gestionnaire de débrideurs : une `DebridError` est reconnue à son champ `kind`. */
 import { transition } from './state';
 import { fetchChunks } from './transfer';
 import {
@@ -28,10 +23,6 @@ import {
   type TransferProgress,
 } from './types';
 
-/**
- * Transfert propre à une plateforme (ex. service Android en arrière-plan), à la place de `fetchChunks`. Il écrit lui-même le fichier :
- * il lit le point de reprise par `sink.size()`, respecte `maxBytes` (`quota_exceeded`) et lève des `DownloadError`.
- */
 export type TransferFn = (p: TransferParams, item: { id: string; title: string }) => Promise<TransferProgress>;
 
 export interface DownloadManagerOptions {
@@ -39,42 +30,29 @@ export interface DownloadManagerOptions {
   http: HttpFn;
   store: DownloadStore;
   index: DownloadIndex;
-  /** Transfert de la plateforme ; sans lui, `fetchChunks` lit par plages via `http`. */
   transfer?: TransferFn;
   now?: () => number;
   concurrency?: number;
   chunkSize?: number;
-  /** Re-résolutions de lien autorisées par session après un lien périmé. */
   maxResolves?: number;
-  /** Nouvelles tentatives réseau consécutives avant `error` `network`. */
   maxNetworkRetries?: number;
-  /** Limite d'espace choisie par l'utilisateur (octets) ; null ou absent : pas de limite. */
   limitBytes?: number | null;
-  /** Attente entre deux tentatives (injectable) ; se termine dès que le signal est interrompu. */
   sleep?: (ms: number, signal: AbortSignal) => Promise<void>;
-  /** Journal sans donnée sensible : nom de l'événement et codes ou compteurs seulement. */
   onLog?: (event: string, data?: Record<string, string | number>) => void;
 }
 
 export type DownloadListener = (items: readonly DownloadItem[]) => void;
 
-/** Une session : une exécution d'un téléchargement, du démarrage à la fin, à la pause ou à la suppression. */
 interface Session {
   controller: AbortController;
-  /** Re-résolutions déclenchées par un lien périmé ; remises à zéro dès qu'un morceau réussit. */
   reresolves: number;
-  /** La limite d'espace a été atteinte pendant une écriture. */
   quota: boolean;
-  /** Une erreur vient du stockage (ouverture, écriture, lecture de taille, finalisation). */
   storeFailed: boolean;
-  /** Se résout quand la session est terminée (jamais en rejet). */
   done: Promise<void>;
 }
 
-/** Lien débridé en mémoire et l'ETag que ce lien a renvoyé : une nouvelle résolution repart sans validateur. */
 interface HeldLink {
   file: ResolvedFile;
-  /** ETag renvoyé par ce lien seulement (jamais celui d'un ancien lien, jamais persisté). */
   etag?: string;
 }
 
@@ -85,14 +63,12 @@ type DebridKind = (typeof DEBRID_KINDS)[number];
 const sanitizeConcurrency = (n: number): number => (Number.isFinite(n) ? Math.max(1, Math.floor(n)) : DEFAULT_CONCURRENCY);
 const sanitizeLimit = (bytes: number | null): number | null => (bytes === null || !Number.isFinite(bytes) ? null : Math.max(0, bytes));
 
-/** Nature d'une `DebridError` (champ `kind`), sans importer le module du débrideur. */
 function debridKind(err: unknown): DebridKind | undefined {
   if (typeof err !== 'object' || err === null) return undefined;
   const kind = (err as { kind?: unknown }).kind;
   return typeof kind === 'string' && (DEBRID_KINDS as readonly string[]).includes(kind) ? (kind as DebridKind) : undefined;
 }
 
-/** Code d'erreur d'une résolution de lien qui n'est pas transitoire. */
 function resolveErrorCode(err: unknown): DownloadErrorCode {
   const kind = debridKind(err);
   if (kind === 'account') return 'account';
@@ -102,18 +78,15 @@ function resolveErrorCode(err: unknown): DownloadErrorCode {
 
 const STORE_CODES: readonly DownloadErrorCode[] = ['store_full', 'store_failed', 'store_denied', 'store_folder', 'store_timeout'];
 
-/** Code d'une erreur du stockage. */
 function storeErrorCode(err: unknown): DownloadErrorCode {
   return err instanceof DownloadError && STORE_CODES.includes(err.code) ? err.code : 'store_failed';
 }
 
-/** Cause brute d'une erreur du magasin (code de la coque ou du plugin) : un mot court, jamais un chemin ni un lien. */
 function causeOf(err: unknown): string | undefined {
   const cause = err instanceof DownloadError ? err.cause : undefined;
   return typeof cause === 'string' && /^[a-z_]{1,32}$/.test(cause) ? cause : undefined;
 }
 
-/** Attente réelle : se termine à l'échéance ou dès l'interruption, sans laisser d'écouteur sur le signal. */
 const defaultSleep = (ms: number, signal: AbortSignal): Promise<void> =>
   new Promise((resolve) => {
     if (signal.aborted) { resolve(); return; }
@@ -124,7 +97,6 @@ const defaultSleep = (ms: number, signal: AbortSignal): Promise<void> =>
 
 const copySource = (src: DownloadSource): DownloadSource => ({ ...src, copies: src.copies.map((c) => ({ ...c })) });
 
-/** Clé de tri de la file : place choisie, sinon date de création. */
 const queueKey = (item: DownloadItem): number => item.order ?? item.createdAt;
 
 export class DownloadManager {
@@ -143,18 +115,13 @@ export class DownloadManager {
   private limitBytes: number | null;
 
   private readonly items = new Map<string, DownloadItem>();
-  /** Liens débridés en mémoire seulement, chacun avec l'ETag qu'il a renvoyé. */
   private readonly links = new Map<string, HeldLink>();
   private readonly sessions = new Map<string, Session>();
-  /** Suppressions en cours : un enqueue du même identifiant attend leur fin avant de créer un nouvel item. */
   private readonly removing = new Map<string, Promise<void>>();
-  /** Octets occupés (cache) : relus au démarrage de chaque session, à l'ajout, à `space()` et après une suppression ; tenus à jour à chaque écriture. */
   private used = 0;
-  /** Espace libre annoncé par le magasin à la dernière lecture. */
   private available: number | undefined;
   private readonly listeners = new Set<DownloadListener>();
   private notifyQueued = false;
-  /** Vrai une fois l'index rechargé : rien ne démarre avant. */
   private ready = false;
   private initialized: Promise<void> | null = null;
 
@@ -174,7 +141,6 @@ export class DownloadManager {
     this.limitBytes = sanitizeLimit(opts.limitBytes ?? null);
   }
 
-  /** Recharge l'index : un téléchargement `running` repasse `pending`, son avancement est relu dans le magasin, puis l'ordonnanceur part. */
   init(): Promise<void> {
     this.initialized ??= this.load();
     return this.initialized;
@@ -201,7 +167,6 @@ export class DownloadManager {
     this.schedule();
   }
 
-  /** Taille déjà écrite pour `id`, lue sans ouvrir de sink ; undefined si le magasin ne répond pas. */
   private async storedSize(id: string): Promise<number | undefined> {
     try {
       return await this.store.size(id);
@@ -210,16 +175,13 @@ export class DownloadManager {
     }
   }
 
-  /** Ajoute un téléchargement. Idempotent : un identifiant déjà présent renvoie l'item existant, sans contrôle de quota. */
   async enqueue(req: EnqueueRequest): Promise<DownloadItem> {
     const [item] = await this.enqueueMany([req]);
     if (!item) throw new DownloadError('content', false);
     return item;
   }
 
-  /** Ajoute plusieurs téléchargements avec un seul contrôle de quota, sur la somme des tailles estimées. */
   async enqueueMany(reqs: readonly EnqueueRequest[]): Promise<DownloadItem[]> {
-    // Un identifiant en cours de suppression ne reçoit un nouvel item qu'une fois tous ses nettoyages terminés.
     let pending = this.removalOf(reqs);
     while (pending) {
       await pending;
@@ -262,7 +224,6 @@ export class DownloadManager {
     return out;
   }
 
-  /** Suppression en cours pour l'un des identifiants demandés, si elle existe. */
   private removalOf(reqs: readonly EnqueueRequest[]): Promise<void> | undefined {
     for (const r of reqs) {
       const p = this.removing.get(downloadId(r.metaId, r.season, r.episode));
@@ -271,7 +232,6 @@ export class DownloadManager {
     return undefined;
   }
 
-  /** Met en pause. Un téléchargement en cours est interrompu : son morceau en cours est jeté, la reprise repart de la taille du fichier. */
   pause(id: string): void {
     const cur = this.items.get(id);
     if (!cur || (cur.state !== 'pending' && cur.state !== 'running')) return;
@@ -279,7 +239,6 @@ export class DownloadManager {
     this.sessions.get(id)?.controller.abort();
   }
 
-  /** Reprend un téléchargement en pause. */
   resume(id: string): void {
     const cur = this.items.get(id);
     if (!cur || cur.state !== 'paused') return;
@@ -287,7 +246,6 @@ export class DownloadManager {
     this.schedule();
   }
 
-  /** Relance un téléchargement en erreur, avec ses tentatives remises à zéro. */
   retry(id: string): void {
     const cur = this.items.get(id);
     if (!cur || cur.state !== 'error') return;
@@ -295,7 +253,6 @@ export class DownloadManager {
     this.schedule();
   }
 
-  /** Supprime un téléchargement quel que soit son état : interrompt la session, attend sa fin, puis efface fichier et index. */
   async remove(id: string): Promise<void> {
     const session = this.sessions.get(id);
     session?.controller.abort();
@@ -333,12 +290,10 @@ export class DownloadManager {
     }
   }
 
-  /** File complète, triée par place dans la file (`order`, à défaut la date de création). */
   list(): readonly DownloadItem[] {
     return [...this.items.values()].sort((a, b) => queueKey(a) - queueKey(b) || a.id.localeCompare(b.id));
   }
 
-  /** Nouvel ordre de la file (identifiants, voir `moveInQueue`) : places 0, 1, 2…, avant tout élément ajouté ensuite (clé = date). */
   reorder(ids: readonly string[]): void {
     ids.forEach((id, i) => {
       const it = this.items.get(id);
@@ -351,13 +306,11 @@ export class DownloadManager {
     return this.items.get(id);
   }
 
-  /** Notifie les abonnés (en microtâche, regroupé) à chaque changement. Renvoie la fonction de désabonnement. */
   subscribe(fn: DownloadListener): () => void {
     this.listeners.add(fn);
     return () => { this.listeners.delete(fn); };
   }
 
-  /** Espace occupé par les téléchargements, et situation par rapport à la limite choisie. */
   async space(): Promise<SpaceInfo> {
     const used = await this.refreshUsed();
     const limit = this.limitBytes;
@@ -374,9 +327,6 @@ export class DownloadManager {
     this.schedule();
   }
 
-  // ---------- Ordonnancement ----------
-
-  /** Lance les `pending` les plus anciens tant que la concurrence le permet. Une session encore vivante, ou une suppression en cours, bloque son identifiant. */
   private schedule(): void {
     if (!this.ready) return;
     for (const item of this.list()) {
@@ -403,7 +353,6 @@ export class DownloadManager {
       });
   }
 
-  /** Boucle d'une session : résolution, ouverture du magasin, transfert ; relance après re-résolution ou attente réseau. Le handle du magasin est fermé à la sortie, quelle qu'elle soit. */
   private async run(id: string, s: Session): Promise<void> {
     const { signal } = s.controller;
     let raw: DownloadSink | null = null;
@@ -491,10 +440,6 @@ export class DownloadManager {
     }
   }
 
-  /**
-   * Transfert de la plateforme : il écrit sans passer par `guard`, donc l'espace occupé suit l'avancement ici, et la limite
-   * restante lui est donnée (`maxBytes`, taille maximale du fichier) ; un dépassement met l'élément en pause pour quota.
-   */
   private async runPlatformTransfer(transfer: TransferFn, params: TransferParams, item: DownloadItem, s: Session): Promise<TransferProgress> {
     let last = await params.sink.size();
     const track = (bytesDone: number): void => {
@@ -521,7 +466,6 @@ export class DownloadManager {
     }
   }
 
-  /** Ferme le handle du magasin ; un échec est journalisé sans interrompre le gestionnaire. */
   private async closeSink(raw: DownloadSink | null): Promise<void> {
     if (!raw) return;
     try {
@@ -531,7 +475,6 @@ export class DownloadManager {
     }
   }
 
-  /** Obtient un lien par le résolveur, avec attente en cas d'erreur transitoire. Null : la session s'arrête (erreur ou interruption). */
   private async obtainLink(id: string, s: Session): Promise<ResolvedFile | null> {
     const { signal } = s.controller;
     for (;;) {
@@ -551,7 +494,6 @@ export class DownloadManager {
     }
   }
 
-  /** Attend avant une nouvelle tentative (2 s, 4 s, … plafonné à 60 s). False : tentatives épuisées ou session interrompue. */
   private async backoff(id: string, s: Session): Promise<boolean> {
     const cur = this.items.get(id);
     if (!cur) return false;
@@ -563,7 +505,6 @@ export class DownloadManager {
     return !s.controller.signal.aborted;
   }
 
-  /** Sink surveillé : contrôle du quota avant chaque écriture (sur le cache d'espace occupé), erreurs du stockage marquées pour le diagnostic. */
   private guard(raw: DownloadSink, s: Session): DownloadSink {
     const storage = async <T>(op: () => Promise<T>): Promise<T> => {
       try {
@@ -593,7 +534,6 @@ export class DownloadManager {
     };
   }
 
-  /** Avancement après un morceau réussi : taille, validateurs tels que renvoyés par ce lien, remise à zéro des tentatives et des re-résolutions. */
   private progress(id: string, s: Session, p: TransferProgress, file: ResolvedFile): void {
     s.reresolves = 0;
     const cur = this.items.get(id);
@@ -640,9 +580,6 @@ export class DownloadManager {
     this.put(transition(cur, 'paused', { error: { code: 'quota_exceeded' } }, this.now()));
   }
 
-  // ---------- Espace, état et notifications ----------
-
-  /** Relit l'espace occupé dans le magasin et met le cache à jour ; 0 si le magasin ne répond pas (le repli évite de bloquer l'interface). */
   private async refreshUsed(): Promise<number> {
     try {
       const usage = await this.store.usage();
@@ -662,7 +599,6 @@ export class DownloadManager {
     this.notify();
   }
 
-  /** Écriture d'index sans attente : un échec est journalisé, jamais propagé. */
   private persist(item: DownloadItem): void {
     try {
       this.index.put(item).catch(() => this.log('index_failed'));
@@ -691,7 +627,6 @@ export class DownloadManager {
     try {
       this.onLog?.(event, data);
     } catch {
-      /* le journal ne doit pas interrompre un téléchargement */
     }
   }
 }

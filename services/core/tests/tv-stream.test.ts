@@ -16,7 +16,6 @@ import { M3uAccumulator, type Programme, XmltvIngest } from '../src/lt/tv-feed.j
 
 const encoder = new TextEncoder();
 
-/** Flux d'octets à partir de morceaux de texte, un par lecture. */
 function streamOf(chunks: Iterable<string | Uint8Array>): ReadableStream<Uint8Array> {
   const it = chunks[Symbol.iterator]();
   return new ReadableStream<Uint8Array>({
@@ -28,7 +27,6 @@ function streamOf(chunks: Iterable<string | Uint8Array>): ReadableStream<Uint8Ar
   });
 }
 
-/** Découpe un texte en morceaux de `size` octets (coupures au milieu des chaînes, des clés, des nombres). */
 function* slices(text: string, size: number): Generator<Uint8Array> {
   const bytes = encoder.encode(text);
   for (let i = 0; i < bytes.length; i += size) yield bytes.subarray(i, i + size);
@@ -82,7 +80,7 @@ describe('scanJson : lecture en flux', () => {
 describe('mémoire bornée sur un très gros fichier simulé', () => {
   it('parcourt 120 Mo de JSON en ne gardant que les éléments retenus', async () => {
     const record = (i: number): string => JSON.stringify({ channel: 'c' + i, url: 'https://s.example/' + i + '.m3u8', labels: [], pad: 'p'.repeat(900) });
-    const total = 120_000; // ~ 120 Mo
+    const total = 120_000;
     let next = 0;
     let opened = false;
     const source = new ReadableStream<Uint8Array>({
@@ -111,8 +109,7 @@ describe('mémoire bornée sur un très gros fichier simulé', () => {
       if (String(r.channel).endsWith('000')) kept.push(String(r.channel));
     });
     expect(seen).toBe(total);
-    expect(kept).toHaveLength(total / 1000 - 1); // c1000 … c119000
-    // Les 120 Mo ne sont jamais retenus : la pointe reste très loin de la taille du fichier (marge pour le ramasse-miettes).
+    expect(kept).toHaveLength(total / 1000 - 1);
     expect(peak).toBeLessThan(40 * 1024 * 1024);
   }, 120_000);
 });
@@ -143,7 +140,6 @@ describe('XMLTV et M3U incrémentaux', () => {
   });
 });
 
-/** Réseau simulé : URL → corps (texte ou octets), rendu en flux. */
 function fakeFetch(routes: Record<string, () => Response>, calls: string[] = []): typeof fetch {
   return ((input: Parameters<typeof fetch>[0]): Promise<Response> => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
@@ -251,15 +247,14 @@ describe('construction du catalogue et de l’EPG en flux', () => {
     const by = (name: string) => snapshot.catalog.channels.find((c) => c.name === name);
     expect(by('TF1')?.direct).toBe(true);
     expect(by('TF1')?.alternatives.find((a) => a.url.startsWith('http:'))?.direct).toBe(false);
-    expect(by('M6')?.direct).toBe(false); // https sans CORS
-    expect(by('RTBF')?.direct).toBeUndefined(); // 403 : inconnu
+    expect(by('M6')?.direct).toBe(false);
+    expect(by('RTBF')?.direct).toBeUndefined();
     expect(written.has(TV_KEYS.epg)).toBe(true);
     expect(written.has(TV_KEYS.probe)).toBe(true);
     const probe = JSON.parse(written.get(TV_KEYS.probe) ?? '{}') as { health?: Record<string, [number, number]> };
-    expect(probe.health?.['https://m6.example/m6.m3u8']).toEqual([1, now / 1000]); // manifeste sans segment : un échec, pas encore retirée
+    expect(probe.health?.['https://m6.example/m6.m3u8']).toEqual([1, now / 1000]);
     expect(result.removed).toBe(0);
 
-    // Deuxième passage : les sondages récents sont réutilisés (aucune nouvelle requête vers les flux).
     calls.length = 0;
     await refreshTv(store, { fetch: fakeFetch(net, calls), countries: ['FR', 'BE'], probe: true, now: () => now + 3600_000 });
     expect(calls.filter((u) => u.includes('tf1.example') || u.includes('m6.example'))).toEqual([]);
@@ -304,11 +299,10 @@ describe('construction du catalogue et de l’EPG en flux', () => {
     const snapshot = await applyDirect(catalog, undefined, { fetch: fakeFetch(net), probe: true, now: () => now });
     const by = (name: string) => catalog.channels.find((c) => c.name === name);
     expect(by('Samsung Réalité')).toMatchObject({ url: 'https://amagi.example/s1/playlist.m3u8?ads.app=%7BAPP%7D', direct: true });
-    expect(by('Samsung Jeton')).toMatchObject({ url: 'https://jmp2.uk/stvp-S2', direct: false }); // jeton : adresse non gardée
+    expect(by('Samsung Jeton')).toMatchObject({ url: 'https://jmp2.uk/stvp-S2', direct: false });
     expect(by('Pluto Ciné')?.direct).toBe(false);
     expect(snapshot.results['https://jmp2.uk/stvp-S1']).toEqual([1, now / 1000, 'https://amagi.example/s1/playlist.m3u8?ads.app=%7BAPP%7D']);
 
-    // Sans sondage : un lien jmp2.uk reste illisible dans une page ; un ancien « lisible » sans adresse finale est ignoré.
     const fresh = await buildCatalogStreaming({ fetch: fakeFetch(net), countries: ['FR'] });
     await applyDirect(fresh, { v: 1, results: { 'https://jmp2.uk/stvp-S2': [1, now / 1000] } }, { fetch: fakeFetch({}), probe: false, now: () => now });
     expect(fresh.channels.find((c) => c.name === 'Samsung Jeton')?.direct).toBe(false);

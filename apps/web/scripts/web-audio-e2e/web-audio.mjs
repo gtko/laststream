@@ -1,10 +1,3 @@
-// Test headless du son de repli web : H.264 + E-AC-3 (MP4 et MKV) servi en local avec CORS (Range), lu par le vrai HtmlEngine
-// et le moteur audio de repli (mediabunny + @mediabunny/ac3 -> WebAudio) dans Chrome. Mesures : son produit, trous entre
-// segments, dérive audio/vidéo après 30 s, pause / seek / volume / vitesse, préchargement, CORS refusé (alternative proposée), DTS.
-//
-// Usage : node scripts/web-audio-e2e/web-audio.mjs     (WEB_AUDIO_OUT=<dossier> pour les fichiers générés ; WEB_AUDIO_BROWSER=chromium
-// pour le Chromium de Playwright (sans H.264) au lieu de Chrome ; WEB_AUDIO_SECONDS pour la durée de la mesure de dérive.)
-// Les serveurs (Vite, fichiers) vivent dans ce processus et sont arrêtés à la fin ; le navigateur est headless.
 import { spawnSync } from 'node:child_process';
 import { createReadStream, existsSync, mkdirSync, statSync } from 'node:fs';
 import { createServer as createHttp } from 'node:http';
@@ -27,7 +20,6 @@ function ffmpeg(args) {
   if (r.error || r.status !== 0) throw new Error(`ffmpeg a échoué : ${r.error?.message ?? r.stderr}`);
 }
 
-// ---- Médias : image de test, un bip de 100 ms au début de chaque seconde (sert à mesurer le calage), son 5.1 ----
 mkdirSync(out, { recursive: true });
 const DUR = 120;
 const video = ['-f', 'lavfi', '-i', `testsrc2=duration=${DUR}:size=640x360:rate=25`];
@@ -44,17 +36,14 @@ if (!existsSync(files.dts)) {
   try { ffmpeg([...video, ...beeps, ...v264, '-c:a', 'dca', '-strict', '-2', '-ac', '6', '-b:a', '768k', files.dts]); } catch { haveDts = false; }
 }
 
-// ---- Serveur de fichiers local : Range, avec ou sans CORS ----
 const requests = [];
 const media = createHttp((req, res) => {
   const url = new URL(req.url ?? '/', 'http://x');
-  // /redir/ : comme un hébergeur débrideur, 302 vers un fichier sans CORS (la redirection casse la sonde : c'est le cas réel).
   if (url.pathname.startsWith('/redir/')) {
     res.writeHead(302, { Location: url.pathname.replace('/redir/', '/nocors/'), 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Range', 'Access-Control-Expose-Headers': 'Content-Range' });
     res.end();
     return;
   }
-  // /slow/ : CORS permis, mais les plages (hors sonde d'un octet) n'obtiennent de réponse qu'après 25 s.
   const slow = url.pathname.startsWith('/slow/');
   const cors = url.pathname.startsWith('/cors/') || slow;
   const name = url.pathname.replace(/^\/(cors|nocors|slow)\//, '');
@@ -68,7 +57,7 @@ const media = createHttp((req, res) => {
   }
   if (req.method === 'OPTIONS') { res.writeHead(204, headers); res.end(); return; }
   if (!existsSync(file) || !statSync(file).isFile()) { res.writeHead(404, headers); res.end(); return; }
-  if (slow && req.method === 'GET' && req.headers.origin && req.headers.range && req.headers.range !== 'bytes=0-0') { // seulement les requêtes de la page (fetch CORS), pas celles du <video>
+  if (slow && req.method === 'GET' && req.headers.origin && req.headers.range && req.headers.range !== 'bytes=0-0') {
     setTimeout(() => { if (!res.writableEnded) { res.writeHead(503, headers); res.end(); } }, 25000);
     return;
   }
@@ -121,7 +110,7 @@ async function newPage() {
           window.__tap.analyser = an;
           window.__tap.ctx = this.context;
         }
-      } catch { /* ignoré */ }
+      } catch {}
       return orig.call(this, dest, ...rest);
     };
   });
@@ -147,7 +136,6 @@ async function scenario(label, file, { sound = true } = {}) {
     check(`${label} : mode « app » (le navigateur ne décode pas le son)`, plan.mode === 'app', JSON.stringify(plan));
     if (plan.mode !== 'app') return;
 
-    // Démarrage : attente du son (« chargement du son »), puis lecture.
     await wait(page, () => window.__w.video.currentTime > 1.0, null, 40000);
     const startMs = Date.now() - t0;
     console.log(`la vidéo a dépassé 1 s de lecture après ${startMs} ms (attente du son comprise)`);
@@ -156,7 +144,6 @@ async function scenario(label, file, { sound = true } = {}) {
     const native = await page.evaluate(() => window.__w.decodedBytes());
     console.log(`webkitAudioDecodedByteCount natif = ${native} (0 = piste native muette)`);
 
-    // Son produit : l'analyseur voit le signal ; segments PCM programmés ; pas de trou.
     await sleep(2500);
     let maxRms = 0;
     for (let i = 0; i < 40; i++) { maxRms = Math.max(maxRms, await page.evaluate(() => window.__w.rms())); await sleep(40); }
@@ -167,7 +154,6 @@ async function scenario(label, file, { sound = true } = {}) {
     check(`${label} : compressé préchargé ≥ 30 s`, st2.prefetchedSec >= 30, `${st2.prefetchedSec.toFixed(1)} s (${(st2.prefetchedBytes / 1048576).toFixed(1)} Mo en cache, borne 48 Mo)`);
     check(`${label} : mémoire bornée`, st2.prefetchedBytes <= 48 * 1048576 && st2.queuedBytes <= 12 * 1048576, `cache ${(st2.prefetchedBytes / 1048576).toFixed(1)} Mo, PCM ${(st2.queuedBytes / 1048576).toFixed(1)} Mo`);
 
-    // Dérive : mesure sur `measureSeconds` secondes de lecture continue.
     await page.evaluate(() => { window.__w.edges.length = 0; });
     const from = await pos(page);
     const before = await stats(page);
@@ -195,7 +181,6 @@ async function scenario(label, file, { sound = true } = {}) {
       check(`${label} : calage bip/vidéo mesuré sur ${offsets.length} bips < 80 ms`, Math.abs(m) < 80 && mx < 120, `moyenne ${m.toFixed(1)} ms, max |écart| ${mx.toFixed(1)} ms (latence de sortie ${(latency * 1000).toFixed(0)} ms compensée)`);
     } else check(`${label} : bips détectés`, false, `${offsets.length} bips`);
 
-    // Volume / muet.
     await page.evaluate(() => window.__w.setVolume(0.3));
     await sleep(300);
     let r3 = 0;
@@ -209,7 +194,6 @@ async function scenario(label, file, { sound = true } = {}) {
     check(`${label} : muet coupe le son (état muet=${es.muted})`, r4 < 0.002 && es.muted === true, `rms ${r4.toFixed(4)}`);
     await page.evaluate(() => { window.__w.setMuted(false); window.__w.setVolume(1); });
 
-    // Pause / reprise.
     await page.evaluate(() => window.__w.pause());
     await sleep(500);
     const pp = await pos(page);
@@ -222,7 +206,6 @@ async function scenario(label, file, { sound = true } = {}) {
     const sr = await stats(page);
     check(`${label} : reprise après pause, dérive < 80 ms`, Math.abs(sr.driftMs) < 80 && !sr.holding, `dérive ${sr.driftMs.toFixed(1)} ms`);
 
-    // Seek : attente du son, puis reprise à la nouvelle position.
     const seeks0 = (await stats(page)).seeks;
     await page.evaluate(() => window.__w.seek(75));
     let sawWait = false;
@@ -242,7 +225,6 @@ async function scenario(label, file, { sound = true } = {}) {
     check(`${label} : son après seek`, r5 > 0.05 && ss.seeks > seeks0, `rms ${r5.toFixed(3)}, seeks ${ss.seeks}`);
     check(`${label} : dérive < 80 ms après seek`, Math.abs(ss.driftMs) < 80, `${ss.driftMs.toFixed(1)} ms`);
 
-    // Vitesse 1,5 x : le son suit l'horloge vidéo.
     await page.evaluate(() => window.__w.setRate(1.5));
     await sleep(4000);
     const sp = await stats(page);

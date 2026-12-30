@@ -1,5 +1,3 @@
-// Sous-titres côté hôte : la liaison envoie les trames SUBS à l'ouverture de son canal (créé « connecting »), puis à chaque
-// changement sur les canaux ouverts. Un canal pas encore ouvert ne reçoit rien.
 import { describe, expect, it } from 'vitest';
 import type { RangeSource } from './host';
 import { RelayHost, type RelaySignal, type SignalTransport } from './peer';
@@ -8,7 +6,6 @@ import { encodePartySubtitles, parsePartySubtitles, type PartySubtitleTrack } fr
 
 type Listener = (ev: { data?: unknown }) => void;
 
-/** Canal factice qui s'ouvre quand le test le décide (comme un RTCDataChannel côté hôte). */
 class OpeningChannel {
   readyState: 'connecting' | 'open' | 'closed' = 'connecting';
   bufferedAmount = 0;
@@ -73,8 +70,6 @@ const tracksOf = (vtt: string): PartySubtitleTrack[] => [{ id: 's1', lang: 'fr',
 const VTT_A = 'WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nBonjour\n\n';
 const VTT_B = 'WEBVTT\n\n00:00:03.000 --> 00:00:04.000\nAu revoir\n\n';
 
-/** Messages SUBS reçus sur le canal (réassemblés et validés), dans l'ordre. */
-/** Canal ouvert par la connexion `pc` (échoue clairement si la connexion ou le canal manque). */
 function channelOf(pc: FakePc | undefined): OpeningChannel {
   if (!pc?.channel) throw new Error('canal absent');
   return pc.channel;

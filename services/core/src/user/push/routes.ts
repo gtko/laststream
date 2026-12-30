@@ -9,17 +9,6 @@ import { pushConfig, sendTo } from './send.js';
 import { PUSH_TOPICS, pushSubscriptionId } from './store.js';
 import { isAllowedPushEndpoint } from './webpush.js';
 
-/**
- * Notifications push (LAST-1701), sous /user/profiles/:id/push. L'appareil est désigné par son adresse Web Push ou son
- * jeton FCM (`endpoint`), jamais renvoyés par le serveur.
- *
- * - GET  /push          → voies disponibles : { web: { publicKey } | null, fcm: { projectId, appId, apiKey, senderId } | null }
- * - POST /push/lookup   → sujets de cet appareil pour ce profil ({ topics: null } s'il n'est pas abonné)
- * - PUT  /push          → abonne (ou met à jour) cet appareil ; topics vide = désabonne
- * - POST /push/remove   → désabonne cet appareil
- * - POST /push/test     → envoie une notification d'essai à cet appareil
- */
-
 const B64URL = z.string().regex(/^[A-Za-z0-9_-]+$/);
 const ENDPOINT = z.string().min(8).max(1000);
 const subscribeSchema = z.discriminatedUnion('kind', [
@@ -60,7 +49,6 @@ export function registerPushRoutes(router: App, deps: AppDeps, backend: UserBack
     const body = parseWith(subscribeSchema, c.get('body'));
     const config = pushConfig();
     if ((body.kind === 'web' ? config.vapid : config.fcm) === undefined) throw new UserApiError(404, 'push_unavailable');
-    // Le serveur postera vers cette adresse : seuls les services de push des navigateurs sont acceptés.
     if (body.kind === 'web' && !isAllowedPushEndpoint(body.endpoint)) throw new UserApiError(400, 'push_endpoint_refused');
     const topics = [...new Set(body.topics)];
     await push().savePushSubscription(await pushSubscriptionId(profile.id, body.endpoint), {

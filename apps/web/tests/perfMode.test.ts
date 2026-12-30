@@ -1,4 +1,3 @@
-// Mode économie des petits appareils (ui/perf.ts) : détection, forçage, tailles d'images, effets sur ambiance et animations.
 import { afterEach, describe, expect, it } from 'vitest';
 import { applyPerfMode, deviceIsModest, imgSize, isLite, liteWanted, perfMode, setPerfMode } from '../src/ui/perf';
 import { IMG, ambientOn } from '../src/ui/constants';
@@ -7,7 +6,7 @@ afterEach(() => { localStorage.clear(); history.replaceState(null, '', '/'); app
 
 describe('détection d’un appareil modeste', () => {
   it('box TV 2 Go, vieux téléphone, réseau lent ou économie de données', () => {
-    expect(deviceIsModest({ deviceMemory: 2, hardwareConcurrency: 4 })).toBe(true); // Chromecast avec Google TV
+    expect(deviceIsModest({ deviceMemory: 2, hardwareConcurrency: 4 })).toBe(true);
     expect(deviceIsModest({ deviceMemory: 4, hardwareConcurrency: 4 })).toBe(true);
     expect(deviceIsModest({ hardwareConcurrency: 2 })).toBe(true);
     expect(deviceIsModest({ deviceMemory: 8, hardwareConcurrency: 8, connection: { effectiveType: '3g' } })).toBe(true);

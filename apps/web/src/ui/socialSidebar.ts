@@ -1,9 +1,3 @@
-/* Barre latérale des amis (Social v3, maquettes « Sidebar amis », « Fiche d'un ami » et « Android : amis »). Panneau fixe à
- * droite (380 px) ; sous 768 px c'est la page « Amis » de la barre de navigation du bas. En-tête (moi, statut, réglages),
- * onglets Amis / Messages / Activité, ajout par Nom#TAG, groupes repliables avec carte riche « en train de regarder »,
- * demandes (amitié et « rejoindre »), pied « Inviter quelqu'un ». La fiche ami est dans socialCard.js. Les données viennent
- * du store (socialStore) ; tout texte du serveur ou de l'utilisateur passe par esc() ou textContent.
- * Hooks : setWatchWithHandler, setConversationRenderer (discussion v2), socialHooks (profil F2, messages F3, salon F6). */
 import { auth, onAuthChange } from '../data/auth';
 import * as store from '../data/socialStore';
 import { validateHandle } from '../data/socialV2Api';
@@ -26,14 +20,10 @@ import { t as tr } from '../i18n';
 
 export { clock, episodeCode, livePos, socialErrorMessage, watchLine };
 
-/** Ordre d'affichage des groupes ; chaque personne n'est que dans un groupe. */
 const GROUPS = [['requests', tr('Demandes')], ['watching', tr('En train de regarder')], ['online', tr('En ligne')], ['account', tr('Profils du compte')], ['offline', tr('Hors ligne')]];
 const TABS = [['friends', tr('Amis')], ['messages', tr('Messages')], ['activity', tr('Activité')]];
 const PARTY_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
-// ---------- Rendu des lignes ----------
-
-/** Sous-titre d'un ami qui ne regarde rien : statut personnalisé, sinon présence (avec l'ancienneté). */
 function presenceText(f: Json) {
   const cs = customStatusText(f.customStatus);
   if (cs && f.status !== 'offline') return cs;
@@ -43,14 +33,12 @@ function presenceText(f: Json) {
   return base;
 }
 
-/** Ligne glissante (mobile) : actions « Écrire » et « Inviter » révélées par un glissement vers la gauche. */
 function swipeActs(pid: string) {
   return '<div class="ss-sw-acts">' +
     '<button type="button" class="ss-sw-b" tabindex="-1" data-ss-act="message" data-pid="' + pid + '">' + SI.chat + tr('Écrire') + '</button>' +
     '<button type="button" class="ss-sw-b is-pri" tabindex="-1" data-ss-act="party" data-pid="' + pid + '">' + SI.room + tr('Inviter') + '</button></div>';
 }
 
-/** Ligne d'un ami : bouton qui ouvre sa fiche. */
 function friendRowHTML(f: Json) {
   const pid = esc(f.pid);
   const w = f.watching;
@@ -63,7 +51,6 @@ function friendRowHTML(f: Json) {
     (w ? posterBox(w.poster, w.title, 'ss-poster-s') : '') + '</button></div>' + swipeActs(pid) + '</li>';
 }
 
-/** Carte riche d'un ami en ligne qui regarde un titre : état (lecture / pause), affiche, progression, « Regarder avec … », écrire, plus d'actions. */
 function watchCardHTML(f: Json) {
   const pid = esc(f.pid);
   const w = f.watching;
@@ -88,7 +75,6 @@ function watchCardHTML(f: Json) {
     '</div></div></li>';
 }
 
-/** Demande reçue (accepter, refuser) ou envoyée (annuler). */
 function requestRowHTML(r: Json, incoming: boolean) {
   const pid = esc(r.pid);
   const acts = incoming
@@ -100,7 +86,6 @@ function requestRowHTML(r: Json, incoming: boolean) {
     '<span class="ss-sub">' + (incoming ? tr('veut devenir ton ami') : tr('demande envoyée')) + '</span></span>' + acts + '</div></li>';
 }
 
-/** Demande de rejoindre ma watch party. */
 function joinRowHTML(f: Json) {
   const pid = esc(f.pid);
   return '<li class="ss-item"><div class="ss-row ss-req">' + avatarHTML(f, 'ss-av-m') +
@@ -119,11 +104,9 @@ function groupHTML(id: string, title: string, items: string[], collapsed: Set<st
     '<ul class="ss-list" id="ss-g-' + id + '"' + (folded ? ' hidden' : '') + '>' + items.join('') + '</ul></section>';
 }
 
-/** Rang d'un ami dans son groupe : les favoris d'abord, puis par nom. */
 const byRank = (a: Json, b: Json) => (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0) || byName(a, b);
 const matches = (p: Json, q: string) => !q || (shortName(p) + ' ' + nameOf(p)).toLowerCase().includes(q);
 
-/** Groupes de la liste : demandes, en train de regarder, en ligne, profils du compte, hors ligne. `q` : filtre par nom. */
 export function groupsHTML(s: Json, q = '', collapsed = new Set(['offline'])) {
   const rows: Record<string, string[]> = { requests: [], watching: [], online: [], account: [], offline: [] };
   const query = q.trim().toLowerCase();
@@ -139,8 +122,6 @@ export function groupsHTML(s: Json, q = '', collapsed = new Set(['offline'])) {
   const out = GROUPS.filter(([id]) => rows[id].length).map(([id, title]) => groupHTML(id, title, rows[id], query ? new Set() : collapsed)).join('');
   return out || '<p class="ss-empty">' + tr('Aucun ami ne correspond à « {q} ».', { q: esc(q.trim()) }) + '</p>';
 }
-
-// ---------- Coque ----------
 
 function shellHTML() {
   return '<div class="ss-bar" id="ss-subbar" hidden>' +
@@ -181,17 +162,13 @@ function shellHTML() {
     '<div id="ss-conv" hidden></div>';
 }
 
-// ---------- État du module ----------
-
 let root: HTMLElement | null = null;
 let mounted = false;
-/** Vue courante : { name: 'list' } | { name: 'friend', pid } | { name: 'conversation', pid }. */
 let view: Json = { name: 'list' };
 let tab = 'friends';
 let lastOpener: HTMLElement | null = null;
 let watchHandler: ((...args: Json[]) => Json) | null = null;
 let conversationRenderer: ((...args: Json[]) => Json) | null = null;
-/** Groupes repliés ; « Hors ligne » l'est par défaut. */
 const collapsed = new Set(['offline']);
 let loadError = false;
 let started = false;
@@ -203,12 +180,10 @@ let card: Json = null;
 let seenJoin = new Set<string>();
 let offJoinAnswer: (() => void) | null = null;
 
-/** Hook du lot « Regarder avec lui » : appelé avec la fiche de l'ami (FriendView) quand il regarde un titre. */
 export function setWatchWithHandler(fn: ((...args: Json[]) => Json) | null) {
   watchHandler = typeof fn === 'function' ? fn : null;
 }
 
-/** Hook du lot « Discussion » : `fn({ el, pid, friend })` remplit `el` ; `null` remet le texte provisoire. */
 export function setConversationRenderer(fn: ((...args: Json[]) => Json) | null) {
   conversationRenderer = typeof fn === 'function' ? fn : null;
 }
@@ -218,7 +193,6 @@ export const isSidebarOpen = () => !!root && !root.hidden;
 const findFriend = (pid: string, s = store.getState()) =>
   s.friends.find((f) => f.pid === pid) || s.household.find((f) => f.pid === pid) || null;
 
-/** Exécute une action du store : toast du résultat, ou du message d'erreur. */
 async function run(fn: () => Json, ok: Json) {
   try {
     const r = await Promise.resolve().then(fn);
@@ -237,12 +211,11 @@ async function copyText(text: string, ok: Json) {
       toast(ok);
       return true;
     }
-  } catch { /* repli ci-dessous */ }
+  } catch {}
   toast(tr('Copie impossible : sélectionne le texte et copie-le'));
   return false;
 }
 
-/** Clé de focus (data-fk) de l'élément actif dans `box`, pour le retrouver après un nouvel affichage. */
 function focusKeyIn(box: HTMLElement) {
   const a = document.activeElement;
   return a && box.contains(a) ? a.getAttribute('data-fk') : null;
@@ -259,7 +232,6 @@ function syncOpeners(open: boolean) {
   syncTabCurrent(open);
 }
 
-/** Mobile : l'onglet « Amis » de la barre du bas est l'onglet actif tant que la page Amis est ouverte (l'ancien reprend ensuite). */
 function syncTabCurrent(open: boolean) {
   document.querySelectorAll<HTMLElement>('.tabbar .tab[data-soc-open]').forEach((amis) => {
     const bar = amis.closest('.tabbar');
@@ -276,27 +248,24 @@ function syncTabCurrent(open: boolean) {
   });
 }
 
-/** Point d'entrée du focus : l'onglet courant sur la liste, le titre dans une sous-vue. */
 function focusTop() {
   const el = view.name === 'list' ? $('.ss-tab[aria-selected="true"]') : $('#ss-title');
   if (el) el.focus({ preventScroll: true });
 }
 
-// ---------- Peinture ----------
-
 function paintMe(s: Json) {
   const me = s.me;
   const holder = $('#ss-me-av');
-  if (holder) holder.innerHTML = avatarHTML({ ...s.profile, ...me, handle: me && me.handle }, 'ss-av-l', s.status === 'invisible' ? 'offline' : s.status); // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
+  if (holder) holder.innerHTML = avatarHTML({ ...s.profile, ...me, handle: me && me.handle }, 'ss-av-l', s.status === 'invisible' ? 'offline' : s.status); // eslint-disable-line laststream/no-html-sink
   const h = $('#ss-me-handle');
-  if (h) h.innerHTML = me ? nameHTML({ handle: me.handle }) + '<span class="ss-copy">' + SI.copy + '</span>' : '…'; // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
+  if (h) h.innerHTML = me ? nameHTML({ handle: me.handle }) + '<span class="ss-copy">' + SI.copy + '</span>' : '…'; // eslint-disable-line laststream/no-html-sink
   if (h) h.setAttribute('aria-label', me ? tr('Copier mon identifiant {me}', { me: nameOf(me) }) : tr('Mon identifiant'));
   const st = $('#ss-status-btn');
   if (st) {
     const label = STATUS_OPTIONS.find(([v]) => v === s.status);
     const custom = s.profile ? customStatusText(s.profile.customStatus) : '';
     const color = s.status === 'invisible' ? 'offline' : s.status;
-    st.innerHTML = '<i class="ss-pdot-i is-' + esc(color) + '" aria-hidden="true"></i><span class="ss-ell">' + esc(label ? label[1] : tr('En ligne')) + // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
+    st.innerHTML = '<i class="ss-pdot-i is-' + esc(color) + '" aria-hidden="true"></i><span class="ss-ell">' + esc(label ? label[1] : tr('En ligne')) + // eslint-disable-line laststream/no-html-sink
       (custom ? ' · « ' + esc(custom) + ' »' : '') + '</span>' + SI.chevDown;
     st.setAttribute('aria-label', tr('Mon statut :') + ' ' + (label ? label[1] : tr('En ligne')) + (custom ? ', ' + custom : ''));
   }
@@ -321,7 +290,7 @@ function paintGroups(s: Json) {
     box.innerHTML = '<p class="ss-empty" role="status">' + tr('Chargement…') + '</p>';
     return;
   }
-  box.innerHTML = groupsHTML(s, filterQ, collapsed); // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
+  box.innerHTML = groupsHTML(s, filterQ, collapsed); // eslint-disable-line laststream/no-html-sink
   restoreFocusIn(box, keep);
 }
 
@@ -329,7 +298,7 @@ function paintActivity(s: Json) {
   const box = $('#ss-p-activity');
   if (!box) return;
   const keep = focusKeyIn(box);
-  box.innerHTML = activityHTML(s.activity || [], activityStatus); // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
+  box.innerHTML = activityHTML(s.activity || [], activityStatus); // eslint-disable-line laststream/no-html-sink
   restoreFocusIn(box, keep);
 }
 
@@ -344,7 +313,7 @@ function loadActivityFeed() {
 
 function leaveMessages() {
   if (cleanupMessages) {
-    try { cleanupMessages(); } catch { /* le lot messages nettoie ce qu'il peut */ }
+    try { cleanupMessages(); } catch {}
     cleanupMessages = null;
   }
 }
@@ -363,7 +332,6 @@ function enterMessages() {
   if (!box.childElementCount) box.innerHTML = '<p class="ss-empty">' + tr('Tes conversations apparaîtront ici.') + '</p>';
 }
 
-/** Affiche l'onglet `id` (Amis, Messages, Activité). */
 function setTab(id: string, focus = false) {
   if (tab === 'messages' && id !== 'messages') leaveMessages();
   tab = id;
@@ -383,9 +351,6 @@ function setTab(id: string, focus = false) {
   if (focus) $('.ss-tab[aria-selected="true"]')?.focus({ preventScroll: true });
 }
 
-// ---------- Invitation ----------
-
-// Un lien révoqué par l'administrateur ne compte pas (même règle que usableInvite dans invites.js).
 const usableCount = (d: Json) => (d && d !== 'error' ? d.invites.filter((i: Json) => i.state !== 'used' && i.state !== 'revoked' && !i.revokedAt).length : 0);
 
 function paintInvite(d: Json) {
@@ -394,24 +359,24 @@ function paintInvite(d: Json) {
   if (!box) return;
   const head = '<div class="ss-inv-t">' + tr('<b>Inviter quelqu’un</b>');
   if (d === 'error') {
-    box.innerHTML = head + '<span role="alert">' + tr('Invitations indisponibles.') + ' <button type="button" class="ss-link" data-ss-act="inv-reload">' + tr('Réessayer') + '</button></span></div>'; // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
+    box.innerHTML = head + '<span role="alert">' + tr('Invitations indisponibles.') + ' <button type="button" class="ss-link" data-ss-act="inv-reload">' + tr('Réessayer') + '</button></span></div>'; // eslint-disable-line laststream/no-html-sink
     if (fab) fab.hidden = true;
     return;
   }
   if (d === 'loading') {
-    box.innerHTML = head + '<span role="status">' + tr('Chargement…') + '</span></div>'; // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
+    box.innerHTML = head + '<span role="status">' + tr('Chargement…') + '</span></div>'; // eslint-disable-line laststream/no-html-sink
     if (fab) fab.hidden = true;
     return;
   }
   const inv = usableInvite();
   if (!inv) {
-    box.innerHTML = head + '<span role="status">' + tr('Aucun lien disponible pour le moment.') + '</span></div>'; // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
+    box.innerHTML = head + '<span role="status">' + tr('Aucun lien disponible pour le moment.') + '</span></div>'; // eslint-disable-line laststream/no-html-sink
     if (fab) fab.hidden = true;
     return;
   }
   const n = usableCount(d);
   const id = esc(inv.id);
-  box.innerHTML = head + '<span>' + tr('{n} invitation{v} restante', { n, v: (n > 1 ? 's' : '') }) + (n > 1 ? 's' : '') + '</span></div>' + // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
+  box.innerHTML = head + '<span>' + tr('{n} invitation{v} restante', { n, v: (n > 1 ? 's' : '') }) + (n > 1 ? 's' : '') + '</span></div>' + // eslint-disable-line laststream/no-html-sink
     '<button type="button" class="ss-btn2 ss-sec" data-ss-act="copy-invite" data-id="' + id + '" data-fk="copy-invite:' + id + '">' + SI.link + tr('Copier un lien') + '</button>';
   if (fab) {
     fab.hidden = false;
@@ -421,7 +386,6 @@ function paintInvite(d: Json) {
   }
 }
 
-/** Charge le pied « Inviter quelqu'un » (liens de parrainage du compte, via invites.js). */
 async function loadInvite() {
   if (!$('#ss-inv-slot')) return;
   paintInvite('loading');
@@ -434,9 +398,6 @@ async function loadInvite() {
   paintInvite(d);
 }
 
-// ---------- Vues ----------
-
-/** Affiche la vue courante (zones, barre du haut des sous-vues, titre). */
 function paintView() {
   if (!root) return;
   const s = store.getState();
@@ -461,7 +422,6 @@ function goList() {
   focusTop();
 }
 
-/** Discussion v2 : le hook fournit le contenu ; sans hook, un texte provisoire. */
 function paintConversation() {
   const box = $('#ss-conv');
   if (!box) return;
@@ -475,18 +435,14 @@ function paintConversation() {
     }
     return;
   }
-  box.innerHTML = '<div class="ss-placeholder"><p class="ss-sub">' + tr('Discussion') + '</p>' + // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
+  box.innerHTML = '<div class="ss-placeholder"><p class="ss-sub">' + tr('Discussion') + '</p>' + // eslint-disable-line laststream/no-html-sink
     '<p class="ss-hint">' + tr('La messagerie avec {v} arrive bientôt.', { v: esc(f ? nameOf(f) : tr('ce profil')) }) + '</p></div>';
 }
 
-// ---------- Ouverture, fermeture, cycle de vie ----------
-
-/** La barre de navigation du bas est-elle affichée ? Alors la page « Amis » s'arrête au-dessus d'elle (mobile). */
 function syncTabbed() {
   root!.classList.toggle('ss-tabbed', document.documentElement.classList.contains('has-tabbar'));
 }
 
-/** Ouvre la barre latérale (sans effet si le social n'est pas disponible). */
 export function openSidebar() {
   if (!root || !socialAvailable() || isSidebarOpen()) return;
   const prev = document.activeElement;
@@ -525,12 +481,9 @@ export function toggleSidebar() {
   if (isSidebarOpen()) closeSidebar();
   else openSidebar();
 }
-/** Ouvre la barre sur un onglet (page Amis : « Messages », « Activité »). */
 export function openSidebarTab(id: string) { openSidebar(); setTab(id, true); }
-/** « Rejoindre » d'une tuile de la page Amis : même lancement que « Regarder avec … » de la barre. */
 export const watchWithFriend = (pid: string) => watchWith(findFriend(pid));
 
-/** Ouvre la fiche d'un ami (la barre s'ouvre si besoin). */
 export function openFriendCard(pid: string) {
   if (!root || !socialAvailable()) return;
   openSidebar();
@@ -544,13 +497,11 @@ export function openFriendCard(pid: string) {
   focusTop();
 }
 
-/** Ouvre la discussion avec un ami : fenêtres de discussion Social v3 (hook F3). */
 export function openConversation(pid: string) {
   if (!socialAvailable()) return;
   openConvHook(pid.startsWith('dm:') || pid.startsWith('g:') ? pid : `dm:${pid}`);
 }
 
-/** Ancienne discussion v2 dans la barre (gardée pour repli, plus appelée). */
 export function openLegacyConversation(pid: string) {
   if (!root || !socialAvailable()) return;
   openSidebar();
@@ -561,7 +512,6 @@ export function openLegacyConversation(pid: string) {
   focusTop();
 }
 
-/** Charge profil, amis et conversations si le store n'a pas encore le profil (ou si la liste a échoué). */
 function ensureLoaded() {
   if (store.getState().me && !loadError) return;
   Promise.resolve().then(() => store.refresh()).then(
@@ -569,8 +519,6 @@ function ensureLoaded() {
     () => { loadError = true; },
   ).then(() => { if (isSidebarOpen() && view.name === 'list') { paintMe(store.getState()); if (tab === 'friends') paintGroups(store.getState()); } });
 }
-
-// ---------- Demandes de rejoindre (toasts) ----------
 
 export function acceptJoin(pid: string) {
   const room = partyBridge.isActive() && partyBridge.room ? partyBridge.room.id : undefined;
@@ -619,7 +567,6 @@ function onStore(s: Json) {
   }
 }
 
-/** Réalise le branchement au profil actif : le social tourne pour le profil adulte connecté, et s'arrête sinon. */
 function syncSocial() {
   const on = socialAvailable();
   const pid = on && auth.profile ? auth.profile.id : null;
@@ -638,16 +585,12 @@ function syncSocial() {
   paintSocialBadges();
 }
 
-/**
- * Monte la barre dans #social-sidebar (une fois, à l'amorçage), branche le store et le changement de profil. La page des amis
- * (#/friends) est le mur de friendsWall.ts. Sans conteneur (tests, pages sans coque) : sans effet.
- */
 export function mountSocialSidebar() {
   const el = document.getElementById('social-sidebar');
   if (!el || mounted) return;
   mounted = true;
   root = el;
-  root.innerHTML = shellHTML(); // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
+  root.innerHTML = shellHTML(); // eslint-disable-line laststream/no-html-sink
   card = createFriendCard({
     root,
     box: $('#ss-friend'),
@@ -671,13 +614,10 @@ export function mountSocialSidebar() {
   setTab('friends');
 }
 
-/** Démontage (tests). */
 export function unmountSocialSidebar() {
   if (offJoinAnswer) offJoinAnswer();
   offJoinAnswer = null;
 }
-
-// ---------- Actions ----------
 
 function closeStatusMenu() {
   const m = $('#ss-status-menu');
@@ -686,7 +626,6 @@ function closeStatusMenu() {
   if (b) b.setAttribute('aria-expanded', 'false');
 }
 
-/** Mobile : la page « Amis » plein écran se ferme dès que l'adresse change (sauf #/friends). Bureau : la barre reste ouverte. */
 function onHashChange() {
   if (!isSidebarOpen() || location.hash === '#/friends') return;
   if (typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767px)').matches) closeSidebar();
@@ -700,9 +639,7 @@ function onOpenerClick(e: MouseEvent) {
     if (location.hash !== '#/friends') location.hash = '#/friends';
     return;
   }
-  // Un autre onglet de la barre du bas (Accueil, Rechercher, Ma liste) quitte la page « Amis ».
   if (isSidebarOpen() && root!.classList.contains('ss-tabbed') && e.target instanceof Element && e.target.closest('.tabbar')) closeSidebar();
-  // Clic à l'extérieur du menu de statut.
   if (e.target instanceof Element && !e.target.closest('.ss-me-id')) closeStatusMenu();
 }
 
@@ -731,7 +668,6 @@ async function addFriend(form: HTMLFormElement) {
   }
 }
 
-/** « Inviter » : ajoute l'ami à ma watch party active, ou en crée une sur le titre en cours (lot F6). */
 function inviteFriend(f: Json) {
   if (f) inviteToParty(f.pid);
 }
@@ -748,7 +684,6 @@ function watchWith(f: Json) {
   }
 }
 
-/** Menu ⋯ d'une carte de la liste : ouvre la fiche avec son menu déployé. */
 function openCardMenu(pid: string) {
   openFriendCard(pid);
   card.handle('c-menu', null);
@@ -834,7 +769,6 @@ function onSubmit(e: Event) {
   }
 }
 
-/** Saisie dans le champ : sans « # », c'est une recherche dans la liste ; avec « # », un pseudo à ajouter (liste intacte). */
 function onInput(e: Event) {
   if (!(e.target instanceof HTMLInputElement) || e.target.id !== 'ss-add-in') return;
   const v = e.target.value;
@@ -844,7 +778,6 @@ function onInput(e: Event) {
   paintGroups(store.getState());
 }
 
-/** Écouteurs : Échap ferme dialogue, menu, fiche puis barre ; flèches haut/bas passent d'une action à l'autre. */
 function onKey(e: KeyboardEvent) {
   if (e.key === 'Escape') {
     e.preventDefault();
@@ -883,7 +816,6 @@ function onKey(e: KeyboardEvent) {
   }
 }
 
-/** Focus sur l'action suivante (dir = 1) ou précédente (dir = -1), dans l'ordre du document ; boucle en fin de liste. */
 function moveFocus(dir: number) {
   const items = Array.from(root!.querySelectorAll<HTMLElement>('button:not([disabled]):not([tabindex="-1"]), a[href], input:not([disabled]), select:not([disabled])'))
     .filter((el) => !el.closest('[hidden]'));
@@ -894,7 +826,6 @@ function moveFocus(dir: number) {
   items[next]!.focus();
 }
 
-// ---------- Glissement des lignes (mobile) ----------
 const SWIPE_OPEN = 144;
 let swipe: Json = null;
 

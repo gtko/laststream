@@ -2,32 +2,26 @@ import { LruCache } from '../cache/lru.js';
 import type { KvCache } from '../platform/types.js';
 import { parseEpisode } from '../parse/meta.js';
 
-/** Fichier d'un torrent (pack) : index dans le torrent, nom tel que fourni par la source, taille en octets. */
 export interface PackFile {
   idx: number;
   name: string;
   size: number;
 }
 
-/** Options du magasin de packs : nombre maximal de torrents, durée de vie, horloge injectable. */
 export interface PackStoreOptions {
   max?: number;
   ttlMs?: number;
   now?: () => number;
-  /** Cache persistant partagé (Workers) : `learn` y écrit, `warm` le relit avant les recherches d'épisode. */
   kv?: KvCache;
-  /** Rattache une écriture au cycle de vie de la requête (Scheduler.background). Défaut : écriture non attendue. */
   background?: (work: Promise<unknown>) => void;
 }
 
-/** Un torrent mémorisé dans un instantané JSON. `remainingMs` : durée de vie restante au moment du export. */
 interface PackSnapshotEntry {
   infoHash: string;
   remainingMs: number;
   files: PackFile[];
 }
 
-/** Instantané JSON du magasin (version 1), du moins récent au plus récent. */
 export interface PackSnapshot {
   version: 1;
   packs: PackSnapshotEntry[];
@@ -44,16 +38,11 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 const isNonNegativeInteger = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
 
-/** Info-hash normalisé (minuscules, 40 caractères hexadécimaux) ou undefined. */
 function normalizeInfoHash(value: string): string | undefined {
   const hash = value.trim().toLowerCase();
   return INFO_HASH.test(hash) ? hash : undefined;
 }
 
-/**
- * Fichiers valides, triés par index, sans doublon d'index. Les entrées mal formées sont ignorées ;
- * un nom trop long est tronqué ; le nombre de fichiers est plafonné.
- */
 function cleanFiles(files: readonly unknown[]): PackFile[] {
   const seen = new Set<number>();
   const out: PackFile[] = [];
@@ -69,13 +58,8 @@ function cleanFiles(files: readonly unknown[]): PackFile[] {
   return out.sort((a, b) => a.idx - b.idx);
 }
 
-/** Nom de fichier sans son dossier (séparateurs / et \). */
 const baseName = (name: string): string => name.split(/[\\/]/).pop() ?? name;
 
-/**
- * Magasin des fichiers des packs (torrents multi-fichiers) déjà vus, pour retrouver un épisode
- * sans relister le torrent. Borné en nombre (LRU) et en durée (TTL, 30 jours par défaut).
- */
 export class PackStore {
   private readonly cache: LruCache<PackFile[]>;
   private readonly kv: KvCache | undefined;
@@ -93,10 +77,6 @@ export class PackStore {
     });
   }
 
-  /**
-   * Mémorise les fichiers d'un torrent (remplace les précédents). Renvoie false, sans rien stocker,
-   * si l'info-hash est invalide ou s'il ne reste aucun fichier valide.
-   */
   learn(infoHash: string, files: readonly PackFile[]): boolean {
     const hash = normalizeInfoHash(infoHash);
     if (hash === undefined || !Array.isArray(files)) return false;
@@ -109,10 +89,6 @@ export class PackStore {
     return true;
   }
 
-  /**
-   * Recharge depuis le cache partagé les fichiers de ces torrents appris par d'autres instances. À appeler avant
-   * `get` / `findEpisode` (qui restent synchrones). Sans cache partagé, ne fait rien ; une panne du cache est ignorée.
-   */
   async warm(infoHashes: readonly string[]): Promise<void> {
     const kv = this.kv;
     if (kv === undefined) return;
@@ -126,24 +102,17 @@ export class PackStore {
           const files = cleanFiles(JSON.parse(raw) as unknown[]);
           if (files.length > 0) this.cache.set(hash, files);
         } catch {
-          // Entrée illisible ou cache indisponible : traité comme absent.
         }
       }),
     );
   }
 
-  /** Fichiers connus du torrent, triés par index (copie). Undefined si inconnu ou expiré. */
   get(infoHash: string): PackFile[] | undefined {
     const hash = normalizeInfoHash(infoHash);
     if (hash === undefined) return undefined;
     return this.cache.get(hash)?.map((file) => ({ ...file }));
   }
 
-  /**
-   * Fichier correspondant à un épisode (saison et numéro), reconnu dans le nom de fichier (S01E02, 1x02…).
-   * Seul le nom sans dossier est analysé. Si plusieurs fichiers correspondent, le plus gros l'emporte
-   * (les échantillons sont petits). Renvoie une copie de { idx, name, size } ou undefined.
-   */
   findEpisode(infoHash: string, season: number, episode: number): PackFile | undefined {
     const hash = normalizeInfoHash(infoHash);
     if (hash === undefined || !isNonNegativeInteger(season) || !isNonNegativeInteger(episode)) return undefined;
@@ -159,7 +128,6 @@ export class PackStore {
     return best === undefined ? undefined : { ...best };
   }
 
-  /** Instantané JSON (durées restantes, pas d'horodatages absolus). JSON.stringify(store) l'utilise. */
   toJSON(): PackSnapshot {
     return {
       version: 1,
@@ -171,10 +139,6 @@ export class PackStore {
     };
   }
 
-  /**
-   * Recharge un instantané produit par toJSON. Donnée non fiable : toute entrée invalide ou déjà expirée
-   * est ignorée, sans lever d'erreur. L'ordre de récence de l'instantané est conservé.
-   */
   static fromJSON(data: unknown, opts: PackStoreOptions = {}): PackStore {
     const store = new PackStore(opts);
     if (!isRecord(data) || data.version !== 1 || !Array.isArray(data.packs)) return store;

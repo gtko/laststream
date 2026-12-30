@@ -1,4 +1,3 @@
-/* Port du prototype (voir tools/port-prototype.mjs). */
 import { FICHE_IDLE_MS, REDUCE, STILL, ambientOn } from './constants';
 import { detailEl, modal } from './dom';
 import { ambientSrc, fitPreview, noCaptions, paintSound, postYT, setPreviewSound } from './preview';
@@ -8,7 +7,6 @@ import { fullTrailerAllowed } from '../player/playerState';
 import { esc } from './util';
 import { t } from '../i18n';
 
-/** Enchaînement bande-annonce → lecture (trailerPlay). */
 interface AutoChain { start(): void; attach(iframe: HTMLIFrameElement): void; stop(): void }
 interface HeroVideo {
   bg: Element; key: string; vo: boolean; wrap: HTMLDivElement | null; iframe: HTMLIFrameElement | null;
@@ -17,7 +15,6 @@ interface HeroVideo {
 }
 
 let fv: HeroVideo | null = null;
-// ---------- Fiche : vidéo d'ambiance ----------
 export function heroVideoStop(): void {
   if (!fv) return;
   clearTimeout(fv.timer);
@@ -30,10 +27,6 @@ export function heroVideoStop(): void {
   fv = null;
 }
 
-/**
- * `auto` : enchaînement bande-annonce → lecture (trailerPlay.js), ou null. Sans enchaînement, la bande-annonce boucle ;
- * avec, elle s'arrête à sa fin pour que la lecture prenne la suite.
- */
 export function heroVideoSetup(m: { trailer?: string; trailerVO?: boolean; trailers?: unknown }, auto: AutoChain | null = null): void {
   heroVideoStop();
   if (!m.trailer || REDUCE || STILL || !ambientOn()) return;
@@ -43,7 +36,7 @@ export function heroVideoSetup(m: { trailer?: string; trailerVO?: boolean; trail
   if (!bg || !hero) return;
   fv = { bg, key: m.trailer, vo: !!m.trailerVO, wrap: null, iframe: null, io: null, ro: null, muted: true, inView: true, ready: false, timer: undefined, unfade: null, unguard: null, auto };
   const me: HeroVideo = fv;
-  const tried: string[] = [m.trailer]; // vidéos essayées : leurs boutons partent si aucune ne marche
+  const tried: string[] = [m.trailer];
   if (auto) auto.start();
   const mount = () => {
     if (fv !== me) return;
@@ -53,7 +46,7 @@ export function heroVideoSetup(m: { trailer?: string; trailerVO?: boolean; trail
     }
     const wrap = document.createElement('div');
     wrap.className = 'f-video';
-    wrap.innerHTML = '<iframe title="' + t('Bande-annonce en arrière-plan, sans son') + '" tabindex="-1" allow="autoplay; encrypted-media" src="' + esc(ambientSrc(me.key, !auto)) + '"></iframe>'; // eslint-disable-line laststream/no-html-sink -- adresse échappée par esc
+    wrap.innerHTML = '<iframe title="' + t('Bande-annonce en arrière-plan, sans son') + '" tabindex="-1" allow="autoplay; encrypted-media" src="' + esc(ambientSrc(me.key, !auto)) + '"></iframe>'; // eslint-disable-line laststream/no-html-sink
     bg.appendChild(wrap);
     me.wrap = wrap;
     const iframe = wrap.querySelector('iframe') as HTMLIFrameElement;
@@ -69,12 +62,9 @@ export function heroVideoSetup(m: { trailer?: string; trailerVO?: boolean; trail
       postYT(iframe, 'mute');
       postYT(iframe, 'playVideo');
       me.ready = true;
-      // Les textes de la fiche s'estompent pendant la lecture effective de la bande-annonce (playback.js).
       me.unfade = textFade(root, iframe);
       if (auto) auto.attach(iframe);
     }, { once: true });
-    // La vidéo n'apparaît (et le bouton son avec elle) qu'une fois la lecture lancée. Vidéo indisponible : candidate
-    // suivante ; plus aucune, le fond reste fixe, l'enchaînement sur la lecture est abandonné et les boutons partent.
     me.unguard = guardAmbient(iframe, m, me.key, {
       srcFor: (k: string) => ambientSrc(k, !auto),
       onReveal: () => {

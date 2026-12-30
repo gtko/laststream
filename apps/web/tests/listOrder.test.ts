@@ -1,5 +1,3 @@
-// Ordre choisi à la main dans « Ma liste » (data/listOrder.ts) : clés abrégées, rangement, fusion d'une vue partielle,
-// stockage par profil et réglage du compte.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const api = vi.hoisted(() => ({ putSettings: vi.fn(async () => ({ settings: {} })), getSettings: vi.fn(async () => ({ settings: {} as Record<string, unknown> })) }));
@@ -52,10 +50,8 @@ describe('rangement', () => {
   });
 
   it('vue partielle : les titres affichés reprennent leurs places, les autres ne bougent pas', () => {
-    // Filtre « Films » : seules m1, m2, m3 sont affichées, t1 et t2 restent à leur place.
     expect(mergeVisible(['movie:1', 'tv:1', 'movie:2', 'tv:2', 'movie:3'], ['movie:3', 'movie:1', 'movie:2']))
       .toEqual(['movie:3', 'tv:1', 'movie:1', 'tv:2', 'movie:2']);
-    // Titre inconnu de la base (ajouté entre-temps) : placé en tête.
     expect(mergeVisible(['movie:1'], ['movie:9', 'movie:1'])).toEqual(['movie:9', 'movie:1']);
   });
 
@@ -85,7 +81,7 @@ describe('stockage', () => {
     expect(await loadOrders()).toBe(true);
     expect(getOrder('later')).toEqual(['tv:1396', 'movie:603']);
     api.getSettings.mockResolvedValueOnce({ settings: { 'listOrder.later': 't12s,mgr' } });
-    expect(await loadOrders()).toBe(false); // rien de neuf
+    expect(await loadOrders()).toBe(false);
   });
 
   it('compte injoignable ou profil changé pendant la lecture : rien ne change', async () => {

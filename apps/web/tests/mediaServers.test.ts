@@ -97,7 +97,6 @@ describe('dossiers : association aux fiches', () => {
     expect(Object.keys(byId['tv:70523']!.episodes ?? {})).toEqual(['1:1', '1:2']);
     expect(calls.filter((c) => c.startsWith('search/tv'))).toHaveLength(1);
     expect(idx.unmatched.map((u) => u.ref)).toEqual(['Vacances 2019/IMG_0001.mp4']);
-    // Association à la main : le fichier rejoint sa fiche.
     const again = await indexFolder(files, nfos, { 'Vacances 2019/IMG_0001.mp4': 'movie:42' }, fn);
     expect(again.unmatched).toEqual([]);
     expect(again.titles.find((x) => x.tmdb === 42)?.files?.[0]!.ref).toBe('Vacances 2019/IMG_0001.mp4');

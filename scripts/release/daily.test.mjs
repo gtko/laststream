@@ -28,10 +28,8 @@ test('slotMatches : un seul des deux crons part chaque jour', () => {
 });
 
 test('slotMatches juge l’heure prévue du cron, pas le retard du run', () => {
-  // Run d'hiver lancé avec 1 h 40 de retard : toujours retenu ; cron d'été lancé à 8 h 30 UTC : toujours écarté.
   assert.equal(slotMatches(WINTER, new Date('2026-12-12T09:40:00Z')), true);
   assert.equal(slotMatches(SUMMER, new Date('2026-12-12T08:30:00Z')), false);
-  // Retard au-delà de minuit UTC : c'est le cron de la veille.
   assert.equal(slotMatches(WINTER, new Date('2026-12-13T00:10:00Z')), true);
 });
 

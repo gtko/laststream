@@ -2,7 +2,6 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { isKidProfile } from '../src/data/auth';
 import { isPlayerOpen, playBest, prelaunch } from '../src/player/sessionLoader';
 
-// Modules lourds remplacés : seuls les appels de lecture et de recherche comptent ici.
 vi.mock('../src/player/sessionLoader', () => ({ playBest: vi.fn(() => Promise.resolve()), isPlayerOpen: vi.fn(() => false), prelaunch: vi.fn() }));
 vi.mock('../src/data/auth', () => ({ isKidProfile: vi.fn(() => false) }));
 
@@ -16,7 +15,6 @@ beforeAll(async () => {
 
 const REQUEST = { type: 'tv', id: '42', name: 'Série', season: 2, episode: 3, key: 'tv:42' } as const;
 
-/** Iframe de la bande-annonce : sa fenêtre reçoit les commandes, et les infos viennent d'elle. */
 function trailer() {
   const win = { postMessage: vi.fn() };
   return { iframe: { contentWindow: win } as unknown as HTMLIFrameElement, win };
@@ -118,7 +116,6 @@ describe('fiche : compte à rebours puis lecture', () => {
     emit({ playerState: 0, currentTime: 120, duration: 120 }, win);
     vi.advanceTimersByTime(5000);
     expect(playBest).not.toHaveBeenCalled();
-    // Annulée : la bande-annonce reboucle au lieu de rester figée.
     expect(win.postMessage).toHaveBeenCalledWith(expect.stringContaining('seekTo'), 'https://www.youtube-nocookie.com');
     p.stop();
   });

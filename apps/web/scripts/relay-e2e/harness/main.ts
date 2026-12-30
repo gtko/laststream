@@ -1,5 +1,3 @@
-// Page de test du GuestPlayer : monte un RangeReader en mémoire sur un fichier servi par Vite (publicDir).
-// Expose window.__relay pour que run.mjs pilote le lecteur via Playwright (headless uniquement).
 import { GuestPlayer, type PlayerStats, type RangeReader, type RoomState } from '../../../src/relay/player/index.ts';
 
 interface PlayerEvent {
@@ -27,7 +25,6 @@ const player = new GuestPlayer({
   },
 });
 
-/** Empreinte des pixels du canvas : taux de pixels allumés, nombre de couleurs, hachage. */
 function sample() {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('canvas 2D indisponible');
@@ -57,7 +54,6 @@ function sample() {
   };
 }
 
-/** RangeReader en mémoire : chaque plage demandée est une tranche de l'octet-tableau, end exclu. */
 async function memoryReader(url: string): Promise<RangeReader> {
   const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer());
   return {

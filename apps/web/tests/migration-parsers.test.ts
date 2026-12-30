@@ -1,4 +1,3 @@
-// Migration : lecture des sources (Stremio compte et fichier, champ « watched », Nuvio, Simkl, Plex), sans réseau réel.
 import { deflateSync } from 'node:zlib';
 import { describe, expect, it, vi } from 'vitest';
 import { itemsOfLibraryItem, parseStremioExport, readStremioAccount, STREMIO_API, StremioError } from '../src/data/migration/stremio';
@@ -55,7 +54,7 @@ describe('Stremio : titres de la bibliothèque', () => {
 describe('Stremio : fichier d’export', () => {
   it('trouve bibliothèque, addons et titres aimés à n’importe quel niveau', () => {
     const b = parseStremioExport({
-      result: [libItem(), libItem()], // doublon ignoré
+      result: [libItem(), libItem()],
       addons: { addons: [
         { transportUrl: 'https://v3-cinemeta.strem.io/manifest.json', manifest: { name: 'Cinemeta' }, flags: { official: true } },
         { transportUrl: 'https://addon.example.test/cfg/manifest.json', manifest: { name: 'Mon addon' }, flags: {} },
@@ -142,7 +141,6 @@ describe('Champ « watched » de Stremio', () => {
   });
 
   it('recale les bits avec l’ancre quand des épisodes ont été ajoutés avant', async () => {
-    // Écrit quand la liste n'avait pas la saison 0 : l'ancre tt1:1:2 était 2e (longueur 2).
     const eps = await decodeWatched('tt1:1:2:2:' + pack([1, 1]), videos, browserInflate);
     expect(eps).toEqual([{ season: 1, episode: 1 }, { season: 1, episode: 2 }]);
   });
@@ -170,7 +168,7 @@ describe('Nuvio', () => {
     const progress = b.items.find((i) => i.action === 'progress');
     expect(progress).toMatchObject({ type: 'tv', season: 3, episode: 7, positionSec: 1234, durationSec: 2800, ref: { imdb: 'tt0903747' } });
     const movieWatched = b.items.find((i) => i.action === 'watched' && i.type === 'movie');
-    expect(movieWatched?.ref.imdb).toBe('tt0245429'); // 97 % : vu
+    expect(movieWatched?.ref.imdb).toBe('tt0245429');
     expect(b.items.find((i) => i.action === 'watched' && i.episodes)?.episodes).toEqual([{ season: 1, episode: 1 }, { season: 1, episode: 2 }]);
     expect(b.items.find((i) => i.action === 'library' && i.ref.imdb === 'tt0245429')?.anime).toBe(true);
     expect(b.items.some((i) => i.list === 'watchlist')).toBe(true);

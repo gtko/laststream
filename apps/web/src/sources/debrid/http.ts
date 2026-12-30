@@ -1,12 +1,3 @@
-/* Transport HTTP des débrideurs, toujours depuis l'appareil (IP résidentielle).
- *
- * Trois voies, essayées selon le fournisseur :
- *  - `fetch` du navigateur : AllDebrid répond avec CORS (Access-Control-Allow-Origin reflète l'origine, en-tête Authorization accepté) ;
- *  - pont de la coque Windows (laststream-shell-ng, message `native-http` → `native-http-response`), limité aux domaines des débrideurs ;
- *  - CapacitorHttp (natif Android) : hors WebView, donc sans CORS.
- * TorBox (liste d'origines autorisées) et Real-Debrid (aucun en-tête CORS) exigent le pont natif ; le web ne lit alors que les liens directs.
- * Rien n'est journalisé : ni URL, ni clé, ni corps. */
-
 import { connectShell, isShellEnvironment, type ShellTransport } from '../../player/shell';
 import { DebridError } from './types';
 import { shellRangeHttp } from './nativeRange';
@@ -16,7 +7,6 @@ export interface HttpRequest {
   url: string;
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'HEAD' | 'PROPFIND';
   headers?: Record<string, string>;
-  /** Corps texte : formulaire urlencodé ou JSON (selon Content-Type). */
   body?: string;
   timeoutMs?: number;
   signal?: AbortSignal;
@@ -24,7 +14,6 @@ export interface HttpRequest {
 
 export interface HttpResponse {
   status: number;
-  /** En-têtes en minuscules. */
   headers: Record<string, string>;
   body: Uint8Array;
 }
@@ -49,8 +38,6 @@ function b64ToBytes(b64: string): Uint8Array {
   for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
   return out;
 }
-
-// ---------- Voie navigateur ----------
 
 export function browserFetchHttp(fetchImpl: typeof fetch = (i, n) => fetch(i, n)): HttpFn {
   return async (req) => {
@@ -80,8 +67,6 @@ export function browserFetchHttp(fetchImpl: typeof fetch = (i, n) => fetch(i, n)
     }
   };
 }
-
-// ---------- Pont de la coque Windows ----------
 
 interface NativeReply {
   requestId: number;
@@ -114,7 +99,6 @@ const utf8ToB64 = (text: string): string => {
   return btoa(bin);
 };
 
-/** Commande IPC dédiée aux addons Stremio (URL `https://…/stream/<type>/<id>.json` ou `/manifest.json`, sans query), distincte de `native-http` réservée aux débrideurs. */
 export const NATIVE_ADDON_COMMAND = 'native-addon-http';
 
 export function shellHttp(getShell: () => Promise<ShellTransport | null> = () => connectShell(), command: 'native-http' | typeof NATIVE_ADDON_COMMAND | 'native-box-playlist' | 'native-media-http' = 'native-http'): HttpFn {
@@ -139,15 +123,12 @@ export function shellHttp(getShell: () => Promise<ShellTransport | null> = () =>
   };
 }
 
-// ---------- CapacitorHttp (Android) ----------
-
 interface CapacitorLike {
   isNativePlatform?: () => boolean;
 }
 
 export const capacitorNative = (): boolean => !!(globalThis as { Capacitor?: CapacitorLike }).Capacitor?.isNativePlatform?.();
 
-/** Corps urlencodé → objet (CapacitorHttp réencode lui-même). Les clés répétées ne passent pas : refusées. */
 function formToObject(body: string): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [k, v] of new URLSearchParams(body)) {
@@ -187,8 +168,6 @@ export function capacitorHttp(): HttpFn {
   };
 }
 
-// ---------- Choix de la voie ----------
-
 export type NativeKind = 'shell' | 'capacitor' | null;
 
 export function nativeKind(): NativeKind {
@@ -207,11 +186,6 @@ function defaultNative(): HttpFn | null {
   return kind === 'shell' ? shellHttp() : kind === 'capacitor' ? capacitorHttp() : null;
 }
 
-/**
- * `fetch-first` (AllDebrid, fichiers) : navigateur, puis pont natif si le navigateur échoue (réseau/CORS) ;
- * `native-first` (TorBox, Real-Debrid) : pont natif ; sans pont (web), `fetch` en dernier recours (échouera sur CORS).
- * Seule une erreur de transport (pas un statut HTTP) fait passer à la voie suivante.
- */
 export function createHttp(prefer: 'fetch-first' | 'native-first', deps: TransportDeps = {}): HttpFn {
   const fetchHttp = deps.fetchHttp ?? browserFetchHttp();
   const native = deps.nativeHttp === undefined ? defaultNative() : deps.nativeHttp;
@@ -231,31 +205,22 @@ export function createHttp(prefer: 'fetch-first' | 'native-first', deps: Transpo
   };
 }
 
-/** Les appels de ce fournisseur exigent-ils un pont natif (CORS fermé) ? Vrai sur le web seul : fournisseur inutilisable. */
 export function webBlocked(needsNative: boolean, native: NativeKind = nativeKind()): boolean {
   return needsNative && native === null;
 }
 
-// ---------- Lecture de plages (miniatures) ----------
-
 interface RangeReply { status: number; headers: { get(name: string): string | null }; arrayBuffer(): Promise<ArrayBuffer> }
 export type RangeFetchFn = (url: string, init?: { signal?: AbortSignal; headers?: Record<string, string> }) => Promise<RangeReply>;
 
-/** Lecture de plages : `native-range` sur Windows quand la coque l'annonce (repli `native-http`) ; CapacitorHttp sur Android. */
 function defaultRangeNative(): HttpFn | null {
   const kind = nativeKind();
   return kind === 'shell' ? shellRangeHttp(shellHttp()) : kind === 'capacitor' ? capacitorHttp() : null;
 }
 
 export interface RangeFetchOptions {
-  /**
-   * Accepte aussi les liens HTTPS d'un hôte public nommé (lien direct d'addon), pas seulement les débrideurs : même ordre
-   * (navigateur, puis pont natif si CORS fermé). La coque Windows revalide l'hôte et chaque redirection de son côté.
-   */
   publicHosts?: boolean;
 }
 
-/** Hôte d'un lien https vers un nom public (ni IP littérale, ni localhost, ni réseau local), sinon null. */
 export function publicHttpsHost(url: string): string | null {
   let u: URL;
   try { u = new URL(url); } catch { return null; }
@@ -266,11 +231,6 @@ export function publicHttpsHost(url: string): string | null {
   return h;
 }
 
-/**
- * Lecture de plages directement chez l'hébergeur débridé (même IP que la lecture). Le navigateur d'abord ; si le fichier est servi
- * sans CORS, le pont natif (Windows IPC, CapacitorHttp) prend le relais pour cet hôte ; sinon l'appel échoue (pas de miniatures).
- * Jamais de relais par un serveur.
- */
 export function createRangeFetch(deps: TransportDeps = {}, opts: RangeFetchOptions = {}): RangeFetchFn {
   const fetchHttp = deps.fetchHttp ?? browserFetchHttp();
   const native = deps.nativeHttp === undefined ? defaultRangeNative() : deps.nativeHttp;

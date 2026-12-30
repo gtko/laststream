@@ -18,7 +18,6 @@ function torrentResponse(body: Buffer): Response {
   return new Response(new Uint8Array(body), { status: 200 });
 }
 
-/** Flux Prowlarr sans infoHash, avec un lien .torrent proxifié (passkey dans l'URL). */
 function torrentStream(id: number, extra: Partial<RawStream> = {}): RawStream {
   return {
     sourceName: 'Alpha',
@@ -34,7 +33,6 @@ function hashedStream(id: number): RawStream {
   return { sourceName: 'Alpha', sourceKind: 'torznab', title: `Hashé ${id}`, infoHash: KNOWN_HASH.toLowerCase() };
 }
 
-/** Faux fetch : répond selon l'URL, sans réseau. Compte les appels. */
 function fakeFetch(handler: (url: string) => Response | Promise<Response>) {
   const mock = vi.fn((input: string | URL | Request) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
@@ -233,7 +231,6 @@ describe('garde-fou : downloadUrl ne sort jamais', () => {
     });
     const json = JSON.stringify(streams);
 
-    // L'infoHash ne sort plus en clair : il voyage dans le jeton signé de l'URL /play (pas de P2P).
     expect(streams).toHaveLength(1);
     expect(streams[0]?.infoHash).toBeUndefined();
     expect(streams[0]?.url).toContain('/TOKEN-CONFIG/play/c/');

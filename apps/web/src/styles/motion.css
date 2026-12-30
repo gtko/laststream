@@ -1,16 +1,11 @@
-/* Mouvement de l'interface (ui/motion.js). Chargée en dernier : elle complète les feuilles existantes sans les réécrire.
- * Règles : transform / opacity seulement (composées par le GPU), propriétés individuelles `scale` / `translate` pour ne pas
- * écraser les `transform` déjà posés, courbes Material 3, durées courtes (90 à 400 ms). Tout est coupé sous
- * prefers-reduced-motion (règle globale de styles.css) et allégé sur TV (data-device="tv"). */
 :root {
-  --m-ease-out: cubic-bezier(0.05, 0.7, 0.1, 1); /* emphasized decelerate : ce qui arrive */
-  --m-ease: cubic-bezier(0.2, 0, 0, 1);          /* standard */
+  --m-ease-out: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --m-ease: cubic-bezier(0.2, 0, 0, 1);
   --m-fast: 160ms;
   --m-med: 280ms;
   --m-slow: 420ms;
 }
 
-/* ---------- Onde au clic / au toucher ---------- */
 .m-ripples {
   position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none;
   contain: strict;
@@ -20,17 +15,12 @@
   background: radial-gradient(circle, currentColor 0%, currentColor 55%, transparent 72%);
   will-change: transform, opacity;
 }
-/* Intensité selon le fond : plus marquée sur les fonds pleins (bouton principal), discrète ailleurs. L'onde passe
- * par-dessus le texte, comme le calque d'état de Material : à cette opacité il reste lisible. */
 .m-ripples { opacity: 0.2; }
 .btn-primary > .m-ripples, .hc-play > .m-ripples { opacity: 0.28; }
 .card-media > .m-ripples { opacity: 0.26; color: var(--text-hi); z-index: 3; }
 
-/* Toucher : pas de flash gris natif, l'onde le remplace. */
 button, a, [role="button"], .card { -webkit-tap-highlight-color: transparent; }
 
-/* ---------- Affiches : survol et focus ---------- */
-/* Le zoom des affiches existait sans transition sur l'accueil (saut sec) : courbe douce, aussi au focus télécommande. */
 .card { transition: transform var(--m-med) var(--m-ease); }
 .card .card-media > img { transition: transform 600ms var(--m-ease), opacity var(--m-med) var(--m-ease); }
 @media (hover: hover) and (pointer: fine) {
@@ -40,18 +30,14 @@ button, a, [role="button"], .card { -webkit-tap-highlight-color: transparent; }
 .card:hover .card-title, .card:focus-visible .card-title { color: var(--text); }
 .top-item .card-media, .f-posters .card, .up-card, .soon-card, .cast, .vid, .ep-main, .pp-photo { transition-timing-function: var(--m-ease); transition-duration: var(--m-med); }
 
-/* ---------- Images : fondu au chargement ---------- */
 img.m-img { opacity: 0; transition: opacity var(--m-slow) var(--m-ease); }
 img.m-img.m-loaded { opacity: 1; }
-/* Fond de fiche : léger recul en plus du fondu (effet « mise au point »). */
 .f-bg > img.m-img { scale: 1.04; transition: opacity 600ms var(--m-ease), scale 1400ms var(--m-ease-out); }
 .f-bg > img.m-img.m-loaded { scale: 1; }
 
-/* ---------- Apparition des blocs ---------- */
 .m-pre:not(.m-in) { opacity: 0; }
 .m-in { animation: m-rise var(--m-slow) var(--m-ease-out) var(--m-delay, 0ms) backwards; }
 @keyframes m-rise { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
-/* Affiches d'une rangée qui entre : arrivée en décalé, de gauche à droite (huit premières, le reste est hors champ). */
 .row-section.m-in .row > *:nth-child(-n+8) { animation: m-slide var(--m-slow) var(--m-ease-out) backwards; }
 .row-section.m-in .row > *:nth-child(1) { animation-delay: calc(var(--m-delay, 0ms) + 40ms); }
 .row-section.m-in .row > *:nth-child(2) { animation-delay: calc(var(--m-delay, 0ms) + 75ms); }
@@ -65,7 +51,6 @@ img.m-img.m-loaded { opacity: 1; }
 [dir="rtl"] .row-section.m-in .row > * { animation-name: m-slide-rtl; }
 @keyframes m-slide-rtl { from { opacity: 0; translate: -24px 0; } to { opacity: 1; translate: 0 0; } }
 
-/* Fiche : le titre, les infos et les boutons arrivent en cascade à l'ouverture. */
 :root:not([data-device="tv"]) .fiche .f-info > * { animation: m-rise 520ms var(--m-ease-out) backwards; }
 :root:not([data-device="tv"]) .fiche .f-info > :nth-child(1) { animation-delay: 60ms; }
 :root:not([data-device="tv"]) .fiche .f-info > :nth-child(2) { animation-delay: 110ms; }
@@ -73,10 +58,8 @@ img.m-img.m-loaded { opacity: 1; }
 :root:not([data-device="tv"]) .fiche .f-info > :nth-child(4) { animation-delay: 190ms; }
 :root:not([data-device="tv"]) .fiche .f-info > :nth-child(5) { animation-delay: 230ms; }
 :root:not([data-device="tv"]) .fiche .f-info > :nth-child(n+6) { animation-delay: 270ms; }
-/* Pages (films, séries, collections...) : le titre de page glisse en place. */
 :root:not([data-device="tv"]) .hub-title, :root:not([data-device="tv"]) .svc-title { animation: m-rise var(--m-slow) var(--m-ease-out) backwards; }
 
-/* ---------- Menus, modales, feuilles ---------- */
 :root:not([data-device="tv"]) .nav-pop:not([hidden]) { animation: m-pop 200ms var(--m-ease-out); transform-origin: top center; }
 :root:not([data-device="tv"]) .nav-pop-profile:not([hidden]) { transform-origin: top right; }
 @keyframes m-pop { from { opacity: 0; scale: 0.96; translate: 0 -6px; } to { opacity: 1; scale: 1; translate: 0 0; } }
@@ -96,18 +79,14 @@ img.m-img.m-loaded { opacity: 1; }
 :root:not([data-device="tv"]) .sh { animation: m-sheet var(--m-med) var(--m-ease-out); }
 @keyframes m-sheet { from { translate: 0 100%; } to { translate: 0 0; } }
 
-/* Aperçu au survol : courbe Material au lieu du linéaire. */
 .hc { transition: opacity 200ms var(--m-ease), transform var(--m-med) var(--m-ease-out); }
 
-/* Notification : arrive par le bas avec la courbe d'entrée. */
 .toast { transition-timing-function: var(--m-ease-out); transition-duration: var(--m-med); }
 
-/* Barre d'onglets du téléphone : la pastille glisse jusqu'à l'onglet choisi. */
 .tab { position: relative; transition: color var(--m-fast) var(--m-ease); }
 .tabbar::before { transition: transform var(--m-med) var(--m-ease-out), opacity var(--m-fast) var(--m-ease); }
 .tab > svg, .tab > .tab-label, .tab > .avatar-tab { position: relative; z-index: 1; }
 
-/* Barre de progression de navigation (page chargée à la demande). */
 .m-progress {
   position: fixed; top: 0; left: 0; right: 0; z-index: 2000; height: 3px; pointer-events: none; display: none;
   background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 60%, transparent), var(--accent));
@@ -117,74 +96,50 @@ img.m-img.m-loaded { opacity: 1; }
 .m-progress.is-on { display: block; }
 [dir="rtl"] .m-progress { transform-origin: right center; }
 
-/* Boutons : survol plus doux (la transition existante est linéaire). */
 .btn, .btn-round, .icon-btn, .f-round, .pill, .hero-dot, .row-arrow, .hero-arrow { transition-timing-function: var(--m-ease); }
 
-/* ---------- TV : focus télécommande fluide, sans effets coûteux ---------- */
 [data-device="tv"] .card { transition: transform 200ms var(--m-ease); }
 [data-device="tv"] .modal-backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; }
 [data-device="tv"] .m-progress { box-shadow: none; }
-/* Box Android TV (data-tv-lite, ui/device.ts) : Mali-G31 MP2 — suppression des passes coûteuses (backdrop-filter,
-   flous GPU, ombres portées, masques, surdessin plein écran) tout en gardant les animations transform/opacity à 60 i/s. */
 [data-tv-lite] *, [data-tv-lite] ::before, [data-tv-lite] ::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 [data-tv-lite] .f-panels { background: var(--bg); }
 [data-tv-lite] :is(.logo-img, .f-title .logo-img, .t-logo, .tp-logo, .cf-logo, .ct-logo, .logo-dark, .logo-dim) { filter: none !important; }
 [data-tv-lite] :is(.pp-bg > img, .ep-still.is-fb > img, .is-upcoming .card-media > img, .soon.is-blur .soon-bg img, .tonight-card .card-media > img.tn-blur, .tvh-blur, .tvh-replay .card-media.is-poster > img.tn-blur, .gt-bg) { filter: none !important; opacity: 0.45; }
 [data-tv-lite] .ep.is-spoil:not(.is-seen) .ep-still img { filter: none !important; opacity: 0.08; }
 [data-tv-lite] .ep.is-spoil:not(.is-seen) .ep-ov { filter: none !important; opacity: 0.08; }
-/* Box Android TV : le GPU (Mali-G31) dessine chaque image de 1920 px jusqu'à 366 ms quand il y a des ombres floues, des
-   masques et des agrandissements d'image plein écran. Carte choisie sans ombre portée ; aperçu (tvPeek) sans masque
-   dégradé, sans recul de l'image, sans ombre du logo, fondus courts. */
 [data-tv-lite] .card:focus-visible .card-media { box-shadow: none; }
 [data-tv-lite] :is(.tp-veil, .tp-bg, .tp-video, .tp-shade) { -webkit-mask-image: none; mask-image: none; }
 [data-tv-lite] #tv-peek .tp-bg img { animation: tp-fade 0.2s ease both !important; }
 [data-tv-lite] #tv-peek .tp-bg img.tp-hd { animation: none !important; transition-duration: 0.2s; }
 [data-tv-lite] #tv-peek .tp-info > * { animation: none !important; }
 [data-tv-lite] .tp-logo { filter: none; }
-[data-tv-lite] #tv-peek, [data-tv-lite] #tv-peek.is-on { transition: opacity 0.2s ease; } /* pas de hauteur animée : mise en page à chaque image */
-/* Focus lisible à 3 m : anneau épais et clair, carte un peu plus grande et détachée du fond (remote/spatial.ts la centre). */
-[data-device="tv"] { --focus-ring: 4px solid var(--text-hi); --focus-ring-offset: 4px; --ring-room: 16px; /* anneau 4 + 4 px et carte agrandie de 8 % */ }
+[data-tv-lite] #tv-peek, [data-tv-lite] #tv-peek.is-on { transition: opacity 0.2s ease; }
+[data-device="tv"] { --focus-ring: 4px solid var(--text-hi); --focus-ring-offset: 4px; --ring-room: 16px; }
 [data-device="tv"] .card:focus-visible { transform: scale(1.08); }
-[data-device="tv"] :is(.row, .f-posters, .wk-track) { --grow: 0.08; --card-shift: 14px; } /* voisines visibles écartées (styles.css) */
+[data-device="tv"] :is(.row, .f-posters, .wk-track) { --grow: 0.08; --card-shift: 14px; }
 @media (prefers-reduced-motion: no-preference) { [data-device="tv"] :is(.row, .f-posters, .wk-track) > :is(*, .card, .wk-card) { transition: transform 200ms var(--m-ease); } }
-/* Rangées qui défilent : de la place tout autour pour la carte agrandie et son anneau (sinon la rangée les rogne à gauche,
-   à droite et en bas). La rangée déborde dans la marge de la page, le contenu reste aligné. */
 [data-device="tv"] :is(.row, .wk-track, .ch-row, .tvh-zap), [data-device="tv"] :is(#emissions, #ce-soir) .row {
   margin-inline-start: calc(-1 * var(--gutter)); padding-inline-start: var(--gutter); scroll-padding-inline: var(--gutter);
-  margin-block: -16px; padding-block: 20px 28px; /* même place qu’avant dans la page (4 px en haut, 12 px en bas) */
-  scroll-snap-type: none; /* le glissement doux de remote/glide.ts place lui-même la carte au centre */
+  margin-block: -16px; padding-block: 20px 28px;
+  scroll-snap-type: none;
 }
-/* Pastilles dans une bande qui défile (saisons, filtres) : anneau à l'intérieur, sinon la bande le rogne. */
 [data-device="tv"] .pills .pill:focus-visible { outline-offset: -4px; }
-/* Pastilles et boutons : le focus grossit comme les cartes, et l'anneau prend la couleur d'accent, visible aussi sur une
-   pastille choisie (blanche) ; la bande des pastilles garde la place de l'agrandissement. */
 [data-device="tv"] :is(.pill, .btn) { transition: transform 160ms var(--m-ease), background-color 0.15s, color 0.15s; }
 [data-device="tv"] :is(.pill, .btn):focus-visible { transform: scale(1.08); outline-color: var(--accent); z-index: 1; }
 [data-device="tv"] .pills { padding: 8px; margin-inline-start: -8px; margin-block: -4px; }
-/* Grands boutons (Lecture, Télécharger…) : agrandissement plus discret (un bouton large grossit de plus de pixels) et
-   un vrai espace entre eux, pour que l'anneau du bouton choisi ne touche jamais son voisin. */
 [data-device="tv"] .btn:focus-visible { transform: scale(1.05); }
 [data-device="tv"] :is(.f-actions, .hero-actions, .sv-hero-actions, .tvh-actions) { gap: 20px; }
 [data-device="tv"] .card:focus-visible .card-media { outline-offset: 0; box-shadow: none; }
-/* Commandes pensées pour la souris, sautées par la télécommande (REMOTE_SKIP de remote/spatial.ts) : masquées sur TV. */
 [data-device="tv"] :is(.t-more, .t-remove, .hero-arrow, .row-arrow, .row-link:not(.ct-more):not([data-hubtab]), .hb-more, .feat-home-x, .score-sum .ss-more, .soon-item .soon-bell, .up-bell) { display: none; }
-/* Épisodes : « Vu jusqu'ici », coche, téléchargement et « Révéler » passent dans le menu « OK maintenu » (ui/tvHold.ts) ;
-   un téléchargement en cours garde sa pastille de progression. Liens vers le web (réseaux de l'acteur, « Ouvrir sur
-   YouTube ») : sans objet sur une TV, masqués ; un lien dans une phrase reste du texte, jamais atteint (REMOTE_SKIP). */
 [data-device="tv"] .ep > :is(.ep-upto, .ep-seen, .ep-reveal, .dl-ep:not(.is-running, .is-paused)),
 [data-device="tv"] :is(.pp-link, .lp-btn[target="_blank"], .cpromo-go) { display: none; }
-/* Fiche en TV : « Plus » ne fait que descendre aux Infos (où est le résumé complet) : la télécommande y descend d'elle-même.
-   Note pas encore possible (titre pas vu) : la ligne grisée n'apporte rien de loin. Note possible : un seul curseur
-   (← → choisit, OK valide), qui grossit au focus comme les boutons. */
 [data-device="tv"] .f-syn [data-more], [data-device="tv"] .f-rate:has(.stars.is-locked) { display: none; }
 [data-device="tv"] .f-ov { -webkit-line-clamp: 4; }
 [data-device="tv"] .stars[role="slider"] { padding: 6px 10px; border-radius: 999px; transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 160ms; }
 [data-device="tv"] .stars[role="slider"]:focus-visible { transform: scale(1.08); background: rgba(var(--ink-rgb), 0.12); outline: var(--focus-ring-key); outline-color: var(--accent); outline-offset: 2px; }
 [data-device="tv"] .stars[role="slider"] .star { width: 36px; height: 36px; }
 [data-device="tv"] .stars[role="slider"] .star svg { width: 36px; height: 36px; }
-/* Les autres (« Disponible sur », sources citées) restent des informations : plus cliquables, ni atteintes. */
 [data-device="tv"] a[target="_blank"] { pointer-events: none; }
-/* Fil d'Ariane au-dessus d'un titre de page (« Services de streaming ») : simple étiquette en TV, Retour fait le même chemin. */
 [data-device="tv"] .svc-eyebrow a { pointer-events: none; color: inherit; text-decoration: none; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -200,22 +155,12 @@ img.m-img.m-loaded { opacity: 1; }
 .fz-art { position: absolute; top: 0; left: 0; max-width: none; transform-origin: 0 0; will-change: transform, opacity; }
 .fz-box > .f-scrim { position: absolute; inset: 0; height: auto; }
 
-/* Onglets des espaces TV et Streaming (style commun dans shows.css) : en TV, alignés à gauche sur le contenu, plus grands,
-   le focus qui grossit. */
 [data-device="tv"] .hub-tabs { left: var(--gutter); transform: none; gap: 8px; padding: 6px 4px; overflow: visible; }
 [data-device="tv"] .hub-tab { padding: 8px 14px; font-size: 22px; transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), color 160ms; }
 [data-device="tv"] .hub-tab:focus-visible { color: var(--text); transform: scale(1.08); outline-color: var(--accent); }
-/* Titres de page focalisés par la vue (tabindex=-1, pour les lecteurs d'écran) : jamais d'anneau ni de trait en TV. */
 [data-device="tv"] :is(h1, h2, h3, [role="heading"])[tabindex="-1"]:focus { outline: none; box-shadow: none; }
-/* En-tête des épisodes en TV : seulement les saisons (Télécharger la saison, Marquer la saison, « … » passent dans le
-   menu d'un épisode, OK maintenu, rappelé par la légende des touches, ui/keyLegend.ts). */
 [data-device="tv"] .f-eps-head :is(.dl-season-wrap, [data-season-watch], .ep-menu-wrap) { display: none; }
-/* Élément choisi d'une rangée (carte agrandie, scène du jour), à la télécommande, au clavier ou survolé à la souris :
-   toujours au-dessus de ses voisines, qui ne le recouvrent plus (la carte suivante passait devant l'anneau). */
 :is(.row, .ch-row, .tvh-zap, .wk-track) > :is(:hover, .is-kf) { position: relative; z-index: 3; }
 
-/* Guide TV à la télécommande (ui/tvGuideRemote.ts) : pas de filtres en listes déroulantes, l'étoile passe dans le menu
-   « OK maintenu », le bouton Regarder du détail est remplacé par OK sur le programme ; anneaux posés à l'intérieur
-   (la grille défile et rognait l'anneau de la chaîne). */
 [data-device="tv"] :is(.tv-filters, .epg-fav, .tv-detail [data-tvplay]) { display: none; }
 [data-device="tv"] .epg-row :is(.epg-ch, .epg-cell):is(:focus, :focus-visible) { outline-offset: -4px; }

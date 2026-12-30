@@ -17,31 +17,24 @@ import { runProcess } from './proc.js';
 import { ByteBudget, jobByteBudget, openSource, type SourceProxy } from './proxy.js';
 import type { MediaTools } from './tools.js';
 
-/** Confiance d'un segment trouvé par empreinte audio, et par noir et silence de fin. */
 const FINGERPRINT_CONFIDENCE = 0.8;
 const FALLBACK_MIN_CONFIDENCE = 0.6;
-/** Longueurs retenues (secondes). */
 const INTRO_RANGE = { min: 15, max: 120 } as const;
 const CREDITS_RANGE = { min: 15, max: 300 } as const;
-/** Fenêtres analysées : début d'épisode (25 %, 6 min au plus) et fin (4 min). */
 const INTRO_SHARE = 0.25;
 const INTRO_WINDOW_MAX = 360;
 const CREDITS_WINDOW = 240;
-/** Part de l'empreinte de référence qui doit se retrouver dans un nouvel épisode. */
 const REFERENCE_SHARE = 0.7;
 const MIN_DURATION = 120;
-/** Durée maximale d'un job (secondes). */
 const JOB_TIMEOUT_MS = 6 * 60_000;
 const EXTRACT_TIMEOUT_MS = 120_000;
 
 export type Outcome = 'chapters' | 'fingerprint' | 'fallback' | 'waiting' | 'none' | 'error';
 
-/** Épisode analysé. */
 export interface EpisodeRef {
   imdbId: string;
   season: number;
   episode: number;
-  /** 0 pour un film. */
   type: 'movie' | 'series';
   url: URL;
   duration: number;
@@ -51,17 +44,13 @@ export interface AnalyzeDeps {
   tools: MediaTools;
   store: SkipRepo;
   allowLocal: LocalUrlPolicy;
-  /** Autres épisodes de la saison dont on connaît le média (les plus proches d'abord). */
   siblings: (job: EpisodeRef) => EpisodeRef[];
-  /** Vrai si la saison peut encore tenter un appariement (au plus deux tentatives par saison). */
   canPair: (job: EpisodeRef) => boolean;
-  /** Signale qu'une tentative d'appariement a eu lieu. */
   pairTried: (job: EpisodeRef) => void;
   now: () => Date;
   byteBudget?: number;
 }
 
-/** Fenêtre audio lue : PCM, empreinte et position (secondes) dans l'épisode. */
 interface Window {
   start: number;
   pcm: Int16Array;
@@ -76,7 +65,6 @@ function windowBounds(kind: Kind, duration: number): { start: number; length: nu
   return { start: duration - length, length };
 }
 
-/** Lit l'audio mono d'une fenêtre (accès réseau borné par -ss / -t, via le relais local). */
 async function readPcm(tools: MediaTools, url: string, start: number, length: number, timeoutMs: number): Promise<Int16Array | undefined> {
   const args = [
     '-nostdin', '-v', 'error', '-rw_timeout', '20000000',
@@ -91,7 +79,6 @@ async function readPcm(tools: MediaTools, url: string, start: number, length: nu
   return new Int16Array(bytes.buffer);
 }
 
-/** Plage retenue entre deux fenêtres, en secondes dans chaque épisode. */
 interface Matched {
   a: { start: number; end: number };
   b: { start: number; end: number };
@@ -112,7 +99,6 @@ function toMatched(run: Run, a: Window, b: Window, kind: Kind): Matched | undefi
   };
 }
 
-/** Segment final : bornes calées sur le silence le plus proche, générique prolongé jusqu'à la fin si elle est proche. */
 function finish(kind: Kind, span: { start: number; end: number }, window: Window, duration: number): Found {
   const snap = (seconds: number): number => window.start + snapToSilence(window.pcm, seconds - window.start);
   let start = Math.max(0, snap(span.start));
@@ -125,7 +111,6 @@ function finish(kind: Kind, span: { start: number; end: number }, window: Window
   return { kind, start: Math.round(start * 10) / 10, end: Math.round(end * 10) / 10 };
 }
 
-/** Un épisode passé au job : fenêtres lues à la demande. */
 class EpisodeReader {
   private readonly windows = new Map<Kind, Window | null>();
   constructor(
@@ -147,7 +132,6 @@ class EpisodeReader {
   }
 }
 
-/** Recherche de la référence (intro ou générique de la saison) dans une fenêtre. */
 function matchReference(points: Uint32Array, window: Window, kind: Kind, duration: number): Found | undefined {
   const reference: Fingerprint = {
     method: window.fp.method,
@@ -163,7 +147,6 @@ function matchReference(points: Uint32Array, window: Window, kind: Kind, duratio
   return finish(kind, { start, end }, window, duration);
 }
 
-/** Sortie de blackdetect et silencedetect sur la fin : début du générique si une longue zone noire va jusqu'à la fin. */
 async function creditsFallback(
   tools: MediaTools,
   url: string,
@@ -188,10 +171,6 @@ async function creditsFallback(
   return start >= duration * 0.5 ? { start, confidence: found.confidence } : undefined;
 }
 
-/**
- * Analyse d'un épisode : chapitres, puis empreinte audio (référence de la saison, sinon appariement avec un épisode
- * voisin), puis noir et silence de fin. Le total d'octets lus est plafonné (relais compteur) ; ffmpeg est tué au délai.
- */
 export async function analyzeEpisode(deps: AnalyzeDeps, job: EpisodeRef): Promise<Outcome> {
   const started = Date.now();
   const deadline = (): number => JOB_TIMEOUT_MS - (Date.now() - started);
@@ -226,7 +205,6 @@ export async function analyzeEpisode(deps: AnalyzeDeps, job: EpisodeRef): Promis
       const method = deps.tools.chromaprint ? 'chromaprint' : 'spectral';
       const references = await deps.store.fingerprintsFor(job.imdbId, job.season, method);
       const referenced = new Set<Kind>(references.map((reference) => reference.kind));
-      // Référence de saison : un seul épisode a suffi à l'établir.
       for (const reference of references) {
         const window = await reader.window(reference.kind);
         if (window === undefined) continue;
@@ -236,7 +214,6 @@ export async function analyzeEpisode(deps: AnalyzeDeps, job: EpisodeRef): Promis
           outcome = 'fingerprint';
         }
       }
-      // Appariement avec un épisode voisin pour les types sans référence (une saison n'en tente que deux).
       const todo = (['intro', 'credits'] as const).filter((kind) => !referenced.has(kind));
       if (todo.length > 0 && deps.canPair(job)) {
         const siblings = deps.siblings(job).slice(0, 1);
@@ -258,7 +235,7 @@ export async function analyzeEpisode(deps: AnalyzeDeps, job: EpisodeRef): Promis
             have.add(kind);
             outcome = 'fingerprint';
           }
-          if (have.size > 0) break; // correspondance sûre trouvée : on s'arrête là
+          if (have.size > 0) break;
         }
       }
     }

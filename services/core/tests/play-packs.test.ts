@@ -166,7 +166,7 @@ describe('PackStore : bornes (TTL et LRU)', () => {
     const third = '1111111111111111111111111111111111111111';
     store.learn(HASH, SERIES_PACK);
     store.learn(OTHER, SERIES_PACK);
-    expect(store.get(HASH)).toBeDefined(); // HASH devient le plus récent
+    expect(store.get(HASH)).toBeDefined();
     store.learn(third, SERIES_PACK);
     expect(store.get(OTHER)).toBeUndefined();
     expect(store.get(HASH)).toBeDefined();
@@ -188,7 +188,6 @@ describe('PackStore : sérialisation JSON', () => {
 
     expect(restored.get(HASH)).toEqual(SERIES_PACK);
     expect(restored.findEpisode(OTHER, 3, 4)).toEqual({ idx: 0, name: 'Autre.S03E04.mkv', size: 42 });
-    // À l export, HASH avait 29 jours restants (30 jours moins 1) et OTHER 30 jours.
     t.advance(28 * DAY);
     expect(restored.get(HASH)).toBeDefined();
     t.advance(DAY);

@@ -1,6 +1,3 @@
-/* « Créer ma collection » (page Personnaliser l'accueil) : par une règle (type, genre, années, note, ordre) avec
- * l'aperçu en direct, à la main (recherche de titres), ou importée d'un autre service : lien d'une liste publique
- * MDBList, Trakt ou TMDB (remise à jour par le serveur), ou export CSV d'IMDb ou de Letterboxd. */
 import { MAX_LIST_TITLES, type RowSource } from '../data/homeLayout';
 import { genreChoices, importedKeys, parseCsvList, resolveCsv, ruleParams, type Rule } from '../data/homeRowSources';
 import { tmdb } from '../data/lt';
@@ -21,7 +18,6 @@ interface Draft {
   name: string;
   rule: Rule;
   picked: Picked[];
-  /** Import : lien vérifié, ou clés lues d'un fichier CSV. */
   url: string;
   csvKeys: string[];
   importInfo: string;
@@ -75,11 +71,8 @@ function creatorHTML(): string {
     '<button type="button" class="btn btn-primary he-create" data-hc-save>' + tr('Créer et l’ajouter à l’accueil') + '</button>';
 }
 
-// ---------- Lecture du formulaire ----------
-
 const numOrNull = (v: string | undefined): number | null => (v && /^\d{4}$/.test(v) ? Number(v) : null);
 
-/** Règle lue depuis les champs. */
 export function readRule(root: ParentNode): Rule {
   const v = (id: string): string => root.querySelector<HTMLInputElement | HTMLSelectElement>('#' + id)?.value ?? '';
   const type = v('hc-type') === 'tv' ? 'tv' : 'movie';
@@ -88,7 +81,6 @@ export function readRule(root: ParentNode): Rule {
   return { type, genre, from: numOrNull(v('hc-from')), to: numOrNull(v('hc-to')), rating: Number(v('hc-rating')) || 0, sort };
 }
 
-/** Nom proposé d'après la règle quand l'utilisateur n'en a pas donné. */
 export function ruleName(r: Rule): string {
   const g = genreChoices(r.type).find((x) => x.id === r.genre)?.label;
   const base = g ?? (r.type === 'tv' ? tr('Séries') : tr('Films'));
@@ -106,7 +98,7 @@ async function preview(root: HTMLElement): Promise<void> {
   const n = typeof j?.total_results === 'number' ? j.total_results : 0;
   if (count) count.textContent = tr('{n} titres correspondent', { n: n.toLocaleString() });
   const posters: string[] = (Array.isArray(j?.results) ? j.results : []).filter((x: { poster_path?: string }) => x.poster_path).slice(0, 8).map((x: { poster_path: string }) => '<img src="' + esc(IMG('w185', x.poster_path)) + '" alt="" loading="lazy">');
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local, textes venus de l’API ou de l’utilisateur échappés par esc()
+  // eslint-disable-next-line laststream/no-html-sink
   if (box) box.innerHTML = posters.join('');
 }
 
@@ -118,7 +110,7 @@ async function search(root: HTMLElement, q: string): Promise<void> {
   if (q.length < 2) { list.innerHTML = ''; return; }
   const j = await tmdb('search/multi', { query: q }).catch(() => null);
   const hits = (Array.isArray(j?.results) ? j.results : []).filter((x: { media_type?: string }) => x.media_type === 'movie' || x.media_type === 'tv').slice(0, 8);
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local, textes venus de l’API ou de l’utilisateur échappés par esc()
+  // eslint-disable-next-line laststream/no-html-sink
   list.innerHTML = hits.map((x: { media_type: string; id: number; title?: string; name?: string; release_date?: string; first_air_date?: string }) => {
     const name = x.title ?? x.name ?? '';
     const year = (x.release_date ?? x.first_air_date ?? '').slice(0, 4);
@@ -161,7 +153,6 @@ function paintInfo(root: HTMLElement): void {
   if (name && !name.value && draft.name) name.value = draft.name;
 }
 
-/** Rangée à créer d'après le brouillon, ou un message d'erreur. */
 export function sourceOf(d: Draft): { title: string; sub: string; src: RowSource } | string {
   if (d.mode === 'rule') return { title: d.name || ruleName(d.rule), sub: tr('Ta collection · règle'), src: { k: 'disc', t: d.rule.type, p: ruleParams(d.rule) } };
   if (d.mode === 'hand') return d.picked.length ? { title: d.name || tr('Ma collection'), sub: tr('Ta collection · {n} titres', { n: d.picked.length }), src: { k: 'list', keys: d.picked.map((p) => p.key) } } : tr('Ajoute au moins un titre.');
@@ -169,10 +160,8 @@ export function sourceOf(d: Draft): { title: string; sub: string; src: RowSource
   return d.csvKeys.length ? { title: d.name || tr('Liste importée'), sub: tr('Importée d’un fichier'), src: { k: 'list', keys: d.csvKeys } } : tr('Vérifie un lien ou choisis un fichier.');
 }
 
-// ---------- Montage ----------
-
 function paint(root: HTMLElement): void {
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local, textes venus de l’API ou de l’utilisateur échappés par esc()
+  // eslint-disable-next-line laststream/no-html-sink
   root.innerHTML = creatorHTML();
   if (draft.mode === 'rule') void preview(root);
 }
@@ -195,7 +184,7 @@ function repaintHand(root: HTMLElement): void {
   const input = root.querySelector<HTMLInputElement>('#hc-q');
   if (input) { input.value = q; input.focus(); }
   const list = root.querySelector('#hc-results');
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local, textes venus de l’API ou de l’utilisateur échappés par esc()
+  // eslint-disable-next-line laststream/no-html-sink
   if (list) list.innerHTML = results;
 }
 
@@ -230,7 +219,6 @@ function onInput(e: Event, root: HTMLElement): void {
   }
 }
 
-/** Remplace le contenu de `root` (le panneau d'ajout) par le créateur de collection. */
 export function openCreator(root: HTMLElement, deps: CreatorDeps): void {
   const ac = new AbortController();
   const holder = root as HTMLElement & { _heAbort?: AbortController };

@@ -1,7 +1,3 @@
-/* Lecture d'un export Simkl (fichier lu en mémoire). JSON au format de `sync/all-items` (`movies`, `shows`, `anime`, chaque
- * entrée avec `status`, `last_watched_at`, `movie` ou `show` et ses `ids`, `seasons[].episodes[]`), ou CSV avec en-têtes
- * (titre, type, statut, identifiants IMDb / TMDB / TVDB, date). Les titres du groupe « anime » gardent cette catégorie. */
-
 import {
   hasRef, imdbOf, isObject, num, posInt, str, timeOf, yearOf,
   type EpisodeRef, type MigrationBundle, type MigrationItem, type TitleRef,
@@ -33,7 +29,6 @@ function episodesOf(seasons: unknown): EpisodeRef[] {
   return out;
 }
 
-/** Éléments d'une entrée Simkl, selon son statut. */
 function entryItems(kind: Kind, status: string, media: { ids: TitleRef; title: string; year?: string; animeMovie?: boolean }, at: number, episodes: EpisodeRef[]): MigrationItem[] {
   const type = kind === 'movie' || media.animeMovie ? 'movie' : 'tv';
   const anime = kind === 'anime';
@@ -67,9 +62,6 @@ function parseJson(root: Record<string, unknown>): MigrationItem[] {
   return out;
 }
 
-// ---------- CSV ----------
-
-/** Découpe un CSV (guillemets doublés, virgule ou point-virgule). */
 export function parseCsv(text: string): string[][] {
   const head = text.split('\n', 1)[0] ?? '';
   const sep = (head.match(/;/g)?.length ?? 0) > (head.match(/,/g)?.length ?? 0) ? ';' : ',';
@@ -115,7 +107,6 @@ function parseCsvItems(text: string): MigrationItem[] {
     for (const [k, re] of Object.entries(HEADERS)) if (col[k as keyof typeof HEADERS] === undefined && re.test(h.trim())) col[k as keyof typeof HEADERS] = i;
   });
   const cell = (r: string[], k: keyof typeof HEADERS): string => (col[k] !== undefined ? (r[col[k] as number] ?? '').trim() : '');
-  // Une ligne par titre, ou une ligne par épisode vu : les épisodes d'une même série sont regroupés.
   const groups = new Map<string, { kind: Kind; status: string; ids: TitleRef; title: string; year?: string; at: number; episodes: EpisodeRef[] }>();
   for (const r of rows) {
     const t = cell(r, 'type').toLowerCase();
@@ -133,7 +124,6 @@ function parseCsvItems(text: string): MigrationItem[] {
   return [...groups.values()].flatMap((g) => entryItems(g.kind, g.status, { ids: g.ids, title: g.title, year: g.year, animeMovie: g.kind === 'anime' && /movie/i.test(g.status) }, g.at, g.episodes));
 }
 
-/** Lit un export Simkl (texte du fichier : JSON ou CSV). */
 export function parseSimklExport(text: string): MigrationBundle {
   let items: MigrationItem[] = [];
   const trimmed = text.trim();
@@ -141,7 +131,7 @@ export function parseSimklExport(text: string): MigrationBundle {
     try {
       const json: unknown = JSON.parse(trimmed);
       if (isObject(json)) items = parseJson(json);
-    } catch { /* JSON illisible : signalé ci-dessous */ }
+    } catch {}
   } else {
     items = parseCsvItems(text);
   }

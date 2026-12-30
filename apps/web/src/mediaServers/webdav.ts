@@ -1,9 +1,3 @@
-/* Partages WebDAV (LAST-1677) : un NAS ou une box, Nextcloud, pCloud. App ordinateur seulement pour l'instant.
- *  - liste : PROPFIND (profondeur 1, dossier par dossier) par le pont `native-media-http` de l'app ;
- *  - fiches : mêmes règles que les dossiers (nom du fichier, .nfo, recherche TMDB) via `indexFolder` ;
- *  - lecture : le serveur local de l'app relaie `/<jeton>/dav/<id>/<chemin>` vers le partage avec l'en-tête
- *    d'authentification. Le mot de passe n'apparaît donc jamais dans une adresse (ni pour mpv, ni dans les journaux).
- * Adresse, identifiant et mot de passe restent sur l'appareil, comme les jetons Plex et Jellyfin. */
 import { shellHttp, type HttpFn, type HttpResponse } from '../sources/debrid/http';
 import { shellCall } from './shellCall';
 import { VIDEO_EXT } from './parseName';
@@ -13,20 +7,17 @@ import { t } from '../i18n';
 
 export type DavFlavor = 'webdav' | 'nextcloud' | 'pcloud';
 
-/** Limites d'une lecture : un partage énorme ne bloque pas l'app. */
 const MAX_DIRS = 3_000;
 const MAX_DEPTH = 10;
 const MAX_NFO = 400;
 const PROPFIND_BODY = '<?xml version="1.0" encoding="utf-8"?><d:propfind xmlns:d="DAV:"><d:prop><d:resourcetype/><d:getcontentlength/></d:prop></d:propfind>';
 
 let override: HttpFn | null = null;
-/** Tests : remplace le transport. */
 export function setDavHttp(fn: HttpFn | null): void { override = fn; }
 
 
 const http = (): HttpFn => override ?? shellHttp(undefined, 'native-media-http');
 
-/** Adresse du dossier WebDAV, toujours terminée par `/`. Vide si l'adresse saisie est invalide. */
 export function davBase(flavor: DavFlavor, input: { url?: string; user?: string; region?: 'eu' | 'us' }): string {
   if (flavor === 'pcloud') return input.region === 'us' ? 'https://webdav.pcloud.com/' : 'https://ewebdav.pcloud.com/';
   const raw = (input.url ?? '').trim();
@@ -37,7 +28,6 @@ export function davBase(flavor: DavFlavor, input: { url?: string; user?: string;
   u.search = '';
   u.hash = '';
   if (flavor === 'nextcloud') {
-    // Adresse du Nextcloud (https://cloud.exemple.fr ou …/index.php) → dossier WebDAV de l'utilisateur.
     if (!/\/remote\.php\/(dav|webdav)/.test(u.pathname)) {
       const root = u.pathname.replace(/\/(index\.php.*|apps\/.*)?$/, '').replace(/\/+$/, '');
       const user = (input.user ?? '').trim();
@@ -52,10 +42,6 @@ const basicAuth = (user: string, pass: string): string => 'Basic ' + btoa(String
 
 export interface DavEntry { path: string; dir: boolean; size?: number }
 
-/**
- * Réponse multistatus → entrées (chemins décodés, absolus côté serveur). Lecture tolérante : préfixes d'espace de noms
- * quelconques (`d:`, `D:`, aucun), adresses absolues ou relatives.
- */
 export function parseMultistatus(xml: string): DavEntry[] {
   const doc = new DOMParser().parseFromString(xml, 'application/xml');
   if (doc.getElementsByTagName('parsererror').length) return [];
@@ -98,13 +84,11 @@ function check(res: HttpResponse): void {
 
 const authOf = (server: Pick<MediaServer, 'userId' | 'token'>): string => (server.userId || server.token ? basicAuth(server.userId ?? '', server.token) : '');
 
-/** Vérifie l'adresse et les identifiants (une liste du dossier de départ) ; lève `MediaServerError` sinon. */
 export async function checkDav(server: Pick<MediaServer, 'url' | 'userId' | 'token'>): Promise<void> {
   const res = await request(server.url, { method: 'PROPFIND', auth: authOf(server), depth: '0' });
   check(res);
 }
 
-/** Toutes les vidéos du partage (chemins relatifs, séparateur `/`) et le contenu de leurs .nfo. */
 export async function scanDav(server: Pick<MediaServer, 'url' | 'userId' | 'token'>, onProgress?: (done: number) => void): Promise<{ files: ScannedFile[]; nfos: Record<string, string> }> {
   const auth = authOf(server);
   const base = new URL(server.url);
@@ -120,13 +104,13 @@ export async function scanDav(server: Pick<MediaServer, 'url' | 'userId' | 'toke
     const url = base.origin + path.split('/').map((p) => encodeURIComponent(p)).join('/');
     const res = await request(url, { method: 'PROPFIND', auth });
     if (path === root) check(res);
-    else if (res.status !== 207) continue; // un sous-dossier illisible n'arrête pas la lecture
+    else if (res.status !== 207) continue;
     for (const e of parseMultistatus(new TextDecoder().decode(res.body))) {
       const p = e.dir ? e.path.replace(/\/*$/, '/') : e.path;
       if (!p.startsWith(root) || p === path) continue;
       const rel = p.slice(root.length).replace(/\/$/, '');
       const name = rel.split('/').pop() ?? '';
-      if (!rel || name.startsWith('.') || name.startsWith('@')) continue; // fichiers cachés, @eaDir de Synology
+      if (!rel || name.startsWith('.') || name.startsWith('@')) continue;
       if (e.dir) { if (depth < MAX_DEPTH) queue.push({ path: p, depth: depth + 1 }); }
       else if (VIDEO_EXT.test(name)) { files.push({ p: rel, ...(e.size ? { s: e.size } : {}) }); onProgress?.(files.length); }
       else if (/\.nfo$/i.test(name) && nfoPaths.length < MAX_NFO) nfoPaths.push(rel);
@@ -142,10 +126,6 @@ export async function scanDav(server: Pick<MediaServer, 'url' | 'userId' | 'toke
 
 const registered = new Map<string, Promise<string>>();
 
-/**
- * Confie le partage au serveur local de l'app (en mémoire) ; rend l'adresse de ce serveur, vide en cas d'échec.
- * `whole` (Kodi) : le chemin du fichier est relayé en un seul segment encodé.
- */
 export function davRelay(server: MediaServer, whole = false): Promise<string> {
   const key = server.id + '\n' + server.url + '\n' + (server.userId ?? '') + '\n' + server.token + '\n' + whole;
   let p = registered.get(key);

@@ -1,8 +1,3 @@
-// Garde de sortie du Worker « laststream-edge » (ODY-227) : le Worker ne contacte JAMAIS AllDebrid ni *.debrid.it.
-// Un appel serveur depuis une IP Cloudflare a fait suspendre le compte : ces appels se font côté appareil uniquement.
-// Aucune dépendance npm. Seul fichier du code serveur autorisé à nommer ces hôtes (voir test/egress-guard.test.js).
-
-/** Hôtes d'un débrideur : alldebrid.<tld> (TLD multi-labels et punycode compris) et debrid.it, sous-domaines compris. */
 export const DEBRID_HOST = /(^|\.)(alldebrid\.[a-z0-9.-]+|debrid\.it)$/i;
 
 const EVENT = 'server_side_debrid_call_blocked';
@@ -31,7 +26,6 @@ export class DebridEgressBlockedError extends Error {
   }
 }
 
-/** Forme canonique d'un hôte : minuscules, sans crochets ni point final. */
 function normalizeHost(raw) {
   if (typeof raw !== 'string') return null;
   let host = raw.trim().toLowerCase();
@@ -40,7 +34,6 @@ function normalizeHost(raw) {
   return host === '' ? null : host;
 }
 
-/** Hôte d'une valeur sans schéma (« api.exemple.com:443 », « [::1] », « //hôte/chemin », « user@hôte »). */
 function bareHost(value) {
   const authority = value.replace(/^\/\//, '').split(/[/?#\\]/)[0];
   const afterUserinfo = authority.slice(authority.lastIndexOf('@') + 1);
@@ -51,7 +44,6 @@ function bareHost(value) {
   return afterUserinfo.replace(/:\d*$/, '');
 }
 
-/** Hôte normalisé d'un hôte nu, d'une URL (chaîne ou URL), sinon null. */
 export function hostOf(value) {
   if (value instanceof URL) return normalizeHost(value.hostname);
   if (typeof value !== 'string') return null;
@@ -66,13 +58,11 @@ export function hostOf(value) {
   return normalizeHost(bareHost(text));
 }
 
-/** Vrai si l'hôte (ou l'URL) désigne AllDebrid ou debrid.it. */
 export function isDebridHost(value) {
   const host = hostOf(value);
   return host !== null && DEBRID_HOST.test(host);
 }
 
-/** URL analysée d'une cible (chaîne, URL ou Request), sinon null. */
 function urlOf(target) {
   try {
     if (target instanceof URL) return target;
@@ -84,19 +74,11 @@ function urlOf(target) {
   return null;
 }
 
-/** Journalise et construit l'erreur de blocage (sans jamais inclure d'URL). */
 function refuse(host, options) {
   reportBlockedDebrid({ host, trigger: options.trigger, requestId: options.requestId }, options.env, options.ctx);
   return new DebridEgressBlockedError(host);
 }
 
-/**
- * Envoie `target` via `fetchFn(target, init)` sauf si l'hôte est un débrideur : dans ce cas fetchFn n'est jamais appelé.
- * En mode de redirection « follow » (défaut), les redirections (301/302/303/307/308) sont suivies saut par saut en
- * forçant `redirect: 'manual'` auprès de `fetchFn` : un saut dont le Location vise un débrideur est refusé avant l'envoi.
- * En mode « manual » ou « error », la réponse est rendue telle quelle sans suivi ni rapport.
- * Options : { init, trigger, env, ctx, requestId }.
- */
 export async function guardedFetch(fetchFn, target, { init, trigger, env, ctx, requestId } = {}) {
   const options = { trigger, env, ctx, requestId: requestId ?? crypto.randomUUID() };
   let currentUrl = urlOf(target);
@@ -132,7 +114,6 @@ export async function guardedFetch(fetchFn, target, { init, trigger, env, ctx, r
       try {
         await response.body?.cancel();
       } catch {
-        // Le corps n'est pas utile : on le libère au mieux.
       }
       throw refuse(nextHost, options);
     }
@@ -140,7 +121,6 @@ export async function guardedFetch(fetchFn, target, { init, trigger, env, ctx, r
       try {
         await response.body?.cancel();
       } catch {
-        // Libération au mieux.
       }
       throw new TypeError('fetch failed: too many redirects');
     }
@@ -153,7 +133,6 @@ export async function guardedFetch(fetchFn, target, { init, trigger, env, ctx, r
     try {
       await response.body?.cancel();
     } catch {
-      // Le corps n'est pas utile : on le libère au mieux.
     }
 
     const headers = new Headers(hopInit.headers ?? (hopInput instanceof Request ? hopInput.headers : undefined));
@@ -175,7 +154,6 @@ export async function guardedFetch(fetchFn, target, { init, trigger, env, ctx, r
   }
 }
 
-/** DSN Sentry valide : https, clé publique (utilisateur de l'URL) et identifiant de projet numérique ; sinon null. */
 export function parseSentryDsn(dsn) {
   if (typeof dsn !== 'string' || dsn.length === 0 || dsn.length > 300) return null;
   let url;
@@ -201,7 +179,6 @@ function sentryEnvelope(eventId, event) {
   ].join('\n') + '\n';
 }
 
-/** Version publiée : variable RELEASE, sinon identifiant de version Cloudflare (CF_VERSION_METADATA), sinon « unknown ». */
 export function releaseOf(env) {
   const explicit = typeof env?.RELEASE === 'string' ? env.RELEASE.trim() : '';
   if (explicit !== '') return explicit.slice(0, 64);
@@ -209,7 +186,6 @@ export function releaseOf(env) {
   return versionId !== '' ? versionId.slice(0, 64) : 'unknown';
 }
 
-/** Texte sûr pour Sentry : URL masquées, valeurs de paramètres sensibles masquées, 200 caractères au plus. */
 function safeText(text) {
   return String(text)
     .replace(/[a-z][a-z\d+.-]*:\/\/\S+/gi, '[url]')
@@ -218,7 +194,6 @@ function safeText(text) {
     .slice(0, 200);
 }
 
-/** Envoie un événement à Sentry (enveloppe) si SENTRY_DSN est valide. Tags platform « edge » et release sur tous les événements. */
 async function postSentryEvent({ tags = {}, ...fields }, env) {
   const dsn = parseSentryDsn(env?.SENTRY_DSN);
   if (dsn === null) return;
@@ -244,7 +219,6 @@ async function postSentryEvent({ tags = {}, ...fields }, env) {
   });
 }
 
-/** Événement de blocage : ne contient que l'hôte bloqué, jamais l'URL, le chemin, la requête ni les en-têtes. */
 function sendSentryEvent({ host, trigger, requestId }, env) {
   return postSentryEvent(
     {
@@ -258,7 +232,6 @@ function sendSentryEvent({ host, trigger, requestId }, env) {
 
 const UNHANDLED_EVENT = 'unhandled_exception';
 
-/** Type et message assaini d'une valeur levée ; accepte les valeurs qui ne sont pas des Error. Ne lève jamais. */
 function describeError(error) {
   try {
     const isError = error instanceof Error;
@@ -270,36 +243,25 @@ function describeError(error) {
   }
 }
 
-/**
- * Journalise une ligne JSON d'erreur puis, si SENTRY_DSN est posé, envoie l'événement à Sentry via ctx.waitUntil.
- * Ne lève jamais. Renvoie la promesse d'envoi (toujours résolue).
- */
 export function reportBlockedDebrid(info, env, ctx) {
   const { host, trigger, requestId } = info ?? {};
   try {
     console.error(JSON.stringify({ level: 'error', event: EVENT, host, trigger, requestId }));
   } catch {
-    // Journalisation best-effort.
   }
   const sending = sendSentryEvent({ host, trigger, requestId }, env).catch(() => {});
   try {
     ctx?.waitUntil?.(sending);
   } catch {
-    // Pas de contexte d'exécution : l'envoi reste lancé.
   }
   return sending;
 }
 
-/**
- * Exception non gérée du handler : journal JSON (type et identifiant de requête, jamais le message brut) puis, si SENTRY_DSN
- * est posé, envoi à Sentry via ctx.waitUntil avec un message assaini. Ne lève jamais. Renvoie la promesse d'envoi (toujours résolue).
- */
 export function reportUnhandledError(error, env, ctx, requestId) {
   const { type, message } = describeError(error);
   try {
     console.error(JSON.stringify({ level: 'error', event: UNHANDLED_EVENT, errorName: type, requestId }));
   } catch {
-    // Journalisation best-effort.
   }
   const sending = postSentryEvent(
     {
@@ -312,7 +274,6 @@ export function reportUnhandledError(error, env, ctx, requestId) {
   try {
     ctx?.waitUntil?.(sending);
   } catch {
-    // Pas de contexte d'exécution : l'envoi reste lancé.
   }
   return sending;
 }

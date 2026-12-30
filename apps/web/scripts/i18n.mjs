@@ -1,20 +1,4 @@
 #!/usr/bin/env node
-/*
- * Catalogues de traduction de l'interface (LAST-1658). Voir src/i18n/index.ts et docs/i18n.md.
- *
- *   node scripts/i18n.mjs extract          relève les textes de src/ (appels t, tc, tn, N_ à argument littéral, alias compris)
- *                                          et de index.html,
- *                                          écrit src/i18n/messages.json (clé → fichiers) ; signale les appels non littéraux
- *   node scripts/i18n.mjs check [codes…]   compare chaque catalogue src/i18n/locales/<code>.json aux clés relevées :
- *                                          manquantes, obsolètes, {paramètres} différents, balises HTML ajoutées.
- *                                          Échoue (code 1) sur une erreur, ou sur une clé manquante dans un catalogue
- *                                          listé dans REQUIRED (complet obligatoire).
- *   node scripts/i18n.mjs prune [codes…]   retire des catalogues les clés obsolètes.
- *   node scripts/i18n.mjs todo <code>      écrit sur la sortie les clés manquantes de <code> ({ clé: "" }), à traduire.
- *
- * Clés : texte français ; contexte tc(ctx, src) → « ctx\u0004src » ; pluriel tn(n, one, other) → « one\u0005other »,
- * dont la valeur est un objet { one, few, many, other… }.
- */
 import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { parseSync } from 'oxc-parser';
@@ -25,9 +9,7 @@ const LOCALES_DIR = join(SRC, 'i18n', 'locales');
 const MESSAGES = join(SRC, 'i18n', 'messages.json');
 const CTX = '\u0004';
 const PLURAL = '\u0005';
-/** Catalogues qui doivent couvrir toutes les clés (la CI échoue sinon). */
 const REQUIRED = ['en'];
-/** Attributs traduits dans index.html (voir src/i18n/dom.ts). */
 const HTML_ATTRS = ['aria-label', 'data-tip', 'title', 'placeholder', 'alt', 'content'];
 
 const walk = (dir) => readdirSync(dir).flatMap((f) => {
@@ -36,7 +18,6 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   return /\.(js|ts)$/.test(f) && !/\.(test|spec)\.[jt]s$/.test(f) && !f.endsWith('.d.ts') ? [p] : [];
 });
 
-/** Texte d'un littéral chaîne ou gabarit sans substitution, sinon null. */
 const literal = (n) => {
   if (!n) return null;
   if (n.type === 'Literal' && typeof n.value === 'string') return n.value;
@@ -44,7 +25,6 @@ const literal = (n) => {
   return null;
 };
 
-/** Noms locaux de t, tc, tn (et du marqueur N_, relevé comme t) importés depuis le module i18n (alias compris : `import { t as tr }`). */
 function i18nImports(program) {
   const names = new Map();
   for (const st of program.body) {
@@ -56,7 +36,6 @@ function i18nImports(program) {
   return names;
 }
 
-/** Parcours générique de l'arbre ESTree. */
 function walkAst(node, fn) {
   if (!node || typeof node !== 'object') return;
   if (Array.isArray(node)) { for (const n of node) walkAst(n, fn); return; }
@@ -91,7 +70,6 @@ function extract() {
       const a = node.arguments;
       const line = lineOf(node.start);
       const where = rel + ':' + line;
-      // Appel volontairement dynamique (clés marquées par N_ ailleurs) : signalé par « i18n: N_ » sur la ligne ou l'une des trois d'avant.
       const quiet = /i18n: N_/.test(lines.slice(Math.max(0, line - 4), line).join('\n'));
       if (name === 't' && a.length >= 1) {
         const k = literal(a[0]);
@@ -115,7 +93,6 @@ function extract() {
   console.log(Object.keys(out).length + ' clés → ' + relative(ROOT, MESSAGES));
 }
 
-/** Textes de index.html traduits au démarrage par src/i18n/dom.ts : nœuds de texte et attributs HTML_ATTRS. */
 function htmlKeys() {
   const html = readFileSync(join(ROOT, 'index.html'), 'utf8')
     .replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<svg[\s\S]*?<\/svg>/g, '');
@@ -161,8 +138,6 @@ function check(args) {
       if (isPlural !== (typeof v === 'object')) { errors.push('forme ' + (isPlural ? 'plurielle attendue' : 'simple attendue') + ' : ' + JSON.stringify(k)); continue; }
       const forms = typeof v === 'object' ? Object.values(v) : [v];
       if (typeof v === 'object' && !v.other) errors.push('pluriel sans « other » : ' + JSON.stringify(k));
-      // Une traduction n'invente aucun paramètre ; elle peut en omettre un qui ne sert qu'à l'accord français ({v} = « s »,
-      // « e ») ou {n} à la forme « one » d'un pluriel. Un paramètre important oublié se voit à la relecture.
       const want = new Set(params(src).split(',').filter(Boolean));
       for (const f of forms) {
         const extra = params(f).split(',').filter((x) => x && !want.has(x));

@@ -1,11 +1,6 @@
-/* Recherche (#/search) : champ dans la barre du haut (topnav.js), puis résultats compacts : meilleur résultat en bandeau,
- * filtres, grilles de jaquettes Films / Séries, rangée Personnalités. Le wrapper .s-a du haut de page fournit
- * --topbar-h et --gutter aux barres (mêmes jetons que l'accueil). Réutilise les classes de styles.css (card, pills, cast-row, row, btn, sk). */
-
 .search-root { min-height: 100vh; }
 .search-page { min-width: 0; }
 
-/* Champ dans la barre du haut : hauteur normale (44 px), largeur bornée. */
 .search-topbar .search-form { flex: none; width: clamp(200px, 24vw, 340px); }
 .search-bar {
   position: relative; display: flex; align-items: center; gap: 8px;
@@ -45,7 +40,6 @@
 }
 .pill[aria-pressed="true"] .srch-n { background: rgba(var(--bg-rgb), 0.15); }
 
-/* Meilleur résultat : bandeau compact (vignette 16:9, titre, méta, synopsis sur deux lignes, bouton). */
 .srch-best {
   display: flex; align-items: center; gap: 16px; width: 100%; max-width: 720px; min-width: 0;
   padding: 10px; border-radius: 14px; background: var(--surface);
@@ -64,7 +58,6 @@
 }
 .srch-best-btn { margin-top: 4px; min-height: 36px; padding: 0 14px; font-size: 14px; }
 
-/* Groupes : Films, Séries, puis Personnalités. Grille dense de jaquettes. */
 .srch-groups { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
 .srch-group { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .srch-group > .row-title { margin: 0; }
@@ -82,12 +75,10 @@
 .srch-recent .pills { padding-bottom: 4px; }
 .srch-trend .row { padding-bottom: 14px; }
 
-/* Squelettes du chargement. */
 .srch-skel { display: flex; flex-direction: column; gap: 20px; }
 .srch-skel-best { display: block; width: 100%; max-width: 720px; height: 112px; border-radius: 14px; }
 .srch-skel-pill { display: block; width: 300px; max-width: 100%; height: 36px; border-radius: 999px; }
 
-/* Aucun résultat, erreur. */
 .srch-none { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; max-width: 560px; padding: 24px 0; }
 .srch-none-ico {
   display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; margin-bottom: 6px;
@@ -97,12 +88,10 @@
 .srch-none-title { margin: 0; font-family: var(--ff-title); font-weight: 700; font-size: clamp(20px, 2.4vw, 26px); line-height: 1.2; overflow-wrap: anywhere; }
 .srch-none-hint { margin: 0; font-size: 16px; line-height: 1.5; color: var(--muted); }
 
-/* Tablette et mobile : la barre basse (tabbar) remplace la navigation ; la barre du haut garde logo, champ, profil. */
 @media (max-width: 760px) {
   .search-root .search-body { padding-bottom: 110px; }
 }
 @media (max-width: 640px) {
-  /* La barre basse donne accès aux rubriques : le champ de recherche prend la place du menu Explorer. */
   .topbar.search-topbar .nav { display: none; }
   .search-topbar .top-actions { flex: 1 1 auto; min-width: 0; }
   .search-topbar .search-form { flex: 1 1 auto; width: auto; min-width: 0; }
@@ -119,12 +108,10 @@
   .search-topbar .search-form { flex: 1 1 auto; width: auto; min-width: 0; }
 }
 
-/* Bouton « Charger plus » sous chaque section (ODY-215). */
 .srch-more { display: flex; justify-content: center; padding: 4px 0 0; }
 .srch-more-btn { min-height: 44px; padding: 0 22px; font-size: 15px; }
 .srch-more-btn[aria-disabled="true"] { opacity: 0.7; cursor: progress; }
 
-/* Recherche en langage naturel (LAST-1689) : titres retrouvés par l'IA d'après la phrase, avant les résultats classiques. */
 .srch-ai-slot:empty { display: none; }
 .srch-ai { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .srch-ai-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -153,20 +140,16 @@
 @media (max-width: 640px) {
   .srch-ai-list { grid-template-columns: 1fr; }
 }
-/* Réplique citée (LAST-1723) : carte du film ou de l'épisode, réplique, « Lire à ce moment ». */
 .srch-quote-card { max-width: 640px; }
 .srch-quote-line { font-size: 15px; line-height: 1.45; color: var(--soft); font-style: italic; }
 .srch-quote-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 
-/* Recherche par description, LAST-1731 : note d'attente, échec avec « Réessayer », proposition de lancer l'IA. */
 .srch-ai-note { margin: -4px 0 0; font-size: 14px; color: var(--muted); }
 .srch-ai-fail .srch-ai-retry { min-height: 44px; padding: 0 22px; }
 .srch-ai-offer { display: flex; }
 .srch-ai-offer-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px 0 8px; }
 .srch-none .srch-ai-offer { justify-content: flex-start; margin-top: 16px; }
 
-/* Champ vide : Sélections, Collections et filtres libres (ui/searchExplore.ts, ex-pages Découvrir et Collections).
- * Le corps de la recherche a déjà sa marge : les blocs des collections perdent la leur. */
 .srch-explore { margin-top: 14px; }
 .srch-explore .ct-grid { grid-template-columns: repeat(auto-fill, minmax(clamp(150px, 17vw, 240px), 1fr)); padding-inline: 0; }
 .srch-explore .ct-tools, .srch-explore .dc-form, .srch-explore .ct-sec > .row-title, .srch-explore .ct-sec > .cf-count, .srch-explore .dc-form + .cf-count { padding-inline: 0; }
@@ -175,9 +158,6 @@
 .srch-cols .row { padding-bottom: 14px; }
 .srch-explore .dc-grid { padding-inline: 0; }
 
-/* Mode TV (searchTv.ts) : clavier à l'écran dans une colonne collée à gauche, résultats à droite. La colonne est
- * `position: sticky` et plus étroite que la moitié de l'écran : la télécommande y reste en haut / bas (remote/spatial.ts),
- * droite rejoint les résultats, gauche y revient. */
 .is-side .tvs {
   display: grid; grid-template-columns: clamp(300px, 28vw, 440px) minmax(0, 1fr); gap: clamp(28px, 3.2vw, 56px); align-items: start;
   padding: clamp(28px, 5vh, 56px) var(--gutter) 0 clamp(24px, 3vw, 48px);
@@ -207,9 +187,7 @@
   font: inherit; font-size: clamp(14px, 2.1vh, 19px); font-weight: 600;
 }
 .tvs-voice svg { width: 20px; height: 20px; flex: none; }
-/* « Taper sur mon téléphone » : juste sous le champ, teinté accent pour qu'on le voie du canapé. */
 .tvs-phone { border-color: var(--accent); color: var(--text-hi); }
-/* Touche choisie : pastille blanche, comme le rail et les boutons de l'interface TV. */
 .tvs-key:is(:focus, :focus-visible), .tvs-voice:is(:focus, :focus-visible) {
   outline: none; background: var(--text-hi); color: var(--bg); border-color: transparent; transform: scale(1.06);
   box-shadow: 0 8px 22px rgba(var(--shade-rgb), 0.45);
@@ -218,8 +196,6 @@
 .is-side .srch-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 26px 18px; }
 .is-side .srch-row .card { width: clamp(140px, 12vw, 220px); flex-basis: clamp(140px, 12vw, 220px); }
 
-/* Bureau (sideLayout « desk ») : même mise en page que la TV, à la souris. Colonne plus étroite, collée sous la barre du haut,
- * recherches récentes en liste verticale ; la loupe de la barre du haut disparaît (le champ est déjà là). */
 .is-side:not(.is-tvs) .tvs { grid-template-columns: clamp(260px, 24vw, 360px) minmax(0, 1fr); }
 .tvs-desk { top: var(--page-top); }
 .tvs-desk .search-bar { height: 52px; }
@@ -231,7 +207,6 @@
 .is-side .search-topbar [data-search] { display: none; }
 .tvs-hint { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
 
-/* Suggestions (paintSuggest) : entre le champ et le clavier en TV, sous le champ au bureau. Liste de textes, façon Netflix. */
 .tvs-sugg { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .tvs-sugg[hidden] { display: none; }
 .tvs-sug {
@@ -241,6 +216,5 @@
 }
 .tvs-sug:hover { background: var(--surface); color: var(--text-hi); }
 .tvs-sug:is(:focus, :focus-visible) { outline: none; background: var(--text-hi); color: var(--bg); }
-/* TV : trois suggestions au plus, pour que la colonne tienne dans un écran 720p. */
 .is-tvs .tvs-sug { min-height: clamp(30px, 4.6vh, 44px); font-size: clamp(15px, 2.3vh, 21px); }
 .is-tvs .tvs-sug:nth-child(n + 4) { display: none; }

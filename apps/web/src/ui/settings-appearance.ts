@@ -1,6 +1,4 @@
-/* Réglages > Apparence : cartes de thème (radiogroup, flèches du clavier) et panneau « Personnalisé »
- * (code couleur, teinte, luminosité, contraste du texte sombre, aperçu en direct). Styles : styles/settings-appearance.css. */
-import '../styles/settings-appearance.css'; // chargée avec la page Réglages (hors démarrage)
+import '../styles/settings-appearance.css';
 import { applyTheme, CUSTOM_THEME_ID, isHexColor, onAccent, PRESETS, readPalette, readTheme, resolveTheme, savePalette, saveTheme } from '../data/theme';
 import { PALETTES, paletteTokens } from '../data/palettes';
 import { readCustomPalettes } from '../data/theme';
@@ -15,7 +13,6 @@ import { esc } from './util';
 import { t as tr } from '../i18n';
 import type { PaletteDef } from '../data/palettes';
 
-/** Thème lu ou résolu (identifiant, accent). */
 type Theme = ReturnType<typeof readTheme>;
 const root = detailEl as HTMLElement;
 
@@ -27,18 +24,14 @@ const CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><pa
 const ICON_OK = '<svg class="set-ap-ci-ok" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.4 10.3l2.4 2.4 4.8-5.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ICON_WARN = '<svg class="set-ap-ci-warn" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 2.8l8 14H2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 8v4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.1" fill="currentColor"/></svg>';
 
-/** Dernière couleur personnalisée de la session : revenir sur « Personnalisé » la retrouve. */
 let lastCustom = '';
-/** Couleur du panneau en HSL. La saturation n'a pas de curseur : elle suit le code saisi. */
 const hsl = { h: 0, s: 1, l: 0.5 };
 
 const ratioText = (r: number) => tr('Texte bien lisible, contraste {r} sur 1, AA atteint', { r: formatRatio(r) });
 const WARN_TEXT = tr('Le texte sera difficile à lire');
 const pct = (v: number) => Math.round(v * 100);
-/** Couleur et texte posé dessus (le même que l'application : onAccent), en variables CSS en ligne. */
 const accentVars = (hex: string) => '--a:' + esc(hex) + ';--a-on:' + onAccent(hex);
 
-/** Pistes des curseurs : la teinte à saturation et luminosité courantes, la luminosité du noir au blanc dans la teinte. */
 function tracks() {
   const s = pct(hsl.s) + '%';
   const l = Math.min(65, Math.max(40, pct(hsl.l))) + '%';
@@ -47,7 +40,6 @@ function tracks() {
   return { hue, light };
 }
 
-/** Carte de thème : mini-aperçu (fond, carte, bouton plein, bouton avec anneau, pastille) puis pastille, nom et coche. */
 function themeCard(id: string, label: string, accent: string, on: boolean) {
   const rainbow = id === CUSTOM_THEME_ID && !on;
   return '<button type="button" class="set-ap-th' + (rainbow ? ' is-rainbow' : '') + '" role="radio" aria-checked="' + on + '" tabindex="' + (on ? '0' : '-1') + '" data-set-theme="' + id + '"' +
@@ -57,11 +49,6 @@ function themeCard(id: string, label: string, accent: string, on: boolean) {
     '<span class="set-ap-th-f"><span class="set-ap-sw" aria-hidden="true"></span><span class="set-ap-th-n">' + esc(label) + '</span><span class="set-ap-ck" aria-hidden="true">' + CHECK + '</span></span></button>';
 }
 
-/**
- * Carte d'ambiance : mini-écran dans les couleurs du thème (fond, affiches, lignes de texte), puis nom et origine.
- * @param {import('../data/palettes').PaletteDef} p
- * @param {boolean} on
- */
 function paletteCard(p: PaletteDef, on: boolean) {
   const k = paletteTokens(p);
   const vars = '--p-bg:' + k['--bg'] + ';--p-surf:' + k['--surface'] + ';--p-text:' + k['--text'] + ';--p-dim:' + k['--dim'] + ';--p-acc:' + k['--accent'];
@@ -71,7 +58,6 @@ function paletteCard(p: PaletteDef, on: boolean) {
     '<span class="set-ap-ck" aria-hidden="true">' + CHECK + '</span></span></button>';
 }
 
-/** @param {import('../data/palettes').PaletteDef} p */
 const paletteCredit = (p: PaletteDef) => (p.credit ? tr('Palette {name} : {credit}, licence MIT.', { name: p.name, credit: p.credit }) : '');
 
 function customPanel(hex: string, open: boolean) {
@@ -103,7 +89,6 @@ function customPanel(hex: string, open: boolean) {
   '</div>';
 }
 
-/** Ambiances (intégrées puis personnelles), crédit de la palette choisie et barre « Mes ambiances ». */
 function palettesBlock() {
   const pal = readPalette();
   const palettes = [...PALETTES, ...readCustomPalettes()].map((p) => paletteCard(p, p.id === pal.id)).join('');
@@ -113,18 +98,16 @@ function palettesBlock() {
     '<p class="set-ap-credit" data-set-ap-credit>' + esc(paletteCredit(pal)) + '</p>' + customBar();
 }
 
-/** Redessine les ambiances (après un choix, un ajout ou une suppression) en gardant le focus sur l'ambiance choisie. */
 function rerenderPalettes(focus = false) {
   const wrap = q('[data-set-ap-palwrap]');
   if (!wrap) return;
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local, noms et textes échappés par esc
+  // eslint-disable-next-line laststream/no-html-sink
   wrap.innerHTML = palettesBlock();
   syncCards(readTheme());
   if (focus) wrap.querySelector<HTMLElement>('.set-ap-pal[aria-checked="true"]')?.focus();
 }
 onPalettesChanged(() => rerenderPalettes(true));
 
-/** Panneau Apparence complet (rendu par settings.js). */
 export function appearancePanel() {
   const th = readTheme();
   const custom = th.id === CUSTOM_THEME_ID;
@@ -144,7 +127,6 @@ export function appearancePanel() {
 
 const q = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel);
 
-/** Cartes : état coché, tabindex itinérant, couleur de la carte « Personnalisé » ; panneau visible si Personnalisé. */
 function syncCards(theme: Theme) {
   root.querySelectorAll<HTMLElement>('.set-ap-th').forEach((b) => {
     const on = b.dataset.setTheme === theme.id;
@@ -164,7 +146,6 @@ function syncCards(theme: Theme) {
   if (panel) panel.hidden = theme.id !== CUSTOM_THEME_ID;
 }
 
-/** @param {string} id @param {boolean} [focus] */
 function choosePalette(id: string, focus = false) {
   savePalette(id);
   applyTheme(readTheme());
@@ -182,7 +163,6 @@ function syncContrast(hex: string) {
   const okEl = box.querySelector('[data-set-ap-ok]') as HTMLElement;
   const warnEl = box.querySelector('[data-set-ap-warn]') as HTMLElement;
   const fixEl = box.querySelector('[data-set-ap-fix]') as HTMLElement;
-  // Textes changés seulement quand ils diffèrent : l'alerte n'est pas relue à chaque pas de curseur.
   const okText = ok ? ratioText(r) : '';
   if (okEl.textContent !== okText) okEl.textContent = okText;
   const warnText = ok ? '' : WARN_TEXT;
@@ -195,7 +175,6 @@ function syncContrast(hex: string) {
   }
 }
 
-/** Met le panneau à jour. `from` : champ à ne pas réécrire (« hex » pendant la saisie, « slider » pendant le glissement). */
 function syncPanel(hex: string, from?: string) {
   const panel = q('[data-set-ap-custom]');
   if (!panel) return;
@@ -225,7 +204,6 @@ function setInvalid(input: HTMLInputElement, bad: boolean) {
   if (err) err.hidden = !bad;
 }
 
-/** Enregistre et applique une couleur personnalisée valide (aperçu en direct sur toute l'application, compte synchronisé avec anti-rafale). */
 function applyCustom(hex: string, from?: string) {
   const theme = resolveTheme(CUSTOM_THEME_ID, hex);
   lastCustom = theme.accent;
@@ -248,7 +226,6 @@ function choose(id: string) {
   if (theme.id === CUSTOM_THEME_ID) { lastCustom = theme.accent; syncPanel(theme.accent); }
 }
 
-/** Code saisi : « ff5a36 » est accepté et complété par #. `strict` : un code incomplet est aussi signalé (au départ du champ). */
 function readHex(input: HTMLInputElement, strict: boolean) {
   const raw = input.value.trim();
   const v = /^[0-9a-f]{6}$/i.test(raw) ? '#' + raw : raw;
@@ -258,7 +235,6 @@ function readHex(input: HTMLInputElement, strict: boolean) {
   return '';
 }
 
-// ---------- Curseurs : un rendu par image, synchronisation du compte au relâchement ----------
 let frame = 0;
 let moved = '';
 function sliderFrame() {
@@ -268,12 +244,10 @@ function sliderFrame() {
   if (!hue || !light) return;
   hsl.h = Number(hue.value);
   hsl.l = Number(light.value) / 100;
-  // Gris : la teinte seule ne change rien, on redonne de la couleur dès qu'elle bouge.
   if (moved === 'hue' && hsl.s < 0.05) hsl.s = 0.8;
   applyCustom(hslToHex(hsl), 'slider');
 }
 
-// ---------- Événements (délégués, limités au panneau Apparence) ----------
 root.addEventListener('click', (e) => {
   const t = e.target;
   if (!(t instanceof Element) || !t.closest('.set-ap')) return;
@@ -296,15 +270,11 @@ root.addEventListener('click', (e) => {
   }
 });
 
-/** Flèches dans le groupe : gauche et droite bouclent, début et fin, haut et bas vers la carte de la rangée voisine (sinon la navigation spatiale prend le relais). */
 root.addEventListener('keydown', (e) => {
   const t = e.target;
   if (!(t instanceof HTMLElement)) return;
-  // Télécommande : sur le code et les curseurs, Haut et Bas changent de ligne (events.js ignore les champs) ;
-  // Gauche et Droite gardent leur rôle natif (curseur de texte, réglage du curseur).
   if (t.matches('[data-set-ap-hex], [data-set-ap-hue], [data-set-ap-light]')) {
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
-    // Mode TV : onNavKey laisse la main à la navigation spatiale commune, appelée ici (la touche ne remonte pas).
     if (!onNavKey(e) && document.documentElement.dataset.device === 'tv') spatialMove(e.key === 'ArrowUp' ? 'up' : 'down');
     e.preventDefault();
     e.stopPropagation();
@@ -333,7 +303,7 @@ root.addEventListener('keydown', (e) => {
   }
   if (!next) return;
   e.preventDefault();
-  e.stopPropagation(); // sinon la navigation spatiale (events.js) déplacerait encore le focus
+  e.stopPropagation();
   if (next !== t) {
     if (next.dataset.setPalette) { choosePalette(next.dataset.setPalette, true); return; }
     choose(next.dataset.setTheme as string);
@@ -364,6 +334,6 @@ root.addEventListener('change', (e) => {
     return;
   }
   if (t.dataset.setApHue !== undefined || t.dataset.setApLight !== undefined) {
-    if (frame) sliderFrame(); // relâché avant la prochaine image : on applique tout de suite
+    if (frame) sliderFrame();
   }
 });

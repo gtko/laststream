@@ -8,13 +8,8 @@ import { createLtContext, LtError } from '../lt/context.js';
 import { isRecord, maskSecrets, SourceError, type SourceTestResult } from '../sources/http.js';
 import { testUpstream, type UpstreamManifestInfo } from '../sources/upstream.js';
 
-/** Type d'une source de la configuration. Seul `upstream` est interrogé : les autres types (anciens indexeurs) ne le sont plus. */
 type SourceCheckType = Config['sources'][number]['type'];
 
-/**
- * Résultat du test d'une clé de service (TMDB, MDBList, TVDB, OpenRouter, Fanart.tv). Jamais la clé. `note` est une
- * information non sensible (ex. version d'API TheTVDB retenue), absente le plus souvent.
- */
 interface ServiceCheck {
   name: string;
   type: ServiceField;
@@ -23,10 +18,6 @@ interface ServiceCheck {
   note?: string;
 }
 
-/**
- * Résultat du test d'une source. `error` est absent quand la source répond. `manifest` : métadonnées publiques d'un addon
- * amont qui répond. `enabled: false` : source désactivée, non testée.
- */
 interface SourceCheck {
   name: string;
   type: SourceCheckType;
@@ -36,24 +27,17 @@ interface SourceCheck {
   enabled?: boolean;
 }
 
-/** Libellé d'une source désactivée : elle n'est pas interrogée. */
 const DISABLED_LABEL = 'désactivée';
-/** Libellé d'une source d'un type retiré (anciens indexeurs) : elle n'est jamais interrogée. */
 const RETIRED_LABEL = 'source retirée, non interrogée';
 
 type SourceConfig = Config['sources'][number];
 
 const UNEXPECTED_ERROR = 'erreur inattendue';
 
-/**
- * Retire de `message` les secrets fournis (et leurs formes URL-encodée et base64), remplacés par ***.
- * Secrets de moins de 6 caractères : jamais masqués, mais le message générique remplace celui qui les contient.
- */
 export function scrubSecrets(message: string, secrets: readonly string[]): string {
   return maskSecrets(message, secrets);
 }
 
-/** Clés API présentes dans la configuration : elles ne doivent jamais sortir dans une réponse. */
 function secretsOf(config: Config): string[] {
   const secrets = config.sources.flatMap((source) =>
     source.type === 'upstream' ? [] : [source.apiKey],
@@ -64,7 +48,6 @@ function secretsOf(config: Config): string[] {
   return secrets;
 }
 
-/** Sonde d'un service : succès, ou échec avec un message sûr (code d'erreur, jamais clé ni URL). */
 async function probeService(probe: ServiceProbe, secrets: readonly string[]): Promise<ServiceCheck> {
   try {
     const note = await probe.probe();
@@ -77,7 +60,6 @@ async function probeService(probe: ServiceProbe, secrets: readonly string[]): Pr
   }
 }
 
-/** Exécute un test de source sans jamais lever : toute exception devient un échec générique. */
 async function settle(
   name: string,
   type: SourceCheckType,
@@ -96,7 +78,6 @@ async function settle(
   return check;
 }
 
-/** Teste une source selon son type. Ne lève jamais. Une source désactivée ou d'un type retiré n'est pas interrogée. */
 function checkSource(source: SourceConfig, fetchOpts: { fetch?: typeof fetch }, secrets: readonly string[]): Promise<SourceCheck> {
   if (source.enabled === false) {
     return Promise.resolve({ name: source.name, type: source.type, enabled: false, ok: false, error: DISABLED_LABEL });
@@ -109,11 +90,6 @@ function checkSource(source: SourceConfig, fetchOpts: { fetch?: typeof fetch }, 
 
 type Parsed = { config: Config } | { issues: readonly string[] };
 
-/**
- * Configuration du corps. Accepte l'objet de configuration brut (configurateur), `{ config: objet }`, ou
- * `{ config: chaîne }` : chaîne chiffrée, ou JSON brut en base64url si LASTADDON_ALLOW_PLAIN=1 (règle des routes).
- * Sans cette distinction, `{ config: {...} }` était lu comme une configuration vide.
- */
 function configOfBody(input: unknown, deps: AppDeps): Config {
   if (!isRecord(input) || !('config' in input)) return parseConfig(input);
   const { config } = input;
@@ -122,7 +98,6 @@ function configOfBody(input: unknown, deps: AppDeps): Config {
   throw new ConfigValidationError(['config: chaîne encodée ou objet attendu']);
 }
 
-/** Valide le corps : les issues ne contiennent que des chemins et messages, jamais les valeurs saisies. */
 function parseBody(input: unknown, deps: AppDeps): Parsed {
   try {
     return { config: configOfBody(input, deps) };
@@ -133,10 +108,6 @@ function parseBody(input: unknown, deps: AppDeps): Parsed {
   }
 }
 
-/**
- * POST /config/test : configuration JSON non chiffrée. Teste chaque source amont et chaque service en parallèle.
- * Réponse : `{ sources: [{ name, type, ok, error? }], services: [...] }`.
- */
 export function registerTestRoutes(app: App, deps: AppDeps): void {
   app.post('/config/test', async (c) => {
     const parsed = parseBody(c.get('body'), deps);

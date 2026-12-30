@@ -1,4 +1,3 @@
-// Logos des chaînes : correspondance avec le catalogue (alias, accents, numéros TNT), pastille de repli.
 import { describe, expect, it } from 'vitest';
 import { badgeOf, buildLogoIndex, cleanName, findLogo, initials, logoKey } from '../src/data/tvLogos';
 

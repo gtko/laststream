@@ -1,5 +1,3 @@
-/* ---------- Discussion dans la barre latérale (socialChat.js) ----------
- * Les classes wp-* (saisie, message vide) viennent du panneau de watch party (social.css), pour un rendu identique. */
 #ss-conv:not([hidden]) { flex: 1 1 auto; min-height: 0; }
 .ss-chat { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
 .ss-chat-log { flex: 1 1 auto; min-height: 160px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 12px; background: var(--surface); }

@@ -1,4 +1,3 @@
-/* Port du prototype (voir tools/port-prototype.mjs). */
 import { canonSummary } from '../data/series';
 import { canonical } from './seasons';
 import { fillMissingPosters } from './posters';
@@ -21,14 +20,11 @@ import { state } from './state';
 import { esc, fmtDate, fmtMin, typeLabel } from './util';
 import type { Json } from '../data/lt';
 
-/** Élément de catalogue affiché en tuile (toItem, plus champs de rangée : upDate, upLabel, cinema…). */
 type TileItem = Json;
-/** Options d'une tuile (variante, rang, progression, sous-titre…). */
 type TileOpts = Json;
-/** Infos chargées paresseusement pour une tuile (fournisseur, logo, saisons, classification). */
 type TileInfo = Json;
 
-export const infoStore = new Map<string, TileInfo>(); // clé -> infos chargées paresseusement (fournisseur, logo, fraîcheur)
+export const infoStore = new Map<string, TileInfo>();
 export const enrichCache = new Map<string, Promise<void>>();
 export const enrichQueue: (() => Promise<void>)[] = [];
 let enrichActive = 0;
@@ -50,10 +46,10 @@ export function tileCard(it: TileItem, o?: TileOpts) {
   o = o || {};
   const variant = o.variant || 'poster';
   const land = variant !== 'poster';
-  const upDate = ''; // « Prochainement » a sa propre carte (upCard)
+  const upDate = '';
   const rank = (upDate || o.soon) ? 0 : (o.rank || state.topBadge.get(it.key) || 0);
   const fresh = o.soon ? tr('Prochainement') : (!upDate && !rank ? freshText(it, infoStore.get(it.key)) : '');
-  const src = land ? it.backdrop || it.poster : it.poster || it.backdrop; // sans affiche : le fond, recadré au centre
+  const src = land ? it.backdrop || it.poster : it.poster || it.backdrop;
   const score = scoreText(detailOf(it).ratings) || it.vote;
   const metaTxt = o.sub || [it.genre, it.year, score ? '★ ' + score : ''].filter(Boolean).join(' · ');
 
@@ -62,7 +58,6 @@ export function tileCard(it: TileItem, o?: TileOpts) {
   else if (rank) label.push(tr('Top 10 cette semaine, numéro {rank}', { rank }));
   else if (fresh) label.push(fresh);
   if (o.pct != null) label.push(o.pct + ' % vu');
-  // Film entamé (affiche seulement) : pastille et barre de reprise. Masquées en CSS une fois le film vu.
   const rs = !land && it.type === 'movie' && o.pct == null ? progressResume(userStore.getProgress(it.key)) : null;
   if (rs && !userStore.isWatched(it.key)) label.push(tr('reprise {label}', { label: rs.label }));
   if (o.sub) label.push(o.sub);
@@ -112,14 +107,12 @@ export function topCard(it: TileItem, n: number) {
     '<span class="rib-top" aria-hidden="true">' + tr('<b>TOP</b><i>{n}</i><em>cette semaine</em>', { n }) + '</span></span></button>';
 }
 
-// « Reprendre la lecture » : carte à logo avec la progression réelle.
 export function continueCard(it: TileItem, pct: number) {
   const d = detailOf(it);
   const rem = d.minutes ? Math.round(d.minutes * (1 - pct / 100)) : 0;
   return tileCard(it, { variant: 'logo', pct, alwaysMeta: true, removable: true, sub: typeLabel(it) + (rem ? ' ' + tr('· reste {rem}', { rem: fmtMin(rem) }) : '') });
 }
 
-// Chargement paresseux (tuiles visibles seulement) : fournisseur FR ou chaîne, logo du titre, fraîcheur.
 import { isKidProfile, kidMaxAge } from '../data/auth';
 import { kidAllows, kidGenreOk } from '../data/kid';
 import { t as tr, intlLocale } from '../i18n';
@@ -154,7 +147,6 @@ export function enrich(it: TileItem, needLogo?: boolean) {
           infoStore.set(it.key, info);
           applyEnrich(it.key);
         } catch (_) {
-          // Profil enfant : sans classification vérifiée, la tuile est retirée.
           if (isKidProfile()) removeTiles(it.key);
         }
         resolve();
@@ -174,16 +166,12 @@ export function pumpEnrich() {
   }
 }
 
-/** Retire du DOM toutes les tuiles d'un titre (profil enfant). */
 export function removeTiles(key: string) {
   document.querySelectorAll('[data-tile="' + key + '"]').forEach((el) => (el.closest('.up-item') || el).remove());
 }
 
-/** Badge « +N » (épisodes diffusés depuis le dernier vu) pour les séries suivies ou entamées, « Sorti » pour un film suivi. */
-// Zones gérées à part, hors de ce balayage : reprendre (renderContinue, même filtre), suivis, bibliothèque, calendrier, TV en direct.
 const OUT_OF_HOME = '#cont-slot,#follow-slot,#lib-slot,#later-slot,#tonight-slot,#live-slot,#shows-slot';
 
-/** Retire de l'accueil les tuiles devenues vues, masquées ou aux genres bannis, sans rechargement. */
 export function pruneHomeTiles() {
   document.querySelectorAll<HTMLElement>('#app [data-tile]').forEach((el) => {
     const key = el.dataset.tile || '';
@@ -196,7 +184,6 @@ export function pruneHomeTiles() {
 }
 onHomeChange(pruneHomeTiles);
 
-/** Après le retrait d'une tuile du Top 10, les rangs repartent de 1 jusqu'à n, sans trou. */
 function renumberTop() {
   document.querySelectorAll('#app .row').forEach((row) => {
     (Array.from(row.children) as HTMLElement[]).filter((el) => el.classList.contains('top-item')).forEach((el, i) => {
@@ -220,7 +207,6 @@ export function paintNewBadge(el: Element, it: TileItem, info: TileInfo) {
       let lastAired = info.lastAired;
       if (info.canon) ({ seasons, lastAired } = info.canon);
       else if (info.canon === undefined) {
-        // Une seule fois par série : la numérotation canonique remplace celle de TMDB, puis le badge est recalculé.
         info.canon = null;
         canonical(it.id).then((c: Json) => {
           if (!c) return;
@@ -238,7 +224,7 @@ export function paintNewBadge(el: Element, it: TileItem, info: TileInfo) {
   }
   let badge = media.querySelector('.t-new');
   if (!text) { if (badge) badge.remove(); return; }
-  if (!badge) { media.insertAdjacentHTML('beforeend', '<span class="t-new" role="img"></span>'); badge = media.querySelector('.t-new')!; } // eslint-disable-line laststream/no-html-sink -- textes échappés par esc()
+  if (!badge) { media.insertAdjacentHTML('beforeend', '<span class="t-new" role="img"></span>'); badge = media.querySelector('.t-new')!; } // eslint-disable-line laststream/no-html-sink
   badge.textContent = text;
   badge.setAttribute('aria-label', label);
 }
@@ -262,7 +248,7 @@ export function applyEnrich(key: string) {
     paintNewBadge(el, it, info);
     const prov = el.querySelector('.t-prov');
     if (prov && info.provider && !prov.firstChild) {
-      prov.innerHTML = '<img src="' + esc(info.provider.logo) + '" alt="" title="' + esc(info.provider.name) + '" width="26" height="26">'; // eslint-disable-line laststream/no-html-sink -- textes échappés par esc()
+      prov.innerHTML = '<img src="' + esc(info.provider.logo) + '" alt="" title="' + esc(info.provider.name) + '" width="26" height="26">'; // eslint-disable-line laststream/no-html-sink
       el.setAttribute('aria-label', tr('{v}, disponible sur {name}', { v: el.getAttribute('aria-label'), name: info.provider.name }));
     }
     if (el.dataset.plain === '1' && !el.dataset.badge) {
@@ -270,20 +256,19 @@ export function applyEnrich(key: string) {
       const media = el.querySelector('.card-media');
       if (ft && media) {
         el.dataset.badge = '1';
-        media.insertAdjacentHTML('beforeend', '<span class="t-badge" aria-hidden="true">' + esc(ft) + '</span>'); // eslint-disable-line laststream/no-html-sink -- textes échappés par esc()
+        media.insertAdjacentHTML('beforeend', '<span class="t-badge" aria-hidden="true">' + esc(ft) + '</span>'); // eslint-disable-line laststream/no-html-sink
         el.setAttribute('aria-label', el.getAttribute('aria-label') + ', ' + ft);
       }
     }
     if (el.dataset.variant === 'logo' && info.logo) {
       const t = el.querySelector('.t-title');
-      if (t) t.outerHTML = '<img class="logo-img t-logo" src="' + esc(info.logo) + '" alt="' + esc(it.name) + '" data-logo="' + esc(it.name) + '">'; // eslint-disable-line laststream/no-html-sink -- textes échappés par esc()
+      if (t) t.outerHTML = '<img class="logo-img t-logo" src="' + esc(info.logo) + '" alt="' + esc(it.name) + '" data-logo="' + esc(it.name) + '">'; // eslint-disable-line laststream/no-html-sink
     }
   });
 }
 
 export function observeTiles(root: ParentNode | null | undefined) {
   if (!root || !root.querySelectorAll) return;
-  // Tuiles sans image : on cherche une image dans TMDB avant de laisser l'affiche typographique.
   const missing: TileItem[] = [];
   root.querySelectorAll('[data-tile] .card-media.no-img').forEach((m) => {
     const it = state.byKey.get(m.closest<HTMLElement>('[data-tile]')!.dataset.tile);
@@ -312,7 +297,6 @@ export function observeTiles(root: ParentNode | null | undefined) {
   });
 }
 
-// Carte « Prochainement » : paysage net, logo du titre, bloc date calendrier, compte à rebours.
 export function upCard(it: TileItem) {
   const d = new Date(String(it.upDate) + 'T00:00:00');
   const day = d.getDate();

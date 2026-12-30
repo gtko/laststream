@@ -1,5 +1,3 @@
-// Page « Scènes cultes » (#/scenes, LAST-1728) : carrousel des 10 du jour, humeurs, rangées, fenêtre d'une scène et
-// lecture depuis les sources (début, fin de la scène, message de fin). Réseau simulé ; la lecture est interceptée.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -7,7 +5,6 @@ import { SCENES } from '../src/data/scenesCatalog';
 
 const played: Array<{ request: Record<string, unknown>; opts: Record<string, unknown> }> = [];
 const QUOTE_AT = 600;
-/** Réplique introuvable dans les sous-titres en ligne (/lt/quote rend {}). */
 let quoteEmpty = false;
 const quoteBodies: Array<{ query?: string; language?: string }> = [];
 const idOf = (imdb: string) => Number(imdb.slice(2));
@@ -54,10 +51,8 @@ beforeAll(async () => {
   await settle(900);
   location.hash = '#/scenes';
   await vi.waitFor(() => expect($('.sc-kick')).not.toBeNull(), { timeout: 10000 });
-  // La lecture est interceptée : le lecteur n'est pas lancé dans jsdom.
   const page = await import('../src/ui/scenes');
   page.sceneDeps.play = async (request, _opener, opts) => { played.push({ request: request as unknown as Record<string, unknown>, opts }); };
-  // Lecture dans la fenêtre en attente par défaut (sans sources dans jsdom, un échec ouvrirait le lecteur complet).
   page.sceneDeps.preview = () => ({ stop: () => undefined, release: () => undefined, position: () => null, video: () => null });
 }, 30000);
 
@@ -188,7 +183,6 @@ describe('page Scènes cultes', () => {
       $('.sc-live-end [data-scplay="continue"]')?.click();
       await vi.waitFor(() => expect(played).toHaveLength(1));
       expect(played[0]?.opts).toEqual({ resume: 'none', startAt: QUOTE_AT + 35 });
-      // Plein écran pendant la lecture dans la fenêtre : reprend à la position atteinte, s'arrête à la fin de la scène.
       let n = calls.length;
       location.hash = '#/scenes/jaws-boat-x';
       location.hash = '#/scenes/jaws-boat';
@@ -205,7 +199,6 @@ describe('page Scènes cultes', () => {
       location.hash = '#/scenes/jaws-boat';
       await vi.waitFor(() => expect(calls.length).toBeGreaterThan(n), { timeout: 5000 });
       await settle(100);
-      // Rien de lisible dans la fenêtre : un message, jamais le film complet ouvert d'office.
       played.length = 0;
       calls.at(-1)?.onFail('Aucune copie légère lisible ici : lance la scène en plein écran.');
       await settle(100);
@@ -242,12 +235,10 @@ describe('page Scènes cultes', () => {
       expect(calls[0]).toMatchObject({ start: null, stop: null, find: { imdb: 'tt0126029', lines: ['Ogres are like onions.', 'Les ogres, c’est comme les oignons.'], before: 25, after: 35 } });
       expect($('#sc-ov-status')?.textContent).toContain('copie disponible');
       expect(($('[data-scplay="scene"]') as HTMLButtonElement).disabled).toBe(false);
-      // Sans moment : le lecteur complet part du début et cherche la réplique dans sa copie.
       played.length = 0;
       $('.sc-ov-main [data-scplay="scene"]')?.click();
       await vi.waitFor(() => expect(played).toHaveLength(1));
       expect(played[0]?.opts).toMatchObject({ resume: 'none', startAt: 0, scene: { at: null, lines: ['Ogres are like onions.', 'Les ogres, c’est comme les oignons.'] } });
-      // Retrouvée dans la copie de la fenêtre : moment affiché, et le plein écran part de là.
       location.hash = '#/scenes/shrek-onions-x';
       location.hash = '#/scenes/shrek-onions';
       await vi.waitFor(() => expect(calls.filter((c) => !c.muted).length).toBeGreaterThan(1), { timeout: 5000 });
@@ -272,11 +263,11 @@ describe('page Scènes cultes', () => {
     try {
       location.hash = '#/scenes';
       await vi.waitFor(() => expect($$('#sc-tr-rire .sc-card:not(.is-spoil)').length).toBeGreaterThan(1), { timeout: 5000 });
-      await settle(500); // rangées redessinées une fois toutes les fiches reçues
+      await settle(500);
       const [a, b] = $$('#sc-tr-rire .sc-card:not(.is-spoil)') as [HTMLElement, HTMLElement];
       a.focus();
       await settle(400);
-      b.focus(); // passée trop vite : rien ne se lance
+      b.focus();
       await settle(1900);
       expect(calls).toHaveLength(1);
       expect(calls[0]?.host.closest('.sc-card')).toBe(b);
@@ -311,7 +302,6 @@ describe('page Scènes cultes', () => {
       const n0 = Number(/Scène (\d+)/.exec($('.sc-rl-kick')?.textContent ?? '')?.[1]);
       expect($('.sc-rl-kick')?.textContent).toBe('Scène ' + n0 + ' sur 10 · Scènes du jour');
       await vi.waitFor(() => expect(calls).toHaveLength(3));
-      // Toutes préparées en attente ; seule la scène affichée est lancée.
       expect(calls.every((c) => c.o.hold === true)).toBe(true);
       expect(calls.map((c) => c.released)).toEqual([1, 0, 0]);
       expect(calls[0]?.o.request.key).toBe('movie:' + idOf(SCENES.find((d) => d.id === firstId)?.imdb ?? ''));
@@ -320,19 +310,16 @@ describe('page Scènes cultes', () => {
       expect($('.sc-rl-nx small')?.textContent).toBe('Ensuite · Prête');
       calls[0]?.o.onPlaying();
       expect(JSON.parse(localStorage.getItem('laststream.scenes.seen') ?? '{}')[firstId]).toBeTypeOf('number');
-      // Fin de la scène : la suivante (déjà prête) part, une nouvelle est préparée, la première est libérée.
       calls[0]?.o.onEnd();
       expect($('.sc-rl-kick')?.textContent).toBe('Scène ' + ((n0 % 10) + 1) + ' sur 10 · Scènes du jour');
       expect(calls[1]?.released).toBe(1);
       expect(calls[0]?.stopped).toBe(1);
       await vi.waitFor(() => expect(calls).toHaveLength(4));
-      // ← revient en arrière, et boucle de la première à la dernière.
       const reel = $('.sc-reel') as HTMLElement;
       reel.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
       expect($('.sc-rl-kick')?.textContent).toBe('Scène ' + n0 + ' sur 10 · Scènes du jour');
       for (let i = 0; i < n0; i++) reel.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
       expect($('.sc-rl-kick')?.textContent).toBe('Scène 10 sur 10 · Scènes du jour');
-      // Film complet depuis la scène : ferme l'enchaînement, part du moment de la scène.
       played.length = 0;
       $('[data-rlfilm]')?.click();
       expect($('.sc-reel')).toBeNull();

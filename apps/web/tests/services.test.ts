@@ -26,7 +26,7 @@ describe('loadServices : services de streaming de la région', () => {
     expect(out.map((s: { slug: string }) => s.slug)).toEqual(['netflix', 'disney-plus']);
     expect(out[0]).toMatchObject({ name: 'Netflix', ids: [8, 1796] });
     expect(out[0]!.logo).toContain('/n.png');
-    expect(await loadServices()).toBe(out); // mis en cache
+    expect(await loadServices()).toBe(out);
   });
 
   it('aucune réponse : erreur, puis nouvel essai possible', async () => {

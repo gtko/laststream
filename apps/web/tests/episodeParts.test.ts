@@ -59,7 +59,7 @@ describe('player/episodes : parties dans la saison', () => {
   it('nextPart : la suite directe seulement depuis la partie 1', () => {
     const list = normalizeCanonical(canonical, '2026-10-22')!.episodes.get(21)!;
     expect(nextPart(list, 3)?.episode).toBe(4);
-    expect(nextPart(list, 4)).toBeNull(); // dernière partie : rien à enchaîner
+    expect(nextPart(list, 4)).toBeNull();
     expect(nextPart(list, 5)?.episode).toBe(6);
     expect(nextPart(undefined, 3)).toBeNull();
     expect(nextPart(markParts([{ episode: 1, name: 'Seul' } as EpisodeInfo]), 1)).toBeNull();

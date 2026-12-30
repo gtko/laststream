@@ -1,5 +1,3 @@
-/* Social v3 (lot F4) : page d'une liste partagée (#/list/<id>) : nom, membres, titres ajoutés (qui, quand), ouverture de la
- * fiche, retrait d'un titre, renommage, ajout d'amis, sortie de la liste. Tout texte du serveur passe par textContent. */
 import '../styles/share.css';
 import * as store from '../data/socialStore';
 import { isKidProfile, isServerMode } from '../data/auth';
@@ -160,11 +158,11 @@ export function showSharedList(id: string) {
   listId = id;
   document.title = tr('Liste partagée · Laststream');
   if (!isServerMode() || isKidProfile()) {
-    page.innerHTML = unavailable(); // eslint-disable-line laststream/no-html-sink -- textes serveur échappés par esc, gabarits fixes
+    page.innerHTML = unavailable(); // eslint-disable-line laststream/no-html-sink
     (page.querySelector('.row-msg') as HTMLElement).textContent = isKidProfile() ? tr('Cette page n’est pas disponible sur un profil enfant.') : tr('Connecte-toi à un compte Laststream pour utiliser les listes partagées.');
     return;
   }
-  page.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink -- textes serveur échappés par esc, gabarits fixes
+  page.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink
     '<article class="svc-page soc-page sl-page" aria-labelledby="svc-title"><div id="sl-body" data-nav><p class="row-msg" role="status">' + tr('Chargement de la liste…') + '</p></div></article>';
   unsub = store.subscribe(() => {
     if (state.kind !== 'list' || listId !== id) { if (unsub) { unsub(); unsub = null; } return; }

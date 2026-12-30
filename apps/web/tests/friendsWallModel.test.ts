@@ -1,4 +1,3 @@
-// Page Amis en mur de tuiles (variante 3) et « Avec qui ? » (variante 5) : règles de tri, de contenu et de raison, sans DOM.
 import { describe, expect, it } from 'vitest';
 import { byWall, lastMediaOf, wallSections, wallState, wallTile } from '../src/ui/friendsWallModel';
 import { isPickable, launchLabel, whoRow, whoRows } from '../src/ui/withWhoModel';

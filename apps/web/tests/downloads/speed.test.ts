@@ -1,5 +1,4 @@
 // @vitest-environment node
-// Débit, temps restant et graphe de l'écran Téléchargements (LAST-1697) : fonctions pures.
 import { describe, expect, it } from 'vitest';
 import { etaSeconds, formatDuration, formatSpeed, GRAPH_POINTS, graphPaths, SpeedMeter } from '../../src/downloads/speed';
 
@@ -30,7 +29,6 @@ describe('SpeedMeter', () => {
     expect(m.rate('a')).toBeNull();
     for (let i = 2; i < 100; i++) m.sample(new Map([['a', i * MB]]), i * 1000);
     expect(m.history).toHaveLength(GRAPH_POINTS);
-    // Fenêtre de 10 s : le débit reflète les dernières mesures.
     expect(m.rate('a')).toBe(MB);
   });
 });
@@ -38,7 +36,6 @@ describe('SpeedMeter', () => {
 describe('courbe de débit', () => {
   it('octets reçus par morceaux : courbe lisse au débit moyen, pas de pics suivis de zéros', () => {
     const m = new SpeedMeter();
-    // 8 Mo toutes les 2 s, rien entre deux : 4 Mo/s en moyenne.
     for (let s = 0; s <= 40; s++) m.sample(new Map([['a', Math.floor(s / 2) * 8 * MB]]), s * 1000);
     const steady = m.history.slice(-20);
     for (const v of steady) {

@@ -1,4 +1,3 @@
-/* Port du prototype (voir tools/port-prototype.mjs). */
 import { hasProviders, movieAvailability, releasedByDate } from '../data/released';
 import { dayDiff, todayStr } from './dates';
 import { completeVideos, includeVideoLanguages, pickTrailers, trailerLang } from '../data/trailers';
@@ -13,7 +12,6 @@ import { fmtMin, fmtNum } from './util';
 import { t as tr, intlLocale } from '../i18n';
 import type { Json } from '../data/lt';
 
-/** Titre vu par le catalogue : clé, type et identifiant TMDB suffisent pour charger le détail. */
 type ItemRef = { key: string; type: string; id: unknown; name?: string };
 type TmdbLogo = { iso_639_1?: string | null; file_path: string; vote_average?: number };
 
@@ -53,16 +51,11 @@ export function listOf(json: Json, forcedType?: string) {
   return json.results.filter((r: Json) => r.media_type !== 'person').map((r: Json) => toItem(r, forcedType));
 }
 
-/** Langue, pays et réglage « titres originaux » du profil, pour choisir le titre et le logo (data/titles.ts). */
 export function titleContext(): TitleContext {
   const vl = getVideoLang();
   return { lang: vl.lang, region: vl.country, preferOriginal: getOriginalTitles() };
 }
 
-/**
- * Logo qui montre le titre affiché : langue d'origine pour un titre original, langue du profil pour un titre traduit.
- * Aucun logo ne convient : chaîne vide, le titre s'affiche en texte.
- */
 export function pickLogo(logos: readonly TmdbLogo[] | null | undefined, size: string, origLang: string | undefined, original: boolean) {
   if (!logos || !logos.length) return '';
   const lang = getVideoLang().lang;
@@ -75,15 +68,12 @@ export function pickLogo(logos: readonly TmdbLogo[] | null | undefined, size: st
   return IMG(size, pool[0]!.l.file_path);
 }
 
-/** Titre du pays du profil et logo assorti, d'après un détail TMDB demandé avec `images,translations`. */
 export function titleAndLogo(raw: Json, size: string): { name: string; logo: string } {
   const name = displayTitle(raw, titleContext());
   return { name, logo: pickLogo(raw.images && raw.images.logos, size, raw.original_language, showsOriginal(raw, name)) };
 }
 
-/** Champs « bande-annonce » d'un détail : clé YouTube, et vrai si elle n'est pas doublée dans la langue choisie (VO). */
 export function trailerFields(videos: unknown) {
-  // Candidates ordonnées, hors vidéos en échec sur cet appareil (voir trailerFallback.js).
   const trailers = pickTrailers(videos as Parameters<typeof pickTrailers>[0], trailerLang(), 8).filter((t) => !isTrailerFailed(t.key)).slice(0, 5);
   const first = trailers[0];
   return { trailer: first ? first.key : '', trailerVO: first ? first.vo : false, trailers };
@@ -100,9 +90,6 @@ export function certification(raw: Json, type: string) {
 }
 export const certLabel = (c: string | null | undefined) => (!c ? '' : /^(U|TP|0)$/i.test(c) ? tr('Tous publics') : /^\d+$/.test(c) ? '-' + c : c);
 
-// Détail léger d'un titre de l'accueil : TMDB (fr-FR, repli en-US pour le synopsis) + notes MDBList.
-/** « Nouvel épisode le 24 oct. » ou « S3 disponible » pour la mise en avant d'une série. */
-/** Disponibilité d'un film d'après un détail TMDB contenant release_dates et watch/providers. */
 export function availOf(raw: Json) {
   return movieAvailability(raw.release_dates && raw.release_dates.results, getRegion().code, raw.release_date, todayStr(),
     hasProviders(raw['watch/providers'], getRegion().code));
@@ -119,32 +106,22 @@ export function seriesNote(raw: Json) {
   return aired && dayDiff(aired.air_date) >= -120 ? tr('S{season_number} disponible', { season_number: aired.season_number }) : '';
 }
 
-// Notes MDBList : à part du détail TMDB, car chaque appel compte dans le quota quotidien partagé.
-const ratingsPending = new Map<string, Promise<Json>>(); // clé -> requête MDBList en cours (partagée entre appelants)
-const ratingsDone = new Map<string, { notes: Json; until: number }>(); // clé -> { notes, until } : notes gardées jusqu'à `until` (ms)
+const ratingsPending = new Map<string, Promise<Json>>();
+const ratingsDone = new Map<string, { notes: Json; until: number }>();
 
-/** Sans échéance du serveur : notes gardées une heure, comme la durée la plus courte du cache serveur. */
 const RATINGS_DEFAULT_MS = 3600e3;
-/** Après un échec réseau ou amont : pas de nouvel essai pendant 10 minutes. */
 const RATINGS_FAILED_MS = 10 * 60e3;
 
-/** Délai avant un nouvel essai après « unavailable » : `retryAfter` en secondes (une heure à défaut). */
 function retryMs(retryAfter: unknown) {
   const s = Number(retryAfter);
   return (Number.isFinite(s) && s > 0 ? s : 3600) * 1000;
 }
 
-/** Échéance annoncée par le serveur (`expiresAt`, ms epoch), sinon une heure. */
 function untilOf(expiresAt: unknown) {
   const at = Number(expiresAt);
   return Number.isFinite(at) && at > Date.now() ? at : Date.now() + RATINGS_DEFAULT_MS;
 }
 
-/**
- * Amorce le cache des notes avec celles de la fiche serveur (même source et même échéance que la route MDBList, voir
- * services/core lt/meta.ts) : la fiche n'a pas à les redemander. Ignoré si des notes valides sont déjà en cache (elles
- * restent celles affichées partout) ou si les notes de la fiche sont périmées (`dueAt` passé).
- */
 export function seedRatings(key: string, notes: Json, dueAt: unknown) {
   const at = Number(dueAt);
   const hit = ratingsDone.get(key);
@@ -153,24 +130,16 @@ export function seedRatings(key: string, notes: Json, dueAt: unknown) {
   ratingsDone.set(key, { notes, until: at });
 }
 
-/**
- * Notes MDBList d'un titre : un seul cache pour toute l'app (fiche, bandeau d'accueil, carte survolée, aperçu TV), pour
- * que la note affichée soit partout la même. Une seule requête à la fois, gardée jusqu'à l'échéance du cache serveur,
- * et aucun nouvel essai avant `retryAfter` si le quota est épuisé.
- */
 export function ratingsOf(item: ItemRef, imdbId?: string): Promise<Json> {
   const hit = ratingsDone.get(item.key);
   if (hit && Date.now() < hit.until) return Promise.resolve(hit.notes);
   if (!ratingsPending.has(item.key)) {
-    // api() lève tout de suite sans lastAddon configuré : passé par une promesse, l'échec reste silencieux.
     const p = Promise.resolve().then(() => api('mdblist/' + item.type + '/' + (imdbId || item.id))).then(
       (json: Json) => {
-        // Quota épuisé : 200 avec `unavailable` (TMDB seul, sans erreur).
         if (json && json.unavailable) ratingsDone.set(item.key, { notes: {}, until: Date.now() + retryMs(json.retryAfter) });
         else ratingsDone.set(item.key, { notes: (json && json.ratings) || {}, until: untilOf(json && json.expiresAt) });
       },
       () => {
-        // Échec réseau ou amont : pas de puce, nouvel essai dans 10 minutes.
         ratingsDone.set(item.key, { notes: {}, until: Date.now() + RATINGS_FAILED_MS });
       },
     ).then(() => {
@@ -182,13 +151,11 @@ export function ratingsOf(item: ItemRef, imdbId?: string): Promise<Json> {
   return ratingsPending.get(item.key)!;
 }
 
-/** Ajoute les notes à un détail déjà chargé (le détail TMDB n'est pas redemandé). */
 const withRatings = (item: ItemRef, d: Json) => ratingsOf(item, d.imdbId).then((notes) => {
   d.ratings = notes;
   return d;
 });
 
-/** `ratings` : appelle aussi MDBList ; sinon `ratings` reste vide. */
 export async function fetchDetail(item: ItemRef, { ratings = false } = {}) {
   const append = (item.type === 'tv' ? 'videos,images,external_ids,content_ratings' : 'videos,images,external_ids,release_dates,watch/providers') + ',translations';
   const raw = await tmdb(item.type + '/' + item.id, { append_to_response: append, include_image_language: IMAGE_LANGS, include_video_language: videoLanguages() });
@@ -196,14 +163,14 @@ export async function fetchDetail(item: ItemRef, { ratings = false } = {}) {
   if (!overview) {
     try {
       overview = (await tmdb(item.type + '/' + item.id, { language: 'en-US' })).overview || '';
-    } catch (_) { /* repli silencieux */ }
+    } catch (_) {}
   }
   const imdbId = raw.imdb_id || (raw.external_ids && raw.external_ids.imdb_id) || '';
   const notes = ratings ? await ratingsOf(item, imdbId) : {};
   let providers: { logo: string; name: string }[] = [];
   try {
     providers = (await fetchProviders(item.type, item.id)).flatrate.slice(0, 3);
-  } catch (_) { /* pas de pastilles */ }
+  } catch (_) {}
   const runtime = item.type === 'movie' ? Number(raw.runtime) || 0 : Number((raw.episode_run_time || [])[0]) || 0;
   const tl = titleAndLogo(raw, 'w500');
   return {
@@ -213,7 +180,6 @@ export async function fetchDetail(item: ItemRef, { ratings = false } = {}) {
     logo: tl.logo,
     overview,
     tagline: raw.tagline || '',
-    // Fond du titre : les éléments compacts (recommandations IA) n'en portent pas, l'aperçu le reprend d'ici.
     backdrop: IMG('w780', raw.backdrop_path),
     ...trailerFields(await videosOf(raw, item.type, item.id)),
     genres: (raw.genres || []).map((g: Json) => g.name),
@@ -230,22 +196,13 @@ export async function fetchDetail(item: ItemRef, { ratings = false } = {}) {
   };
 }
 
-/** Langues demandées pour les vidéos : la langue choisie, l'anglais, puis les vidéos sans langue. */
 export const videoLanguages = () => includeVideoLanguages(trailerLang());
 
-/**
- * Vidéos du titre, complétées si la langue choisie n'a pas de bande-annonce doublée (saison 1 pour une série,
- * variantes régionales pour un film, anglais en dernier recours).
- */
 export async function videosOf(raw: Json, type: string, id: unknown) {
   const list = (raw.videos && raw.videos.results) || [];
   return completeVideos(list, type as 'movie' | 'tv', id as string | number, trailerLang(), (path, params) => tmdb(path, params));
 }
 
-/**
- * Détail d'un titre, mis en cache. `ratings: true` ajoute les notes MDBList (à demander seulement là où elles sont
- * affichées). Un détail déjà en cache n'est pas redemandé à TMDB : seules les notes manquantes sont chargées.
- */
 export function getDetail(item: ItemRef, { ratings = false } = {}): Promise<Json> {
   if (!detailPromises.has(item.key)) {
     const p = fetchDetail(item, { ratings })

@@ -17,9 +17,6 @@ import {
 } from './helpers.mjs';
 import { JS_TS_EXTS, REPO_ROOT, listRatchet, readRepoFile } from './repo.mjs';
 
-// ============================================================================
-// 1. services/core — Zéro process.env hors services/core/src/platform/node/env.ts
-// ============================================================================
 test('guard 1: services/core has zero process.env outside platform/node/env.ts', () => {
   const ALLOWED = new Set(['services/core/src/platform/node/env.ts']);
   const files = walkFiles(REPO_ROOT, 'services/core/src', { extensions: JS_TS_EXTS });
@@ -39,9 +36,6 @@ test('guard 1: services/core has zero process.env outside platform/node/env.ts',
   });
 });
 
-// ============================================================================
-// 2. services/core — Frontière node:fs / node:child_process / node:http hors src/platform/node/
-// ============================================================================
 test('guard 2: services/core node:fs / node:child_process / node:http ratchet outside platform/node/', () => {
   const FORBIDDEN_MODULES = ['fs', 'fs/promises', 'child_process', 'http'];
   const files = walkFiles(REPO_ROOT, 'services/core/src', { extensions: JS_TS_EXTS });
@@ -58,9 +52,6 @@ test('guard 2: services/core node:fs / node:child_process / node:http ratchet ou
   listRatchet('core-node-builtins', 'services/core node:fs/child_process/http outside platform/node/', violations);
 });
 
-// ============================================================================
-// 3. apps/web — Frontière src/ui/ et cycles statiques inter-domaines (Tarjan SCC)
-// ============================================================================
 let cachedWebGraph = null;
 
 function buildWebStaticImportGraph() {
@@ -69,16 +60,13 @@ function buildWebStaticImportGraph() {
   const allFiles = walkFiles(REPO_ROOT, webRoot, { extensions: JS_TS_EXTS });
   const fileSet = new Set(allFiles);
 
-  /** @param {string} file */
   const getDomain = (file) => {
     const rel = file.slice(webRoot.length + 1);
     const parts = rel.split('/');
     return parts.length > 1 ? parts[0] : '<root>';
   };
 
-  /** @type {Map<string, Set<string>>} */
   const graph = new Map();
-  /** @type {string[]} */
   const nonUiImportingUi = [];
 
   for (const file of allFiles) {
@@ -116,9 +104,6 @@ test('guard 3b: apps/web inter-domain static import cycles (Tarjan SCC) ratchet'
   listRatchet('web-inter-domain-scc', 'apps/web inter-domain Tarjan SCCs', sccs.map((s) => s.signature));
 });
 
-// ============================================================================
-// 4. apps/web — Convention de préfixe localStorage (laststream.*)
-// ============================================================================
 test('guard 4: apps/web localStorage keys must use laststream. prefix (ratchet on legacy keys)', () => {
   const files = walkFiles(REPO_ROOT, 'apps/web/src', { extensions: JS_TS_EXTS });
   const violations = [];
@@ -135,9 +120,6 @@ test('guard 4: apps/web localStorage keys must use laststream. prefix (ratchet o
   listRatchet('web-localstorage-legacy', 'apps/web localStorage keys outside laststream.* convention', violations);
 });
 
-// ============================================================================
-// 5. Sécurité CI — Actions GitHub épinglées par SHA complet (40 hex)
-// ============================================================================
 test('guard 5: .github/workflows/*.yml external uses: must be pinned to 40-hex commit SHA', () => {
   const workflows = walkFiles(REPO_ROOT, '.github/workflows', { extensions: ['.yml', '.yaml'] });
   const violations = [];
@@ -155,9 +137,6 @@ test('guard 5: .github/workflows/*.yml external uses: must be pinned to 40-hex c
   });
 });
 
-// ============================================================================
-// 6. Garde anti-débrideur monorepo (services/*/src/ et apps/site/src/)
-// ============================================================================
 const DEBRID_GUARD_ALLOWED = new Set([
   'services/edge/src/egress-guard.js',
   'services/core/src/egress/debrid-guard.ts',
@@ -188,9 +167,6 @@ test('guard 6: no alldebrid or debrid.it references in services/*/src/ or apps/s
   listRatchet('debrid-legacy', 'monorepo anti-debrid guard (services/*/src & apps/site/src)', violations);
 });
 
-// ============================================================================
-// 7. Monorepo Bun — Zéro `npm ci` dans les scripts, Dockerfile et workflows CI
-// ============================================================================
 test('guard 7: no npm ci in scripts, Dockerfile, or .github/workflows/', () => {
   const SCRIPT_EXTS = ['.js', '.mjs', '.cjs', '.ts', '.mts', '.cts', '.sh', '.ps1'];
   const HASH_COMMENT_EXTS = new Set(['.yml', '.yaml', '.sh', '.ps1']);

@@ -1,4 +1,3 @@
-// Onglet « Récemment » d'un ami (ODY-220) : titre et affiche résolus par l'identifiant TMDB quand le serveur n'en donne pas.
 import { describe, expect, it, vi } from 'vitest';
 import { enrichHistory, fallbackTitle, usableHistory, type MetaFetcher } from '../src/data/friendHistoryView';
 import type { HistoryItem } from '../src/data/socialV2Api';

@@ -1,4 +1,3 @@
-// Paquet .ipk webOS (LAST-1643) : relu par un lecteur ar/tar minimal, et par `ar` et `tar` du système quand ils existent.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -8,7 +7,6 @@ import { test } from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import { buildIpk } from './ipk.mjs';
 
-/** Membres d'une archive ar. */
 function readAr(buf) {
   assert.equal(buf.subarray(0, 8).toString('ascii'), '!<arch>\n');
   const out = [];
@@ -23,7 +21,6 @@ function readAr(buf) {
   return out;
 }
 
-/** Entrées d'un tar.gz : chemin, type, contenu ; vérifie la somme de contrôle de chaque en-tête. */
 function readTarGz(gz) {
   const buf = gunzipSync(gz);
   const out = [];
@@ -69,7 +66,6 @@ test("le paquet a la forme d'un .ipk d'ares-package", () => {
   assert.deepEqual(data.filter((e) => e.type === '0').map((e) => e.path), [
     base + 'appinfo.json', base + 'img/icon.png', base + 'index.html', 'usr/palm/packages/com.laststream.app/packageinfo.json',
   ]);
-  // Chaque dossier parent est présent avant son contenu, en 0755.
   const dirs = data.filter((e) => e.type === '5');
   assert.ok(dirs.some((d) => d.path === base + 'img/'));
   assert.ok(dirs.every((d) => d.mode === 0o755));

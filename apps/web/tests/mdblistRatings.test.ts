@@ -1,5 +1,3 @@
-// Notes MDBList : une requête par titre, seulement au survol stable d'une fiche ou d'une mise en avant (500 ms), jamais
-// pour une rangée de tuiles ; réponse « unavailable » (quota épuisé) gérée sans erreur. lastAddon est simulé par fetch.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,7 +5,6 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 const BASE = 'http://localhost:7000';
 const CFG = 'CFG_mdblist-test';
 
-/** Comportement du faux serveur pour /lt/mdblist : notes, quota épuisé (200 unavailable) ou erreur amont. */
 let mdbMode: 'ok' | 'unavailable' | 'error' = 'ok';
 const RETRY_AFTER = 60;
 const mdbCalls: string[] = [];
@@ -17,7 +14,6 @@ function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 }
 
-/** Détail TMDB minimal d'un film : l'identifiant IMDb dérive de l'id TMDB (tt<id>). */
 function movieDetail(id: number) {
   return {
     id, title: 'Film ' + id, overview: 'Un synopsis.', imdb_id: 'tt' + id, poster_path: '/p.jpg', backdrop_path: '/b' + id + '.jpg',
@@ -52,24 +48,20 @@ let hero: typeof import('../src/ui/hero');
 let hover: typeof import('../src/ui/hover');
 let cont: typeof import('../src/ui/continue');
 
-/** Attend que les requêtes en vol se terminent (ou que la condition soit vraie). */
 async function settle(cond?: () => boolean): Promise<void> {
   for (let i = 0; i < 300 && !(cond ? cond() : false); i += 1) await new Promise((r) => setTimeout(r, 5));
   await new Promise((r) => setTimeout(r, 30));
 }
 
-/** Survol souris d'un élément, comme le navigateur le signale (pointerover, pointerType « mouse »). */
 function hoverEl(el: Element): void {
   const ev = new Event('pointerover', { bubbles: true });
   Object.defineProperty(ev, 'pointerType', { value: 'mouse' });
   el.dispatchEvent(ev);
 }
 
-/** Nombre d'appels MDBList pour un film (son identifiant IMDb se termine par tt<id>). */
 const mdbFor = (id: number) => mdbCalls.filter((p) => p.endsWith('/tt' + id)).length;
 const tmdbFor = (id: number) => tmdbCalls.filter((p) => p === 'tmdb/movie/' + id).length;
 
-/** Film au format TMDB, enregistré comme le fait l'accueil. */
 function item(id: number) {
   return catalog.register(catalog.toItem({ id, title: 'Film ' + id, poster_path: '/p.jpg', backdrop_path: '/b' + id + '.jpg', release_date: '2020-01-01', vote_average: 7.5, genre_ids: [28], overview: 'Un synopsis.' }, 'movie'));
 }
@@ -155,10 +147,9 @@ describe('notes MDBList à la demande', () => {
     expect(mdbCalls).toEqual([]);
 
     hoverEl(document.querySelector('#app .hero-slide.is-current')!);
-    await new Promise((r) => setTimeout(r, 550)); // 500 ms de survol stable
+    await new Promise((r) => setTimeout(r, 550));
     await settle(() => mdbFor(9301) === 1);
     expect(mdbCalls).toEqual(['mdblist/movie/tt9301']);
-    // Notes reçues : le bloc détaillé de la fiche (anneau, appréciation, « Détail ») remplace la puce.
     await settle(() => !!document.querySelector('#app .hero-slide.is-current .rates-hero .score-sum'));
     expect(document.querySelector('#app .hero-slide.is-current .rates-hero .ss-ring')).not.toBeNull();
   });
@@ -174,7 +165,6 @@ describe('notes MDBList à la demande', () => {
     await new Promise((r) => setTimeout(r, 550));
     await settle(() => mdbFor(9401) === 1);
     expect(mdbFor(9401)).toBe(1);
-    // Notes reçues : le bloc détaillé de la fiche (anneau, appréciation, « Détail ») remplace la puce.
     await settle(() => !!document.querySelector('#app .rates-hero .score-sum'));
     expect(document.querySelector('#app .rates-hero .ss-ring')).not.toBeNull();
   });
@@ -189,7 +179,6 @@ describe('réponse « unavailable » (quota MDBList épuisé)', () => {
     expect(d1!.ratings).toEqual({});
     expect(mdbFor(9501)).toBe(1);
 
-    // Avant retryAfter : aucune nouvelle requête (ni par la notion de retryAfter, ni par le cache client).
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(Date.now() + (RETRY_AFTER - 10) * 1000);
     mdbMode = 'ok';
@@ -197,7 +186,6 @@ describe('réponse « unavailable » (quota MDBList épuisé)', () => {
     expect(d2!.ratings).toEqual({});
     expect(mdbFor(9501)).toBe(1);
 
-    // Après retryAfter (et après l’expiration du cache client de 10 min) : un nouvel essai, qui réussit.
     vi.setSystemTime(Date.now() + 11 * 60_000);
     const d3 = await catalog.getDetail(it, { ratings: true });
     expect(mdbFor(9501)).toBe(2);
@@ -219,6 +207,6 @@ describe('réponse « unavailable » (quota MDBList épuisé)', () => {
     const d = await catalog.fetchDetail(item(9701));
     expect(d.ratings).toEqual({});
     expect(mdbCalls).toEqual([]);
-    expect(d.backdrop).toBe('https://image.tmdb.org/t/p/w780/b9701.jpg'); // fond repris par l'aperçu des titres sans image
+    expect(d.backdrop).toBe('https://image.tmdb.org/t/p/w780/b9701.jpg');
   });
 });

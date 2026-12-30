@@ -7,9 +7,6 @@ import { handleSocialLiveWs } from '../src/user/social-v2-live-ws.js';
 import { connectionsToEvict, createSlidingWindow } from '../src/ws-limits.js';
 import { type RunningApp, SECRET, startApp } from './lt-harness.js';
 
-/** LAST-128 : limites de débit partagées entre instances (liaison Rate Limiting) avec repli sur la Map locale, et plafonds WebSocket. */
-
-/** Liaison simulée : autorise `allowed` appels puis refuse ; enregistre les clés reçues. */
 function fakeBinding(allowed: number): LimitBinding & { keys: string[] } {
   const keys: string[] = [];
   return {
@@ -44,7 +41,6 @@ describe('limiteur à deux barrières (createSharedLimiter)', () => {
     const refused = await limiter('ip-a');
     expect(refused).toEqual({ allowed: false, retryAfterSec: SHARED_LIMITS.config.periodSec });
     expect(binding.keys).toEqual(['config:ip-a', 'config:ip-a', 'config:ip-a']);
-    // Journal : nom de la limite et identifiant d'isolat, jamais la clé (IP).
     expect(warn).toHaveBeenCalledTimes(1);
     const line = String(warn.mock.calls[0]?.[0]);
     expect(line).toContain('"limiter":"config"');
@@ -186,7 +182,6 @@ describe('mises à niveau WebSocket', () => {
     const byIp = await handleSocialLiveWs(upgrade(url), { secret: SECRET, ip: '10.2.0.1', now, forward, shared: { socialUpgrade: fakeBinding(0) } });
     expect(byIp.status).toBe(429);
     expect(byIp.headers.get('retry-after')).toBe('60');
-    // IP admise (premier appel de la liaison), profil refusé (deuxième appel).
     const byProfile = await handleSocialLiveWs(upgrade(url), { secret: SECRET, ip: '10.2.0.2', now, forward, shared: { socialUpgrade: fakeBinding(1) } });
     expect(byProfile.status).toBe(429);
   });
@@ -209,9 +204,7 @@ describe('plafonds des WebSockets des Durable Objects (ws-limits)', () => {
     let clock = 0;
     const allow = createSlidingWindow(3, 1000, () => clock);
     expect([allow('a'), allow('a'), allow('a'), allow('a'), allow('a')]).toEqual([true, true, true, false, false]);
-    // Une autre connexion n'est pas affectée.
     expect(allow('b')).toBe(true);
-    // Les messages refusés comptent aussi : à 999 ms, la fenêtre contient encore tout.
     clock = 999;
     expect(allow('a')).toBe(false);
     clock = 2500;

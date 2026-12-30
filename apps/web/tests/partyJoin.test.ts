@@ -1,5 +1,3 @@
-// Invitation d'un salon : lien `#/party/join/<id>?t=<jeton>`, pseudo, chemin WebSocket invité, messages, et signalisation
-// `rtc` du client de salon (envoi et réception).
 import { describe, expect, it } from 'vitest';
 import { PartyClient, type SocketLike } from '../src/party/client';
 import {
@@ -14,7 +12,7 @@ class FakeSocket implements SocketLike {
   onclose: SocketLike['onclose'] = null;
   onerror: SocketLike['onerror'] = null;
   send(d: string) { this.sent.push(JSON.parse(d)); }
-  close() { /* sans effet */ }
+  close() {}
   open() { this.onopen?.(); }
   recv(msg: unknown) { this.onmessage?.({ data: JSON.stringify(msg) }); }
 }
@@ -115,7 +113,6 @@ describe('signalisation rtc du salon', () => {
   });
 });
 
-/** Stockage d'onglet simulé. */
 function memoryStorage(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial));
   return {

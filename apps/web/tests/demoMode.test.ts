@@ -1,4 +1,3 @@
-// Mode démo vitrine : activation par l'URL seulement, jamais persistant, lecture et écritures serveur désactivées.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -40,13 +39,12 @@ describe('garde réseau : liste blanche', () => {
     expect(demoAllows(`${BASE}/CFG/lt/meta/movie/550`, 'GET', b)).toBe(true);
     expect(demoAllows(`${BASE}/CFG/lt/tv/channels`, 'GET', b)).toBe(true);
     expect(demoAllows(`${BASE}/assets/index-abc.js`, 'GET', b)).toBe(true);
-    expect(demoAllows(`${BASE}/flags`, 'GET', b)).toBe(true); // interrupteurs publics : mêmes espaces que l'app publiée
+    expect(demoAllows(`${BASE}/flags`, 'GET', b)).toBe(true);
     expect(demoAllows(`${BASE}/flags`, 'POST', b)).toBe(false);
     expect(demoAllows(`${BASE}/CFG/flags`, 'GET', b)).toBe(false);
-    expect(demoAllows(`${BASE}/demo/media/tears-of-steel-fr.srt`, 'GET', b)).toBe(true); // films libres (LAST-1751)
+    expect(demoAllows(`${BASE}/demo/media/tears-of-steel-fr.srt`, 'GET', b)).toBe(true);
     expect(demoAllows(`${BASE}/demo/media/tears-of-steel-fr.srt`, 'POST', b)).toBe(false);
     expect(demoAllows(`${BASE}/demo/x`, 'GET', b)).toBe(false);
-    // Modèles publics chargés à la demande (floutage, karaoké) : sans eux le floutage ne démarre pas en démo.
     expect(demoAllows(`${BASE}/models/sensitive/tinyclip40-vision-int8.onnx.gz`, 'GET', b)).toBe(true);
     expect(demoAllows(`${BASE}/models/sensitive/tinyclip40-vision-int8.onnx.gz`, 'POST', b)).toBe(false);
     expect(demoAllows(`${BASE}/`, 'GET', b)).toBe(true);
@@ -88,7 +86,7 @@ describe('démarrage impossible', () => {
     expect(await startDemo()).toBe(false);
     expect(globalThis.localStorage).toBe(realStorage);
     expect(realStorage.getItem(SESSION_KEY)).toBe(SESSION);
-    expect(globalThis.fetch).toBe(realFetch); // aucune garde installée
+    expect(globalThis.fetch).toBe(realFetch);
     setDemoFlags(OFF);
     realStorage.clear();
   });
@@ -99,12 +97,12 @@ describe('session existante dans le vrai stockage', () => {
     realStorage.setItem(SESSION_KEY, SESSION);
     history.replaceState(null, '', '/?demo=1');
     vi.resetModules();
-    await import('../src/demoBoot'); // comme main.js : premier module
+    await import('../src/demoBoot');
     expect(globalThis.localStorage).not.toBe(realStorage);
     const { getSession, clearSession } = await import('../src/data/session');
-    expect(getSession()).toBeNull(); // l'app ne voit aucune session
+    expect(getSession()).toBeNull();
     clearSession();
-    expect(realStorage.getItem(SESSION_KEY)).toBe(SESSION); // le vrai jeton reste intact
+    expect(realStorage.getItem(SESSION_KEY)).toBe(SESSION);
     (await import('../src/demoBoot')).restoreStorage();
     history.replaceState(null, '', '/');
     realStorage.clear();
@@ -125,7 +123,7 @@ describe('mode démo démarré', () => {
     globalThis.fetch = fetchMock as unknown as typeof fetch;
     substituteStorage();
     setDemoFlags({ on: true, clean: true, profile: 'leo' });
-    history.replaceState(null, '', '/?demo=1&whoauto=0'); // tournage : « Qui est à l'écran ? » automatique coupé
+    history.replaceState(null, '', '/?demo=1&whoauto=0');
     expect(await startDemo()).toBe(true);
     whoAuto = localStorage.getItem('laststream.player.whoAuto');
     history.replaceState(null, '', '/');
@@ -165,9 +163,9 @@ describe('mode démo démarré', () => {
     saveSettings({ base: BASE });
     userStore.toggleLibrary({ id: 1, type: 'movie', title: 'X', poster: '' });
     expect(userStore.inLibrary('movie:1')).toBe(true);
-    localStorage.setItem('laststream.theme', 'x'); // écriture d'une préférence : en mémoire
+    localStorage.setItem('laststream.theme', 'x');
     sessionStorage.setItem('k', 'v');
-    expect(localStorage.getItem('laststream.prefs')).toBeNull(); // lecture : pas les préférences réelles
+    expect(localStorage.getItem('laststream.prefs')).toBeNull();
     expect(realStorage.getItem(SESSION_KEY)).toBe(SESSION);
     expect(realStorage.getItem('laststream.prefs')).toBe('REAL');
     expect(realStorage.length).toBe(2);

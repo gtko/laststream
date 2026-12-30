@@ -12,7 +12,6 @@ afterEach(() => {
 
 const JSON_HEADERS = { 'content-type': 'application/json' };
 
-/** Mini application : corps JSON (limite configurable), écho du corps et de la requête, erreurs et 404 communs. */
 function echoApp(limit?: number): App {
   const app = newApp();
   app.use('*', jsonBody(limit));
@@ -245,7 +244,7 @@ describe('createApp : contrats HTTP conservés', () => {
 
   it('identifiant de flux : suffixe .json obligatoire', async () => {
     const app = createApp(deps);
-    const token = 'x'; // configuration illisible : 400 invalid_config prouve que la route est atteinte
+    const token = 'x';
     expect((await app.request(`/${token}/stream/movie/tt1.json`)).status).toBe(400);
     expect((await app.request(`/${token}/stream/movie/tt1`)).status).toBe(404);
   });

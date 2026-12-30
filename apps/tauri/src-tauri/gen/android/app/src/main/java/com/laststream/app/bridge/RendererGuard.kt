@@ -14,12 +14,6 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 
-/**
- * Processus de rendu de la WebView tué (mémoire pleine sur une box de 2 Go) : sans ce garde, Android ferme toute l'app et la TV
- * revient au lanceur. Le client de Tauri (`RustWebViewClient`, non héritable) est enveloppé : ses cinq méthodes lui sont renvoyées
- * telles quelles, et la perte du rendu recrée proprement la WebView (via `activity.recreate()`) sur l'URL courante sans tuer le
- * processus hôte.
- */
 class RendererGuard private constructor(private val inner: WebViewClient, private val activity: Activity) : WebViewClient() {
     @Volatile private var currentUrl: String? = null
 
@@ -84,10 +78,6 @@ class RendererGuard private constructor(private val inner: WebViewClient, privat
             return uri.scheme == "https" && uri.host == APP_HOST
         }
 
-        /**
-         * Pose le garde sur la WebView (Android 8+), garde le rendu en priorité quand visible tout en laissant Android
-         * le relâcher en arrière-plan (`waivedWhenNotVisible = true`), et recharge l'URL en cours après une recréation.
-         */
         fun install(webView: WebView, activity: Activity) {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
             val current = webView.webViewClient

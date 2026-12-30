@@ -1,4 +1,3 @@
-// Routeur et vues chargées à la demande (LAST-129) : une vue en retard ne s'affiche pas, un échec de chargement se voit.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -13,7 +12,6 @@ vi.mock('../src/ui/stats', async () => {
   return { showStats };
 });
 vi.mock('../src/ui/search', () => ({ showSearch }));
-// Module qui n'arrive pas (réseau coupé, fichier retiré après une mise en ligne).
 vi.mock('../src/ui/hidden', () => {
   throw new Error('chunk introuvable');
 });
@@ -80,7 +78,6 @@ describe('routeur : vues chargées à la demande', () => {
     const btn = detail.querySelector('[data-load-retry]') as HTMLButtonElement;
     expect(btn.textContent).toBe('Réessayer');
     detail.insertAdjacentHTML('beforeend', '<i id="marque"></i>');
-    // Hors ligne : la route est rejouée (en ligne, la page entière se recharge) ; l'import échoue encore, l'état d'erreur est redessiné.
     const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     btn.click();
     await flush();

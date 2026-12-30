@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RefreshResult, TvBlobStore } from '../src/lt/tv-build.js';
 import { readTvCron, recordTvRun, TV_CRON_KEY } from '../src/platform/workers/tv-store.js';
 
-/** Stockage R2 simulé : une Map de clés → texte. */
 function memoryBlobs(initial: Record<string, string> = {}): TvBlobStore & { data: Map<string, string> } {
   const data = new Map(Object.entries(initial));
   return {
@@ -15,7 +14,6 @@ function memoryBlobs(initial: Record<string, string> = {}): TvBlobStore & { data
   };
 }
 
-/** Horloge qui avance de `step` ms à chaque lecture (début puis fin du passage). */
 const clock = (start: number, step: number) => {
   let t = start;
   return () => {

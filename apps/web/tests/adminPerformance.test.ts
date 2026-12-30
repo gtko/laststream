@@ -1,4 +1,3 @@
-// Console d'administration, page Performance : tableau « Appels par fournisseur » (totaux 30 j), absent sans `providers`, valeurs échappées.
 import { describe, expect, it } from 'vitest';
 import { performanceHTML } from '../src/ui/admin/platform';
 

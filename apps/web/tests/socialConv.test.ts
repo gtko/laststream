@@ -1,4 +1,3 @@
-// Discussions Social v3 (F3) : modèle pur, liste des conversations, fenêtre ancrée (ouvrir / réduire / fermer), messages riches.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => {

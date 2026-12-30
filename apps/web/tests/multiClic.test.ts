@@ -1,5 +1,3 @@
-// Actions rejouables (ODY-257) : verrou des actions du menu contextuel, clé de verrou par saison, retour arrière de l'écriture
-// bibliothèque quand le serveur refuse. Jsdom, aucun réseau réel.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -101,7 +99,7 @@ describe('écriture bibliothèque : retour arrière si le serveur refuse', () =>
   it('ajout refusé (HTTP 500) : le titre disparaît de la bibliothèque', async () => {
     const s = await store(() => json({ error: 'server' }, 500));
     expect(s.toggleLibrary(ENTRY)).toBe(true);
-    expect(s.inLibrary('movie:7')).toBe(true); // affichage immédiat
+    expect(s.inLibrary('movie:7')).toBe(true);
     await flush();
     expect(s.inLibrary('movie:7')).toBe(false);
   });

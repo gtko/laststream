@@ -1,7 +1,6 @@
 import type { FrVariant, Hdr, Lang, ParsedRelease } from '../types.js';
 import { type Candidate, fileIdxOf, infoHashOf, isDirect, seedersOf, sizeOf, sourcePriorityOf } from './types.js';
 
-/** Une copie de la release : une source (hash ou URL directe) qui peut la fournir. */
 export interface CopyRef {
   infoHash?: string;
   fileIdx?: number;
@@ -12,14 +11,11 @@ export interface CopyRef {
   cached?: boolean;
 }
 
-/** Représentant d'un groupe : métadonnées fusionnées et toutes ses copies, ordonnées (cachées d'abord). */
 export type GroupedCandidate = Candidate & { copies: CopyRef[] };
 
 const VIDEO_EXTENSION = /\.(mkv|mp4|avi|m4v|webm|mov|wmv)$/i;
 const CHANNELS_PATTERN = /^(\d+)(?:\.(\d+))?$/;
-/** Tolérance de taille entre deux copies, rapportée à la plus grande des deux (±0,5 %). */
 const SIZE_TOLERANCE = 0.005;
-/** Rang des variantes FR : exactes (comme EXACT_FR_VARIANTS de score.ts) > VFQ > sous-titres seuls. */
 const FR_VARIANT_RANK: Record<FrVariant, number> = {
   VFF: 2,
   TRUEFRENCH: 2,
@@ -30,7 +26,6 @@ const FR_VARIANT_RANK: Record<FrVariant, number> = {
   SUBFRENCH: 0,
 };
 
-/** Union-find (compression de chemin). */
 class DisjointSet {
   private readonly parent: number[];
 
@@ -54,7 +49,6 @@ class DisjointSet {
   }
 }
 
-/** Nom normalisé : sans extension vidéo, minuscules, lettres et chiffres seulement. */
 function normalizedName(c: Candidate): string | undefined {
   const name = c.raw.filename ?? c.raw.title ?? c.parsed.title;
   if (!name) return undefined;
@@ -62,12 +56,10 @@ function normalizedName(c: Candidate): string | undefined {
   return normalized.length > 0 ? normalized : undefined;
 }
 
-/** Clé d'un hash (+ fichier s'il existe) : même clé ⇒ même copie exacte. */
 function hashKey(hash: string, fileIdx: number | undefined): string {
   return `hash:${hash.toLowerCase()}${fileIdx === undefined ? '' : `:${fileIdx}`}`;
 }
 
-/** Clés d'identité : deux candidats qui partagent une clé désignent la même release. */
 function identityKeys(c: Candidate): string[] {
   const keys: string[] = [];
   const hash = infoHashOf(c);
@@ -78,7 +70,6 @@ function identityKeys(c: Candidate): string[] {
   return keys;
 }
 
-/** Groupe de release normalisé ; absent ⇒ pas de rapprochement par taille (on ne groupe pas sans groupe connu). */
 function releaseGroup(c: Candidate): string | undefined {
   const group = c.parsed.group?.trim().toLowerCase();
   return group === undefined || group === '' ? undefined : group;
@@ -88,7 +79,6 @@ function sizesClose(a: number, b: number): boolean {
   return Math.abs(a - b) <= SIZE_TOLERANCE * Math.max(a, b);
 }
 
-/** Vrai si `a` est un meilleur représentant que `b` : cached > priorité de source > seeders > URL directe. À égalité, le premier gagne. */
 function isBetter(a: Candidate, b: Candidate): boolean {
   const cachedA = a.cached === true;
   const cachedB = b.cached === true;
@@ -105,10 +95,6 @@ function isBetter(a: Candidate, b: Candidate): boolean {
   return false;
 }
 
-/**
- * Ordre des copies : cachées d'abord, puis priorité de source (index dans `sources`), puis seeders décroissants
- * (inconnus en dernier), puis directes en fin.
- */
 function compareForCopies(a: Candidate, b: Candidate): number {
   const cachedA = a.cached === true;
   const cachedB = b.cached === true;
@@ -136,7 +122,6 @@ function copyOf(c: Candidate): CopyRef {
   return copy;
 }
 
-/** Supprime les copies identiques (même hash+fichier, ou même URL). La première (la meilleure) est gardée. */
 function dedupeCopies(copies: CopyRef[]): CopyRef[] {
   const seen = new Set<string>();
   return copies.filter((copy) => {
@@ -153,7 +138,6 @@ function unique<T>(values: T[]): T[] {
   return [...new Set(values)];
 }
 
-/** Valeur la plus riche selon `rank` ; à égalité, la première gagne. */
 function richest<T>(values: (T | undefined)[], rank: (value: T) => number): T | undefined {
   let best: T | undefined;
   let bestRank = -Infinity;
@@ -168,19 +152,16 @@ function richest<T>(values: (T | undefined)[], rank: (value: T) => number): T | 
   return best;
 }
 
-/** Nombre de canaux : « 5.1 » vaut 6, « 2.0 » vaut 2 ; une forme non numérique vaut 0. */
 function channelCount(channels: string): number {
   const match = CHANNELS_PATTERN.exec(channels.trim());
   return match === null ? 0 : Number(match[1]) + Number(match[2] ?? 0);
 }
 
-/** Drapeau fusionné : vrai si un membre est vrai, faux si un membre est faux, sinon absent. */
 function mergeFlag(values: (boolean | undefined)[]): boolean | undefined {
   if (values.includes(true)) return true;
   return values.includes(false) ? false : undefined;
 }
 
-/** Hors langue préférée seulement si tous les membres le sont ; un membre en langue préférée suffit. */
 function mergeLanguageFallback(members: Candidate[]): boolean | undefined {
   if (members.every((c) => c.languageFallback === true)) return true;
   return members.some((c) => c.languageFallback === false) ? false : undefined;
@@ -218,13 +199,6 @@ function buildGroup(members: Candidate[]): GroupedCandidate {
   return merged;
 }
 
-/**
- * Regroupe les candidats qui désignent la même release. Deux candidats sont la même release si :
- * - ils partagent un hash (+ fichier), une URL directe, ou un nom normalisé identique (sans extension vidéo) ;
- * - ou leur taille est à ±0,5 % près, avec même groupe de release et même résolution.
- * Chaque groupe devient un représentant (meilleur : cached > seeders > URL directe) avec les métadonnées
- * fusionnées et la liste de ses copies. L'ordre d'arrivée des groupes est conservé. Les entrées ne sont pas modifiées.
- */
 export function groupCopies(cands: Candidate[]): GroupedCandidate[] {
   const sets = new DisjointSet(cands.length);
 
@@ -237,7 +211,6 @@ export function groupCopies(cands: Candidate[]): GroupedCandidate[] {
     }
   });
 
-  // Rapprochement par taille, seulement à l'intérieur d'un même paquet (groupe, résolution).
   const buckets = new Map<string, { index: number; bytes: number }[]>();
   cands.forEach((c, index) => {
     const group = releaseGroup(c);
@@ -258,7 +231,6 @@ export function groupCopies(cands: Candidate[]): GroupedCandidate[] {
     }
   }
 
-  // Un groupe par racine. Les membres sont ajoutés dans l'ordre d'arrivée : la première apparition ordonne les groupes.
   const membersByRoot = new Map<number, Candidate[]>();
   cands.forEach((c, index) => {
     const root = sets.find(index);

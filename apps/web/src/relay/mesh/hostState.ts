@@ -1,22 +1,10 @@
-/* Côté hôte : état du maillage d'un fichier partagé.
- *  - identifiant de fichier opaque (aléatoire, jamais lié à l'URL) annoncé aux invités qui le demandent (MESH?) ;
- *  - hachage SHA-256 de chaque morceau, calculé à la lecture de la source (`wrap`) : l'hôte ne lit jamais la source pour
- *    répondre à un LOCATE, un morceau dont le hachage est inconnu n'est donc proposé à aucun pair ;
- *  - ce que chaque invité annonce détenir (HAVE) ; LOCATE rend les détenteurs et le hachage du morceau, de sorte que les
- *    morceaux déjà chez un invité sont demandés à des invités : un morceau rare part de l'hôte vers un seul invité, qui le propage ;
- *  - morceau en cours chez un invité (premier à le demander) : les suivants attendent un court instant plutôt que de le
- *    redemander à l'hôte (drapeau « pending »). */
-
 import { MAX_ID_BYTES, encodeLocated, encodeMesh, type ChannelLike, type RelayFrame } from '../protocol';
 import type { RangeSource } from '../host';
 import { PIECE_BYTES, PIECE_SHIFT, fromIntervals, pieceBounds, pieceCount, sha256 } from './pieces';
 
 export interface MeshHostOptions {
-  /** Identifiant opaque du fichier (défaut : 128 bits aléatoires). */
   fileId?: string;
-  /** Durée pendant laquelle un morceau en cours chez un invité fait patienter les autres (ms). */
   pendingMs?: number;
-  /** Détenteurs proposés au plus par réponse. */
   maxHolders?: number;
   now?: () => number;
   random?: () => number;
@@ -36,7 +24,6 @@ export class MeshHostState {
   private readonly maxHolders: number;
   private readonly now: () => number;
   private readonly random: () => number;
-  /** Octets servis depuis l'hôte vers des invités, et nombre de LOCATE répondus avec au moins un détenteur. */
   redirected = 0;
 
   constructor(opts: MeshHostOptions = {}) {
@@ -48,7 +35,6 @@ export class MeshHostState {
     this.random = opts.random ?? Math.random;
   }
 
-  /** Source qui hache chaque morceau complet lu (alignés sur PIECE_BYTES), pour les réponses LOCATE. */
   wrap(inner: RangeSource): RangeSource {
     return {
       mime: inner.mime,
@@ -72,14 +58,12 @@ export class MeshHostState {
     return this.hashes.get(index) ?? null;
   }
 
-  /** Branche un invité : rend le traitement de ses trames de maillage (à passer en `onOther` du RangeServer). */
   attach(guestId: string, channel: ChannelLike, size: () => Promise<number>): (frame: RelayFrame) => void {
     this.have.set(guestId, new Set());
     const send = (frame: Uint8Array): void => {
       try {
         if (channel.readyState === 'open') channel.send(frame);
       } catch {
-        /* canal fermé */
       }
     };
     return (frame) => {
@@ -90,7 +74,6 @@ export class MeshHostState {
         case 'have':
           void size().then(
             (n) => {
-              // Annonce remplaçante : un invité absent du suivi (déjà détaché) ne revient pas par ce chemin.
               if (this.have.has(guestId)) this.have.set(guestId, fromIntervals(frame.ranges, pieceCount(n)));
             },
             () => undefined,
@@ -117,7 +100,6 @@ export class MeshHostState {
     for (const [index, f] of this.inflight) if (f.guest === guestId) this.inflight.delete(index);
   }
 
-  /** Invités suivis (tests). */
   get guests(): string[] {
     return [...this.have.keys()];
   }
@@ -126,9 +108,7 @@ export class MeshHostState {
     const hash = this.hashes.get(index) ?? null;
     const holders = [...this.have].filter(([id, set]) => id !== asker && set.has(index)).map(([id]) => id);
     if (holders.length > 0) {
-      // Hachage pas encore calculé : le morceau existe chez un invité, on patiente un instant.
       if (!hash) return { hash: null, holders: [], pending: true };
-      // Ordre aléatoire : la charge se répartit entre détenteurs.
       holders.sort(() => this.random() - 0.5);
       this.redirected += 1;
       return { hash, holders: holders.slice(0, this.maxHolders), pending: false };
@@ -140,4 +120,3 @@ export class MeshHostState {
     return { hash, holders: [], pending: false };
   }
 }
-

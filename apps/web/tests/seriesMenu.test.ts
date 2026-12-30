@@ -1,5 +1,3 @@
-// Menu contextuel d'une tuile de série et bouton « Marquer toute la série » de la fiche.
-// lastAddon (TMDB, canonique, watched) est simulé par fetch ; le userStore est le vrai ServerUserStore branché sur ce faux serveur.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -10,7 +8,6 @@ const CFG = 'CFG_abc-123';
 const PROFILE = { id: 'p1', name: 'Greg', avatarColor: '#3b82f6', avatar: null, isKid: false, kidMaxAge: null, hasPin: false, allowedCatalogs: [] };
 const PAST = '2011-01-0';
 
-/** Détail TMDB d'une série avec les saisons données. */
 function tvDetail(id: number, seasons: Array<Record<string, unknown>>) {
   return {
     id, name: 'Série ' + id, original_name: 'Série ' + id, overview: 'Un synopsis.', tagline: '', poster_path: '/p.jpg', backdrop_path: '/b.jpg',
@@ -27,7 +24,6 @@ const BASE_SEASONS = [
   { season_number: 2, episode_count: 3, air_date: '2012-01-01', name: 'Saison 2' },
 ];
 const FUTURE_SEASONS = [...BASE_SEASONS, { season_number: 3, episode_count: 4, air_date: '2099-01-01', name: 'Saison 3' }];
-/** 12 saisons de 100 épisodes : 1 200 épisodes, de quoi dépasser un lot de 500. */
 const LONG_SEASONS = Array.from({ length: 12 }, (_, i) => ({ season_number: i + 1, episode_count: 100, air_date: '2010-01-01', name: 'S' + (i + 1) }));
 const SPECIALS_ONLY = [{ season_number: 0, episode_count: 1, air_date: '2010-01-01', name: 'Spéciaux' }];
 const LONG_IDS = [3000, 3001];
@@ -37,7 +33,6 @@ const episodesOf = (season: number, count: number) => ({
   episodes: Array.from({ length: count }, (_, i) => ({ episode_number: i + 1, season_number: season, name: 'E' + (i + 1), air_date: PAST + (i + 1), still_path: null, runtime: 50, overview: '' })),
 });
 
-/** Réponse canonique (TVDB) pour la série 1300 : numérotation de lastAddon. */
 const CANON_1300 = {
   source: 'tvdb-aired',
   seasons: [
@@ -48,7 +43,6 @@ const CANON_1300 = {
 };
 
 const sent: Array<{ method: string; url: string; body: any; status: number }> = [];
-/** Écritures « vu » reçues : la n-ième (1 à 3) échoue avec 500 si `failCall` est fixé. */
 let watchCalls = 0;
 let failCall = 0;
 
@@ -133,7 +127,6 @@ afterEach(() => {
 const toastText = () => document.getElementById('toast')?.textContent ?? '';
 const puts = () => sent.filter((s) => s.method === 'PUT');
 
-/** Une tuile de grille : balisage réel (tileCard) et enrichissement réel (infoStore), comme sur l'accueil. */
 async function gridTile(id: number, name = 'Série'): Promise<HTMLElement> {
   const it = catalog.register(catalog.toItem({ id, name, first_air_date: '2010-07-25', poster_path: '/p.jpg', vote_average: 8 }, 'tv'));
   await tiles.enrich(it, false);
@@ -144,7 +137,6 @@ async function gridTile(id: number, name = 'Série'): Promise<HTMLElement> {
   return row.querySelector('[data-tile]') as HTMLElement;
 }
 
-/** Lance l'entrée « vu » du menu contextuel, comme le clic : renvoie le libellé et l'exception éventuelle. */
 async function clickSeen(el: HTMLElement): Promise<{ label: string; err: unknown }> {
   const t = ctx.ctxTarget(el)!;
   const item = ctx.ctxItems(t).find((i) => i.id === 'seen')!;
@@ -208,7 +200,6 @@ describe('série : menu contextuel de la tuile', () => {
     const r = await clickSeen(el);
     expect(r.err).toBeNull();
     expect(toastText()).toBe('Enregistrement impossible : modification annulée');
-    // 1er lot accepté (vu), 2e refusé, puis annulation du 1er lot (non vu).
     expect(puts().map((p) => [p.body.episodes.length, p.body.watched, p.status])).toEqual([[500, true, 204], [500, true, 500], [500, false, 204]]);
     expect(homeFilters.currentFilters().completed).not.toContain('tv:3001');
   });

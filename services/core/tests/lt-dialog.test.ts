@@ -7,7 +7,6 @@ const OS = 'https://opensubtitles-v3.strem.io/subtitles';
 const SRT_FR = `1\n00:00:05,000 --> 00:00:07,000\nObi-Wan ne t'a jamais dit\nce qui est arrivé à ton père.\n\n2\n01:42:10,000 --> 01:42:12,500\n<i>Non. Je suis ton père.</i>\n`;
 const SRT_EN = `1\n01:42:10,000 --> 01:42:12,500\nNo. I am your father.\n`;
 
-/** Pages Wikiquote par langue et par recherche. */
 const wiki: Record<string, Record<string, string[]>> = {
   fr: { 'je suis ton père': ['Mark Hamill', 'L’Empire contre-attaque'], 'say my name': [] },
   en: { 'je suis ton père': [], 'say my name': ['Breaking Bad (TV series)'], 'I am your father': ['The Empire Strikes Back (film)'] },
@@ -28,7 +27,7 @@ beforeAll(async () => {
     'https://api.themoviedb.org/3/search/movie': (call) => {
       const q = call.url.searchParams.get('query');
       if (q === 'L’Empire contre-attaque' || q === 'The Empire Strikes Back') return json({ results: [{ id: 1891, title: 'L’Empire contre-attaque', original_title: 'The Empire Strikes Back', release_date: '1980-05-20', poster_path: '/e.jpg' }] });
-      if (q === 'Mark Hamill') return json({ results: [{ id: 5, title: 'Mark Hamill: une vie', release_date: '2020-01-01' }] }); // titre différent : refusé
+      if (q === 'Mark Hamill') return json({ results: [{ id: 5, title: 'Mark Hamill: une vie', release_date: '2020-01-01' }] });
       return json({ results: [] });
     },
     'https://api.themoviedb.org/3/search/tv': (call) =>
@@ -41,12 +40,11 @@ beforeAll(async () => {
     'https://subs5.strem.io/en/7': () => new Response('1\n00:00:01,000 --> 00:00:02,000\nNothing to see here.\n'),
     [`${OS}/movie/tt0080684.json`]: () =>
       json({ subtitles: [
-        { id: '1', url: 'http://subs5.strem.io/fr/1', lang: 'fre' }, // http : ignoré
-        { id: '2', url: 'https://evil.example/fr/2', lang: 'fre' }, // hôte inconnu : ignoré
+        { id: '1', url: 'http://subs5.strem.io/fr/1', lang: 'fre' },
+        { id: '2', url: 'https://evil.example/fr/2', lang: 'fre' },
         { id: '3', url: 'https://subs5.strem.io/fr/3', lang: 'fre' },
         { id: '4', url: 'https://subs5.strem.io/en/4', lang: 'eng' },
       ] }),
-    // Pannes OpenSubtitles : liste en erreur (film 88), fichier injoignable (film 99).
     'https://api.themoviedb.org/3/movie/88': () => json({ id: 88, title: 'Liste en panne', release_date: '2001-01-01' }),
     'https://api.themoviedb.org/3/movie/88/external_ids': () => json({ imdb_id: 'tt0000088' }),
     [`${OS}/movie/tt0000088.json`]: () => new Response('down', { status: 503 }),
@@ -82,7 +80,6 @@ describe('lt/quote (gratuit : Wikiquote, TMDB, OpenSubtitles)', () => {
     const body = (await (await post({ query: '« Non, je suis ton père »', language: 'fr-FR', candidates: [{ id: 77, type: 'movie' }, { id: 1891, type: 'movie' }, { id: 'x' }] })).json()) as Record<string, unknown>;
     expect((body.item as Record<string, unknown>).id).toBe(1891);
     expect(body.at).toBe(6130);
-    // Trouvé parmi les candidats : Wikiquote n'est pas interrogé.
     expect(upstream.callsTo('https://fr.wikiquote.org/w/api.php').length).toBe(before);
   });
 
@@ -136,7 +133,6 @@ describe('cache de /lt/quote', () => {
     expect(quoteTtl({ item: { id: 120 } }, true)).toBe(TTL_QUOTE_RETRY);
     expect(quoteTtl({}, false)).toBeGreaterThan(TTL_QUOTE_RETRY);
     expect(quoteTtl({ item: { id: 120 } }, false)).toBeGreaterThan(quoteTtl({}, false));
-    // Moment retrouvé : longue durée, même si un autre fichier a échoué.
     expect(quoteTtl({ item: { id: 120 }, at: 512 }, true)).toBe(30 * 24 * 3600e3);
   });
 });

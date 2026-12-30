@@ -1,41 +1,15 @@
 #!/usr/bin/env node
-/**
- * Assemble les lots d'avatars par collections en une sortie unique (voir docs du contrat « avatars par collections »).
- *
- * Entrées, pour chaque lot présent (jeux, anime, series, libres) :
- * - .avatars-build/<lot>/collections.json : liste de collections (champs du catalogue, `characters` complets, ordre =
- *   popularité décroissante) ;
- * - .avatars-build/<lot>/i/<colId>/<charId>.webp : vignette de chaque personnage.
- *
- * Sorties :
- * - .avatars-build/out/catalog.json (familles fixes, collections, « featured ») ;
- * - .avatars-build/out/c/<colId>.json (personnages, du plus connu au moins connu) ;
- * - .avatars-build/out/i/<colId>/<charId>.webp (liens durs, ou copies si le système refuse les liens) ;
- * - src/user/avatar-collections.ts (identifiants de toutes les collections et de celles autorisées aux enfants).
- *
- * Règles :
- * - un lot absent est signalé et ignoré ; sans aucun lot, rien n'est écrit (le fichier généré est conservé) ;
- * - toute erreur de validation (identifiant, famille, aperçu hors des personnages, image manquante, doublon) arrête le
- *   script avec code 1, sans rien écrire ;
- * - `previews` absent : les 8 premiers personnages. `total` : nombre de personnages publiés.
- *
- * Usage : node scripts/avatars/merge.mjs
- * Sans dépendance (Node ESM).
- */
 import { existsSync } from 'node:fs';
 import { copyFile, link, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-/** Dossier de build (gitignoré) et fichier TypeScript généré. */
 export const DEFAULT_BUILD_DIR = join(ROOT, '.avatars-build');
 export const DEFAULT_TS_FILE = join(ROOT, 'src', 'user', 'avatar-collections.ts');
 
-/** Lots produits par les scripts lot_*.py, dans l'ordre d'assemblage. */
 export const LOTS = ['jeux', 'anime', 'series', 'libres'];
 
-/** Familles fixes du catalogue (contrat, §2). */
 export const FAMILIES = [
   { id: 'heroes', label: 'Super-héros' },
   { id: 'disney', label: 'Disney et films' },
@@ -48,10 +22,6 @@ export const FAMILIES = [
 export const PREVIEW_COUNT = 8;
 export const FEATURED_COUNT = 24;
 
-/**
- * Collections « connues » : le premier aperçu de chacune alimente « Les plus choisis » (featured), dans cet ordre.
- * Les identifiants absents du build sont ignorés.
- */
 export const FEATURED_ORDER = [
   'pokemon-officiel',
   'marvel-heros',
@@ -82,7 +52,6 @@ export const FEATURED_ORDER = [
 const SLUG = /^[a-z0-9][a-z0-9-]{0,47}$/;
 const MAX_ERRORS_SHOWN = 50;
 
-/** Erreurs de validation : message lisible, sans écriture. */
 export class MergeError extends Error {
   constructor(errors) {
     super(`${errors.length} erreur(s) de validation`);
@@ -94,7 +63,6 @@ export class MergeError extends Error {
 const isPlainObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isText = (value, max) => typeof value === 'string' && value.trim() !== '' && value.length <= max;
 
-/** Valide une collection brute d'un lot. Renvoie la collection normalisée, ou undefined (erreurs ajoutées à `errors`). */
 function normalizeCollection(raw, lot, errors, seenCollections) {
   if (!isPlainObject(raw)) {
     errors.push(`${lot} : entrée de collection qui n'est pas un objet`);
@@ -181,7 +149,6 @@ function normalizeCollection(raw, lot, errors, seenCollections) {
   };
 }
 
-/** Lit et valide les collections des lots présents. Les lots absents sont signalés par `log`. */
 async function readCollections(buildDir, lots, errors, log) {
   const collections = [];
   const seen = new Set();
@@ -210,7 +177,6 @@ async function readCollections(buildDir, lots, errors, log) {
   return collections;
 }
 
-/** Vérifie que chaque personnage a son image : une image manquante est une erreur de validation. */
 function checkImages(buildDir, collections, errors) {
   for (const collection of collections) {
     const missing = collection.characters.filter((character) => !existsSync(imageSource(buildDir, collection, character.id)));
@@ -225,7 +191,6 @@ function imageSource(buildDir, collection, characterId) {
   return join(buildDir, collection.lot, 'i', collection.id, `${characterId}.webp`);
 }
 
-/** Lien dur vers l'image source (même volume), ou copie si le système refuse le lien. */
 async function publishImage(source, target) {
   try {
     await link(source, target);
@@ -234,7 +199,6 @@ async function publishImage(source, target) {
   }
 }
 
-/** Fichier TypeScript des identifiants de collections (même contenu que le fichier initial, trié). */
 export function renderCollectionsTs(collections) {
   const ids = collections.map((collection) => collection.id).sort();
   const kidIds = collections
@@ -257,7 +221,6 @@ ${list(kidIds)}
 `;
 }
 
-/** Catalogue au format du contrat : familles fixes, collections (sans personnages), « featured ». */
 export function buildCatalog(collections, now) {
   const byId = new Map(collections.map((collection) => [collection.id, collection]));
   const featured = [];
@@ -277,10 +240,6 @@ export function buildCatalog(collections, now) {
   };
 }
 
-/**
- * Assemble les lots. Renvoie un résumé ; lève MergeError si la validation échoue (aucune écriture dans ce cas).
- * Options : `buildDir`, `tsFile`, `lots`, `now` (date de version), `log` (messages de progression).
- */
 export async function mergeAvatarBuild({ buildDir = DEFAULT_BUILD_DIR, tsFile = DEFAULT_TS_FILE, lots = LOTS, now = new Date(), log = console.log } = {}) {
   const errors = [];
   const collections = await readCollections(buildDir, lots, errors, log);
@@ -314,7 +273,6 @@ export async function mergeAvatarBuild({ buildDir = DEFAULT_BUILD_DIR, tsFile = 
   return { collections: collections.length, characters, images, featured: catalog.featured.length, written: true };
 }
 
-/** Message d'erreur de validation, tronqué pour rester lisible. */
 function formatErrors(errors) {
   const shown = errors.slice(0, MAX_ERRORS_SHOWN).map((message) => `  - ${message}`);
   if (errors.length > MAX_ERRORS_SHOWN) shown.push(`  … et ${errors.length - MAX_ERRORS_SHOWN} autre(s)`);

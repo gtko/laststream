@@ -1,7 +1,3 @@
-/* Adresses du réseau local : sur Android, le serveur lastAddon tourne sur le PC de l'utilisateur, en http. Le http n'est
- * accepté que pour ces adresses (Android ne sait pas limiter le trafic en clair à des plages IP). Fonctions pures, testées. */
-
-/** localhost, 127.x, 10.x, 172.16-31.x, 192.168.x, 169.254.x, IPv6 local, noms en .local. */
 export function isLanHost(hostname: string): boolean {
   const h = hostname.trim().toLowerCase().replace(/^\[|\]$/g, '');
   if (!h) return false;
@@ -16,17 +12,12 @@ export function isLanHost(hostname: string): boolean {
   return h.endsWith('.local');
 }
 
-/** `http://` n'est permis que vers le réseau local ; `https://` toujours. */
 export function cleartextAllowed(url: string): boolean {
   let u: URL;
   try { u = new URL(url); } catch { return false; }
   return u.protocol === 'https:' || (u.protocol === 'http:' && isLanHost(u.hostname));
 }
 
-/**
- * Serveur de streaming Stremio (port 11470) sur la machine qui héberge lastAddon, seulement sur le réseau local ; chaîne vide si
- * l'adresse est invalide ou publique (le serveur en ligne n'a pas de port 11470 : 2,5 s perdues à chaque lecture sur Android TV).
- */
 export function streamingServerFor(lastAddonBase: string): string {
   try {
     const u = new URL(lastAddonBase);

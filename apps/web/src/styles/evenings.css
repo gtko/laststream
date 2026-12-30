@@ -1,4 +1,3 @@
-/* Soirées planifiées (LAST-199) : cartes des onglets Ce soir / À venir / Passées de la page Ensemble. Jetons de styles.css :root. */
 .ev-sec { display: flex; flex-direction: column; gap: 12px; }
 .ev-sec + .ev-sec { margin-top: 28px; }
 .ev-h { margin: 0; font-family: var(--ff-title); font-size: 18px; font-weight: 700; }
@@ -48,7 +47,6 @@
   .ev-btn { transition: none; }
 }
 
-/* Actions de gestion d'une carte (modifier, annuler, quitter). */
 .ev-manage { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 2px; }
 .ev-link { min-height: 44px; padding: 0 2px; font: inherit; font-size: 13px; font-weight: 700; color: var(--soft); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .ev-link:hover { color: var(--text); }
@@ -56,7 +54,6 @@
 .ev-link[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
 .ev-link:focus-visible, .sh :focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-ring-offset); }
 
-/* Feuille : basse sur mobile, modale centrée dès 768 px. */
 .sh-veil { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: flex-end; justify-content: center; background: color-mix(in srgb, var(--bg) 72%, transparent); }
 .sh { box-sizing: border-box; width: 100%; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; padding: 10px 20px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; color: var(--text); background: var(--surface); border-top: 1px solid var(--line-2); border-radius: 22px 22px 0 0; animation: sh-up 0.22s ease-out; }
 .sh:focus { outline: none; }
@@ -73,7 +70,6 @@
   .sh { animation: none; }
 }
 
-/* Formulaire de soirée. */
 .evf { display: flex; flex-direction: column; gap: 14px; margin: 0; }
 .evf-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1 1 0; }
 .evf-row { display: flex; gap: 12px; }
@@ -117,7 +113,6 @@
   .evf-foot .evf-btn { width: 100%; }
 }
 
-/* Feuille « Avec qui ? » (watchWith.ts) : amis à cocher, Rejoindre, pied « Lancer avec … » / « Planifier une soirée ». */
 .ww-lead { margin: 0; font-size: 14px; color: var(--dim); }
 .ww-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .ww-row { display: flex; align-items: center; gap: 12px; min-height: 52px; }
@@ -142,7 +137,6 @@
 :root[data-device="tv"] .ww-pick { min-height: 64px; }
 :root[data-device="tv"] .ww-foot { gap: 20px; }
 
-/* Télécommande (formTvStep.ts) : champs date / heure / liste remplacés par un bouton « ◀ valeur ▶ ». */
 .tv-step-src { display: none; }
 .tv-step { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--input-border); background: var(--bg); color: var(--text); font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; }
 .tv-step::before, .tv-step::after { color: var(--dim); font-size: 13px; }

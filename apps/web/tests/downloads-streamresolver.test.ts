@@ -1,5 +1,3 @@
-// Résolution du lien d'un téléchargement (ODY-204) : référence du flux, appariement, HLS, erreurs sans URL.
-// Les sources du titre et le débrideur sont injectés : aucun réseau.
 import { describe, expect, it, vi } from 'vitest';
 import type { DebridManager } from '../src/sources/debridClient';
 import type { SourceView } from '../src/sources/info';
@@ -11,7 +9,6 @@ import { HLS_URL, HTTP_URL, clientStream, httpStream, viewOf } from './downloads
 const MOVIE = { key: 'movie:693134', type: 'movie' as const, id: '693134', name: 'Dune' };
 const EPISODE = { key: 'tv:1399', type: 'tv' as const, id: '1399', name: 'Série', season: 1, episode: 3 };
 
-// Débrideur de l'appareil : aucun configuré par défaut (`wipeDeviceDebrid`), un test peut le déclarer configuré.
 const device = vi.hoisted(() => ({ hasAny: false }));
 
 vi.mock('../src/sources/debridClient', async (importOriginal) => {

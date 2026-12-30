@@ -1,4 +1,3 @@
-/* Moteur AVPlayer (libmedia) du lecteur web : chargement, état, commandes, pistes audio et image extraite. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 type Handler = (...a: unknown[]) => void;

@@ -34,7 +34,6 @@ describe('jeton invité : signature, expiration, salon', () => {
     expect(first?.guestId).toMatch(/^[A-Za-z0-9_-]{16,64}$/);
     expect(second?.guestId).toMatch(/^[A-Za-z0-9_-]{16,64}$/);
     expect(first?.guestId).not.toBe(second?.guestId);
-    // Le jeton ne porte que salon, identifiant et échéance : aucun nom, aucun compte.
     expect(Object.keys(decodePart(a.token.split('.')[0] ?? ''))).toEqual(['purpose', 'roomId', 'gid', 'exp']);
   });
 
@@ -62,7 +61,6 @@ describe('jeton invité : signature, expiration, salon', () => {
     expect(await verifyGuestToken(`${otherRoom}.${signature}`, 'autre-salon-0123456789', T0, SECRET)).toBeUndefined();
     const admin = encodePart({ ...payload, admin: true });
     expect(await verifyGuestToken(`${admin}.${signature}`, ROOM, T0, SECRET)).toBeUndefined();
-    // Signature altérée d'un octet.
     const flipped = signature.startsWith('A') ? `B${signature.slice(1)}` : `A${signature.slice(1)}`;
     expect(await verifyGuestToken(`${body}.${flipped}`, ROOM, T0, SECRET)).toBeUndefined();
   });
@@ -89,7 +87,6 @@ describe('pseudo d’invité nettoyé', () => {
     expect(cleanGuestName('  Léa   Dupont  ')).toBe('Léa Dupont');
     expect(cleanGuestName('​Al\u0007ice‮')).toBe('Alice');
     expect(cleanGuestName('x'.repeat(40))).toBe('x'.repeat(GUEST_NAME_MAX));
-    // Un caractère composé (emoji) n'est jamais coupé en deux.
     expect(cleanGuestName('😀'.repeat(30))).toBe('😀'.repeat(GUEST_NAME_MAX));
     expect(cleanGuestName('y'.repeat(5000))).toHaveLength(GUEST_NAME_MAX);
   });
@@ -144,11 +141,9 @@ const msg = (value: unknown) => {
   return parsed;
 };
 const sent = (effects: Effect[], to: string): ServerMessage[] => effects.flatMap((e) => (e.kind === 'send' && e.to === to ? [e.msg] : []));
-/** Diffusions hors événements lisibles (`event`, testés dans party-core.test.ts). */
 const broadcasts = (effects: Effect[]): ServerMessage[] => effects.flatMap((e) => (e.kind === 'broadcast' && e.msg.t !== 'event' ? [e.msg] : []));
 const errors = (effects: Effect[]): string[] => effects.flatMap((e) => (e.kind === 'send' && e.msg.t === 'error' ? [e.msg.code] : []));
 
-/** Un hôte (compte) et des membres joints. */
 function withHost(fx: Fixture) {
   const host = fx.account('a-host');
   fx.core.join(host);
@@ -168,11 +163,8 @@ describe('invités dans le salon', () => {
     expect(fx.core.guestCount()).toBe(4);
     const fifth = guestIdentity('g5xxxxxxxxxxxxxxx', 'Cinq');
     expect(fx.core.canJoinGuest(fifth)).toBe('guest_limit');
-    // Un compte n'est pas concerné par la limite d'invités.
     expect(fx.core.canJoin('a-bob')).toBe('ok');
-    // Un invité déjà connecté (même jeton) se reconnecte sans compter comme nouvel invité.
     expect(fx.core.canJoinGuest(guests[0] as Member)).toBe('ok');
-    // Un départ libère une place.
     fx.core.leave(guests[0]?.accountId ?? '', guests[0]?.connId ?? '');
     expect(fx.core.canJoinGuest(fifth)).toBe('ok');
   });
@@ -219,12 +211,10 @@ describe('invités dans le salon', () => {
     expect(serialized).not.toContain(GUEST_KEY_PREFIX);
     expect(serialized).not.toContain('a-host');
     expect(serialized).not.toMatch(/https?:\/\//);
-    // Un invité entre en tampon : l'attente est annoncée avant l'arrivée.
     expect(broadcasts(effects)).toEqual([
       { t: 'wait', who: ['Léa'], since: T0, maxMs: 45_000, resumeAhead: 10 },
       { t: 'join', participant: expect.objectContaining({ username: 'Léa', guest: true, peerId: guest.connId }) },
     ]);
-    // L'affiche (URL) n'est pas envoyée à l'invité, mais reste visible pour un compte.
     expect(welcome.room.poster).toBeNull();
     const bob = fx.account('a-bob');
     const bobWelcome = sent(fx.core.join(bob), bob.accountId)[0];
@@ -237,7 +227,6 @@ describe('invités dans le salon', () => {
     withHost(fx);
     const guest = fx.guest('gxxxxxxxxxxxxxxxxxx', 'Léa');
     fx.core.join(guest);
-    // L'invité déclare son tampon prêt avant de lancer la lecture (sinon elle est différée par l'attente).
     fx.core.handle(guest.accountId, msg({ t: 'buf', ready: true, ahead: 12 }));
     expect(broadcasts(fx.core.handle(guest.accountId, msg({ t: 'ctl', action: 'play', pos: 5 })))).toEqual([
       { t: 'state', state: { playing: true, pos: 5, at: T0, rev: 1 }, serverTime: T0, by: 'Léa' },
@@ -257,7 +246,6 @@ describe('invités dans le salon', () => {
     expect(errors(fx.core.handle(guest.accountId, msg({ t: 'mute', user: 'bob', muted: true })))).toEqual(['not_host']);
     expect(errors(fx.core.handle(guest.accountId, msg({ t: 'transfer', user: 'bob' })))).toEqual(['not_host']);
     expect(errors(fx.core.handle(guest.accountId, msg({ t: 'end' })))).toEqual(['not_host']);
-    // L'hôte ne peut pas non plus céder la place à un invité.
     expect(errors(fx.core.handle(host.accountId, msg({ t: 'transfer', user: 'Léa' })))).toEqual(['guest_cannot_host']);
     expect(fx.core.hostId).toBe('a-host');
   });
@@ -292,7 +280,6 @@ describe('invités dans le salon', () => {
   it('pseudo identique à celui d’un compte : la désignation par pseudo vise le compte', () => {
     const fx = makeRoom();
     const host = withHost(fx);
-    // L'invité entre avant le compte « bob » (aucun conflit pour un compte) ; la modération par pseudo vise le compte.
     const guest = fx.guest('gxxxxxxxxxxxxxxxxx', 'bob');
     fx.core.join(guest);
     fx.core.join(fx.account('a-bob'));
@@ -313,11 +300,9 @@ describe('signalisation WebRTC : relais ciblé', () => {
     const offer = { sdp: 'v=0\r\no=- 1 2 IN IP4 127.0.0.1', kind: 'offer' };
     const effects = fx.core.handle(guest.accountId, msg({ type: 'rtc', to: host.connId, data: offer }));
     expect(effects).toEqual([{ kind: 'peer', peerId: host.connId, msg: { type: 'rtc', from: guest.connId, data: offer } }]);
-    // Le message relayé, une fois sérialisé, a exactement la forme attendue par le client.
     const relayed = effects[0];
     if (relayed?.kind !== 'peer') throw new Error('relais attendu');
     expect(JSON.parse(JSON.stringify(relayed.msg))).toEqual({ type: 'rtc', from: guest.connId, data: offer });
-    // Compte vers invité, dans l'autre sens.
     expect(fx.core.handle(bob.accountId, msg({ type: 'rtc', to: guest.connId, data: { candidate: 'c' } }))).toEqual([
       { kind: 'peer', peerId: guest.connId, msg: { type: 'rtc', from: bob.connId, data: { candidate: 'c' } } },
     ]);
@@ -361,10 +346,8 @@ describe('signalisation WebRTC : relais ciblé', () => {
       `{"type":"rtc","to":"c1","data":{"blob":"${'x'.repeat(RTC_MAX_FRAME_CHARS)}"}}`,
     ];
     for (const text of bad) expect(parseClientMessage(text), text.slice(0, 60)).toBeUndefined();
-    // Une donnée de 5 Ko (au-delà de la limite hors signalisation) passe l'analyse ; la limite de 16 Ko est appliquée par le salon.
     const medium = parseClientMessage(JSON.stringify({ type: 'rtc', to: 'c1', data: { blob: 'x'.repeat(5000) } }));
     expect(medium?.t === 'rtc' && medium.bytes > MAX_FRAME_BYTES).toBe(true);
-    // Hors signalisation, la limite de 4 Ko reste.
     expect(parseClientMessage(JSON.stringify({ t: 'chat', text: 'x'.repeat(MAX_FRAME_BYTES) }))).toBeUndefined();
   });
 });
@@ -382,11 +365,9 @@ describe('signalisation du maillage invité à invité', () => {
     expect(fx.core.handle(a.accountId, msg({ type: 'rtc', to: b.connId, data: hello }))).toEqual([
       { kind: 'peer', peerId: b.connId, msg: { type: 'rtc', from: a.connId, data: hello } },
     ]);
-    // Un faux « from » dans la charge ne remplace pas l'émetteur réel : la charge reste dans data, `from` est celui de a.
     const forged = { m: 'mesh', t: 'offer', sdp: 'v=0', from: host.connId };
     const out = fx.core.handle(a.accountId, msg({ type: 'rtc', to: b.connId, data: forged }));
     expect(out).toEqual([{ kind: 'peer', peerId: b.connId, msg: { type: 'rtc', from: a.connId, data: forged } }]);
-    // Un faux champ « from » à la racine de la trame est ignoré par l'analyse.
     const parsed = parseClientMessage(JSON.stringify({ type: 'rtc', to: b.connId, from: host.connId, data: hello }));
     expect(parsed).toMatchObject({ t: 'rtc', to: b.connId });
     expect(parsed).not.toHaveProperty('from');
@@ -406,11 +387,9 @@ describe('signalisation du maillage invité à invité', () => {
     }
     expect(errors(fx.core.handle(a.accountId, msg({ type: 'rtc', to: b.connId, data: { m: 'mesh', t: 'file', url: 'https://x' } })))).toEqual(['invalid_message']);
     expect(errors(fx.core.handle(a.accountId, msg({ type: 'rtc', to: b.connId, data: { m: 'mesh' } })))).toEqual(['invalid_message']);
-    // Le maillage ne passe ni par l'hôte ni par un compte.
     expect(errors(fx.core.handle(a.accountId, msg({ type: 'rtc', to: host.connId, data: hello })))).toEqual(['mesh_guests_only']);
     expect(errors(fx.core.handle(a.accountId, msg({ type: 'rtc', to: acct.connId, data: hello })))).toEqual(['mesh_guests_only']);
     expect(errors(fx.core.handle(acct.accountId, msg({ type: 'rtc', to: b.connId, data: hello })))).toEqual(['mesh_guests_only']);
-    // La signalisation hôte ↔ invité d'origine reste libre.
     expect(errors(fx.core.handle(a.accountId, msg({ type: 'rtc', to: host.connId, data: { t: 'hello' } })))).toEqual([]);
   });
 
@@ -469,7 +448,6 @@ describe('invité : empreinte de version expurgée', () => {
     expect(mediaFor(guest.accountId)).toHaveLength(1);
     expect(JSON.stringify(mediaFor(guest.accountId))).not.toContain('Matrix.2026');
     expect(JSON.stringify(mediaFor(guest.accountId))).not.toContain('abc123def456');
-    // Aucune diffusion à tous : elle contournerait l'expurgation.
     expect(broadcasts(effects).filter((m) => m.t === 'media')).toEqual([]);
   });
 });

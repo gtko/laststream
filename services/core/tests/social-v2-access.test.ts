@@ -43,7 +43,6 @@ afterEach(async () => {
   await app.close();
 });
 
-/** Titre de bibliothèque d’un profil d’alice (même compte que alice2 : foyer). */
 const putTitle = (type: 'movie' | 'series', tmdbId: number, title: string) =>
   request(app, 'PUT', `/user/profiles/${cast.alice.profile}/library/${type}/${tmdbId}`, { token: cast.alice.token, body: { title } });
 const setVisibility = (type: 'movie' | 'series', tmdbId: number, visibility: 'private' | 'friends') =>
@@ -124,7 +123,6 @@ describe('historique (GET /user/social/friends/:pid/history)', () => {
   beforeEach(async () => {
     await putTitle('movie', 603, 'Matrix');
     await putTitle('series', 1399, 'Game of Thrones');
-    // Trois lectures, de la plus ancienne à la plus récente.
     await writeProgress({ type: 'series', tmdbId: 1399, season: 2, episode: 4, positionSec: 754, durationSec: 3600 });
     vi.setSystemTime(new Date(T0 + 3_600_000));
     await writeProgress({ type: 'movie', tmdbId: 603, positionSec: 7000, durationSec: 7200 });

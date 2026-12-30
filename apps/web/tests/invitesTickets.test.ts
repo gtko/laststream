@@ -1,5 +1,3 @@
-// Billets de parrainage (Réglages > Mes billets de parrainage) : 4 billets et leur état, composeur, mot (280 caractères, compteur),
-// 3 coups de cœur au plus (le 4e est refusé), enregistrement PUT /user/invites/:id avec {message, picks}, copier et annuler.
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { userStore } from '../src/data/userStore';
@@ -15,7 +13,6 @@ let routes: (c: Call) => Response | undefined = () => undefined;
 let list: Array<Record<string, any>> = [];
 let mod: typeof import('../src/ui/invites');
 
-// Bibliothèque du profil actif : les 4 titres proposés comme coups de cœur (type local « tv » = série côté serveur).
 const LIB: Array<{ id: number; type: 'movie' | 'tv'; title: string; poster: string }> = [
   { id: 550, type: 'movie', title: 'Fight Club', poster: '/fc.jpg' },
   { id: 1399, type: 'tv', title: 'Game of Thrones', poster: '/got.jpg' },
@@ -59,7 +56,6 @@ const puts = () => calls.filter((c) => c.method === 'PUT' && c.path === '/user/i
 beforeAll(async () => {
   localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ base: 'http://localhost:7000', config: 'x' }));
   reloadSettings();
-  // dom.js attend ces éléments à l'import (détail, modale, toast).
   document.body.innerHTML = '<div id="app"></div><div id="detail"></div><div id="modal"><div class="modal"></div></div>' +
     '<div id="modal-body"></div><button id="modal-close"></button><div id="toast"></div>';
   for (const e of LIB) userStore.addToLibrary({ ...e });
@@ -206,7 +202,6 @@ describe('billets de parrainage', () => {
 });
 
 describe('composeur : seules les affiches acceptées par le serveur', () => {
-  /** Ajoute des titres à la bibliothèque le temps d'un test, puis les retire (la bibliothèque est partagée par le fichier). */
   function withLibrary(entries: Array<{ id: number; type: 'movie' | 'tv'; title: string; poster: string; addedAt: number }>, run: () => Promise<void>) {
     return async () => {
       for (const e of entries) userStore.addToLibrary(e);

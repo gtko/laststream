@@ -1,9 +1,3 @@
-/* Sous-titres calés sur la voix (LAST-1729), branchés sur le calque du lecteur (web, Windows mpv avec sous-titres externes),
- * et sur le lecteur natif Android (piste externe choisie, dessinée par le natif : karaoke/nativeBridge.ts) :
- * 1. synchronisation automatique, une fois par sous-titre choisi (sauf calage mémorisé) : deux minutes de son décodées en
- *    avance suffisent, rien à lancer ;
- * 2. karaoké (réglage « Karaoké ») : moteur karaoke/engine.ts et dessin karaoke/view.ts.
- * Tout est chargé à la demande, au premier sous-titre affiché : rien dans le démarrage de l'app (budget de démarrage). */
 import { createRangeFetch, parseDebridUrl } from '../sources/debrid/http';
 import { t as tr } from '../i18n';
 import { activeCue, parseSubtitles } from './subs';
@@ -19,16 +13,12 @@ import type { SubtitleTrack } from './tracks';
 import type { PlayerEngine, PlayerSession, PlayerUI } from './sessionTypes';
 import { unlockFeature } from '../data/features';
 
-/** Module du karaoké (karaoke/index.ts), chargé à la demande au premier sous-titre affiché. */
 type KaraokeModule = typeof import('../karaoke/index');
 type AudioReader = Awaited<ReturnType<KaraokeModule['openAudio']>>;
 type SyncOutcome = NonNullable<Awaited<ReturnType<KaraokeModule['syncFromAudio']>>>;
-/** Niveaux de la voix mesurés, par tranche de 20 s. */
 type VoiceCache = Map<number, SyncOutcome['samples']>;
 type RangeFetch = NonNullable<ReturnType<typeof createRangeFetch>>;
-/** Son du fichier lu, ouvert une fois et partagé ; `lang` : langue de la piste (lecteur natif). */
 interface AudioUser { p: PlayerSession; reader: Promise<AudioReader> | null; abort: AbortController; lang?: string }
-/** Sous-titre en cours sur le calque : synchro, karaoké et vérifications du calage. */
 interface Current extends AudioUser {
   cues: Cue[];
   sync: 'running' | 'done';
@@ -42,13 +32,9 @@ interface Current extends AudioUser {
   usedModel?: boolean;
   slots?: ReturnType<KaraokeModule['speakerSlots']>;
 }
-/** Piste externe du lecteur natif Android : karaoké dessiné par le natif. */
 interface NativeState extends AudioUser { engine: NativeEngine; url: string; ctl: ReturnType<KaraokeModule['createNativeKaraoke']> | null; speakers: boolean; style: string }
-/** Piste du lecteur natif (liste brute du plugin). */
 interface NativeTrack { selected?: boolean; url?: string; lang?: string }
-/** Moteur natif vu par le karaoké : pistes brutes du plugin et méthodes facultatives (ancien plugin). */
 type NativeKaraokeEngine = NativeEngine & { subs?: NativeTrack[] };
-/** Piste externe du natif : la recherche ne garde que celles qui ont un lien. */
 type LinkedTrack = NativeTrack & { url: string };
 
 const ui = (): PlayerUI => S.ui as PlayerUI;
@@ -58,34 +44,23 @@ const km = (): KaraokeModule => mod as KaraokeModule;
 let mod: KaraokeModule | null = null;
 let loading = false;
 let rangeHttp: RangeFetch | null = null;
-/** { p, cues, reader, sync: 'running'|'done', engine, view } du sous-titre en cours. */
 let cur: Current | null = null;
-/** Lecteur natif Android : { p, engine, url, reader, abort, ctl } de la piste externe choisie. */
 let nat: NativeState | null = null;
-/** Pistes déjà synchronisées par le son pendant la session (une fois par piste, le réglage du lecteur prend le relais). */
 const syncedUrls = new Set<string>();
-/** Niveaux de la voix déjà mesurés pour le fichier lu (réutilisés par les autres versions du sous-titre et les vérifications). */
 let voice: { url: string; energy: VoiceCache; model: VoiceCache } = { url: '', energy: new Map(), model: new Map() };
-/** Versions de sous-titres déjà essayées sur ce fichier (url du fichier → urls des sous-titres), pour ne jamais tourner en rond. */
 const triedVersions = new Map<string, Set<string>>();
-/** Changement de version en cours : { media, prevId, label } (message et « Annuler » une fois la nouvelle version calée). */
 let switched: { media: string; prevId: string; label: string } | null = null;
-/** Vérification du calage pendant la lecture : toutes les 10 minutes de film, sur 45 s de son devant la lecture. */
 const RECHECK_EVERY = 600;
-/** Au-delà (octets/s, ~24 Mbit/s), relire 45 s de film coûte trop cher en données : pas de vérification. */
 const RECHECK_MAX_BYTES_PER_S = 3e6;
-/** Moteurs natifs dont les évènements du karaoké sont déjà écoutés (l'émetteur ne retire pas d'écouteur). */
 const boundEngines = new WeakSet<NativeEngine>();
 
 const debridRange = (url: string): RangeFetch | null => (parseDebridUrl(url) ? (rangeHttp = rangeHttp || createRangeFetch()) : null);
 
-/** Réseau mobile ou économie de données : pas de son téléchargé en plus (karaoké approché, pas de synchro). */
 function meteredNetwork(): boolean {
   const c = (navigator as Navigator & { connection?: { saveData?: boolean; type?: string } }).connection;
   return !!c && (c.saveData === true || c.type === 'cellular');
 }
 
-/** Adresse du fichier lu (le lien d'origine si le moteur lit un flux HLS converti). */
 function playedUrl(p: PlayerSession): string {
   const url = p.mediaUrl || '';
   const stream = p.view && p.view.stream;
@@ -109,26 +84,19 @@ function stop() {
   cur = null;
 }
 
-/** Cache des niveaux de la voix du fichier lu (un par détecteur : énergie ou modèle). */
 function voiceCache(p: PlayerSession, model: boolean): VoiceCache {
   const url = playedUrl(p);
   if (voice.url !== url) voice = { url, energy: new Map(), model: new Map() };
   return model ? voice.model : voice.energy;
 }
 
-/** Détecteur de voix par le modèle (son déjà à 16 kHz). */
 const detector = (pcm: Float32Array): Promise<Float32Array> => km().speechInWorker(pcm, 16000);
 
-/** Le modèle de voix (celui du karaoké) est-il déjà là ? Karaoké allumé ou modèle en cache : pas de téléchargement en plus. */
 async function modelReady(p: PlayerSession): Promise<boolean> {
   if (p.subs.style.karaoke !== 'off') return true;
   try { return await km().modelIsCached(); } catch (_) { return false; }
 }
 
-/**
- * Mesure et calage : par le modèle de voix quand il est là (sûr même avec musique et explosions), sinon par l'énergie ; si
- * l'énergie ne donne rien de net, on tente le modèle (téléchargé une fois, gardé en cache), sauf réseau mobile.
- */
 async function measureSync(c: Current, now: number, toVideo: (t: number) => number): Promise<(SyncOutcome & { model: boolean }) | null> {
   const p = c.p;
   const s = p.subs;
@@ -139,14 +107,14 @@ async function measureSync(c: Current, now: number, toVideo: (t: number) => numb
     return m && { ...m, model: true };
   };
   if (await modelReady(p)) {
-    try { return await withModel(); } catch (_) { /* modèle indisponible : énergie */ }
+    try { return await withModel(); } catch (_) {}
   }
   const out = await km().syncFromAudio(reader, s.cues, now, toVideo, { signal, cache: voiceCache(p, false) });
   if (out && !syncTrusted(out.result) && !meteredNetwork() && !signal.aborted) {
     try {
       const m = await withModel();
       if (m && m.result && (!out.result || syncTrusted(m.result))) return m;
-    } catch (_) { /* modèle injoignable : on garde la mesure par l'énergie */ }
+    } catch (_) {}
   }
   return out && { ...out, model: false };
 }
@@ -158,16 +126,12 @@ function triedFor(p: PlayerSession): Set<string> {
   return set;
 }
 
-/**
- * Sous-titre qui ne colle pas aux voix (mauvaise version, autre montage) : on essaie les autres versions de la même langue sur
- * le son déjà mesuré (quelques Ko de sous-titres, aucun son relu) et on garde celle qui colle le mieux. Null si aucune ne colle.
- */
 async function betterVersion(c: Current, samples: SyncOutcome['samples']): Promise<{ t: SubtitleTrack; r: NonNullable<SyncOutcome['result']> } | null> {
   const p = c.p;
   const track = subTrack(p);
   if (!track || track.origin !== 'external' || !samples || !samples.length) return null;
   const tried = triedFor(p);
-  tried.add(track.url as string); // piste externe : toujours une adresse
+  tried.add(track.url as string);
   const alts = (p.subs.external || []).filter((t) => t.url && t.id !== track.id && t.lang === track.lang && !tried.has(t.url)).slice(0, 4);
   let best = null;
   for (const t of alts) {
@@ -177,12 +141,11 @@ async function betterVersion(c: Current, samples: SyncOutcome['samples']): Promi
       if (cur !== c) return null;
       const r = cues.length ? findSync(samples, cues, { rates: km().SYNC_RATES, maxShift: 90 }) : null;
       if (syncTrusted(r) && (!best || r.score > best.r.score)) best = { t, r };
-    } catch (_) { /* version illisible : suivante */ }
+    } catch (_) {}
   }
   return best;
 }
 
-/** Message du changement de version, avec « Annuler » qui revient à la version d'avant (sans la changer de nouveau). */
 function announceSwitch(p: PlayerSession, extra: string): boolean {
   const sw = switched;
   switched = null;
@@ -194,7 +157,6 @@ function announceSwitch(p: PlayerSession, extra: string): boolean {
   return true;
 }
 
-/** Son du fichier lu, ouvert une fois et partagé par la synchro et le karaoké ; rejet si aucun son exploitable. */
 function readerOf(c: AudioUser): Promise<AudioReader> {
   if (!c.reader) {
     const url = playedUrl(c.p);
@@ -209,10 +171,6 @@ function readerOf(c: AudioUser): Promise<AudioReader> {
   return c.reader;
 }
 
-/**
- * Synchro automatique : appliquée si le résultat est net et diffère d’au moins 0,3 s du calage en cours (`force` : bouton
- * du panneau, appliquée dès qu'elle est nette). Renvoie 'applied', 'same', 'unsure' ou 'no-audio'.
- */
 async function autoSync(c: Current, now: number, force = false): Promise<'applied' | 'same' | 'unsure' | 'no-audio' | 'switched'> {
   const p = c.p;
   const s = p.subs;
@@ -222,7 +180,6 @@ async function autoSync(c: Current, now: number, force = false): Promise<'applie
     const res = out && out.result;
     if (cur !== c && !force) return 'unsure';
     if (!syncTrusted(res)) {
-      // Pas calable : une autre version de la même langue colle peut-être (sauf choix fait à la main juste avant).
       if (!force && out) {
         const track = subTrack(p);
         const alt = await betterVersion(c, out.samples);
@@ -238,7 +195,7 @@ async function autoSync(c: Current, now: number, force = false): Promise<'applie
     const offset = Math.round((res.offset - s.shift) * 10) / 10;
     if (Math.abs(offset - s.offset) < (force ? 0.1 : 0.3) && Math.abs(res.rate - s.rate) < 1e-4) {
       c.applied = { offset: s.offset, rate: s.rate };
-      if (!force && (s.offset !== 0 || s.rate !== 1)) saveSync('auto2'); // ancien calage confirmé par la synchro actuelle
+      if (!force && (s.offset !== 0 || s.rate !== 1)) saveSync('auto2');
       announceSwitch(p, '');
       return 'same';
     }
@@ -260,15 +217,10 @@ async function autoSync(c: Current, now: number, force = false): Promise<'applie
     ui().refreshPanel();
     return 'applied';
   } catch (_) {
-    return 'no-audio'; // pas de son exploitable : sous-titres laissés tels quels
+    return 'no-audio';
   }
 }
 
-/**
- * Vérification pendant la lecture, toutes les 10 minutes de film : un sous-titre d'un autre montage (scène coupée, générique
- * plus long) ou qui dérive lentement se décale en cours de film. On remesure 45 s devant la lecture et on recale en silence
- * (petit message) si l'écart dépasse 0,3 s. Seulement si le calage vient de la synchro (jamais après un réglage à la main).
- */
 async function recheck(c: Current, now: number): Promise<void> {
   const p = c.p;
   const s = p.subs;
@@ -294,15 +246,10 @@ async function recheck(c: Current, now: number): Promise<void> {
   }
 }
 
-/** Faut-il revérifier le calage maintenant ? Pur (testé). */
 export function recheckDue(checkedAt: number | undefined, now: number, every = RECHECK_EVERY): boolean {
   return typeof checkedAt === 'number' && now >= checkedAt + every;
 }
 
-/**
- * Bouton « Synchroniser automatiquement » : par le son décodé en avance (sans lancer la lecture) ; 'no-audio' si le fichier
- * ne s'y prête pas (l'appelant passe alors à l'écoute de la lecture).
- */
 export async function audioSyncNow(p: PlayerSession): Promise<string> {
   const s = p.subs;
   if (!s.cues.length || meteredNetwork()) return 'no-audio';
@@ -313,7 +260,6 @@ export async function audioSyncNow(p: PlayerSession): Promise<string> {
   return r;
 }
 
-/** Couleur de chaque mot de la réplique `i` (un personnage, une couleur), null si le réglage est coupé. */
 function speakerColors(c: Current, i: number): string[] | null {
   if (c.p.subs.style.speakers === 'off') return null;
   if (!c.slots) c.slots = km().speakerSlots(c.cues.map((x) => x.text));
@@ -354,13 +300,8 @@ function startKaraoke(c: Current): void {
   c.unbind = bindWordTap(c);
 }
 
-/** Texte d'un élément du sous-titre, espaces normalisées. */
 const textOf = (el: Element | null | undefined): string => (el ? (el.textContent || '').replace(/\s+/g, ' ').trim() : '');
 
-/**
- * Mot touché (karaoké affiché) : pause, puis bulle avec ses sens et « Ajouter au carnet » (LAST-1729). Écouteur posé en
- * capture sur le lecteur pour passer avant le clic qui met en pause / affiche les commandes.
- */
 function bindWordTap(c: Current): (() => void) | null {
   const root = S.ui && ui().root;
   if (!root) return null;
@@ -372,7 +313,7 @@ function bindWordTap(c: Current): (() => void) | null {
     e.stopPropagation();
     const p = c.p;
     const s = p.subs;
-    try { eng(p).pause(); } catch (_) { /* ignoré */ }
+    try { eng(p).pause(); } catch (_) {}
     const host = w.closest('.lp-subs');
     const line = w.closest('.lp-sub-top') || w.parentElement;
     const cue = activeCue(c.cues, eng(p).state().time, s.offset + s.shift, s.rate);
@@ -415,12 +356,11 @@ function stopNative() {
   nat = null;
 }
 
-/** Texte d'une piste externe ; si la page ne peut pas la lire (CORS), demande au code natif. */
 async function fetchText(url: string): Promise<string> {
   try {
     const r = await fetch(url);
     if (r.ok) return await r.text();
-  } catch (_) { /* repli natif */ }
+  } catch (_) {}
   const r = await nativeFetch(url, {}, 15000);
   return r.text();
 }
@@ -432,13 +372,8 @@ function bindNative(e: NativeEngine): void {
   e.on('karaokeAdd', (d: { cue: number; word: number }) => { if (nat && nat.engine === e && nat.ctl) nat.ctl.add(d); });
 }
 
-/** Synchro seule sur le lecteur natif (karaoké coupé) : { url, abort } de la piste en cours d'analyse. */
 let natSync: { url: string; abort: AbortController } | null = null;
 
-/**
- * Lecteur natif Android sans karaoké : la piste externe choisie (OpenSubtitles…) est calée une fois sur les voix, comme sur le
- * web ; libVLC ne sait que décaler (pas changer la vitesse), on n'applique donc qu'un décalage.
- */
 function nativeSyncOnly(p: PlayerSession, e: NativeKaraokeEngine): void {
   const track = typeof e.setSubtitleDelay === 'function' ? (e.subs || []).find((x) => x.selected && x.url && /^https?:/i.test(x.url)) as LinkedTrack | undefined : null;
   if (natSync && (!track || natSync.url !== track.url)) { natSync.abort.abort(); natSync = null; }
@@ -473,14 +408,13 @@ function nativeSyncOnly(p: PlayerSession, e: NativeKaraokeEngine): void {
           run: () => e.setSubtitleDelay(0),
         });
       }
-    } catch (_) { /* pas de son exploitable : sous-titres laissés tels quels */ } finally {
+    } catch (_) {} finally {
       if (n.reader) n.reader.then((x) => x.close(), () => undefined);
       if (natSync === n) natSync = null;
     }
   })();
 }
 
-/** Lecteur natif : karaoké de la piste externe choisie (le natif la dessine), après une synchro par le son. */
 function nativeTick(p: PlayerSession, st: { time: number }): void {
   const e = p.engine as NativeKaraokeEngine;
   const track = p.subs.style.karaoke !== 'off' && typeof e.setKaraoke === 'function' ? (e.subs || []).find((x) => x.selected && x.url) as LinkedTrack | undefined : null;
@@ -517,12 +451,10 @@ function nativeTick(p: PlayerSession, st: { time: number }): void {
     syncedUrls.add(track.url);
     nat = n;
   }
-  // Style changé dans le panneau : le lecteur natif le reçoit seul, sans renvoyer les répliques.
   if (nat.style !== p.subs.style.karaoke) { nat.style = p.subs.style.karaoke; e.setKaraoke({ url: track.url, style: nat.style }); }
-  (nat.ctl as NonNullable<NativeState['ctl']>).update(st.time); // posé à la création
+  (nat.ctl as NonNullable<NativeState['ctl']>).update(st.time);
 }
 
-/** Appelé par la boucle d'interface (250 ms). */
 export function karaokeTick(p: PlayerSession, st: { time: number; paused?: boolean }): void {
   if (eng(p).kind === 'native') { if (cur) stop(); nativeTick(p, st); return; }
   if (nat) stopNative();
@@ -533,7 +465,6 @@ export function karaokeTick(p: PlayerSession, st: { time: number; paused?: boole
   const wantKaraoke = usable && s.style.karaoke !== 'off';
   const track = usable ? subTrack(p) : null;
   const wantSync = usable && !s.syncSaved && !!track && track.origin === 'external';
-  // Synchro faite plus tôt dans la session : on garde le suivi (vérifications en cours de film).
   const keep = usable && !!cur && cur.p === p && cur.cues === s.cues && !!cur.applied;
   if (!wantKaraoke && !wantSync && !keep) { if (cur) stop(); return; }
   if (cur && (cur.p !== p || cur.cues !== s.cues)) stop();
@@ -549,7 +480,6 @@ export function karaokeTick(p: PlayerSession, st: { time: number; paused?: boole
     if (wantSync) {
       const c = cur;
       void autoSync(c, st.time).then((r) => {
-        // Rien appliqué : on le dit dans le panneau « Audio et sous-titres » (sinon on croit la synchro absente).
         if (c !== cur || (r !== 'unsure' && r !== 'no-audio')) return;
         p.subs.sync = { state: 'idle', message: r === 'unsure'
           ? tr('Synchro automatique : pas assez nette sur ce passage. « Synchroniser automatiquement » réessaie sur une scène plus parlée.')
@@ -558,10 +488,9 @@ export function karaokeTick(p: PlayerSession, st: { time: number; paused?: boole
       }).finally(() => { if (c === cur) c.sync = 'done'; });
     }
   }
-  // Le karaoké attend la synchro : ses passages sont découpés d'après les heures des sous-titres.
   if (cur.sync !== 'done') return;
   if (cur.applied && !cur.checking && !cur.noRecheck && track && track.origin === 'external' && !st.paused && !meteredNetwork()) {
-    if (st.time < (cur.checkedAt as number)) cur.checkedAt = st.time; // retour en arrière : on recompte
+    if (st.time < (cur.checkedAt as number)) cur.checkedAt = st.time;
     else if (recheckDue(cur.checkedAt, st.time)) { cur.checkedAt = st.time; void recheck(cur, st.time); }
   }
   if (!wantKaraoke) {
@@ -569,16 +498,14 @@ export function karaokeTick(p: PlayerSession, st: { time: number; paused?: boole
     return;
   }
   if (!cur.engine) startKaraoke(cur);
-  (cur.engine as NonNullable<Current['engine']>).update(st.time); // posés par startKaraoke
+  (cur.engine as NonNullable<Current['engine']>).update(st.time);
   (cur.view as NonNullable<Current['view']>).wake();
 }
 
-/** Affichage rafraîchi hors de la boucle (saut en pause, style changé) : redessine les mots. */
 export function karaokeNudge() {
   if (cur && cur.view) cur.view.wake();
 }
 
-/** Fin de session. */
 export function stopKaraoke() {
   stop();
   stopNative();

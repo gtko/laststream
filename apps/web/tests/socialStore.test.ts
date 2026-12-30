@@ -1,4 +1,3 @@
-// Store du Social v2 : réduction des événements temps réel, actions (appels REST simulés), temps réel de bout en bout.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { auth } from '../src/data/auth';
@@ -23,7 +22,6 @@ const note = (id: string): Note => ({ id, author: { pid: 'p1', handle: H('Alice'
 
 const withMe = (): SocialState => ({ ...initialSocialState(), me: ME });
 
-// ---------- Réduction pure des événements temps réel ----------
 describe('reduceLiveEvent', () => {
   it('presence met à jour la fiche d’un ami et la range au foyer si besoin', () => {
     const s: SocialState = { ...withMe(), friends: [friend('p1')] };
@@ -143,7 +141,6 @@ describe('mergeMessages', () => {
   });
 });
 
-// ---------- Store branché sur des appels REST simulés et un faux canal ----------
 interface Call { method: string; path: string; body: any }
 interface Reply { status?: number; body?: unknown }
 let calls: Call[] = [];
@@ -180,7 +177,6 @@ function defaultRoutes(): Record<string, (c: Call) => Reply> {
   };
 }
 
-/** Démarre le store et ouvre le canal : l'état est chargé à l'ouverture. */
 async function startConnected(): Promise<FakeWS> {
   start();
   await flush();
@@ -407,7 +403,6 @@ describe('actions', () => {
   });
 });
 
-/** Retient toutes les réponses réseau jusqu'à l'appel de `release()`, puis les sert comme les routes simulées. */
 function holdReplies(): () => void {
   const serve = globalThis.fetch as unknown as (url: string, init?: RequestInit) => Promise<Response>;
   let release!: () => void;
@@ -447,7 +442,6 @@ describe('réponses périmées (arrêt ou changement de profil pendant un appel 
   });
 });
 
-// ---------- ODY-169 : un seul avatar pour « moi » (sidebar, chat, écran de profil) ----------
 describe('avatar de « moi » : source unique', () => {
   const COL = 'col:pokemon:pikachu';
   const localProfile: { id: string; name: string; avatar: string | null } = { id: 'p1', name: 'Greg', avatar: 'hero:heros:Aegis' };

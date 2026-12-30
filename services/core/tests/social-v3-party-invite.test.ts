@@ -4,8 +4,6 @@ import type { SocialEvent } from '../src/user/social-v2-events.js';
 import { type RunningApp, startApp } from './lt-harness.js';
 import { as, befriend, type Cast, castOf, type ErrorBodyV2, HOOK_TIMEOUT_MS } from './social-v2-harness.js';
 
-/** Réconciliation S4 / S3a : POST /party/:id/invite {pid} dépose un message v3 kind « party » dans le DM. */
-
 const ROOM = 'abcdefghijklmnop1234';
 
 interface Msg {
@@ -18,7 +16,6 @@ interface Msg {
   party?: { partyId: string; title: string };
 }
 
-/** Salon simulé : alice y est connectée, le titre contient un caractère de contrôle à nettoyer. */
 function stubParty(): PartyBackend {
   const stub = {
     info: () => Promise.resolve({ id: ROOM, title: 'Soirée\u0007 Matrix', media: { type: 'movie', tmdbId: 603, season: null, episode: null } }),

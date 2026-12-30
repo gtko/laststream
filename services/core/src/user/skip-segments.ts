@@ -1,14 +1,10 @@
 import type { SqlDb } from './sql.js';
 
-/** Types de segments proposés par la communauté. Le générique de fin « credits » couvre aussi les films. */
 export type CommunityKind = 'intro' | 'recap' | 'credits' | 'postcredits';
 
-/** Une proposition masquée dès que ses votes négatifs dépassent ses votes positifs ; les segments détectés (auto) n'ont pas de votes. */
 const VISIBLE = "votes_down <= votes_up AND source <> 'auto'";
-/** Chevauchement minimal (intersection / union) pour qu'un vote négatif vise une proposition existante. */
 const DISPUTE_OVERLAP = 0.5;
 
-/** Proposition de segment pour un épisode (saison et épisode à 0 pour un film). */
 export interface Proposal {
   imdbId: string;
   season: number;
@@ -19,23 +15,17 @@ export interface Proposal {
   duration: number;
 }
 
-/** Segment communautaire agrégé pour un épisode et un type. */
 export interface CommunitySegment {
   kind: CommunityKind;
-  /** Médiane des propositions visibles, en secondes depuis le début de l'épisode. */
   start: number;
   end: number;
-  /** Confiance lissée : (votes pour + 1) / (votes pour + votes contre + 2). */
   confidence: number;
 }
 
 
-/** Types de segments détectés automatiquement (le store communautaire n'a pas « preview »). */
 export type AutoKind = CommunityKind | 'preview';
-/** Méthode de détection : chapitres du conteneur, empreinte audio entre épisodes, noir et silence de fin. */
 export type AutoMethod = 'chapters' | 'fingerprint' | 'blackdetect';
 
-/** Segment détecté automatiquement, avec sa confiance. */
 export interface AutoSegment {
   kind: AutoKind;
   start: number;
@@ -44,14 +34,12 @@ export interface AutoSegment {
   method: AutoMethod;
 }
 
-/** Empreinte de référence d'une saison (intro ou générique) : points uint32 d'une méthode donnée. */
 export interface SeasonFingerprint {
   kind: 'intro' | 'credits';
   method: string;
   points: Uint32Array;
 }
 
-/** Médiane d'une liste non vide de nombres (moyenne des deux centres si le nombre est pair). */
 export function median(values: readonly number[]): number {
   const sorted = [...values].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
@@ -63,26 +51,19 @@ export function median(values: readonly number[]): number {
   return (lower + upper) / 2;
 }
 
-/** Intersection sur union de deux plages (0 si disjointes). */
 function overlapRatio(aStart: number, aEnd: number, bStart: number, bEnd: number): number {
   const shared = Math.min(aEnd, bEnd) - Math.max(aStart, bStart);
   if (shared <= 0) return 0;
   return shared / (Math.max(aEnd, bEnd) - Math.min(aStart, bStart));
 }
 
-/**
- * Store communautaire (table skip_segments de la base utilisateur). Une proposition positive ajoute une ligne avec une
- * voix pour ; un vote négatif ajoute une voix contre aux propositions visibles qui se chevauchent.
- */
 export class SkipSegmentStore {
   constructor(private readonly db: SqlDb) {}
 
-  /** Ferme la base (fichier libéré). Ne plus utiliser le store ensuite. */
   close(): void {
     this.db.close();
   }
 
-  /** Enregistre une proposition positive (une voix pour). */
   propose(proposal: Proposal, nowIso: string): void {
     this.db
       .prepare(
@@ -101,7 +82,6 @@ export class SkipSegmentStore {
       );
   }
 
-  /** Vote négatif : une voix contre chaque proposition visible du même épisode et type qui chevauche la plage. */
   dispute(proposal: Proposal): number {
     const rows = this.db
       .prepare(
@@ -121,7 +101,6 @@ export class SkipSegmentStore {
     return hit.length;
   }
 
-  /** Segments visibles d'un épisode : médiane des propositions par type, confiance lissée. */
   segmentsFor(imdbId: string, season: number, episode: number): CommunitySegment[] {
     const rows = this.db
       .prepare(
@@ -150,10 +129,6 @@ export class SkipSegmentStore {
   }
 
 
-  /**
-   * Enregistre un segment détecté. Une ligne auto existante du même type est remplacée seulement si la nouvelle
-   * confiance est au moins égale ; retourne vrai si le segment est enregistré.
-   */
   saveAuto(imdbId: string, season: number, episode: number, duration: number, segment: AutoSegment, nowIso: string): boolean {
     const existing = this.db
       .prepare("SELECT id, confidence FROM skip_segments WHERE imdb_id = ? AND season = ? AND episode = ? AND kind = ? AND source = 'auto'")
@@ -172,7 +147,6 @@ export class SkipSegmentStore {
     return true;
   }
 
-  /** Segments détectés automatiquement pour un épisode. */
   autoSegmentsFor(imdbId: string, season: number, episode: number): AutoSegment[] {
     return this.db
       .prepare(
@@ -189,7 +163,6 @@ export class SkipSegmentStore {
       }));
   }
 
-  /** Enregistre (ou remplace) l'empreinte de référence d'une saison. */
   saveFingerprint(imdbId: string, season: number, fingerprint: SeasonFingerprint, nowIso: string): void {
     const bytes = new Uint8Array(fingerprint.points.buffer, fingerprint.points.byteOffset, fingerprint.points.byteLength);
     this.db
@@ -199,7 +172,6 @@ export class SkipSegmentStore {
       .run(imdbId, season, fingerprint.kind, fingerprint.method, bytes, nowIso);
   }
 
-  /** Empreintes de référence d'une saison pour une méthode. */
   fingerprintsFor(imdbId: string, season: number, method: string): SeasonFingerprint[] {
     return this.db
       .prepare('SELECT kind, method, fp FROM skip_fingerprints WHERE imdb_id = ? AND season = ? AND method = ?')
@@ -212,7 +184,6 @@ export class SkipSegmentStore {
       });
   }
 
-  /** Durée de l'épisode la plus récemment proposée, ou undefined. */
   durationOf(imdbId: string, season: number, episode: number): number | undefined {
     const row = this.db
       .prepare('SELECT duration FROM skip_segments WHERE imdb_id = ? AND season = ? AND episode = ? ORDER BY id DESC LIMIT 1')

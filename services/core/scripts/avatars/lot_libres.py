@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Lot « libres » du catalogue d'avatars Laststream (contrat CONTRACT.md, sections 1, 2, 4, 5).
 
 Sortie (gitignorée) dans <racine>/.avatars-build/libres/ :
@@ -56,7 +55,6 @@ LIMIT = int(os.environ.get("LIBRES_LIMIT", "0") or 0)
 UA = "Mozilla/5.0 (compatible; laststream-avatar-collector/2.0)"
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,47}$")
 
-# ---------------------------------------------------------------- Vocabulaire (animaux / personnages)
 ANIMAL = set("""cat dog fox panda lion tiger bear rabbit unicorn owl penguin koala frog monkey mouse hamster
 pig cow chicken rooster chick bird duck eagle dove peacock parrot flamingo swan goose bat wolf boar horse zebra
 giraffe elephant gorilla deer bison ox buffalo camel llama donkey hedgehog skunk otter sloth seal beaver raccoon
@@ -64,7 +62,6 @@ kangaroo squirrel turtle snake lizard crocodile dinosaur rex sauropod dragon wha
 squid crab lobster shrimp snail butterfly bug bee ant spider scorpion worm jellyfish blowfish puffer beetle
 hippopotamus rhinoceros mammoth poodle goat sheep ram rat elk moose badger leopard cheetah dodo kiwi chipmunk
 orangutan mosquito cockroach""".split())
-# Mots exclus pour les animaux : nourriture, objets, sports, formes (hot-dog, fish-cake, baseball-bat...).
 EXCL_ANIMAL = set("""nose ear ears tail leg legs cake fried cooked meat bacon steak racing web hot pie sandwich
 sushi bento food paw prints print turkey cricket bowl sauce computer trap fruit mahjong carousel flag baseball
 bowling golf""".split())
@@ -72,7 +69,6 @@ PERSON = set("""person people man woman boy girl baby child adult older alien ro
 supervillain mage fairy vampire zombie elf genie merperson merpeople merman mermaid angel princess prince pirate
 detective astronaut santa mx wizard artist singer scientist pilot judge teacher student cook farmer firefighter
 mechanic technologist guard deaf pregnant bearded""".split())
-# Mots exclus pour les personnages : objets, familles, groupes (baby-bottle, family, flag...).
 EXCL_PERSON = set("""bottle symbol shoe shoes sandal boot boots clothes hat family couple kiss holding flag
 mahjong fruit trap computer""".split())
 FANTASY = set("""superhero supervillain mage fairy vampire zombie elf genie merperson merpeople mermaid merman
@@ -88,9 +84,7 @@ CORE_PERSON = {"alien", "robot", "ghost", "ninja", "superhero", "supervillain", 
                "elf", "genie", "mermaid", "merman", "merperson", "angel", "princess", "prince", "detective",
                "astronaut", "santa-claus", "mx-claus", "person", "man", "woman", "boy", "girl", "baby", "child",
                "adult", "older-person", "old-man", "old-woman"}
-# Tons de peau : on ne garde que la version par défaut quand elle existe.
 TONE_RE = re.compile(r"-(?:(?:dark|light|medium(?:-dark|-light)?)-skin-tone|dark|light|medium(?:-dark|-light)?)$")
-# Noms français pour les mots simples les plus courants ; le reste reste en anglais humanisé.
 FR = {
     "cat": "Chat", "dog": "Chien", "fox": "Renard", "panda": "Panda", "lion": "Lion", "tiger": "Tigre",
     "bear": "Ours", "rabbit": "Lapin", "unicorn": "Licorne", "owl": "Hibou", "penguin": "Manchot",
@@ -119,7 +113,6 @@ FR = {
     "santa-claus": "Père Noël", "mermaid": "Sirène", "merman": "Triton",
 }
 
-# ---------------------------------------------------------------- Catalogue des sources
 ICONIFY_SETS = [
     ("fluent-emoji", "Fluent Emoji", "MIT", True),
     ("fluent-emoji-flat", "Fluent Emoji Flat", "MIT", True),
@@ -152,7 +145,6 @@ ROBO_SETS = [(1, "Robots", "Robot"), (2, "Monstres", "Monstre"), (3, "Têtes de 
              (4, "Chats", "Chat"), (5, "Humains", "Humain")]
 
 
-# ---------------------------------------------------------------- Utilitaires
 def slug(s):
     s = re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
     return s[:48].rstrip("-") or "x"
@@ -182,7 +174,7 @@ def http_get(url, timeout=60, tries=4):
             last = f"HTTP {exc.code}"
             if exc.code in (400, 401, 403, 404, 410):
                 break
-        except Exception as exc:  # noqa: BLE001  (réseau, timeout)
+        except Exception as exc:  # noqa: BLE001
             last = f"{type(exc).__name__}: {str(exc)[:120]}"
         if k < tries - 1:
             time.sleep(2 * (k + 1))
@@ -260,7 +252,6 @@ def coll(cid, name, source, lic, free, kid, cands, cover=False, group=None, styl
             "cands": uniq, "cover": cover, "group": group, "style": style, "pref": list(pref)}
 
 
-# ---------------------------------------------------------------- DiceBear
 def dicebear_collections():
     out = []
     for ver, slugs in (("9.x", DB_V9), ("10.x", DB_V10)):
@@ -285,7 +276,6 @@ def dicebear_collections():
     return out
 
 
-# ---------------------------------------------------------------- Iconify (emoji, game-icons) via npm
 def load_iconify(prefix):
     last = None
     for base in ("https://cdn.jsdelivr.net/npm", "https://unpkg.com"):
@@ -350,7 +340,6 @@ def game_collection():
                  "CC BY 3.0", True, False, cands)]
 
 
-# ---------------------------------------------------------------- Fluent 3D (GitHub)
 def fluent_collections():
     tree = json.load(open(cached_path("github-fluent-tree.json", FLUENT_TREE_URL), encoding="utf-8"))
     if tree.get("truncated"):
@@ -384,7 +373,6 @@ def fluent_collections():
     return out
 
 
-# ---------------------------------------------------------------- Dog CEO et The Cat API (photos)
 def dog_collections():
     data = json.loads(http_get(DOG_LIST_URL).decode("utf-8"))["message"]
     entries = []
@@ -432,7 +420,6 @@ def cat_collection():
                  cands, cover=True)]
 
 
-# ---------------------------------------------------------------- RoboHash
 def robohash_collections():
     out = []
     for n, style, label in ROBO_SETS:
@@ -444,7 +431,6 @@ def robohash_collections():
     return out
 
 
-# ---------------------------------------------------------------- Images
 def to_image(data):
     if isinstance(data, str):
         is_svg, text = True, data
@@ -523,7 +509,6 @@ def run_jobs(colls, jobs, ok, err):
                 print(f"  ... {done}/{len(futs)} (échecs à ce stade : {len(err)})", flush=True)
 
 
-# ---------------------------------------------------------------- Principal
 def verify(out):
     problems = []
     for c in out:

@@ -1,5 +1,3 @@
-/* Échec de création d'un salon : message humain par code (src/party/createError.ts) et, pour `pin_required`, saisie du code du
- * profil sur le clavier PIN existant puis nouvel essai. La cause brute reste écrite dans la console. */
 import { auth } from '../data/auth';
 import { UserApiError } from '../data/userApi';
 import { userStore } from '../data/userStore';
@@ -7,11 +5,8 @@ import { partyCreateErrorText } from '../party/createError';
 import { toast } from './dom';
 import { t } from '../i18n';
 
-/**
- * `retry` : relance la création une fois le code saisi ; `say` : où afficher le message (toast par défaut).
- */
 export async function handlePartyCreateError(err: unknown, { retry, cancel, say = toast }: { retry?: () => void; cancel?: () => void; say?: (text: string) => void } = {}) {
-  try { console.error('[watch party] création', err); } catch { /* ignoré */ }
+  try { console.error('[watch party] création', err); } catch {}
   const text = partyCreateErrorText(err);
   if (err instanceof UserApiError && err.code === 'pin_required' && retry) {
     let profile;

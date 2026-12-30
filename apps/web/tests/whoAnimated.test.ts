@@ -1,5 +1,3 @@
-// Dessin animé (LAST-1719) : pas de comparaison de visages dessinés aux photos des comédiens de doublage ; le panneau
-// montre les personnages et leurs voix, et « Demander à l'IA ».
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 const prepare = vi.fn(async () => {});
@@ -85,7 +83,6 @@ describe('Qui est à l’écran, dessin animé', () => {
     const tags = [...root.querySelectorAll('.lp-who-face .lp-who-tag b')].map((b) => b.textContent);
     expect(tags).toContain('Aang');
     expect(root.querySelector('.lp-who-card .lp-who-role')!.textContent).toBe('Voix : Zach Tyler Eisen');
-    // Tête incertaine : les personnages qui lui ressemblent, à choisir une fois.
     root.querySelectorAll<HTMLButtonElement>('.lp-who-face')[1]!.click();
     await flush();
     expect(root.querySelector('.lp-who-body')!.textContent).toContain('je le retiens pour la suite');
@@ -104,4 +101,3 @@ describe('Qui est à l’écran, dessin animé', () => {
     expect([...root.querySelectorAll('.lp-who-castrow')].map((r) => (r as HTMLElement).dataset.id)).toEqual(['2', '1']);
   });
 });
-

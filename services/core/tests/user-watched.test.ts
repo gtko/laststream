@@ -34,7 +34,6 @@ let app: RunningApp;
 let token: string;
 let profile: string;
 
-/** Application neuve, compte « alice » connecté et un profil libre. */
 async function boot(userRateLimits?: Partial<{ read: number; write: number; sensitive: number; loginPerUsername: number; authPerIp: number }>): Promise<void> {
   app = await startApp({ userRateLimits });
   await request(app, 'POST', '/user/register', { body: { username: 'alice', password: PASSWORD } });
@@ -76,7 +75,6 @@ async function continueList(): Promise<ContinueBody['items']> {
   return res.body.items;
 }
 
-/** Épisodes `from` à `to` de la saison `season`, au format attendu par l'API. */
 const episodes = (season: number, from: number, to: number): { season: number; episode: number }[] =>
   Array.from({ length: to - from + 1 }, (_, index) => ({ season, episode: from + index }));
 
@@ -186,7 +184,6 @@ describe('vu : validation et limites', () => {
   it('limite d écriture : au-delà du plafond, 429 rate_limited (même compteur que les autres écritures)', async () => {
     await app.close();
     await boot({ write: 3 });
-    // Une écriture de profil a déjà été comptée par boot(). Deux écritures passent, la troisième est refusée.
     const put = () => putWatched({ type: 'movie', tmdbId: 603, watched: true });
     expect((await put()).status).toBe(204);
     expect((await put()).status).toBe(204);

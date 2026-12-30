@@ -1,4 +1,3 @@
-/* Forum communautaire (LAST-1651) : accueil, catégories, sujets, messages, éditeur Markdown et modération. */
 .fo-body { padding: var(--page-top) var(--gutter) 96px; display: flex; flex-direction: column; gap: 22px; max-width: 980px; }
 .fo-h1 { margin: 0; font-family: var(--ff-title); font-weight: 600; font-size: clamp(24px, 3.2vw, 34px); line-height: 1.15; overflow-wrap: anywhere; }
 .fo-h2 { margin: 0 0 10px; font-family: var(--ff-title); font-weight: 600; font-size: 18px; }
@@ -15,7 +14,6 @@
 .fo-notice { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line-2); color: var(--soft); font-size: 14px; }
 .fo-pill { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; margin-inline-start: 8px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 800; }
 
-/* Accueil */
 .fo-hero { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; padding: 22px; border-radius: 20px;
   background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%), var(--surface); border: 1px solid var(--line); }
 .fo-hero-acts, .fo-cathead { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
@@ -33,7 +31,6 @@
 .fo-cat-desc { color: var(--soft); font-size: 13px; line-height: 1.45; }
 .fo-cat-meta { flex: 1 1 100%; display: flex; gap: 10px; padding-inline-start: 58px; font-size: 13px; color: var(--soft); }
 
-/* Liste des sujets */
 .fo-topics { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .fo-topic { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
 .fo-topic.is-pinned { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
@@ -48,7 +45,6 @@
 .fo-last { display: flex; align-items: center; gap: 6px; }
 .fo-more { align-self: center; }
 
-/* Sujet et messages */
 .fo-topichead { display: flex; flex-direction: column; gap: 6px; }
 .fo-staffbar { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; border-radius: 12px; border: 1px dashed var(--line-2); }
 .fo-posts { display: flex; flex-direction: column; gap: 12px; }
@@ -79,7 +75,6 @@
 .fo-pal { width: 34px; height: 34px; border-radius: 8px; border: 0; background: none; font-size: 18px; cursor: pointer; }
 .fo-pal:hover { background: var(--bg); }
 
-/* Rendu Markdown */
 .fm { font-size: 15px; line-height: 1.6; color: var(--text); overflow-wrap: anywhere; }
 .fm > :first-child { margin-top: 0; }
 .fm > :last-child { margin-bottom: 0; }
@@ -97,7 +92,6 @@
 .fm-spoiler.is-shown { color: inherit; filter: none; cursor: auto; background: var(--bg); }
 .fm-spoiler.is-shown * { color: inherit; }
 
-/* Éditeur */
 .fo-reply { display: flex; flex-direction: column; }
 .fo-compose { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
 .fo-tools { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -114,7 +108,6 @@
 .fo-err { margin: 0; color: #ff7a7a; font-size: 13px; }
 .fo-err:empty { display: none; }
 
-/* Nouveau sujet */
 .fo-newform { display: flex; flex-direction: column; gap: 14px; }
 .fo-field { display: flex; flex-direction: column; gap: 6px; }
 .fo-lab { font-family: var(--ff-title); font-weight: 700; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
@@ -123,7 +116,6 @@
 .fo-hint { margin: -6px 0 0; color: var(--soft); font-size: 13px; }
 .fo-hint:empty { display: none; }
 
-/* Modération */
 .fo-modsec { display: flex; flex-direction: column; gap: 10px; }
 .fo-report { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
 .fo-report-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -147,7 +139,6 @@
   .fo-post-side .cv-av { width: 32px !important; height: 32px !important; }
 }
 
-/* Accueil vivant (chiffres, séances, discussions, tendances, membres) */
 .fo-body.is-wide { max-width: 1200px; }
 .fo-eyebrow { margin: 0 0 6px; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
 .fo-hero { align-items: stretch; }
@@ -169,7 +160,7 @@
 @keyframes fo-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); } 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
 @media (prefers-reduced-motion: reduce) { .fo-rise, .fo-live-tag::before, .fo-ev-when.is-live::before { animation: none; } }
 
-.fo-live { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 260px); gap: 12px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: var(--ring-room) max(6px, var(--ring-room)); margin-block: calc(-1 * var(--ring-room)) calc(6px - max(6px, var(--ring-room))); padding-inline: var(--ring-room) var(--ring-room); margin-inline: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); scroll-padding-inline: var(--ring-room); }
+.fo-live { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 260px); gap: 12px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; padding-block: var(--ring-room) max(6px, var(--ring-room)); margin-block: calc(-1 * var(--ring-room)) calc(6px - max(6px, var(--ring-room))); padding-inline: var(--ring-room) var(--ring-room); margin-inline: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); scroll-padding-inline: var(--ring-room); }
 .fo-live-card { scroll-snap-align: start; display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); color: var(--text); text-decoration: none; transition: border-color 0.15s, transform 0.15s; }
 .fo-live-card:hover, .fo-live-card:focus-visible { border-color: var(--accent); transform: translateY(-2px); }
 .fo-live-tag, .fo-ev-when { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
@@ -222,7 +213,6 @@
 .fo-member-main { min-width: 0; display: flex; flex-direction: column; }
 .fo-member-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 700; }
 
-/* Séance dans un sujet et formulaire */
 .fo-evpanel { display: flex; flex-wrap: wrap; gap: 16px; padding: 18px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
   background: radial-gradient(120% 160% at 0% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%), var(--surface); }
 .fo-evpanel-main { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -241,13 +231,11 @@
   .fo-stat-n { font-size: 22px; }
 }
 
-/* Sujet alimenté par le bouton feedback de l'app (LAST-1654). */
 .fo-fbpanel { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--line-2); background: rgba(var(--ink-rgb), 0.03); }
 .fo-fbpanel-t { margin: 0; font-weight: 600; color: var(--soft); }
 .fo-fbpanel-refs { margin: 0; font-size: 12px; overflow-wrap: anywhere; }
 .fo-fbpanel-refs code { font-family: ui-monospace, Menlo, Consolas, monospace; user-select: all; }
 
-/* Lecture libre : invitation à se connecter ou à soutenir, sujets réservés floutés (le vrai titre n'est pas envoyé). */
 .fo-access { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; justify-content: space-between; margin: 0; padding: 14px 16px; border-radius: 14px;
   background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); }
 .fo-access p { margin: 0; flex: 1 1 280px; color: var(--soft); font-size: 14px; line-height: 1.5; }

@@ -37,13 +37,9 @@ const HOUR = 3600 * 1000;
 const TOO_SHORT = 'mot';
 
 let app: RunningApp;
-/** Propriétaire : son profil « alice » est le profil principal (et le profil administrateur). */
 let alice: Member;
-/** Profil adulte non principal, cible des invitations. */
 let marie: string;
-/** Profil adulte non principal, pour les cas « identifiant déjà pris par un profil ». */
 let sam: string;
-/** Profil enfant du compte. */
 let kid: string;
 
 beforeEach(async () => {
@@ -70,7 +66,6 @@ const createInvite = (profileId: string, body?: Record<string, unknown>, actor: 
     headers: { 'x-profile-id': actor },
   });
 
-/** Crée un lien pour Marie et renvoie son jeton (lien valide 72 h par défaut). */
 async function linkForMarie(body?: Record<string, unknown>): Promise<Created> {
   const res = await createInvite(marie, body);
   if (res.status !== 201) throw new Error(`lien non créé (${res.status})`);
@@ -89,7 +84,6 @@ const meOf = (token: string) => request<MeBody>(app, 'GET', '/user/me', { token 
 const loginWith = (username: string, password: string = PASSWORD) =>
   request<LoginBody | ErrorBody>(app, 'POST', '/user/login', { body: { username, password } });
 
-/** Consomme le lien de Marie avec l'identifiant « marie.hub » : renvoie la session verrouillée. */
 async function marieLoggedIn(): Promise<string> {
   const link = await linkForMarie();
   const res = await redeem(link.token, 'marie.hub');
@@ -163,7 +157,6 @@ describe('vérification d’un lien (sans le consommer)', () => {
     expect(res.body.inviter).toMatchObject({ name: 'alice' });
     expect(res.body.backdrops).toEqual(['https://image.tmdb.org/t/p/w500/matrix.jpg']);
     expect(res.body.expiresAt).toBe(link.expiresAt);
-    // Vérifier ne consomme rien : le lien reste utilisable.
     expect((await check(link.token)).body.state).toBe('ok');
     expect((await redeem(link.token, 'marie.hub')).status).toBe(201);
   });
@@ -177,7 +170,6 @@ describe('vérification d’un lien (sans le consommer)', () => {
     const used = await linkForMarie();
     await redeem(used.token, 'marie.hub');
     expect((await check(used.token)).body.state).toBe('used');
-    // Marie a déjà un identifiant : le lien révoqué est celui de Sam.
     const revoked = (await createInvite(sam)).body as Created;
     await request(app, 'DELETE', `/user/household-invites/${revoked.id}`, { token: alice.token });
     expect((await check(revoked.token)).body.state).toBe('revoked');
@@ -205,7 +197,6 @@ describe('consommation d’un lien (redeem)', () => {
     const used = (await listInvites()).body.invites.find((invite) => invite.id === link.id);
     expect(used).toMatchObject({ state: 'used' });
     expect(used?.usedAt).toBeDefined();
-    // Le lien ne sert qu'une fois.
     expect((await redeem(link.token, 'autre.nom')).body).toEqual({ error: 'used' });
   });
 
@@ -313,7 +304,6 @@ describe('session verrouillée', () => {
     const res = await request<ErrorBody>(app, 'GET', '/admin/me', { token, headers: mainHeader() });
     expect(res.status).toBe(403);
     expect(res.body).toEqual({ error: 'profile_locked' });
-    // Le propriétaire, lui, y accède.
     expect((await request(app, 'GET', '/admin/me', { token: alice.token, headers: mainHeader() })).status).toBe(200);
   });
 
@@ -375,7 +365,6 @@ describe('révocation', () => {
     expect((await request<ErrorBody>(app, 'DELETE', `/user/household-invites/${used.id}`, { token: alice.token })).body).toEqual({
       error: 'invite_used',
     });
-    // Le login créé reste valable.
     expect((await loginWith('marie.hub')).status).toBe(200);
   });
 
@@ -393,7 +382,6 @@ describe('périmètre d’une session verrouillée : parrainage, amis, identité
 
   it('parrainage et amis au niveau du compte : 403 profile_locked', async () => {
     const token = await marieLoggedIn();
-    // Un autre profil que celui du verrou (ici le principal) : refusé par la route v2, avant toute lecture du corps.
     const other = { 'x-profile-id': alice.profile };
     expect((await request<ErrorBody>(app, 'GET', '/user/invites', { token })).body).toEqual(denied);
     expect((await request<ErrorBody>(app, 'PUT', '/user/invites/x/sent', { token, body: { sent: true } })).body).toEqual(denied);
@@ -424,7 +412,6 @@ describe('périmètre d’une session verrouillée : parrainage, amis, identité
     const mine = await request<{ links: unknown[] }>(app, 'GET', '/user/social/share-links', { token, headers: { 'x-profile-id': marie } });
     expect(mine.status).toBe(200);
     expect(mine.body.links).toHaveLength(1);
-    // Un autre profil du compte n'agit pas depuis cette session, ni en lecture ni en écriture.
     const other = await request<ErrorBody>(app, 'GET', '/user/social/share-links', { token, headers: { 'x-profile-id': alice.profile } });
     expect(other.body).toEqual(denied);
     const friends = await request(app, 'GET', '/user/social/friends', { token, headers: { 'x-profile-id': marie } });
@@ -461,7 +448,6 @@ describe('suppression du profil invité', () => {
     expect(deleted.status).toBe(204);
     expect((await loginWith('sam.hub')).body).toEqual({ error: 'invalid_credentials' });
     expect((await meOf(samToken)).status).toBe(401);
-    // L’identifiant est de nouveau libre.
     expect((await request(app, 'POST', '/user/register', { body: { username: 'sam.hub', password: PASSWORD } })).status).toBe(201);
   });
 });

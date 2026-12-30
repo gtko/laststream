@@ -4,9 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-/** Script testé en sous-processus : jamais contre Sentry, seulement contre un faux serveur local (127.0.0.1). */
 const SCRIPT = fileURLToPath(new URL('../scripts/sentry-alerts.mjs', import.meta.url));
-/** Jeton fictif : il ne doit jamais apparaître dans la sortie du script. */
 const TOKEN = 'token-de-test-sans-valeur-reelle-0001';
 const BASES = ['Laststream : nouvelle issue', 'Laststream : pic d’événements', 'Laststream : DebridEgressBlockedError'];
 const namesFor = (project: string) => BASES.map((base) => `${base} (${project})`);
@@ -35,19 +33,13 @@ interface Detector {
 let server: Server;
 let apiUrl = '';
 let recorded: Recorded[] = [];
-/** Detectors par slug de projet. */
 let detectors = new Map<string, Detector[]>();
-/** Identifiants numériques des projets. */
 const PROJECT_IDS: Record<string, string> = { 'lastaddon-core': '11', 'laststream-web': '22' };
-/** Workflows stockés par identifiant ; rattachés à un projet par leurs detector_ids. */
 let workflows = new Map<string, Workflow>();
 let nextId = 1;
-/** Statut d'échec imposé aux écritures (POST/PUT), ou à toutes les requêtes (failAll). */
 let failWrites: number | null = null;
 let failAll: number | null = null;
-/** Le faux serveur ignore les filtres `project` et `type` (comportement observé sur le vrai Sentry). */
 let ignoreFilters = false;
-/** La lecture de l'identifiant du projet est refusée (jeton sans project:read). */
 let projectsForbidden = false;
 
 function readBody(req: IncomingMessage): Promise<string> {
@@ -68,7 +60,6 @@ function reply(res: ServerResponse, status: number, body: unknown): void {
 const allDetectors = () => [...detectors.values()].flat();
 const detectorIdsOf = (w: Workflow) => ((w.body.detector_ids as number[]) ?? []).map(String);
 
-/** Faux API Sentry (moteur workflows) : liste des detectors et des workflows, création, mise à jour. */
 async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const raw = await readBody(req);
   const url = new URL(req.url ?? '', 'http://127.0.0.1');
@@ -76,7 +67,6 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
   const body = raw === '' ? undefined : (JSON.parse(raw) as Record<string, unknown>);
   const method = req.method ?? '';
   recorded.push({ method, path, query: url.searchParams, auth: req.headers.authorization, body });
-  // Le faux serveur renvoie volontairement le jeton dans le corps d'erreur : le script doit l'expurger.
   if (failAll !== null) return reply(res, failAll, { detail: `refus pour ${TOKEN}` });
   if (failWrites !== null && method !== 'GET') return reply(res, failWrites, { detail: 'You do not have permission to perform this action.' });
   const projectMatch = /^\/api\/0\/projects\/([^/]+)\/([^/]+)\/$/.exec(path);
@@ -158,7 +148,6 @@ beforeEach(() => {
   ]);
 });
 
-/** Lance le script avec un environnement minimal (pas de variables SENTRY_* de la machine). */
 function run(args: string[], env: Record<string, string>): Promise<{ code: number; stdout: string; stderr: string }> {
   return new Promise((resolve) => {
     const childEnv: Record<string, string> = {
@@ -324,7 +313,6 @@ describe('scripts/sentry-alerts.mjs : création et mise à jour idempotentes', (
 
 describe('scripts/sentry-alerts.mjs : filtres de l’API ignorés', () => {
   it('le serveur renvoie tout : le detector et les alertes de l’autre projet ne sont pas touchés', async () => {
-    // Alertes de l’autre projet portant le même nom de base : elles ne doivent jamais être modifiées.
     workflows.set('900', { name: namesFor('lastaddon-core')[0] as string, body: { name: 'x', detector_ids: [101] } });
     workflows.set('901', { name: namesFor('laststream-web')[0] as string, body: { name: 'y', detector_ids: [202] } });
     workflows.set('902', { name: 'Autre projet', body: { name: 'z', detector_ids: [999] } });
@@ -335,7 +323,6 @@ describe('scripts/sentry-alerts.mjs : filtres de l’API ignorés', () => {
     const puts = recorded.filter((r) => r.method === 'PUT').map((r) => r.path);
     expect(puts.sort()).toEqual(['/api/0/organizations/laststream-test/workflows/900/', '/api/0/organizations/laststream-test/workflows/901/']);
     expect(workflows.get('902')?.body.detector_ids).toEqual([999]);
-    // Chaque création vise le detector de son propre projet.
     for (const post of recorded.filter((r) => r.method === 'POST')) {
       const name = post.body?.name as string;
       const expected = name.endsWith('(lastaddon-core)') ? 101 : 202;
@@ -384,7 +371,6 @@ describe('scripts/sentry-alerts.mjs : doublon DebridEgressBlockedError', () => {
     expect(result.stdout).toContain('couverte par « ODY-227 : appel serveur vers AllDebrid / débrideur bloqué »');
     expect(recorded.find((r) => r.method === 'GET' && r.path.endsWith('/workflows/900/'))).toBeDefined();
     const posts = recorded.filter((r) => r.method === 'POST').map((r) => r.body?.name);
-    // serveur : 2 créations ; web (sans alerte existante) : 3.
     expect(posts).toHaveLength(5);
     expect(posts).not.toContain(namesFor('lastaddon-core')[2]);
     expect(posts).toContain(namesFor('laststream-web')[2]);
@@ -396,7 +382,6 @@ describe('scripts/sentry-alerts.mjs : doublon DebridEgressBlockedError', () => {
     nextId = 1000;
     const result = await run([], live());
     expect(result.code).toBe(0);
-    // couvre le web (detector 202) mais pas le serveur (101)
     expect(result.stdout).toContain(`couverte par « ODY-227 autre projet » : laststream-web`);
     const posts = recorded.filter((r) => r.method === 'POST').map((r) => r.body?.name);
     expect(posts).toContain(namesFor('lastaddon-core')[2]);

@@ -1,4 +1,3 @@
-// Espace TV (#/tele, #/tele/soir) : pages affichées depuis le guide, rangées complémentaires (favoris, émissions, replay), erreurs et rafraîchissement.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';

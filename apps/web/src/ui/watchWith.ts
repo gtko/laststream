@@ -1,9 +1,3 @@
-/* Feuille « Avec qui ? » de la fiche d'un titre (LAST-199 lot B, refonte « Avec qui ? » de la maquette « Refonte Amis », 2026-12-12) :
- * les amis classés pour CE titre, avec la raison en clair (dans un salon, le regarde, l'a dans sa liste, l'a commencé, en ligne,
- * a adoré, l'a déjà vu, hors ligne ; voir withWhoModel). Un ami dans un salon ou qui regarde déjà ce titre se rejoint ; les autres
- * se cochent (bouton à bascule, OK à la télécommande) puis « Lancer avec … » ouvre la boîte « Watch party » avec eux déjà cochés.
- * « Planifier une soirée » ouvre la feuille de création, titre prérempli. Présence : socialStore ; salons d'amis : mêmes règles que
- * la page Ensemble (hostFriend, friendRooms). Réservée à un compte connecté, profil adulte. Feuille basse sur mobile. */
 import { auth } from '../data/auth';
 import { friendName } from '../data/homeSocial';
 import { eveningsAvailable } from '../data/eveningsStore';
@@ -26,18 +20,13 @@ import type { FriendV3 } from '../data/socialV3Api';
 import type { WhoMedia, WhoRow } from './withWhoModel';
 import '../styles/evenings.css';
 
-/** Salon ouvert, tel que renvoyé par la liste des salons. */
 type Room = Json;
-/** Titre de la fiche. */
 type Model = { name?: string; type?: string; id?: number | string; key?: string; posterPath?: string | null };
 
-/** Amis montrés au plus. */
 const ROWS_MAX = 12;
 
-/** Amis invitables : mes amis et les profils de mon foyer (jamais les amis en sourdine, écartés par whoRows). */
 const friendsNow = () => sortedFriends();
 
-/** Salon ouvert par ami (pid → id du salon), d'après les salons d'amis. */
 export function roomsByFriend(friends: FriendV3[], rooms: Room[]): Map<string, string> {
   const byPid = new Map<string, string>();
   for (const r of friendRooms(rooms, friends)) {
@@ -47,7 +36,6 @@ export function roomsByFriend(friends: FriendV3[], rooms: Room[]): Map<string, s
   return byPid;
 }
 
-/** Raison en clair d'une ligne. */
 export function reasonText(r: WhoRow): string {
   switch (r.reason) {
     case 'room': return tr('Dans un salon, rejoins-le');
@@ -61,7 +49,6 @@ export function reasonText(r: WhoRow): string {
   }
 }
 
-/** Ligne : bouton à bascule (cocher pour inviter), ou Rejoindre pour un ami dans un salon ou qui regarde ce titre. */
 export function rowHTML(r: WhoRow, picked: ReadonlySet<string>): string {
   const f = r.friend;
   const name = friendName(f);
@@ -78,14 +65,12 @@ export function rowHTML(r: WhoRow, picked: ReadonlySet<string>): string {
     '<span class="ww-check" aria-hidden="true"></span></button></li>';
 }
 
-/** Contenu de la liste : lignes, ou le message qui explique pourquoi il n'y en a pas. */
 export function watchWithListHTML(rows: WhoRow[], picked: ReadonlySet<string>): string {
   if (rows.length) return '<ul class="ww-list">' + rows.map((r) => rowHTML(r, picked)).join('') + '</ul>';
   return '<p class="ww-empty">' + tr('Tu n’as pas encore d’amis ici.') + ' <a href="#/friends" data-go data-ww-go>' + tr('Ajouter des amis') + '</a>' + tr(', ou planifie une soirée pour les inviter plus tard.') + '</p>';
 }
 
 const mediaOf = (model: Model | null): WhoMedia => ({ type: model && model.type === 'tv' ? 'tv' : 'movie', tmdbId: Number(model && model.id) || 0 });
-/** Clic dans la feuille : rejoindre, cocher, lancer, planifier, ouvrir un salon. Vrai si la feuille doit se fermer. */
 function onSheetClick(t: Element, ctx: { picked: Set<string>; repaint: () => void; opener: Element | null; model: Model | null }): boolean {
   if (t.closest('[data-ww-go]')) return true;
   const pick = t.closest<HTMLElement>('[data-ww-pick]');
@@ -112,13 +97,8 @@ function onSheetClick(t: Element, ctx: { picked: Set<string>; repaint: () => voi
   return false;
 }
 
-/** Nom des amis cochés, dans l'ordre des lignes. */
 const pickedNames = (rows: WhoRow[], picked: ReadonlySet<string>) => rows.filter((r) => picked.has(r.friend.pid)).map((r) => friendName(r.friend));
 
-/**
- * Ouvre la feuille pour `model` (titre de la fiche : `{ name, type, id, ... }`). Rend la feuille, ou `null` quand elle n'existe pas
- * pour ce profil (hors compte, profil enfant) : l'appelant garde alors son comportement d'origine.
- */
 export function openWatchWith(opener: Element | null, model: Model | null) {
   if (!eveningsAvailable()) return null;
   const pid0 = auth.profile ? auth.profile.id : '';
@@ -155,7 +135,6 @@ export function openWatchWith(opener: Element | null, model: Model | null) {
   paint();
   unsub = subscribe(paint);
   void loadActivity({ limit: 60 }).catch(() => {});
-  // Salons ouverts : lus une fois ; une réponse arrivée après la fermeture ou un changement de profil est ignorée.
   listParties(userStore.currentProfile().id, { limit: 20 }).then(
     (res) => { if (!sheet.closed && same()) { rooms = (res && res.rooms) || []; paint(); } },
     () => undefined,

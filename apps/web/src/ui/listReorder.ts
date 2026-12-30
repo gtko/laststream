@@ -1,12 +1,3 @@
-/*
- * Tri à la main des affiches d'une grille (« Ma liste ») :
- * - souris : glisser-déposer une affiche ;
- * - doigt / stylet : appui long, puis glisser (relâcher sans bouger ouvre le menu de l'affiche, comme avant) ;
- * - télécommande / clavier : rester appuyé sur OK (Entrée) soulève l'affiche, les flèches la déplacent, OK la pose,
- *   Retour (Échap) annule. Un appui court sur OK ouvre la fiche, comme avant.
- * Les voisines glissent à leur nouvelle place (animation FLIP). Chaque case est un enfant direct de la grille qui contient
- * une affiche `[data-tile]`.
- */
 import { cancelLongPress, ctxTarget, openCtx } from './ctxmenu';
 import { state } from './state';
 import { t as tr } from '../i18n';
@@ -17,7 +8,7 @@ const MOUSE_SLOP = 6;
 const TOUCH_SLOP = 10;
 const EDGE = 80;
 const FLIP_MS = 180;
-const BACK_KEYCODE = 461; // Retour de la télécommande LG
+const BACK_KEYCODE = 461;
 
 type Kind = 'mouse' | 'touch' | 'hold' | 'key';
 type Timer = ReturnType<typeof setTimeout> | undefined;
@@ -46,13 +37,11 @@ const tileIn = (cell: Element): HTMLElement | null =>
 
 const keyOf = (cell: Element): string => tileIn(cell)?.dataset.tile ?? '';
 
-/** Cases de la grille (une par affiche), dans l'ordre affiché. */
 export const cellsOf = (grid: HTMLElement): HTMLElement[] =>
   Array.from(grid.children).filter((c): c is HTMLElement => c instanceof HTMLElement && keyOf(c) !== '');
 
 export const keysOf = (grid: HTMLElement): string[] => cellsOf(grid).map(keyOf);
 
-/** Nombre de colonnes : cases alignées sur la première ligne. */
 export function columnsOf(cells: HTMLElement[]): number {
   const first = cells[0];
   if (!first) return 1;
@@ -67,7 +56,6 @@ const ARROW_STEP: Record<string, (cols: number) => number> = {
   ArrowDown: (cols) => cols,
 };
 
-/** Case visée par une flèche quand l'affiche est soulevée : ±1 à l'horizontale, ± une ligne à la verticale. */
 export function arrowTarget(index: number, count: number, cols: number, key: string): number {
   const step = ARROW_STEP[key];
   if (!step) return -1;
@@ -75,8 +63,6 @@ export function arrowTarget(index: number, count: number, cols: number, key: str
   return to < 0 || to >= count ? -1 : to;
 }
 
-/** Place d'une case dans la mise en page, sans le décalage d'une animation en cours (sinon la voisine qui glisse encore
- * sous le pointeur serait reprise pour cible et l'affiche ferait des allers-retours). */
 function layoutRect(c: HTMLElement): { left: number; top: number; right: number; bottom: number } {
   const r = c.getBoundingClientRect();
   const t = getComputedStyle(c).transform;
@@ -90,12 +76,10 @@ function layoutRect(c: HTMLElement): { left: number; top: number; right: number;
   return { left: r.left - dx, top: r.top - dy, right: r.right - dx, bottom: r.bottom - dy };
 }
 
-/** Retire la transition posée pour l'animation (le zoom au survol des cartes garde la sienne). */
 function settle(c: HTMLElement): void {
   setTimeout(() => { if (!c.classList.contains('is-dragging')) c.style.transition = ''; }, FLIP_MS + 30);
 }
 
-/** Anime une case de son ancienne place vers la nouvelle. */
 function flip(c: HTMLElement, from: DOMRect): void {
   const to = c.getBoundingClientRect();
   const dx = from.left - to.left;
@@ -109,7 +93,6 @@ function flip(c: HTMLElement, from: DOMRect): void {
   settle(c);
 }
 
-/** Place la case `cell` à l'indice `to` parmi les cases, en animant les voisines. */
 function moveCell(grid: HTMLElement, cell: HTMLElement, to: number): boolean {
   const cells = cellsOf(grid);
   const from = cells.indexOf(cell);
@@ -155,12 +138,11 @@ function suppressClick(): void {
 }
 
 function vibrate(): void {
-  try { navigator.vibrate?.(12); } catch { /* sans vibreur */ }
+  try { navigator.vibrate?.(12); } catch {}
 }
 
 const isBack = (e: KeyboardEvent): boolean => e.key === 'Escape' || e.key === 'Backspace' || e.keyCode === BACK_KEYCODE;
 
-/** Un geste de tri sur une grille : soulever, suivre le pointeur ou les flèches, poser ou annuler. */
 class Reorder {
   private g: Gesture | null = null;
   private raf = 0;
@@ -182,8 +164,6 @@ class Reorder {
     vibrate();
   }
 
-  // ---- Souris et doigt ----
-
   pointerDown(e: PointerEvent): void {
     const el = e.target;
     if (this.g || !(el instanceof Element) || el.closest('button, a, input, .t-more')) return;
@@ -195,7 +175,6 @@ class Reorder {
     if (g.kind === 'touch') g.timer = setTimeout(() => this.touchHold(g), HOLD_TOUCH_MS);
   }
 
-  /** Appui long au doigt : l'affiche se soulève ; le menu de l'affiche attendra le relâcher. */
   private touchHold(g: Gesture): void {
     if (this.g !== g) return;
     cancelLongPress();
@@ -214,7 +193,6 @@ class Reorder {
     if (!this.raf) this.raf = requestAnimationFrame(() => this.edgeScroll());
   }
 
-  /** Avant le glisser : la souris démarre au-delà du seuil ; le doigt aussi s'il est soulevé, sinon c'est un défilement. */
   private maybeStart(g: Gesture): boolean {
     const far = Math.hypot(g.x - g.sx, g.y - g.sy) > (g.kind === 'mouse' ? MOUSE_SLOP : TOUCH_SLOP);
     if (!far) return false;
@@ -237,7 +215,6 @@ class Reorder {
     this.follow(g);
   }
 
-  /** Suit le pointeur : l'affiche soulevée colle au doigt, et prend la place de la case survolée. */
   private follow(g: Gesture): void {
     const over = cellsOf(this.grid).find((c) => {
       if (c === g.cell) return false;
@@ -251,7 +228,6 @@ class Reorder {
     g.cell.style.transform = 'translate(' + g.tx + 'px,' + g.ty + 'px) scale(1.06)';
   }
 
-  /** Défilement près des bords de l'écran pendant le glisser. */
   private edgeScroll(): void {
     this.raf = 0;
     const g = this.g;
@@ -277,7 +253,6 @@ class Reorder {
     if (g.lifted) this.menuAfterHold(g.cell, e);
   }
 
-  /** Appui long sans glisser : le menu de l'affiche, comme partout ailleurs. */
   private menuAfterHold(cell: HTMLElement, e: PointerEvent): void {
     this.setLifted(cell, false);
     suppressClick();
@@ -286,20 +261,16 @@ class Reorder {
     if (t) openCtx(t, e.clientX, e.clientY);
   }
 
-  /** Doigt posé sur une affiche soulevée : la page ne défile pas, et le menu natif de l'appui long est ignoré. */
   holding(): boolean {
     const g = this.g;
     return !!g && g.kind === 'touch' && (g.lifted || g.dragging);
   }
-
-  // ---- Télécommande et clavier ----
 
   keyDown(e: KeyboardEvent): void {
     if (this.g && this.g.kind === 'key') this.keyWhileLifted(e, this.g);
     else this.keyStart(e);
   }
 
-  /** OK : un appui court ouvre la fiche (au relâcher), un appui maintenu soulève l'affiche. */
   private keyStart(e: KeyboardEvent): void {
     const el = e.target;
     if (e.key !== 'Enter' || e.ctrlKey || e.metaKey || e.altKey || !(el instanceof Element) || !el.matches('[data-tile]')) return;
@@ -324,7 +295,7 @@ class Reorder {
     e.preventDefault();
     e.stopPropagation();
     if (e.key === 'Enter' || e.key === ' ') {
-      if (e.repeat) return; // OK encore enfoncé depuis la prise
+      if (e.repeat) return;
       this.finish(false);
       focusTile(g.cell);
       say(this.grid, tr('Affiche posée en position {n} sur {total}', positionOf(this.grid, g.cell)));
@@ -350,9 +321,6 @@ class Reorder {
     tileIn(g.cell)?.click();
   }
 
-  // ---- Fin du geste ----
-
-  /** Pose (ou remet en place si `cancel`) l'affiche ; prévient `onDrop` si l'ordre a changé. */
   finish(cancel: boolean): void {
     const g = this.g;
     if (!g) return;
@@ -371,7 +339,6 @@ class Reorder {
     if (!cancel && keys.join(',') !== g.startKeys.join(',')) this.onDrop(keys, keyOf(g.cell));
   }
 
-  /** Remet les cases dans l'ordre d'avant le geste ; le reste (message de fin) repasse dessous. */
   private restore(keys: string[]): void {
     const byKey = new Map(cellsOf(this.grid).map((c) => [keyOf(c), c] as const));
     for (const k of keys) {
@@ -382,13 +349,8 @@ class Reorder {
   }
 }
 
-/**
- * Active le tri à la main sur `grid`. `onDrop(keys, movedKey)` reçoit les clés dans le nouvel ordre affiché, seulement si
- * l'ordre a changé. Renvoie la fonction qui désactive le tri.
- */
 export function enableReorder(grid: HTMLElement, onDrop: DropHandler): () => void {
   const r = new Reorder(grid, onDrop);
-  // OK maintenu y soulève une affiche : ui/tvHold.ts (menu) et la légende des touches s'en écartent.
   grid.dataset.reorder = '1';
   const ac = new AbortController();
   const signal = ac.signal;

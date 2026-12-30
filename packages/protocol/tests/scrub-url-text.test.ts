@@ -1,5 +1,3 @@
-// scrubUrl / scrubText partagés : cas portés des tests de laststream-app (préréglage application) et de lastaddon
-// (préréglage Worker), plus l'union des deux comportements. Toutes les adresses sont factices.
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PLACEHOLDERS, scrubText, scrubUrl, tryScrubUrl, type ScrubOptions } from '../src/scrub.js';
 
@@ -7,7 +5,6 @@ const CFG = 'eyJ' + 'a'.repeat(120);
 const SECRET = 'SECRET-FAKE-123';
 const MAGNET = 'magnet:?xt=urn:btih:0000000000000000000000000000000000000000&dn=film';
 
-/** Préréglage de laststream-app. */
 const APP = 'https://app.example';
 const appHash = (hash: string): string => {
   if (!hash) return '';
@@ -22,7 +19,6 @@ const app: ScrubOptions = {
   placeholders: { redacted: '[retiré]', debridUrl: '[url retirée]', magnetUrl: '[url retirée]', magnetText: '[magnet retiré]', removedUrl: '[url retirée]' },
 };
 
-/** Préréglage de lastaddon (Worker) : les placeholders par défaut. */
 const HOST = 'https://addon.example.test';
 const worker: ScrubOptions = { origin: HOST };
 

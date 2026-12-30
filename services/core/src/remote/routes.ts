@@ -16,14 +16,6 @@ const WINDOW_MS = 60_000;
 
 const claimSchema = z.object({ k: z.string().min(1).max(64), name: z.string().max(200).optional() });
 
-/**
- * API de la télécommande (LAST-1690), montée sous /remote. Les appairages vivent dans des Durable Objects (Workers
- * seulement) : sans `remote`, toutes les routes répondent 501 `remote_unavailable`. La WebSocket (/remote/:id/ws) est
- * traitée à part, avant l'application (voir ws.ts).
- *
- * - POST /remote/pair (compte connecté) : l'écran ouvre un appairage, reçoit son identifiant et son jeton d'écran.
- * - POST /remote/:id/claim (sans compte) : le téléphone échange la clé du QR code (usage unique, 5 min) contre son jeton.
- */
 export function registerRemoteRoutes(app: App, deps: AppDeps, backend: UserBackend, remote: RemoteBackend | undefined): void {
   const pairs = createSharedLimiter(deps.sharedLimits, 'remotePair', 10, WINDOW_MS);
   const claims = createSharedLimiter(deps.sharedLimits, 'remoteClaim', 10, WINDOW_MS);

@@ -1,8 +1,4 @@
 // @vitest-environment jsdom
-/* Rendu 60 i/s sur box Android TV (Chromecast Google TV 4K, Mali-G31 MP2, 2 Go RAM) :
- * plafond d'images TMDB, zéro :has(~) / filter: blur / backdrop-filter / height-transition / width-transition sur TV,
- * pool unique d'iframe YouTube (fiche ON par défaut, accueil Ken Burns par défaut + option), backStack tvPeek,
- * carrousel héros fenêtré (2 slides), teinte GPU sans recalcul :root. */
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -64,7 +60,7 @@ describe('tvPeek : hdSize() jamais original sur TV + backStack + Ken Burns par d
     delete document.documentElement.dataset.tvLite;
     expect(hdSize()).toBe('w1280');
     delete document.documentElement.dataset.device;
-    expect(hdSize()).toBe('w1280'); // jamais l'original
+    expect(hdSize()).toBe('w1280');
   });
 
   it('enregistre #tv-peek dans backStack et le ferme au retour Android sans réduire l’app', async () => {
@@ -86,7 +82,6 @@ describe('tvPeek : hdSize() jamais original sur TV + backStack + Ken Burns par d
     expect(pk.el).not.toBeNull();
     expect(hasLayers()).toBe(true);
 
-    // Simule le retour Android (popstate vers l'état précédent).
     history.replaceState(null, '', location.href);
     handlePopState();
     expect(pk.el).toBeNull();
@@ -97,14 +92,13 @@ describe('tvPeek : hdSize() jamais original sur TV + backStack + Ken Burns par d
 describe('gardes CSS 60 i/s Mali-G31 MP2 (data-tv-lite & data-device="tv")', () => {
   it('styles.css : aucun :has(~) actif sur TV, .is-shift-l/.is-shift-r en translate3d, contain sur row/card, shimmer GPU', () => {
     const css = readCss('styles/styles.css');
-    // Plus aucun :has(~) (recalcul de style de toute la page à chaque pas) : écartement par classes (ui/rowFocus.ts).
     expect(css.split('\n').filter((line) => line.includes(':has(~'))).toEqual([]);
     expect(css).toContain('[data-device="tv"] :is(.row, .f-posters, .wk-track) > .is-shift-l');
     expect(css).toContain('[data-device="tv"] :is(.row, .f-posters, .wk-track) > .is-shift-r');
     expect(css).toContain('translate3d(');
-    expect(css).toMatch(/\.card\s*\{[^}]*contain:\s*layout style;/); // jamais paint : il rogne anneau, survol et rangées glissées
-    expect(css).toMatch(/\.row-section\s*\{[^}]*contain:\s*layout style;/); // jamais paint : il rogne anneau, survol et rangées glissées
-    expect(css).toMatch(/\.row\s*\{[^}]*contain:\s*layout style;/); // jamais paint : il rogne anneau, survol et rangées glissées
+    expect(css).toMatch(/\.card\s*\{[^}]*contain:\s*layout style;/);
+    expect(css).toMatch(/\.row-section\s*\{[^}]*contain:\s*layout style;/);
+    expect(css).toMatch(/\.row\s*\{[^}]*contain:\s*layout style;/);
     expect(css).not.toContain('background-position: 200%');
   });
 
@@ -186,22 +180,18 @@ describe('pool unique d’iframe YouTube réutilisable + politique A3', () => {
     fr1.dispatchEvent(new Event('load'));
     expect(getYoutubePoolIframe()).toBe(fr1);
 
-    // Seconde vidéo dans le même hôte : même iframe réutilisée + loadVideoById.
     const fr2 = acquireYoutubeIframe(host, 'vid2', { src: ambientSrc('vid2'), title: 'T2', start: 20, end: 50 });
     expect(fr2).toBe(fr1);
     expect(posted.some((m) => m.func === 'loadVideoById')).toBe(true);
 
-    // Flèche D-pad : pause immédiate.
     posted.length = 0;
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
     expect(posted.some((m) => m.func === 'pauseVideo')).toBe(true);
 
-    // Lancement lecteur : destruction immédiate de l'iframe.
     window.dispatchEvent(new CustomEvent('ls-player-starting'));
     expect(getYoutubePoolIframe()).toBeNull();
     expect(host.querySelector('iframe')).toBeNull();
 
-    // Pression mémoire LMK : destruction immédiate.
     const fr3 = acquireYoutubeIframe(host, 'vid3', { src: ambientSrc('vid3'), title: 'T3' });
     expect(getYoutubePoolIframe()).toBe(fr3);
     window.dispatchEvent(new CustomEvent('ls-trim-memory', { detail: { level: 15 } }));

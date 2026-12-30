@@ -1,4 +1,3 @@
-// Boîte de lancement « Watch party » (Social v3) et messages d'erreur humains de la création de salon.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';

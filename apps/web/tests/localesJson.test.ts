@@ -1,5 +1,3 @@
-// Les catalogues de traduction sont lus tels quels par le build (web, Worker, site) : un JSON invalide
-// (virgule de trop après une résolution de conflit, par ex.) casse toutes les livraisons. Ce test le bloque en CI.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';

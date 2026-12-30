@@ -1,5 +1,3 @@
-// LAST-142 : playSource remet la phase à « loading » et doit réaligner les boucles (moteurs singletons, pause qui survit à la source),
-// sinon le délai de démarrage (StallWatch) n'est jamais évalué ; la boucle d'interface porte aussi le suivi du salon.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -48,7 +46,6 @@ describe('playSource réaligne les boucles (LAST-142)', () => {
     const { playSource } = await import('../src/player/session.js');
     await playSource(REQUEST, views, views[0], null, { resume: 'none' });
     await vi.waitFor(() => expect(Array.from(document.querySelectorAll('video')).map((v) => v.getAttribute('src') || v.src).find((s) => s)).toBe('https://cdn.test/ep1.mp4'), { timeout: 15_000 });
-    // Boucles dormantes (pause ou onglet caché avant le changement de source) : la nouvelle source doit les réveiller.
     stopTicks();
     expect(ticksAsleep()).toBe(true);
     const { playView } = await import('../src/player/sessionPlay.js');
@@ -63,14 +60,13 @@ describe('playSource réaligne les boucles (LAST-142)', () => {
     const { partyBridge } = await import('../src/party/bridge');
     await playSource(REQUEST, views, views[0], null, { resume: 'none' });
     await vi.waitFor(() => expect(Array.from(document.querySelectorAll('video')).map((v) => v.getAttribute('src') || v.src).find((s) => s)).toBe('https://cdn.test/ep1.mp4'), { timeout: 15_000 });
-    // Minuteries simulées : la boucle d'interface est réarmée sous horloge fictive (aucune attente réelle, donc aucun pas perdu sous charge).
     stopTicks();
     const tick = vi.spyOn(partyBridge, 'tick').mockImplementation(() => undefined);
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     try {
       syncTicks();
       await vi.advanceTimersByTimeAsync(1100);
-      expect(tick.mock.calls.length).toBeGreaterThanOrEqual(4); // 250 ms ; la boucle lente seule n'en ferait qu'un
+      expect(tick.mock.calls.length).toBeGreaterThanOrEqual(4);
     } finally {
       stopTicks();
       vi.useRealTimers();

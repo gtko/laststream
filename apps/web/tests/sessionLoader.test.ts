@@ -1,4 +1,3 @@
-// Chargement différé du lecteur (LAST-129) : un seul import, nouvel essai après un échec, fermeture pendant le chargement.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const toast = vi.fn();
@@ -28,7 +27,7 @@ describe('sessionLoader', () => {
     l.prelaunch({ key: 'movie:1' } as never);
     await vi.waitFor(() => expect(mod.prelaunch).toHaveBeenCalledWith({ key: 'movie:1' }));
     await l.playBest({} as never, null);
-    l.prelaunch({ key: 'movie:2' } as never); // module déjà là : appel direct
+    l.prelaunch({ key: 'movie:2' } as never);
     expect(mod.prelaunch).toHaveBeenCalledWith({ key: 'movie:2' });
     expect(loads).toBe(1);
   });
@@ -70,7 +69,6 @@ describe('sessionLoader', () => {
     sessionFactory = () => { if (first) { first = false; throw new Error('réseau'); } return fake(); };
     const l = await load();
     await expect(l.playBest({} as never, null)).rejects.toThrow();
-    // le module d'import n'est pas remis en cache par vitest : le chargeur doit retenter l'import
     const before = loads;
     await l.playBest({} as never, null).catch(() => undefined);
     expect(loads).toBeGreaterThan(before);
@@ -88,7 +86,6 @@ describe('sessionLoader', () => {
     release();
     await p;
     expect(m.playBest).not.toHaveBeenCalled();
-    // une lecture demandée ensuite démarre normalement
     await l.playBest({} as never, null);
     expect(m.playBest).toHaveBeenCalledTimes(1);
   });
@@ -119,7 +116,6 @@ describe('sessionLoader', () => {
     const removed = remove.mock.calls.filter((c) => c[0] === 'popstate');
     expect(added.length).toBe(1);
     expect(removed.map((c) => c[1])).toEqual(added.map((c) => c[1]));
-    // popstate tardif : sans effet sur une lecture suivante
     window.dispatchEvent(new PopStateEvent('popstate'));
     await l.playBest({} as never, null);
     expect(m.playBest).toHaveBeenCalledTimes(2);

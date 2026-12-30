@@ -1,5 +1,3 @@
-// LAST-1615 : une réaction emoji de salon part par le WebSocket du salon et ne s'affiche qu'une fois (l'écho du salon). La note
-// est postée en silence pour les marqueurs et la carte de chaleur. Hors salon, le chemin d'origine ne change pas.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => {
@@ -64,7 +62,6 @@ const note = (id: string, pos: number, extra: Partial<Note> = {}): Note => ({
 
 type Handler = (d: unknown) => void;
 let handlers: Record<string, Handler> = {};
-/** Client de salon minimal : état, réglages, envoi d'une réaction, et abonnements retenus pour les déclencher. */
 const fakeParty = () => {
   handlers = {};
   return {
@@ -83,7 +80,7 @@ const player = () => ({
 });
 
 beforeEach(() => {
-  clock += 5000; // une minute de marge entre les tests : la limite d'une réaction par seconde ne mélange pas les cas
+  clock += 5000;
   vi.spyOn(Date, 'now').mockImplementation(() => clock);
   flash.mockClear();
   toast.mockClear();
@@ -125,7 +122,7 @@ describe('réaction de salon (LAST-1615)', () => {
     notesTick(S.P, { time: 99.5, paused: false });
     notesTick(S.P, { time: 100.5, paused: false });
     expect(flash).not.toHaveBeenCalled();
-    expect(S.P.notes.list.map((n: Note) => n.id)).toEqual(['srv-9']); // reste un marqueur
+    expect(S.P.notes.list.map((n: Note) => n.id)).toEqual(['srv-9']);
   });
 
   it('au plus une réaction de salon par seconde : la seconde est ignorée sans erreur', () => {
@@ -189,7 +186,6 @@ describe('écho et filtre de salon (LAST-1615)', () => {
     expect(flash).toHaveBeenCalledTimes(1);
   });
 
-  // Le salon donne le nom d'affichage du participant (« compte » ou « compte · profil »), jamais un pid : le filtre le rapproche du handle de l'ami.
   it('un ami du salon connu sous « compte · profil » ou en autre casse : son emoji a déjà son écho, il n’est pas doublé', () => {
     client.participants = [{ username: 'Greg · lou' }];
     startNotes(S.P);
@@ -242,8 +238,6 @@ describe('réaction de salon au lecteur natif (LAST-1615)', () => {
   });
 });
 
-// LAST-1627 : sur Android, une réaction posée dans le natif part au salon même si le social amis est coupé ; en salon, les
-// avatars du natif sont les membres du salon (hors moi). Hors salon, rien ne change.
 const nativeEngine = () => ({ kind: 'native', state: () => ({ time: 100, duration: 7200 }), pushMessage: vi.fn(), setNotes: vi.fn(), setSocial: vi.fn() });
 
 describe('réaction native en salon (LAST-1627)', () => {
@@ -321,7 +315,6 @@ describe('avatars natifs en salon (LAST-1627)', () => {
 });
 
 describe('limite d’envoi des réactions de salon', () => {
-  // Dernier test du fichier : la limite est un état partagé de module, mesuré ici à des instants explicites.
   it('une réaction par seconde, mesurée à l’instant donné', () => {
     const t = clock + 60_000;
     expect(partyReactLimit.ready(t)).toBe(true);

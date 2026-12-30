@@ -1,4 +1,3 @@
-/* Saisons et épisodes pour le panneau du lecteur : réponse canonique de lastAddon (/lt/series/:tmdbId/episodes) ou saison TMDB. */
 import { episodeParts, partLabel, type EpisodePart } from '../data/episodeParts';
 import { t as tr } from '../i18n';
 
@@ -9,15 +8,10 @@ export interface EpisodeInfo {
   overview: string;
   still: string;
   airDate: string;
-  /** Déjà diffusé à la date donnée. */
   aired: boolean;
-  /** Lisible : diffusé, ou diffusion dans les 14 prochains jours (« peut-être déjà en ligne », la recherche de sources décide). */
   playable: boolean;
-  /** Identifiant de flux `<imdb>:<saison>:<épisode>` selon la numérotation du serveur ; absent si l'IMDb est inconnu. */
   streamId?: string;
-  /** Partie d'une émission diffusée en plusieurs épisodes (« Partie 1/2 »), d'après le titre. */
   part?: EpisodePart;
-  /** Épisode filler ou récapitulatif d'un anime (lastAddon, d'après MyAnimeList). */
   filler?: EpisodeFiller;
 }
 
@@ -33,45 +27,32 @@ export interface CanonicalSeries {
   episodes: Map<number, EpisodeInfo[]>;
 }
 
-/** Jour civil de l'appareil (AAAA-MM-JJ) : l'épisode diffusé ce jour-là est diffusé, même avant minuit UTC. */
 export const localDay = (d: Date): string =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_MS = 86_400_000;
 
-/** Fenêtre « peut-être déjà en ligne » : les épisodes diffusés dans les 14 prochains jours sont lisibles. */
 const SOON_WINDOW_DAYS = 14;
 
-/** Un épisode sans date est considéré comme diffusé (les séries anciennes n'en ont pas toujours). */
 export function isAired(airDate: string, today: string = localDay(new Date())): boolean {
   return !airDate || airDate <= today;
 }
 
-/** Jours entre `today` et `airDate` (AAAA-MM-JJ) ; null si une des deux dates n'est pas exploitable. */
 function daysUntil(airDate: string, today: string = localDay(new Date())): number | null {
   if (!ISO_DAY.test(airDate) || !ISO_DAY.test(today)) return null;
   const diff = Math.round((Date.parse(airDate) - Date.parse(today)) / DAY_MS);
   return Number.isFinite(diff) ? diff : null;
 }
 
-/**
- * Diffusion dans les 1 à 14 jours qui suivent `today` : l'épisode peut déjà être en ligne (streaming avant la TV).
- * Aujourd'hui ou passé : c'est `isAired`, pas ce cas. Sans date, ou au-delà de 14 jours : false.
- */
 export function playableSoon(airDate: string, today: string = localDay(new Date())): boolean {
   const d = daysUntil(airDate, today);
   return d !== null && d >= 1 && d <= SOON_WINDOW_DAYS;
 }
 
-/** Lisible maintenant : diffusé, ou diffusion proche (voir `playableSoon`). */
 export function isPlayable(airDate: string, today: string = localDay(new Date())): boolean {
   return isAired(airDate, today) || playableSoon(airDate, today);
 }
 
-/**
- * Épisode suivant pour l'enchaînement automatique. Un épisode connu mais pas encore diffusé n'est jamais lancé
- * automatiquement (lancement manuel seulement). Épisode non chargé : inchangé, la recherche de sources décide.
- */
 export function autoNextEpisode(
   next: { season: number; episode: number } | null, episodes: ReadonlyMap<number, readonly EpisodeInfo[]>, skipFillers = false,
 ): { season: number; episode: number } | null {
@@ -81,10 +62,6 @@ export function autoNextEpisode(
   return !info || info.aired ? next : null;
 }
 
-/**
- * Premier épisode qui n'est ni filler ni récap à partir de `from` (inclus), dans l'ordre des saisons chargées.
- * S'arrête sur un épisode pas encore diffusé (aucun lancement automatique) ; null au bout de la liste chargée.
- */
 function nextCanon(
   from: { season: number; episode: number }, episodes: ReadonlyMap<number, readonly EpisodeInfo[]>,
 ): { season: number; episode: number } | null {
@@ -99,7 +76,6 @@ function nextCanon(
   return null;
 }
 
-/** Épisodes filler et récap de la réponse `{ fillers: [{ season, episode, kind }] }` de lastAddon, par clé « saison:épisode ». */
 export function fillerKinds(resp: unknown): Map<string, EpisodeFiller> {
   const out = new Map<string, EpisodeFiller>();
   const list = (resp as { fillers?: unknown } | null)?.fillers;
@@ -112,7 +88,6 @@ export function fillerKinds(resp: unknown): Map<string, EpisodeFiller> {
   return out;
 }
 
-/** Marque les épisodes filler et récap d'après la réponse de lastAddon (voir fillerKinds). */
 export function applyFillers(episodes: ReadonlyMap<number, readonly EpisodeInfo[]>, resp: unknown): void {
   for (const [key, kind] of fillerKinds(resp)) {
     const [season = 0, episode] = key.split(':').map(Number);
@@ -121,16 +96,11 @@ export function applyFillers(episodes: ReadonlyMap<number, readonly EpisodeInfo[
   }
 }
 
-/** Marque les épisodes qui sont les parties d'une même émission (la liste est celle d'une saison, triée). */
 export function markParts(list: EpisodeInfo[]): EpisodeInfo[] {
   episodeParts(list).forEach((part, i) => { const ep = list[i]; if (part && ep) ep.part = part; });
   return list;
 }
 
-/**
- * Partie suivante de la même émission quand l'épisode donné n'en est pas la dernière (« Partie 1/2 » → « Partie 2/2 ») :
- * la suite directe, à lancer sans que la lecture ne paraisse coupée.
- */
 export function nextPart(episodes: readonly EpisodeInfo[] | undefined, episode: number): EpisodeInfo | null {
   const cur = episodes?.find((e) => e.episode === episode);
   if (!cur?.part || cur.part.index >= cur.part.total) return null;
@@ -138,11 +108,6 @@ export function nextPart(episodes: readonly EpisodeInfo[] | undefined, episode: 
   return next?.part && next.part.index === cur.part.index + 1 ? next : null;
 }
 
-/**
- * Libellés de la carte de fin d'épisode. `continues` : l'épisode suivant est la suite directe de l'épisode en cours
- * (« Partie 1/2 » → « Partie 2/2 ») ; sinon c'est un épisode ordinaire, qui garde « Épisode suivant » même s'il est
- * lui-même la première partie d'une autre émission.
- */
 export function nextCardLabels(continues: boolean, next: Pick<EpisodeInfo, 'part'> | undefined): { kicker: string; playLabel: string } {
   const part = next?.part;
   if (!part) return { kicker: '', playLabel: '' };
@@ -151,7 +116,6 @@ export function nextCardLabels(continues: boolean, next: Pick<EpisodeInfo, 'part
     : { kicker: `${tr('Épisode suivant ·')} ${partLabel(part)}`, playLabel: '' };
 }
 
-/** Réponse canonique `{ seasons: [{ number, episodeCount }], episodes: [{ season, episode, name… }] }` ; null si inexploitable. */
 export function normalizeCanonical(resp: unknown, today: string = localDay(new Date())): CanonicalSeries | null {
   const r = resp as { seasons?: unknown; episodes?: unknown } | null;
   if (!r || !Array.isArray(r.episodes) || !r.episodes.length) return null;
@@ -175,7 +139,6 @@ export function normalizeCanonical(resp: unknown, today: string = localDay(new D
   return seasons.length ? { seasons, episodes } : null;
 }
 
-/** Filtre de recherche : numéro (« 5 », « é5 ») ou morceau du titre, sans accents ni casse. */
 export function filterEpisodes(list: readonly EpisodeInfo[], query: string): EpisodeInfo[] {
   const strip = (t: string): string => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const q = strip(query.trim());
@@ -184,7 +147,6 @@ export function filterEpisodes(list: readonly EpisodeInfo[], query: string): Epi
   return list.filter((e) => (num ? e.episode === Number(num[1]) : strip(e.name).includes(q) || strip(e.overview).includes(q)));
 }
 
-/** Premier épisode lisible (diffusé ou bientôt disponible) et non vu, en partant de la saison donnée puis les suivantes. */
 export function firstUnseen(
   seasons: readonly SeasonInfo[], episodes: ReadonlyMap<number, readonly EpisodeInfo[]>, fromSeason: number, seen: (season: number, episode: number) => boolean,
   skipFillers = false,

@@ -19,7 +19,6 @@ function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 }
 
-/** Faux fetch TMDB : une réponse par URL exacte ; toute URL non prévue répond 500. Aucun réseau. */
 function tmdb(table: Record<string, () => Response>) {
   const mock = vi.fn(async (input: Parameters<typeof fetch>[0], _init?: RequestInit) => {
     const handler = table[String(input)];
@@ -69,7 +68,6 @@ describe('nameMatchesTitles : le nom de la release contient le titre de la séri
     expect(nameMatchesTitles('Lupin.S03E01.VOSTFR.1080p', ['Lupin'])).toBe(true);
     expect(nameMatchesTitles('Breaking Bad S04 MULTI VFF', ['Breaking Bad'])).toBe(true);
     expect(nameMatchesTitles('Dune.Deuxieme.Partie.2024.FRENCH', ['Dune : Deuxième Partie'])).toBe(true);
-    // Titre romaji : « Sousou no Frieren » est un titre connu ; « Frieren » seul ne commence pas le nom (voir le bloc strict).
     expect(nameMatchesTitles('Sousou.No.Frieren.S01E05.MULTi', ['Sousou no Frieren'])).toBe(true);
   });
 

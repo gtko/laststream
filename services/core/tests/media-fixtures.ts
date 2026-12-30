@@ -1,15 +1,5 @@
-/**
- * Fixtures binaires MKV et MP4 construites en code (aucun fichier média), et faux serveur Range.
- * Les builders produisent la structure minimale que lisent les parseurs de src/media.
- */
-
 import type { FetchFn } from '../src/sources/http.js';
 
-// ---------------------------------------------------------------------------
-// EBML (Matroska)
-// ---------------------------------------------------------------------------
-
-/** Identifiant EBML sur sa longueur naturelle (le marqueur de longueur est déjà dans la valeur). */
 function encodeId(id: number): Buffer {
   const length = id >= 0x1000000 ? 4 : id >= 0x10000 ? 3 : id >= 0x100 ? 2 : 1;
   const out = Buffer.alloc(length);
@@ -21,7 +11,6 @@ function encodeId(id: number): Buffer {
   return out;
 }
 
-/** Taille EBML sur la longueur minimale. */
 function encodeSize(size: number): Buffer {
   for (let length = 1; length <= 8; length++) {
     if (size < 2 ** (7 * length) - 1) {
@@ -38,12 +27,10 @@ function encodeSize(size: number): Buffer {
   throw new Error('taille trop grande pour la fixture');
 }
 
-/** Élément EBML de taille connue. */
 export function ebml(id: number, payload: Buffer): Buffer {
   return Buffer.concat([encodeId(id), encodeSize(payload.length), payload]);
 }
 
-/** Élément EBML de taille inconnue (0x01FFFFFFFFFFFFFF) : sa fin est le bord du parent. */
 function ebmlUnknownSize(id: number, payload: Buffer): Buffer {
   return Buffer.concat([encodeId(id), Buffer.from([0x01, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff]), payload]);
 }
@@ -72,17 +59,13 @@ function float64(id: number, value: number): Buffer {
   return ebml(id, payload);
 }
 
-/** Type Matroska codé dans TrackType. */
 const TRACK_TYPE_CODE = { video: 1, audio: 2, subtitle: 17 } as const;
 
-/** Piste MKV à construire. Langue et drapeaux omis = absents du fichier (défauts Matroska). */
 export interface MkvTrackSpec {
   number: number;
   type: keyof typeof TRACK_TYPE_CODE;
   codecId: string;
-  /** Element Language (ISO 639-2). */
   language?: string;
-  /** Element LanguageBCP47 (ex. 'fr-CA'). */
   languageIetf?: string;
   name?: string;
   channels?: number;
@@ -111,7 +94,6 @@ function trackEntry(spec: MkvTrackSpec): Buffer {
   return ebml(0xae, Buffer.concat(parts));
 }
 
-/** Jeu par défaut : 1 vidéo, 2 audio (fre E-AC-3 Atmos 6 canaux ; eng AAC 2 canaux), 1 sous-titre (fre). */
 export function defaultMkvTracks(): MkvTrackSpec[] {
   return [
     { number: 1, type: 'video', codecId: 'V_MPEG4/ISO/AVC' },
@@ -123,17 +105,12 @@ export function defaultMkvTracks(): MkvTrackSpec[] {
 
 export interface MkvOptions {
   tracks?: MkvTrackSpec[];
-  /** Durée en secondes (Info > Duration, TimecodeScale = 1 ms). */
   durationSec?: number;
-  /** Segment à taille inconnue. */
   unknownSegmentSize?: boolean;
-  /** Cluster à taille inconnue (placé en dernier, il s'étend jusqu'à la fin). */
   unknownClusterSize?: boolean;
-  /** Taille du bloc média factice dans le Cluster. */
   clusterBytes?: number;
 }
 
-/** Construit un fichier MKV : EBML, Segment (SeekHead, Info, Tracks, Void, Cues, Cluster). */
 export function buildMkv(options: MkvOptions = {}): Buffer {
   const tracks = options.tracks ?? defaultMkvTracks();
   const header = ebml(0x1a45dfa3, str(0x4282, 'matroska'));
@@ -155,11 +132,6 @@ export function buildMkv(options: MkvOptions = {}): Buffer {
   return Buffer.concat([header, segment]);
 }
 
-// ---------------------------------------------------------------------------
-// MP4 / MOV
-// ---------------------------------------------------------------------------
-
-/** Boîte ISO BMFF de taille 32 bits. */
 export function box(type: string, ...payloads: Buffer[]): Buffer {
   const payload = Buffer.concat(payloads);
   const header = Buffer.alloc(8);
@@ -168,7 +140,6 @@ export function box(type: string, ...payloads: Buffer[]): Buffer {
   return Buffer.concat([header, payload]);
 }
 
-/** Boîte de taille 64 bits (taille 1 puis champ largesize). */
 export function largeBox(type: string, payload: Buffer): Buffer {
   const header = Buffer.alloc(16);
   header.writeUInt32BE(1, 0);
@@ -177,7 +148,6 @@ export function largeBox(type: string, payload: Buffer): Buffer {
   return Buffer.concat([header, payload]);
 }
 
-/** Code de langue ISO 639-2 empaqueté sur 16 bits (1 bit de remplissage, trois codes de 5 bits). */
 export function packLanguage(code: string): number {
   const [a = 0, b = 0, c = 0] = [...code].map((letter) => letter.charCodeAt(0) - 0x60);
   return (a << 10) | (b << 5) | c;
@@ -206,7 +176,6 @@ function hdlr(handler: string): Buffer {
   return box('hdlr', Buffer.alloc(8), Buffer.from(handler, 'latin1'), Buffer.alloc(12), Buffer.from('Handler\0'));
 }
 
-/** Sample entry audio (AudioSampleEntry v0) : nombre de canaux à l'offset 24. */
 function audioSampleEntry(codec: string, channels: number): Buffer {
   const entry = Buffer.alloc(36);
   entry.writeUInt32BE(36, 0);
@@ -218,7 +187,6 @@ function audioSampleEntry(codec: string, channels: number): Buffer {
   return entry;
 }
 
-/** Sample entry générique (vidéo, sous-titres) : seul le fourcc compte pour les tests. */
 function genericSampleEntry(codec: string): Buffer {
   const entry = Buffer.alloc(40);
   entry.writeUInt32BE(40, 0);
@@ -227,12 +195,9 @@ function genericSampleEntry(codec: string): Buffer {
   return entry;
 }
 
-/** Piste MP4 à construire. */
 export interface Mp4TrackSpec {
   handler: 'soun' | 'vide' | 'subt';
-  /** Code ISO 639-2 sur trois lettres (ex. 'fre', 'und'). */
   language: string;
-  /** Fourcc du sample entry (mp4a, ec-3, ac-3, tx3g, avc1…). */
   codec: string;
   channels?: number;
 }
@@ -257,14 +222,11 @@ function uintBuffer32(value: number): Buffer {
 
 export interface Mp4Options {
   tracks?: Mp4TrackSpec[];
-  /** 'moov-first' : ftyp, moov, mdat. 'moov-last' : ftyp, mdat, moov (cas « moov à la fin »). */
   layout: 'moov-first' | 'moov-last';
   durationSec?: number;
-  /** Taille du mdat factice, en octets. */
   mdatBytes?: number;
 }
 
-/** Jeu MP4 par défaut : une piste audio fre E-AC-3 6 canaux, une audio eng AAC 2 canaux, un sous-titre fre. */
 export function defaultMp4Tracks(): Mp4TrackSpec[] {
   return [
     { handler: 'soun', language: 'fre', codec: 'ec-3', channels: 6 },
@@ -273,7 +235,6 @@ export function defaultMp4Tracks(): Mp4TrackSpec[] {
   ];
 }
 
-/** Construit un fichier MP4 (ftyp, moov, mdat) dans l'ordre demandé. */
 export function buildMp4(options: Mp4Options): Buffer {
   const tracks = options.tracks ?? defaultMp4Tracks();
   const ftyp = box('ftyp', Buffer.from('isom', 'latin1'), uintBuffer32(0x200), Buffer.from('isomiso2mp41', 'latin1'));
@@ -284,33 +245,22 @@ export function buildMp4(options: Mp4Options): Buffer {
     : Buffer.concat([ftyp, mdat, moov]);
 }
 
-/** Offset du moov dans un fichier construit par buildMp4 (position de son en-tête). */
 export function moovOffsetOf(file: Buffer): number {
   const at = file.indexOf('moov', 0, 'latin1');
   if (at < 4) throw new Error('moov absent de la fixture');
   return at - 4;
 }
 
-// ---------------------------------------------------------------------------
-// Faux serveur HTTP (aucun réseau)
-// ---------------------------------------------------------------------------
-
-/** Appel enregistré par le faux serveur. */
 export interface RecordedCall {
   url: string;
   range: string | undefined;
   headers: Record<string, string>;
 }
 
-/** Copie un Buffer dans un Uint8Array à buffer propre, accepté par Response. */
 function bodyOf(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
   return Uint8Array.from(bytes);
 }
 
-/**
- * Faux fetch qui sert `file` : requêtes `Range: bytes=a-b` (et `bytes=a-`) → 206 avec Content-Range ;
- * hors bornes → 416 ; sans Range, ou avec `ignoreRange` → 200 et le fichier entier.
- */
 export function rangeServer(file: Buffer, options: { ignoreRange?: boolean } = {}): {
   fetch: FetchFn;
   calls: RecordedCall[];

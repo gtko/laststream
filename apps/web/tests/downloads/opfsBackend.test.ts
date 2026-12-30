@@ -1,5 +1,3 @@
-// Stockage OPFS (ODY-199) : le système de fichiers est simulé en mémoire (dossiers imbriqués, écriture validée à close(),
-// erreur injectable au write). Le test d'intégration enchaîne SegmentedStore et OpfsBackend sur ce faux OPFS.
 import { describe, expect, it } from 'vitest';
 import {
   OpfsBackend,
@@ -19,13 +17,11 @@ class FakeDir {
 }
 
 interface Faults {
-  /** Prochain `write()` d'un flux d'écriture : lève cette erreur, sans effet. */
   writeError?: unknown;
 }
 
 const domError = (name: string): DOMException => new DOMException(name, name);
 
-/** Nom d'un DOMException (ou de toute erreur). */
 async function nameOf(p: Promise<unknown>): Promise<string | undefined> {
   try {
     await p;
@@ -36,7 +32,6 @@ async function nameOf(p: Promise<unknown>): Promise<string | undefined> {
 }
 
 function fileHandle(parent: FakeDir, name: string, faults: Faults): OpfsFileHandle {
-  // Comme le vrai OPFS, le fichier n'apparaît qu'à createWritable() (vide) ; getFile() lit l'état validé.
   const current = (): FakeFile | undefined => {
     const child = parent.children.get(name);
     return child instanceof FakeFile ? child : undefined;
@@ -54,7 +49,6 @@ function fileHandle(parent: FakeDir, name: string, faults: Faults): OpfsFileHand
         parent.children.set(name, file);
       }
       const target = file;
-      // Rien n'est validé avant close() : write() accumule, close() remplace le contenu, abort() jette.
       let staged: Uint8Array[] = [];
       return {
         async write(data) {
@@ -110,7 +104,6 @@ function dirHandle(node: FakeDir, faults: Faults): OpfsDirectory {
   };
 }
 
-/** Faux OPFS : `tree` est la racine réelle, `root` le handle que l'appli obtient de `navigator.storage.getDirectory()`. */
 function fakeOpfs() {
   const tree = new FakeDir();
   const faults: Faults = {};
@@ -127,7 +120,6 @@ const concat = (...parts: Uint8Array[]): Uint8Array<ArrayBuffer> => {
   }
   return out;
 };
-/** Octets d'un Blob ; null s'il est absent. */
 async function octets(blob: Blob | null): Promise<Uint8Array | null> {
   return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
 }
@@ -193,9 +185,9 @@ describe('OpfsBackend', () => {
     await backend.write('tt1', 0, A);
 
     const dir = dirOf(fs.tree, 'tt1');
-    dir.children.set('0000000000000000.crswap', fileWith(C)); // nom non conforme (suffixe)
+    dir.children.set('0000000000000000.crswap', fileWith(C));
     dir.children.set('notes.txt', fileWith(C));
-    dir.children.set('0000000000001000', new FakeDir()); // un dossier, pas un segment
+    dir.children.set('0000000000001000', new FakeDir());
 
     expect(await backend.list('tt1')).toEqual([{ start: 0, length: 1000 }]);
     expect(await backend.usage()).toBe(1000);

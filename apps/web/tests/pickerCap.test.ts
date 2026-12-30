@@ -1,4 +1,3 @@
-// Sélecteur de sources : taille à côté de la résolution, filtre 2K, plafond de résolution signalé (ODY-236).
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

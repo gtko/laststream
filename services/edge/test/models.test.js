@@ -1,4 +1,3 @@
-// Modèles chargés à la demande par l'app (LAST-1736) : relayés depuis la release GitHub du modèle, avec CORS.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import worker, { modelRequest } from '../src/index.js';

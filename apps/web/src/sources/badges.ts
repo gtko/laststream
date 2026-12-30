@@ -1,25 +1,14 @@
 import '../styles/badges.css';
-/* Badges des formats (vidéo, HDR, audio, canaux) et pastille d'adéquation au débit, pour le sélecteur de sources.
- * Logos officiels (Wikimedia Commons, dans public/badges/, sources et marques dans SOURCES.md) pour les formats qui en
- * ont un ; sinon badges maison : libellés, couleurs et pictogrammes originaux. Une valeur inconnue reste un texte
- * neutre (mêmes classes qu'avant). Fonctions pures, testées. */
 
 import { escapeHtml } from '../data/format';
 import { t as tr } from '../i18n';
 
-/** Données d'une source : libellés (picker) ou valeurs brutes lastAddon (h264, x265, DDP, DTS:X…). */
 export interface BadgeInfo {
-  /** REMUX, BluRay, WEB-DL… */
   source?: string;
-  /** AVC, HEVC, AV1… ou brut (h264, x265…). */
   codec?: string;
-  /** Puces HDR (DV, HDR10+…) ou texte brut (Dolby Vision, DoVi…). */
   hdr?: readonly string[];
-  /** « TrueHD Atmos 7.1 » ou liste brute de codecs audio. */
   audio?: string | readonly string[];
-  /** Disposition brute des canaux (« 5.1 »). */
   channels?: string;
-  /** 10 pour une source 10-bit (voir `bitDepthOf`). */
   bitDepth?: number;
 }
 
@@ -30,7 +19,6 @@ interface Rule {
   re: RegExp;
   id: string;
   label: string;
-  /** Nom complet : aria-label et infobulle. */
   name: string;
 }
 
@@ -52,7 +40,6 @@ const CODEC_RULES: Rule[] = [
   { re: /avc|h\.?264|x\.?264/i, id: 'avc', label: tr('AVC · H.264'), name: tr('AVC (H.264) · codec vidéo très répandu') },
 ];
 
-/** Ordre d'importance : DV, HDR10+, HDR10, HLG, puis le HDR générique. */
 const HDR_RULES: Rule[] = [
   { re: /dolby|^dv$|\bdv\b|dovi/i, id: 'dv', label: tr('Dolby Vision'), name: tr('Dolby Vision · vidéo HDR dynamique') },
   { re: /hdr10\+|hdr10plus/i, id: 'hdr10p', label: 'HDR10+', name: tr('HDR10+ · HDR dynamique ouverte') },
@@ -83,7 +70,6 @@ const CHANNEL_RULES: Rule[] = [
   { re: /^7\.1$/, id: 'ch71', label: '7.1', name: tr('7.1 · surround (8 canaux)') },
 ];
 
-// Pictogrammes originaux (barres HDR, orbite objet, haut-parleur) : dessinés pour ces badges, pas des logos.
 const ICON_BARS = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="1.5" y="9.5" width="3" height="5" rx="1"/><rect x="6.5" y="5.5" width="3" height="9" rx="1"/><rect x="11.5" y="1.5" width="3" height="13" rx="1"/></svg>';
 const ICON_ORBIT = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><ellipse cx="8" cy="8" rx="7" ry="3.2" fill="none" stroke="currentColor" stroke-width="1.3" transform="rotate(-24 8 8)"/><circle cx="8" cy="8" r="2.2"/></svg>';
 const ICON_SPEAKER = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1.5 5.5h2.5L8 2.5v11L4 10.5H1.5z"/><path d="M10.5 5.5a3.2 3.2 0 0 1 0 5M12.7 3.3a6.3 6.3 0 0 1 0 9.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
@@ -96,10 +82,6 @@ export { escapeHtml };
 
 const match = (rules: readonly Rule[], text: string): Rule | null => rules.find((r) => r.re.test(text)) ?? null;
 
-/**
- * Logos officiels publiés dans public/badges/ (fichiers, licences et marques : public/badges/SOURCES.md). `mono` : logo noir
- * sur fond transparent, éclairci en CSS (.bdg-mono). Les formats absents d'ici gardent le badge maison.
- */
 const LOGOS: Record<string, { file: string; mono?: boolean }> = {
   dv: { file: 'dolby-vision.svg', mono: true },
   atmos: { file: 'dolby-atmos.svg', mono: true },
@@ -129,7 +111,6 @@ function chip(rule: Pick<Rule, 'id' | 'label' | 'name'>): string {
 
 const neutral = (cls: string, text: string): string => '<span class="' + cls + '">' + escapeHtml(text) + '</span>';
 
-/** 10 si le texte annonce un 10-bit (« 10bit », « 10-bit », « Hi10P »), sinon undefined. */
 export function bitDepthOf(text: string): number | undefined {
   return /\b(10[- ]?bit|hi10p?)\b/i.test(text) ? 10 : undefined;
 }
@@ -141,7 +122,6 @@ function videoPart(info: BadgeInfo): string {
     const r = match(SOURCE_RULES, src);
     out += r ? chip(r) : neutral('s-type', src);
   }
-  // HDR : une puce par format reconnu, dans l'ordre d'importance ; le HDR générique cède la place à HDR10 et HDR10+.
   const ids = new Set<string>();
   const unknownHdr: string[] = [];
   for (const raw of info.hdr ?? []) {
@@ -171,7 +151,6 @@ function audioPart(info: BadgeInfo): string {
   const codec = match(AUDIO_RULES, text);
   const tokenFound = CHANNEL_TOKEN.exec(text);
   const channelsRaw = (info.channels ?? '').trim() || (tokenFound ? tokenFound[1] + '.' + tokenFound[2] : '');
-  // Texte restant (codec inconnu) : sans les canaux ni le mot « Atmos », déjà traités à part.
   const rest = text.replace(CHANNEL_TOKEN, ' ').replace(/atmos/gi, ' ').replace(/\s+/g, ' ').trim();
   if (codec) out += chip(codec);
   else if (rest) out += neutral('s-audio', rest);
@@ -183,19 +162,13 @@ function audioPart(info: BadgeInfo): string {
   return out;
 }
 
-/**
- * HTML des badges d'une source. `part` : « video » (source, HDR, codec vidéo, 10-bit) ou « audio » (codec audio, Atmos,
- * canaux). Une valeur non reconnue devient un texte neutre, sans badge.
- */
 export function codecBadges(info: BadgeInfo, part: BadgePart = 'video'): string {
   return part === 'audio' ? audioPart(info) : videoPart(info);
 }
 
-/** Niveau d'adéquation d'une source au débit de la connexion, en Mb/s. Bornes : ≤ 60 % fluide, ≤ 90 % juste, au-delà risque. */
 export function fitLevel(sourceMbps: number | null | undefined, connMbps: number | null | undefined): FitLevel {
   const ok = (x: number | null | undefined): x is number => typeof x === 'number' && Number.isFinite(x) && x >= 0;
   if (!ok(sourceMbps) || !ok(connMbps) || connMbps === 0) return 'unknown';
-  // Comparaison multipliée : pas d'erreur d'arrondi sur les bornes exactes (60 % et 90 %).
   if (sourceMbps * 100 <= connMbps * 60) return 'fluid';
   if (sourceMbps * 100 <= connMbps * 90) return 'tight';
   return 'risky';
@@ -210,10 +183,6 @@ const FIT_TEXT: Record<Exclude<FitLevel, 'unknown'>, { label: string; word: stri
   risky: { label: tr('Risque de coupures'), word: tr('risque de coupures'), glyph: '!' },
 };
 
-/**
- * Pastille d'adéquation au débit (débits en kb/s, comme `bitrateKbps` et la mesure). Connexion inconnue ou source sans
- * débit : pastille neutre « Débit inconnu » (le bouton « Mesurer » est dans le sélecteur, pas dans la carte).
- */
 export function fitBadge(sourceKbps: number | null | undefined, connKbps: number | null | undefined): string {
   const s = toMbps(sourceKbps);
   const c = toMbps(connKbps);

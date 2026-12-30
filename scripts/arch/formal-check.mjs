@@ -1,10 +1,3 @@
-// Concept 10 — vérification formelle : TLC (TLA+) explore tous les états de chaque modèle de <racine>/<nom>/
-// (par défaut services/core/spec) et prouve ses invariants (fichier <Nom>.cfg). Échoue au moindre contre-exemple.
-// Un modèle qui déclare « \* Reachable: N » doit avoir exactement N états distincts : le test de conformité du code
-// (@spec <Nom>) retrouve le même nombre en rejouant les transitions sur l'implémentation (lien spec ↔ code).
-// Usage : node scripts/arch/formal-check.mjs <chemin/vers/tla2tools.jar> [<racine des specs>…]
-//   ex. node scripts/arch/formal-check.mjs tla2tools.jar services/core/spec apps/native/spec
-// Le jar est épinglé et vérifié (version et SHA-256) dans .github/workflows/core-ci.yml et native-ci.yml.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';

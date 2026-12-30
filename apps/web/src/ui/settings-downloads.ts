@@ -1,5 +1,3 @@
-/* Réglages > Lecture > Stockage (ODY-204) : espace utilisé, limite d'espace, Wi-Fi seulement, qualité et langue mémorisées,
- * stockage persistant (web) et suppression de tous les téléchargements. Les gestes sont délégués sur #detail (page Réglages). */
 import { getDownloads, getSpace, persistStorage, platformAvailability } from '../downloads/service';
 import { getDeleteAfterWatch, getDownloadSettings, LIMIT_CHOICES, setDeleteAfterWatch, setDownloadSettings } from '../downloads/settings';
 import { formatBytes, gauge } from '../downloads/viewModel';
@@ -17,10 +15,8 @@ const limitLabel = (b: number | null | undefined) => (b == null ? tr('Sans limit
 const isWeb = () => !isAndroidApp() && !isShellEnvironment();
 
 let wantFocus = false;
-/** « Réglages de stockage » (écran Téléchargements) : la carte est amenée à l'écran à l'ouverture des réglages. */
 export const focusStorageSettings = () => { wantFocus = true; };
 
-/** Carte « Stockage » du panneau Lecture ; vide si l'appareil ne télécharge pas. */
 export function downloadsStorageCard() {
   const av = platformAvailability();
   if (!av.ok) return card(tr('Stockage'), '<p class="set-hint">' + esc(av.reason) + '</p>', { attrs: 'id="set-dl" tabindex="-1"' });
@@ -68,7 +64,6 @@ async function fillSpace() {
   bar.classList.toggle('is-full', g.level === 'full');
 }
 
-/** Interrupteurs de la carte (settings.js les bascule puis appelle ceci). */
 export function applyDownloadToggle(pref: string, on: boolean) {
   if (pref === 'dl-wifi') setDownloadSettings({ wifiOnly: on });
   else if (pref === 'dl-after') setDeleteAfterWatch(on);

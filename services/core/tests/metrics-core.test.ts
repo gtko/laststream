@@ -43,7 +43,6 @@ describe('groupes de routes', () => {
     expect(routeLabel('/user/profiles/6f1c2c9e-1111-2222-3333-444455556666/library')).toBe('/user/profiles/:id/library');
     expect(routeLabel('/')).toBe('/');
     expect(routeLabel('/health')).toBe('/health');
-    // Noms de route composés ou avec chiffres : gardés tels quels (ce ne sont pas des identifiants).
     expect(routeLabel('/Zm9vYmFyc2VjcmV0Y29uZmln/lt/person-why')).toBe('/:config/lt/person-why');
     expect(routeLabel('/Zm9vYmFyc2VjcmV0Y29uZmln/lt/top10/movie')).toBe('/:config/lt/top10/movie');
   });
@@ -75,7 +74,6 @@ describe('épuration des messages d\'erreur', () => {
 describe('histogramme et percentiles', () => {
   it('p50 et p95 d\'une distribution connue', () => {
     const acc = new MetricsAccumulator(() => T0);
-    // 90 requêtes rapides (≈ 20 ms) et 10 lentes (≈ 800 ms).
     for (let i = 0; i < 90; i += 1) acc.request('stream', 200, 20);
     for (let i = 0; i < 10; i += 1) acc.request('stream', 200, 800);
     const store = new MemoryMetricsStore(() => T0);
@@ -266,7 +264,6 @@ describe('service en mémoire (mode Node)', () => {
     const report = await service.report('1h');
     expect(report.totals.requests).toBe(2);
     expect(report.totals.status['5xx']).toBe(1);
-    // Une seconde lecture additionne sans doubler.
     expect((await service.report('1h')).totals.requests).toBe(2);
   });
 });

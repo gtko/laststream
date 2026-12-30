@@ -1,9 +1,3 @@
-/**
- * Import d'une liste publique d'un autre service pour une rangée de l'accueil (`GET /lt/list-import?url=`) :
- * MDBList (clé du serveur), Trakt (identifiant d'application du serveur) et TMDB. Renvoie les identifiants TMDB, dans
- * l'ordre de la liste, gardés 12 h en cache : la rangée suit la liste d'origine sans appel à chaque ouverture.
- * IMDb et Letterboxd n'ont pas d'API ouverte : l'app importe leur export CSV (résolu côté client).
- */
 import { getJson, LtError, type LtContext } from './context.js';
 import { tmdbGet } from './providers.js';
 
@@ -29,12 +23,10 @@ export interface ImportKeys {
   traktClientId?: string;
 }
 
-/** Titres gardés au plus par liste. */
 const IMPORT_MAX_ITEMS = 500;
 const IMPORT_TTL_MS = 12 * 3600e3;
 const SEGMENT = /^[A-Za-z0-9._~-]{1,120}$/;
 
-/** Reconnaît l'adresse d'une liste publique ; null pour un service non pris en charge ou une adresse invalide. */
 export function parseListUrl(raw: string): ListSource | null {
   let url: URL;
   try {
@@ -55,7 +47,6 @@ export function parseListUrl(raw: string): ListSource | null {
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const positiveId = (v: unknown): number | null => (typeof v === 'number' && Number.isInteger(v) && v > 0 ? v : null);
 
-/** Ajoute un titre s'il est valide et pas déjà là. */
 function push(out: ImportedItem[], seen: Set<string>, type: ImportedItem['type'] | null, id: number | null): void {
   if (type === null || id === null || out.length >= IMPORT_MAX_ITEMS) return;
   const key = `${type}:${id}`;
@@ -66,7 +57,6 @@ function push(out: ImportedItem[], seen: Set<string>, type: ImportedItem['type']
 
 const mediaOf = (v: unknown): ImportedItem['type'] | null => (v === 'movie' ? 'movie' : v === 'show' || v === 'tv' ? 'tv' : null);
 
-/** Réponse MDBList (`{ movies, shows }` ou tableau) : `id` est l'identifiant TMDB, `mediatype` movie ou show. */
 export function mdblistItems(body: unknown): ImportedItem[] {
   const list = Array.isArray(body) ? body : isRecord(body) ? [...(Array.isArray(body.movies) ? body.movies : []), ...(Array.isArray(body.shows) ? body.shows : [])] : [];
   const out: ImportedItem[] = [];
@@ -79,7 +69,6 @@ export function mdblistItems(body: unknown): ImportedItem[] {
   return out;
 }
 
-/** Réponse Trakt : `[{ type: 'movie' | 'show', movie | show: { ids: { tmdb } } }]` (épisodes et personnes ignorés). */
 export function traktItems(body: unknown): ImportedItem[] {
   const out: ImportedItem[] = [];
   const seen = new Set<string>();
@@ -93,7 +82,6 @@ export function traktItems(body: unknown): ImportedItem[] {
   return out;
 }
 
-/** Réponse TMDB `list/{id}` : `items` avec `media_type`. */
 export function tmdbListItems(body: unknown): { title: string; items: ImportedItem[] } {
   const out: ImportedItem[] = [];
   const seen = new Set<string>();
@@ -125,7 +113,6 @@ async function fetchList(ctx: LtContext, src: ListSource, keys: ImportKeys): Pro
   return { source: 'tmdb', ...tmdbListItems(body) };
 }
 
-/** Titres d'une liste publique, en cache 12 h (partagé : la liste est publique). */
 export function importList(ctx: LtContext, rawUrl: string, keys: ImportKeys): Promise<ImportedList> {
   const src = parseListUrl(rawUrl);
   if (src === null) throw new LtError(400, 'unsupported_list');

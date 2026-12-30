@@ -1,15 +1,3 @@
-//! Mise à jour de l'app : flux signé ed25519 vérifié par `updater.rs` (partagé avec la coque Windows : hôte autorisé
-//! `app.laststream.app`, https, signature vérifiée avant toute lecture, SHA-256 du fichier, `.part` supprimé en cas
-//! d'échec). Flux propre à cette coque et à l'architecture : `https://app.laststream.app/app/tauri/<os>-<arch>/latest.json`
-//! (`macos-aarch64`, `macos-x86_64`, `windows-x86_64`, `linux-x86_64`).
-//!
-//! Premier contrôle après `app-ready`, puis toutes les 12 h. Une version prête : signal `autoupdater-show-notif` (comme
-//! la coque Windows) et boîte « Redémarrer maintenant / Plus tard » (la page n'envoie jamais `autoupdater-notif-clicked`,
-//! la coque Windows téléchargeait donc sans jamais installer).
-//! - macOS : archive `.app.tar.gz` extraite, l'app remplacée puis relancée (après la fermeture de la coque) ;
-//! - Windows : installeur NSIS lancé en silencieux, puis l'app relancée ;
-//! - Linux : l'AppImage remplacée puis relancée (le .deb suit le gestionnaire de paquets).
-
 use std::path::Path;
 use std::process::{Command, Stdio};
 use std::sync::{Arc, Mutex};
@@ -29,7 +17,6 @@ use crate::laststream_app::updater::{self, Update, Updater};
 use crate::shell::Shell;
 use crate::Opt;
 
-/// Installeur vérifié en attente (version, fichier, SHA-256).
 static READY: Mutex<Option<Update>> = Mutex::new(None);
 
 fn default_endpoint() -> Url {
@@ -41,9 +28,6 @@ fn default_endpoint() -> Url {
     .expect("URL du flux valide")
 }
 
-/// Linux : seule l'AppImage sait se remplacer. Installée par le .deb (pas de variable APPIMAGE), l'app téléchargeait
-/// l'AppImage entière toutes les 12 h puis proposait un redémarrage qui échouait : aucun contrôle dans ce cas, le
-/// gestionnaire de paquets s'en charge.
 fn can_self_update() -> bool {
     #[cfg(target_os = "linux")]
     {
@@ -72,7 +56,6 @@ pub fn start<R: Runtime>(shell: &Arc<Shell<R>>, opt: &Opt) {
     thread::Builder::new()
         .name("autoupdater".into())
         .spawn(move || {
-            // Rien avant le premier `app-ready`.
             if rx.recv().is_err() {
                 return;
             }
@@ -124,7 +107,6 @@ fn ask_restart<R: Runtime>(app: &AppHandle<R>, version: &str) -> bool {
     }
 }
 
-/// `autoupdater-notif-clicked` ou « Redémarrer maintenant » : installeur revérifié (SHA-256) juste avant d'être lancé.
 pub fn install_and_quit<R: Runtime>(app: &AppHandle<R>) {
     let Some(file) = updater::verified_installer_to_run(&READY) else {
         return;
@@ -137,7 +119,6 @@ pub fn install_and_quit<R: Runtime>(app: &AppHandle<R>) {
 
 #[cfg(target_os = "macos")]
 fn launch_installer(archive: &Path) -> Result<(), String> {
-    // …/Laststream.app/Contents/MacOS/<exe> → …/Laststream.app
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let bundle = exe
         .ancestors()
@@ -164,7 +145,6 @@ fn launch_installer(archive: &Path) -> Result<(), String> {
         .map(|e| e.path())
         .find(|p| p.extension().is_some_and(|e| e == "app"))
         .ok_or("aucune app dans l'archive")?;
-    // Remplacement après la fermeture de la coque (pid attendu), puis relance ; l'ancienne app est rétablie en cas d'échec.
     let script = r#"while kill -0 "$1" 2>/dev/null; do sleep 0.2; done
 rm -rf "$2.old"
 if mv "$2" "$2.old" && /usr/bin/ditto "$3" "$2"; then rm -rf "$2.old"; else rm -rf "$2"; mv "$2.old" "$2"; fi
@@ -186,10 +166,8 @@ rm -rf "$4"
 fn launch_installer(installer: &Path) -> Result<(), String> {
     use std::os::windows::process::CommandExt;
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-    // Installeur NSIS silencieux (il attend la fermeture de l'app), puis relance.
     let setup = installer.with_extension("setup.exe");
     std::fs::rename(installer, &setup).map_err(|e| e.to_string())?;
-    // Ligne de commande passée telle quelle à cmd (guillemets de `start ""` compris).
     let mut command = Command::new("cmd");
     command
         .raw_arg(format!(
@@ -197,12 +175,10 @@ fn launch_installer(installer: &Path) -> Result<(), String> {
             setup.display(),
             exe.display()
         ))
-        .creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+        .creation_flags(0x0800_0000);
     detached(&mut command)
 }
 
-/// Linux : seule l'AppImage se met à jour elle-même (variable APPIMAGE : son chemin) ; le paquet .deb suit le
-/// gestionnaire de paquets. La nouvelle AppImage remplace l'ancienne après la fermeture de la coque, puis se lance.
 #[cfg(target_os = "linux")]
 fn launch_installer(appimage: &Path) -> Result<(), String> {
     let current =

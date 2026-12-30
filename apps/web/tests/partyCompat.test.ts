@@ -1,4 +1,3 @@
-// Compatibilité des invités de la watch party : parseur des codecs, verdict et avertissement, choix d'une source compatible.
 import { describe, expect, it } from 'vitest';
 import {
   audioKnown, compatWarning, fileCodecsOf, guestStatuses, isCompatibleSource, isStreamable, parseSourceCodecs, pickCompatibleSource, verdictOf, type FileCodecs, type GuestStatus, type SourceLike,

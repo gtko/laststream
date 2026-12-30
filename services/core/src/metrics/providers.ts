@@ -1,30 +1,12 @@
-/**
- * Compteurs par fournisseur et par jour (UTC) : appels sortants, lectures de cache (mémoire, KV, valeur périmée servie,
- * requête jointe à un appel en vol), fiches R2 (hit, miss) et réponses 304. Module pur (aucune E/S), comme core.ts :
- * l'accumulateur d'instance, le Durable Object `Metrics` et le mode mémoire s'en servent. Conservation : PROVIDER_DAYS
- * jours UTC, jour courant inclus. Aucun identifiant de titre, de compte ni de clé ici : seulement des compteurs.
- */
-
 export const DAY_MS = 24 * 3600_000;
-/** Jours conservés (UTC), jour courant inclus. */
 const PROVIDER_DAYS = 30;
 
-/**
- * Fournisseurs suivis. Liste fermée : un nom hors liste n'entre jamais dans le stockage. `rows` : rangées d'accueil
- * communes lues dans R2 (lt/rows.ts), sans appel amont.
- */
 export const PROVIDERS = ['tmdb', 'tvdb', 'openrouter', 'cinemeta', 'mdblist', 'fanart', 'rows'] as const;
 export type ProviderName = (typeof PROVIDERS)[number];
 
-/**
- * Événements : `call` appel sortant ; `l1hit` / `l2hit` lecture servie par la mémoire / le KV ; `stale` valeur périmée
- * servie pendant un rafraîchissement ; `coalesced` requête jointe à un appel déjà en vol ; `r2hit` / `r2miss` fiche lue /
- * absente du R2 ; `304` réponse non modifiée.
- */
 const PROVIDER_EVENTS = ['call', 'l1hit', 'l2hit', 'stale', 'coalesced', 'r2hit', 'r2miss', '304'] as const;
 export type ProviderEvent = (typeof PROVIDER_EVENTS)[number];
 
-/** Compteur d'un (jour UTC, fournisseur, événement). `day` : début du jour UTC en ms epoch. */
 export interface ProviderRow {
   day: number;
   provider: ProviderName;
@@ -34,7 +16,6 @@ export interface ProviderRow {
 
 export const dayOf = (at: number): number => Math.floor(at / DAY_MS) * DAY_MS;
 
-/** Premier jour conservé à l'instant `now` (PROVIDER_DAYS jours, jour courant inclus). */
 export const providerWindowStart = (now: number): number => dayOf(now) - (PROVIDER_DAYS - 1) * DAY_MS;
 
 export const isProvider = (value: unknown): value is ProviderName => (PROVIDERS as readonly unknown[]).includes(value);
@@ -42,7 +23,6 @@ export const isProviderEvent = (value: unknown): value is ProviderEvent => (PROV
 
 const keyOf = (row: Pick<ProviderRow, 'day' | 'provider' | 'event'>): string => `${row.day}|${row.provider}|${row.event}`;
 
-/** Additionne une ligne de compteur à une table (clé : jour, fournisseur, événement). */
 export function addProviderRow(table: Map<string, ProviderRow>, row: ProviderRow): void {
   const key = keyOf(row);
   const existing = table.get(key);
@@ -50,22 +30,13 @@ export function addProviderRow(table: Map<string, ProviderRow>, row: ProviderRow
   else existing.value += row.value;
 }
 
-// Santé des fournisseurs (appels sortants) par heure UTC
-
-/** Durée d'une tranche de santé (ms). */
 export const HOUR_MS = 3600_000;
-/** Heures conservées pour la santé des fournisseurs : 8 jours, heure courante incluse. */
 export const HEALTH_HOURS = 8 * 24;
 
 export const hourOf = (at: number): number => Math.floor(at / HOUR_MS) * HOUR_MS;
 
-/** Première heure conservée à l'instant `now` (HEALTH_HOURS heures, heure courante incluse). */
 export const healthWindowStart = (now: number): number => hourOf(now) - (HEALTH_HOURS - 1) * HOUR_MS;
 
-/**
- * Hôtes des API des fournisseurs mesurés (appels sortants). Un hôte absent de la liste n'est jamais mesuré : images,
- * addons amont et services internes restent hors de la santé des fournisseurs.
- */
 const PROVIDER_HOSTS: Readonly<Record<string, ProviderName>> = {
   'api.themoviedb.org': 'tmdb',
   'api.thetvdb.com': 'tvdb',
@@ -76,7 +47,6 @@ const PROVIDER_HOSTS: Readonly<Record<string, ProviderName>> = {
   'webservice.fanart.tv': 'fanart',
 };
 
-/** Fournisseur d'une URL d'appel sortant, ou undefined (hôte hors liste ou URL illisible). Seul l'hôte est lu. */
 export function providerOfUrl(url: string): ProviderName | undefined {
   try {
     const host = new URL(url).hostname.toLowerCase();
@@ -86,13 +56,7 @@ export function providerOfUrl(url: string): ProviderName | undefined {
   }
 }
 
-/**
- * Santé d'un fournisseur sur une heure UTC : appels réussis (réponse reçue, statut < 500), échecs (réseau, délai, 5xx),
- * dernier échec (ms epoch, null sans échec) et histogramme de latence des seuls appels réussis (cases de
- * LATENCY_BOUNDS_MS, dépassement inclus). Compteurs seulement : aucune URL, clé ni identifiant.
- */
 export interface ProviderHourRow {
-  /** Début de l'heure UTC, ms epoch. */
   hour: number;
   provider: ProviderName;
   ok: number;
@@ -101,7 +65,6 @@ export interface ProviderHourRow {
   latency: number[];
 }
 
-/** Additionne une ligne de santé à une table (clé : heure, fournisseur). */
 export function addProviderHourRow(table: Map<string, ProviderHourRow>, row: ProviderHourRow): void {
   const key = `${row.hour}|${row.provider}`;
   const existing = table.get(key);
@@ -116,24 +79,15 @@ export function addProviderHourRow(table: Map<string, ProviderHourRow>, row: Pro
 }
 
 export interface ProviderCounts {
-  /** Appels sortants vers le fournisseur (échecs compris). */
   calls: number;
   l1Hits: number;
   l2Hits: number;
-  /** Valeurs périmées servies pendant un rafraîchissement (stale-while-revalidate). */
   stale: number;
-  /** Requêtes jointes à un appel déjà en vol. */
   coalesced: number;
   r2Hits: number;
   r2Misses: number;
-  /** Réponses 304 (non modifiée). */
   notModified: number;
-  /**
-   * Lectures servies sans appel sortant (mémoire, KV, périmé, jointes) / (ces lectures + appels). Un rafraîchissement en
-   * arrière-plan compte comme un appel. Null sans lecture.
-   */
   hitRate: number | null;
-  /** Fiches R2 lues / (lues + absentes). Null sans lecture R2. */
   r2HitRate: number | null;
 }
 
@@ -142,19 +96,15 @@ interface ProviderEntry extends ProviderCounts {
 }
 
 interface ProviderDayEntry {
-  /** Jour UTC, AAAA-MM-JJ. */
   day: string;
   providers: ProviderEntry[];
 }
 
 export interface ProviderReport {
   windowDays: number;
-  /** Premier et dernier jour couverts (UTC, inclus). */
   from: string;
   to: string;
-  /** Un bloc par jour ayant des compteurs, du plus ancien au plus récent. */
   byDay: ProviderDayEntry[];
-  /** Totaux par fournisseur sur la fenêtre. */
   totals: ProviderEntry[];
 }
 
@@ -184,10 +134,6 @@ function countsOf(tally: Tally): ProviderCounts {
 
 const dateOf = (at: number): string => new Date(at).toISOString().slice(0, 10);
 
-/**
- * Rapport des compteurs par fournisseur : un bloc par jour et des totaux, sur la fenêtre de PROVIDER_DAYS jours qui
- * finit au jour de `now`. Fonction pure : même résultat en mémoire et dans le Durable Object.
- */
 export function buildProviderReport(rows: readonly ProviderRow[], now: number): ProviderReport {
   const from = providerWindowStart(now);
   const to = dayOf(now);

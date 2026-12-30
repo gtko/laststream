@@ -1,4 +1,3 @@
-// « Reprendre la lecture » : un doublage trouvé pour l'épisode de la carte s'y affiche en grand (bandeau + liseré).
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';

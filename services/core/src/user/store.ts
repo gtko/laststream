@@ -38,13 +38,10 @@ export const KID_MAX_AGES = [10, 12, 16, 18] as const;
 export type KidMaxAge = (typeof KID_MAX_AGES)[number];
 export type LibrarySort = 'added' | 'title';
 
-/** Sessions simultanées par compte (libres) et par profil verrouillé : au-delà, la plus ancienne est supprimée. */
 const MAX_SESSIONS_PER_ACCOUNT = 20;
 
-/** Intervalle minimal entre deux écritures de la dernière activité d'une session (pas d'écriture à chaque requête). */
 export const SESSION_TOUCH_INTERVAL_MS = 5 * 60_000;
 
-/** Référence d'un titre : `tmdb:<id>` si l'identifiant TMDB est connu, sinon `imdb:<tt…>`. */
 export function titleRef(tmdbId: number | null, imdbId: string | null): string {
   if (tmdbId !== null) return `tmdb:${tmdbId}`;
   if (imdbId !== null) return `imdb:${imdbId}`;
@@ -60,12 +57,9 @@ export interface Account {
 
 export interface AccountRecord extends Account {
   passwordHash: string;
-  /** Compte suspendu par l'administration : connexion et sessions refusées. */
   suspended: boolean;
 }
 
-/** Compte d'une session valide, et profil auquel la session est verrouillée (null = session libre). */
-/** Échéances d'accès lues avec la session (abonnement de soutien), sans requête de plus. */
 export interface SessionAccess {
   status: string | null;
   paidUntil: string | null;
@@ -74,12 +68,10 @@ export interface SessionAccess {
 
 export type SessionAccount = Account & { lockedProfileId: string | null; access: SessionAccess };
 
-/** Profil tel que vu par le client : aucun secret, aucun compteur de PIN. */
 export interface Profile {
   id: string;
   name: string;
   avatarColor: string;
-  /** Avatar illustré (`dicebear:<style>:<graine>`), ou null : initiale sur la couleur. */
   avatar: string | null;
   isKid: boolean;
   kidMaxAge: KidMaxAge | null;
@@ -88,7 +80,6 @@ export interface Profile {
   createdAt: string;
 }
 
-/** Profil avec ses champs internes (hash du PIN, compteurs de tentatives, version du PIN) : usage serveur uniquement. */
 export interface ProfileRecord extends Profile {
   accountId: string;
   pinHash: string | null;
@@ -116,11 +107,9 @@ export interface LibraryItem {
   title: string;
   poster: string | null;
   addedAt: string;
-  /** Qui peut voir ce titre : « private » (défaut) ou « friends » (amis du compte). */
   visibility: 'private' | 'friends';
 }
 
-/** Titre de « À regarder plus tard ». */
 export type WatchLaterItem = Omit<LibraryItem, 'visibility'>;
 
 export interface LibraryWrite {
@@ -137,7 +126,6 @@ export interface ProgressItem {
   type: MediaType;
   tmdbId: number | null;
   imdbId: string | null;
-  /** Saison et épisode ; 0 pour un film. */
   season: number;
   episode: number;
   positionSec: number;
@@ -158,22 +146,12 @@ export interface ProgressWrite {
   durationSec: number;
   updatedAt: string;
   finished: boolean;
-  /**
-   * Pays de la requête (écriture de l'application). Présent : la première progression du compte sur ce titre compte un
-   * lancement (agrégat title_starts). Absent (import Stremio) : aucun lancement compté.
-   */
   country?: string;
-  /**
-   * Progression reprise d'un autre service (Stremio, Plex, Jellyfin…), pas une lecture faite ici : rangée comme un
-   * marquage (`manual`), hors historique des amis et hors rétrospective de l'année (LAST-1698).
-   */
   imported?: boolean;
 }
 
-/** Un suivi peut aussi viser une personne (acteur, réalisateur) : pas de saison ni d'épisode. */
 export type FollowType = MediaType | 'person';
 
-/** Un titre de l'historique « vu » : `watched` compte le film (1) ou les épisodes vus hors saison 0. */
 export interface WatchedTitleItem {
   type: MediaType;
   tmdbId: number | null;
@@ -182,23 +160,18 @@ export interface WatchedTitleItem {
   lastWatchedAt: string;
 }
 
-/** Une lecture de la rétrospective de l'année : un film ou un épisode, lu dans l'app (jamais un marquage « vu » manuel). */
 export interface YearPlayItem {
   type: MediaType;
   tmdbId: number;
   season: number;
   episode: number;
-  /** Secondes regardées : la durée si terminé, sinon la position atteinte. */
   watchedSec: number;
   durationSec: number;
   finished: boolean;
-  /** Dernière lecture (ISO). */
   at: string;
 }
 
-/** Lectures gardées au plus par rétrospective (un an d'épisodes quotidiens tient largement dedans). */
 const YEAR_PLAYS_MAX = 20_000;
-/** Une lecture en cours compte à partir de 5 minutes regardées. */
 const YEAR_PLAY_MIN_SEC = 300;
 
 export interface WatchedWrite {
@@ -206,7 +179,6 @@ export interface WatchedWrite {
   type: MediaType;
   tmdbId: number | null;
   imdbId: string | null;
-  /** Épisodes visés ; un film a un seul élément (0, 0). */
   episodes: readonly { season: number; episode: number }[];
   watched: boolean;
   updatedAt: string;
@@ -232,7 +204,6 @@ export interface RatingItem {
   tmdbId: number | null;
   imdbId: string | null;
   title: string | null;
-  /** Note sur 5, par pas de 0,5. */
   rating: number;
   ratedAt: string;
 }
@@ -395,7 +366,6 @@ function toProfileRecord(row: ProfileRow): ProfileRecord {
   };
 }
 
-/** Champs publics d'un profil (liste explicite : aucun champ interne ne sort du serveur). */
 export function publicProfile(record: ProfileRecord): Profile {
   return {
     id: record.id,
@@ -437,13 +407,7 @@ function toProgressItem(row: ProgressRow): ProgressItem {
   };
 }
 
-/**
- * Accès aux données utilisateur (SQLite synchrone, node:sqlite). Toutes les requêtes sont paramétrées. Les écritures
- * multiples passent par `transaction`. Les jetons de session ne sont jamais stockés en clair : l'appelant fournit
- * leur empreinte.
- */
 export class UserStore {
-  /** Dernier jour pour lequel les lancements anciens ont été purgés (au plus une purge par jour). */
   private startsPurgedOn: string | undefined;
 
   constructor(private readonly db: SqlDb) {}
@@ -452,12 +416,9 @@ export class UserStore {
     return this.db.transaction(work);
   }
 
-  /** Ferme la base (fichier libéré). Ne plus utiliser le store ensuite. */
   close(): void {
     this.db.close();
   }
-
-  // Comptes
 
   countAccounts(): number {
     const row = this.db.prepare('SELECT COUNT(*) AS n FROM accounts').get();
@@ -480,17 +441,11 @@ export class UserStore {
     return { ...toAccount(row), passwordHash: row.password_hash, suspended: row.suspended_at != null };
   }
 
-  /**
-   * Crée un compte. Le contrôle des droits (inscription ouverte ou premier compte) et l'unicité du nom sont faits
-   * dans la même transaction que l'insertion : deux inscriptions simultanées ne peuvent pas créer deux « premiers » comptes.
-   */
   createAccount(input: {
     username: string;
     passwordHash: string;
     allowSignup: boolean;
-    /** Code d'un lien de parrainage : consommé dans la même transaction, le filleul devient ami du parrain. */
     inviteCode?: string;
-    /** Avec un lien : false = aucune amitié créée (ni compte, ni profils). Défaut : true. */
     autoFriend?: boolean;
     now: string;
   }): CreateAccountResult {
@@ -499,24 +454,19 @@ export class UserStore {
       const invite = !isFirst && input.inviteCode !== undefined;
       if (!isFirst && !invite && !input.allowSignup) return { ok: false, reason: 'signup_disabled' };
       const settings = readAppSettings(this.db);
-      // Inscriptions par lien fermées par l'administration (le tout premier compte n'est jamais concerné).
-      // Un lien payé (abonnement pris avant le compte) ou une clé bêta reste valable même liens fermés.
       const ownLink = input.inviteCode !== undefined && (billingSql.isPaidInvite(this.db, input.inviteCode) || betaSql.isBetaKey(this.db, input.inviteCode));
       if (invite && !settings.invitesOpen && !ownLink) {
         return { ok: false, reason: 'invites_closed' };
       }
-      // Un identifiant de profil du foyer (login d'invité) réserve aussi le nom : un seul espace de noms.
       if (this.findAccountRecord(input.username) !== undefined) return { ok: false, reason: 'username_taken' };
       if (this.db.prepare('SELECT 1 AS n FROM profile_logins WHERE login = ?').get(input.username) !== undefined) {
         return { ok: false, reason: 'username_taken' };
       }
       if (invite && input.inviteCode !== undefined) {
-        // Lien inconnu, déjà utilisé ou révoqué par l'administration : refusé de la même façon.
         const row = this.db.prepare('SELECT used_at, revoked_at, expires_at FROM invites WHERE code = ?').get(input.inviteCode) as
           | { used_at: string | null; revoked_at: string | null; expires_at: number | null }
           | undefined;
         if (row === undefined || row.used_at !== null || row.revoked_at !== null) return { ok: false, reason: 'invite_invalid' };
-        // Billet envoyé il y a plus de 14 jours et non utilisé : refusé (le propriétaire le libère à sa prochaine consultation).
         if (row.expires_at !== null && Number(row.expires_at) <= Date.parse(input.now)) return { ok: false, reason: 'invite_expired' };
       }
       const account: Account = {
@@ -529,10 +479,9 @@ export class UserStore {
         .prepare('INSERT INTO accounts (id, username, password_hash, is_owner, created_at, invite_quota) VALUES (?, ?, ?, ?, ?, ?)')
         .run(account.id, account.username, input.passwordHash, isFirst ? 1 : 0, account.createdAt, settings.inviteDefaultQuota);
       if (invite && input.inviteCode !== undefined && !redeemInvite(this.db, input.inviteCode, account.id, input.now, input.autoFriend !== false).ok) {
-        throw new Error('lien de parrainage consommé en cours d\'inscription'); // annule la transaction (inatteignable : synchrone)
+        throw new Error('lien de parrainage consommé en cours d\'inscription');
       }
       if (invite && input.inviteCode !== undefined) billingSql.claimPaidSignup(this.db, input.inviteCode, account.id, input.now);
-      // Clé bêta activée : un an d'accès offert à partir de l'inscription (LAST-1745).
       if (invite && input.inviteCode !== undefined && betaSql.isBetaKey(this.db, input.inviteCode)) {
         billingSql.extendComp(this.db, account.id, betaSql.BETA_ACCESS_MONTHS, input.now, input.now);
       }
@@ -540,7 +489,6 @@ export class UserStore {
     });
   }
 
-  /** Change le mot de passe et révoque toutes les sessions sauf celle qui le change (`keepHash`). */
   changePassword(accountId: string, passwordHash: string, keepHash: string): void {
     this.transaction(() => {
       this.db.prepare('UPDATE accounts SET password_hash = ? WHERE id = ?').run(passwordHash, accountId);
@@ -548,32 +496,14 @@ export class UserStore {
     });
   }
 
-  /** Supprime le compte et, en cascade, sessions, profils, bibliothèques, progressions et réglages. */
   deleteAccount(accountId: string): void {
     this.db.prepare('DELETE FROM accounts WHERE id = ?').run(accountId);
   }
 
-  // Sessions
-
-  /**
-   * Ouvre une session. Les sessions expirées sont purgées et le compte garde au plus MAX_SESSIONS_PER_ACCOUNT
-   * sessions : la plus ancienne (ordre d'insertion) est supprimée au-delà. `userAgent` (en-tête de la requête) est
-   * conservé tronqué, pour la fiche administrateur.
-   */
-  /**
-   * Ouvre une session. Les sessions expirées sont purgées et le compte garde au plus MAX_SESSIONS_PER_ACCOUNT
-   * sessions : la plus ancienne (ordre d'insertion) est supprimée au-delà. `userAgent` (en-tête de la requête) est
-   * conservé tronqué, pour la fiche administrateur. `profileId` : session verrouillée sur ce profil (invitation).
-   */
   startSession(accountId: string, tokenHash: string, now: string, expiresAt: string, userAgent?: string | null, profileId?: string | null): void {
     this.transaction(() => this.openSession(accountId, tokenHash, now, expiresAt, userAgent, profileId ?? null));
   }
 
-  /**
-   * Corps de startSession, à appeler dans une transaction. Le plafond et l'éviction se comptent par (compte, profil
-   * verrouillé) : une session libre (profile_id NULL) ne compte ni n'évince jamais une session verrouillée, et
-   * réciproquement.
-   */
   private openSession(accountId: string, tokenHash: string, now: string, expiresAt: string, userAgent: string | null | undefined, profileId: string | null): void {
     this.db.prepare('DELETE FROM sessions WHERE account_id = ? AND expires_at <= ?').run(accountId, now);
     this.createSession(accountId, tokenHash, now, expiresAt, userAgent, profileId);
@@ -598,11 +528,6 @@ export class UserStore {
       .run(tokenHash, accountId, createdAt, expiresAt, storedUserAgent(userAgent), profileId);
   }
 
-  /**
-   * Compte lié à une session valide (non expirée), ou undefined, avec le profil verrouillé de la session. Met aussi la
-   * dernière activité de la session à jour, au plus une fois toutes les SESSION_TOUCH_INTERVAL_MS. Une session
-   * verrouillée sur un profil supprimé n'est plus valide.
-   */
   accountForSession(tokenHash: string, now: string): SessionAccount | undefined {
     const row = this.db
       .prepare(
@@ -637,7 +562,6 @@ export class UserStore {
     this.db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(tokenHash);
   }
 
-  /** Révoque toutes les autres sessions du compte (celle de `keepHash` reste ouverte). */
   deleteOtherSessions(accountId: string, keepHash: string): void {
     this.db.prepare('DELETE FROM sessions WHERE account_id = ? AND token_hash <> ?').run(accountId, keepHash);
   }
@@ -646,12 +570,10 @@ export class UserStore {
     this.db.prepare('DELETE FROM sessions WHERE account_id = ?').run(accountId);
   }
 
-  /** Révoque les sessions verrouillées sur un profil (et seulement celles-là) : « déconnecter partout » depuis ce profil. */
   deleteProfileSessions(accountId: string, profileId: string): void {
     this.db.prepare('DELETE FROM sessions WHERE account_id = ? AND profile_id = ?').run(accountId, profileId);
   }
 
-  /** Rotation : remplace une session valide par une nouvelle (qui garde son éventuel profil verrouillé). False si l'ancienne n'était plus valide. */
   rotateSession(oldHash: string, newHash: string, accountId: string, now: string, expiresAt: string, userAgent?: string | null): boolean {
     return this.transaction(() => {
       const old = this.db
@@ -663,8 +585,6 @@ export class UserStore {
       return true;
     });
   }
-
-  // Profils
 
   listProfiles(accountId: string): ProfileRecord[] {
     const rows = this.db
@@ -701,38 +621,24 @@ export class UserStore {
           createdAt,
         );
       syncProfileIdentity(this.db, accountId, profileId, fields.name, fields.isKid);
-      // Premier profil adulte du compte = profil principal : c'est là que se posent les amitiés d'invitation (v2).
       if (!fields.isKid && adults === 0) linkInvitedPrincipals(this.db, accountId, Date.now());
     });
   }
 
-  /**
-   * Champs modifiables ; le PIN (haché, `null` pour le retirer) n'est touché que s'il est fourni, dans la même
-   * transaction (voir setPin).
-   */
   updateProfile(accountId: string, profileId: string, fields: ProfileEditableFields, pinHash?: string | null): void {
     this.transaction(() => {
       this.updateProfileFields(accountId, profileId, fields);
       if (pinHash !== undefined) this.setPin(accountId, profileId, pinHash);
       syncProfileIdentity(this.db, accountId, profileId, fields.name, fields.isKid);
-      // Un profil enfant n'a pas d'identifiant d'invité : passer en enfant retire le login et les sessions verrouillées.
       if (fields.isKid) this.removeProfileLogin(profileId);
     });
   }
 
-  /**
-   * Retire l'identifiant d'invité d'un profil et toutes ses sessions verrouillées. Renvoie vrai si un identifiant existait.
-   * À appeler dans une transaction.
-   */
   private removeProfileLogin(profileId: string): boolean {
     this.db.prepare('DELETE FROM sessions WHERE profile_id = ?').run(profileId);
     return Number(this.db.prepare('DELETE FROM profile_logins WHERE profile_id = ?').run(profileId).changes) > 0;
   }
 
-  /**
-   * Supprime l'identifiant d'invité d'un profil du compte, avec ses sessions verrouillées, en une transaction. Le lien du
-   * foyer déjà utilisé reste utilisé. False (rien écrit) si le profil n'a pas d'identifiant.
-   */
   deleteProfileLogin(accountId: string, profileId: string): boolean {
     return this.transaction((): boolean => {
       const row = this.db.prepare('SELECT 1 AS n FROM profile_logins WHERE profile_id = ? AND account_id = ?').get(profileId, accountId);
@@ -759,10 +665,6 @@ export class UserStore {
       );
   }
 
-  /**
-   * Pose ou retire le PIN. Incrémente la version du PIN (les jetons de profil émis avant deviennent invalides) et
-   * remet à zéro les tentatives et le blocage.
-   */
   setPin(accountId: string, profileId: string, pinHash: string | null): void {
     this.db
       .prepare(
@@ -772,10 +674,6 @@ export class UserStore {
       .run(pinHash, profileId, accountId);
   }
 
-  /**
-   * Réserve une tentative de PIN, avant toute vérification. Renvoie l'échéance du blocage si le profil est bloqué
-   * (rien n'est alors compté ni vérifié). Sinon compte la tentative ; à `maxFailures`, bloque jusqu'à `lockedUntil`.
-   */
   reservePinAttempt(profileId: string, now: string, lockedUntil: string, maxFailures: number): string | null {
     return this.transaction(() => {
       const row = this.db
@@ -793,7 +691,6 @@ export class UserStore {
     });
   }
 
-  /** Échéance du blocage du PIN si elle est dans le futur, sinon null. */
   pinLockedUntil(profileId: string, now: string): string | null {
     const row = this.db.prepare('SELECT pin_locked_until FROM profiles WHERE id = ?').get(profileId) as
       | { pin_locked_until: string | null }
@@ -802,34 +699,23 @@ export class UserStore {
     return row.pin_locked_until;
   }
 
-  /** Déverrouillage réussi : compteur et blocage remis à zéro. */
   resetPinAttempts(profileId: string): void {
     this.db.prepare('UPDATE profiles SET pin_failures = 0, pin_locked_until = NULL WHERE id = ?').run(profileId);
   }
 
   deleteProfile(accountId: string, profileId: string): boolean {
     return this.transaction(() => {
-      // Profil supprimé : ses données sociales sont retirées explicitement (amitiés legacy compte↔compte, relations, groupes
-      // vides supprimés et propriété transmise, listes, liens publics et invitation réservée), avant la ligne du profil. Les
-      // clés étrangères sur pid (ON DELETE CASCADE) cascaderaient aussi, mais ne règlent ni les groupes ni les invitations.
       const row = this.db.prepare('SELECT pid FROM profiles WHERE id = ? AND account_id = ?').get(profileId, accountId) as
         | { pid: string | null }
         | undefined;
       if (row === undefined) return false;
       if (row.pid) purgeSocialData(this.db, row.pid);
-      // Login du profil (invité du foyer) et sessions verrouillées dessus : retirés avec lui (sessions : pas de clé étrangère).
       this.db.prepare('DELETE FROM sessions WHERE profile_id = ?').run(profileId);
       this.db.prepare('DELETE FROM profile_logins WHERE profile_id = ?').run(profileId);
       return this.db.prepare('DELETE FROM profiles WHERE id = ? AND account_id = ?').run(profileId, accountId).changes > 0;
     });
   }
 
-  // Invitations sur un profil du foyer (migration 27) : le jeton clair n'arrive jamais ici, seule son empreinte est reçue.
-
-  /**
-   * Crée un lien pour un profil. Le lien actif précédent du profil (non utilisé, non révoqué, non expiré) est révoqué dans
-   * la même transaction. Refus `profile_has_login` si le profil a déjà un identifiant : rien n'est écrit.
-   */
   createHouseholdInvite(write: HouseholdInviteWrite): HouseholdCreateResult {
     return this.transaction((): HouseholdCreateResult => {
       if (this.db.prepare('SELECT 1 AS n FROM profile_logins WHERE profile_id = ?').get(write.profileId) !== undefined) {
@@ -848,7 +734,6 @@ export class UserStore {
     });
   }
 
-  /** Liens du compte créés depuis `since` (ms), les plus récents d'abord, avec le nom du profil invité. */
   listHouseholdInvites(accountId: string, since: number): HouseholdInviteRow[] {
     const rows = this.db
       .prepare(
@@ -877,7 +762,6 @@ export class UserStore {
     }));
   }
 
-  /** Révoque un lien du compte (pose revoked_at ; un login déjà créé reste valable). `used` si le lien a servi. */
   revokeHouseholdInvite(accountId: string, inviteId: string, now: number): 'ok' | 'not_found' | 'used' {
     return this.transaction((): 'ok' | 'not_found' | 'used' => {
       const row = this.db.prepare('SELECT used_at, revoked_at FROM household_invites WHERE id = ? AND account_id = ?').get(inviteId, accountId) as
@@ -892,7 +776,6 @@ export class UserStore {
     });
   }
 
-  /** Lien vu par l'empreinte de son jeton, avec le profil invité et le créateur (même compte). Undefined si inconnu. */
   householdInviteByTokenHash(tokenHash: string): HouseholdInviteView | undefined {
     const row = this.db
       .prepare(
@@ -939,7 +822,6 @@ export class UserStore {
     };
   }
 
-  /** Jusqu'à `limit` affiches non vides de la bibliothèque du profil (les plus récemment ajoutées d'abord). */
   householdBackdrops(profileId: string, limit: number): string[] {
     const rows = this.db
       .prepare(
@@ -951,7 +833,6 @@ export class UserStore {
     return rows.map((row) => row.poster);
   }
 
-  /** Profils du compte qui ont un identifiant d'invité (sans limite de date). */
   linkedProfileIdsOf(accountId: string): string[] {
     const rows = this.db.prepare('SELECT profile_id FROM profile_logins WHERE account_id = ? ORDER BY created_at, profile_id').all(accountId) as {
       profile_id: string;
@@ -959,13 +840,11 @@ export class UserStore {
     return rows.map((row) => row.profile_id);
   }
 
-  /** Identifiant de connexion de l'invité d'un profil, ou undefined si le profil n'en a pas. */
   loginOfProfile(profileId: string): string | undefined {
     const row = this.db.prepare('SELECT login FROM profile_logins WHERE profile_id = ?').get(profileId) as { login: string } | undefined;
     return row?.login;
   }
 
-  /** Login de profil (identifiant de l'invité) : identifiants, compte et profil. Undefined si aucun. */
   profileLoginRecord(login: string): ProfileLoginRecord | undefined {
     const row = this.db
       .prepare(
@@ -987,11 +866,6 @@ export class UserStore {
     };
   }
 
-  /**
-   * Consommation d'un lien (transaction unique) : vérifie l'état, refuse un identifiant déjà pris (compte ou login de
-   * profil), crée le login, marque le lien utilisé et ouvre la session verrouillée sur le profil. Un nom donné renomme le
-   * profil. Rien n'est écrit en cas de refus.
-   */
   redeemHouseholdInvite(input: HouseholdRedeemInput): HouseholdRedeemResult {
     return this.transaction((): HouseholdRedeemResult => {
       const row = this.db
@@ -1020,7 +894,6 @@ export class UserStore {
         .prepare('SELECT 1 AS n FROM accounts WHERE username = ? UNION ALL SELECT 1 AS n FROM profile_logins WHERE login = ?')
         .get(input.login, input.login);
       if (taken !== undefined) return { ok: false, reason: 'login_taken' };
-      // Défensif : un profil ne reçoit qu'un identifiant (la création d'un lien le refuse déjà).
       if (this.db.prepare('SELECT 1 AS n FROM profile_logins WHERE profile_id = ?').get(row.profile_id) !== undefined) {
         return { ok: false, reason: 'used' };
       }
@@ -1047,9 +920,6 @@ export class UserStore {
     });
   }
 
-  // Bibliothèque
-
-  /** Import en bloc (bibliothèque et progression) en une seule transaction. */
   importMany(library: readonly LibraryWrite[], progress: readonly ProgressWrite[]): void {
     this.transaction(() => {
       for (const write of library) this.upsertLibraryItem(write);
@@ -1070,7 +940,6 @@ export class UserStore {
     return rows.map(toLibraryItem);
   }
 
-  /** Ajoute ou met à jour un titre. Un titre retiré puis rajouté reçoit une nouvelle date d'ajout. */
   upsertLibraryItem(write: LibraryWrite): void {
     this.db
       .prepare(
@@ -1096,14 +965,11 @@ export class UserStore {
       );
   }
 
-  /** Retire un titre de la bibliothèque (suppression logique : `removed = 1`). */
   removeLibraryItem(profileId: string, type: MediaType, ref: string): void {
     this.db
       .prepare('UPDATE library_items SET removed = 1 WHERE profile_id = ? AND type = ? AND title_ref = ?')
       .run(profileId, type, ref);
   }
-
-  // « À regarder plus tard » : liste à part de la bibliothèque (même forme, sans partage), suivie par la synchro Trakt / Simkl.
 
   listWatchLater(profileId: string): WatchLaterItem[] {
     const rows = this.db
@@ -1122,7 +988,6 @@ export class UserStore {
     }));
   }
 
-  /** Ajoute ou met à jour un titre. Un titre retiré puis rajouté reçoit une nouvelle date d'ajout. */
   upsertWatchLater(write: LibraryWrite): void {
     this.db
       .prepare(
@@ -1139,21 +1004,12 @@ export class UserStore {
       .run(write.profileId, write.type, titleRef(write.tmdbId, write.imdbId), write.tmdbId, write.imdbId, write.title, write.poster, write.addedAt);
   }
 
-  /** Retire un titre de la liste (suppression logique : `removed = 1`). */
   removeWatchLater(profileId: string, type: MediaType, ref: string): void {
     this.db
       .prepare('UPDATE watch_later_items SET removed = 1 WHERE profile_id = ? AND type = ? AND title_ref = ?')
       .run(profileId, type, ref);
   }
 
-  // Progression
-
-  /**
-   * Enregistre une progression. Une écriture plus ancienne que la ligne existante est ignorée (un import Stremio
-   * ne remplace jamais une lecture plus récente faite dans l'application).
-   * Avec un pays (écriture de l'application), une première progression du compte sur ce titre compte un lancement dans
-   * `title_starts`. Le test « première » précède l'écriture dans le même tour synchrone : rien ne s'intercale.
-   */
   upsertProgress(write: ProgressWrite): void {
     const ref = titleRef(write.tmdbId, write.imdbId);
     const country = write.country === undefined ? undefined : countryCode(write.country);
@@ -1196,10 +1052,6 @@ export class UserStore {
     }
   }
 
-  /**
-   * Titres les plus lancés dans un pays depuis un jour (AAAA-MM-JJ, inclus), `n` cumulé sur la période. Seuls les titres
-   * à MIN_STARTS lancements ou plus sont renvoyés (anonymat), du plus lancé au moins lancé.
-   */
   topStarts(country: string, sinceDay: string, limit: number): TitleStart[] {
     return topTitleStarts(this.db, countryCode(country), sinceDay, limit);
   }
@@ -1218,7 +1070,6 @@ export class UserStore {
     return row === undefined ? undefined : toProgressItem(row);
   }
 
-  /** Dernière progression de chaque titre (une ligne par titre), la plus récente d'abord. */
   latestProgressPerTitle(profileId: string): ProgressItem[] {
     const rows = this.db
       .prepare(
@@ -1234,10 +1085,6 @@ export class UserStore {
     return rows.map(toProgressItem);
   }
 
-  /**
-   * Historique « vu » du profil : une ligne par titre ayant au moins un film ou un épisode terminé (hors saison 0).
-   * Les plus récemment terminés d'abord. Une lecture en cours (non terminée) n'y figure pas.
-   */
   watchedTitles(profileId: string): WatchedTitleItem[] {
     const rows = this.db
       .prepare(
@@ -1259,11 +1106,6 @@ export class UserStore {
     }));
   }
 
-  /**
-   * Rétrospective de l'année (LAST-1691) : films et épisodes réellement lus dans l'app, dont la dernière lecture tombe
-   * dans [from, to[ (ISO). Les marquages « vu » manuels et les imports n'y sont pas (une saison marquée d'un coup ferait
-   * un faux record) ; une lecture en cours compte dès 5 minutes. Ordre chronologique, au plus YEAR_PLAYS_MAX lignes.
-   */
   yearPlays(profileId: string, from: string, to: string): YearPlayItem[] {
     const rows = this.db
       .prepare(
@@ -1279,7 +1121,6 @@ export class UserStore {
       const duration = Math.max(0, Number(row.duration_sec) || 0);
       const position = Math.max(0, Number(row.position_sec) || 0);
       const finished = row.finished === 1;
-      // Terminé : toute la durée (la position peut s'arrêter au générique) ; sinon la position, bornée par la durée.
       const watched = finished ? Math.max(duration, position) : duration > 0 ? Math.min(position, duration) : position;
       return {
         type: row.type,
@@ -1294,19 +1135,9 @@ export class UserStore {
     });
   }
 
-  /**
-   * Marque des épisodes (ou un film) vus ou non vus, en une transaction. Vu : la ligne est créée si absente, sinon
-   * passe à terminée, et sa position se règle sur la durée connue (0 si inconnue). Non vu : seules les lignes terminées
-   * sont retirées, une lecture en cours n'est pas touchée. Idempotent.
-   * Un marquage est manuel (`manual`) : il n'alimente pas l'historique des amis. Une ligne déjà terminée par une vraie
-   * lecture garde son statut réel et sa date (le re-marquage n'en fait pas un visionnage récent) ; une lecture en cours
-   * marquée vue devient un marquage manuel.
-   */
   setWatched(write: WatchedWrite): void {
     this.transaction(() => markWatchedRows(this.db, write));
   }
-
-  // Suivis
 
   listFollows(profileId: string): FollowItem[] {
     const rows = this.db
@@ -1315,7 +1146,6 @@ export class UserStore {
     return rows.map(toFollowItem);
   }
 
-  /** Suit un titre ou une personne. Un suivi existant garde sa date ; titre, affiche et notification sont mis à jour. */
   upsertFollow(write: FollowWrite): void {
     this.db
       .prepare(
@@ -1345,8 +1175,6 @@ export class UserStore {
     this.db.prepare('DELETE FROM follows WHERE profile_id = ? AND type = ? AND title_ref = ?').run(profileId, type, ref);
   }
 
-  // Notes
-
   listRatings(profileId: string, type: MediaType | undefined): RatingItem[] {
     const typeClause = type === undefined ? '' : 'AND type = ?';
     const params: string[] = type === undefined ? [profileId] : [profileId, type];
@@ -1356,7 +1184,6 @@ export class UserStore {
     return rows.map(toRatingItem);
   }
 
-  /** Note un titre (remplace la note précédente). Le titre déjà connu est conservé si l'écriture n'en donne pas. */
   upsertRating(write: RatingWrite): void {
     this.db
       .prepare(
@@ -1385,9 +1212,6 @@ export class UserStore {
     this.db.prepare('DELETE FROM ratings WHERE profile_id = ? AND type = ? AND title_ref = ?').run(profileId, type, ref);
   }
 
-  // Continuer à regarder : titres masqués
-
-  /** Date de masquage par titre, clé `type|titleRef`. Un titre masqué réapparaît dès qu'il a une progression plus récente. */
   hiddenContinue(profileId: string): Map<string, string> {
     const rows = this.db
       .prepare('SELECT type, title_ref, hidden_at FROM continue_hidden WHERE profile_id = ?')
@@ -1404,8 +1228,6 @@ export class UserStore {
       .run(profileId, type, ref, hiddenAt);
   }
 
-  // Réglages
-
   listSettings(profileId: string): SettingsMap {
     const rows = this.db.prepare('SELECT key, value FROM settings WHERE profile_id = ? ORDER BY key').all(profileId) as unknown as SettingRow[];
     const settings: SettingsMap = {};
@@ -1413,7 +1235,6 @@ export class UserStore {
     return settings;
   }
 
-  /** Fusionne des réglages : `null` supprime la clé, toute autre valeur remplace l'existante. */
   writeSettings(profileId: string, entries: readonly [string, unknown][]): void {
     this.transaction(() => {
       for (const [key, value] of entries) {
@@ -1431,7 +1252,6 @@ export class UserStore {
     });
   }
 
-  /** Configuration lastAddon chiffrée du compte (chaîne opaque), ou null si le compte n'en a pas. */
   getAccountConfig(accountId: string): string | null {
     const row = this.db.prepare('SELECT lastaddon_config AS v FROM accounts WHERE id = ?').get(accountId) as { v: string | null } | undefined;
     if (row === undefined || row.v === null) return null;
@@ -1439,23 +1259,19 @@ export class UserStore {
     return typeof value === 'string' ? value : null;
   }
 
-  /** Enregistre (ou, avec null, supprime) la configuration lastAddon chiffrée du compte. */
   setAccountConfig(accountId: string, value: string | null): void {
     this.db.prepare('UPDATE accounts SET lastaddon_config = ? WHERE id = ?').run(value === null ? null : JSON.stringify(value), accountId);
   }
 
-  /** Sources TV chiffrées du compte (chaîne opaque base64url), ou null si le compte n'en a pas. */
   getTvSources(accountId: string): string | null {
     const row = this.db.prepare('SELECT tv_sources AS v FROM accounts WHERE id = ?').get(accountId) as { v: string | null } | undefined;
     return row?.v ?? null;
   }
 
-  /** Enregistre (ou, avec null, supprime) les sources TV chiffrées du compte. */
   setTvSources(accountId: string, value: string | null): void {
     this.db.prepare('UPDATE accounts SET tv_sources = ? WHERE id = ?').run(value, accountId);
   }
 
-  /** Clés de services serveur enregistrées : champ et valeur chiffrée (jamais en clair). */
   listServerServiceRows(): { field: string; sealed: string }[] {
     return this.db
       .prepare('SELECT field, sealed FROM server_services ORDER BY field')
@@ -1463,7 +1279,6 @@ export class UserStore {
       .map((row) => ({ field: String(row.field), sealed: String(row.sealed) }));
   }
 
-  /** Enregistre (valeur chiffrée) ou efface (null) des clés serveur, en une seule transaction. */
   writeServerServices(writes: readonly { field: string; sealed: string | null }[]): void {
     const now = Date.now();
     this.transaction(() => {
@@ -1481,8 +1296,6 @@ export class UserStore {
       }
     });
   }
-
-  // Abonnement de soutien (voir src/billing)
 
   billingOf(accountId: string): BillingState {
     return billingSql.billingOf(this.db, accountId);
@@ -1544,8 +1357,6 @@ export class UserStore {
     billingSql.unmarkPaidSignupEmailed(this.db, sessionId);
   }
 
-  // Clés d'invitation de la bêta (LAST-1712)
-
   betaStock(total: number, now: string): betaSql.BetaStock {
     return betaSql.betaStock(this.db, total, now);
   }
@@ -1565,8 +1376,6 @@ export class UserStore {
   betaKeyStockSetting(): number | null {
     return readAppSettings(this.db).betaKeyStock;
   }
-
-  // Synchro Trakt / Simkl (LAST-1684)
 
   syncLink(profileId: string, service: SyncService): SyncLinkRecord | undefined {
     return syncSql.syncLink(this.db, profileId, service);
@@ -1608,12 +1417,9 @@ export class UserStore {
     return syncSql.syncLocalData(this.db, profileId);
   }
 
-  /** Écritures venues du service (vus, liste, reprises) en une seule transaction. */
   applySyncWrites(profileId: string, writes: syncSql.SyncLocalWrites): void {
     this.transaction(() => syncSql.applySyncWrites(this.db, profileId, writes));
   }
-
-  // ---- Séances de choix à plusieurs (LAST-1693, voir pick/store.ts) ----
 
   openPickSession(input: Parameters<typeof pickSql.openPickSession>[1]): void {
     pickSql.openPickSession(this.db, input);
@@ -1636,7 +1442,6 @@ export class UserStore {
   }
 }
 
-/** Corps de UserStore.setWatched, sans transaction propre (appelé aussi par la synchro Trakt / Simkl, en lot). */
 export function markWatchedRows(db: SqlDb, write: WatchedWrite): void {
   const ref = titleRef(write.tmdbId, write.imdbId);
   const mark = db.prepare(

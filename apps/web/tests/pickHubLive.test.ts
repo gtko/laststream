@@ -1,4 +1,3 @@
-// Page #/choisir : bandeau « séance en cours » d'un autre profil du foyer, et choix de la durée (focus gardé sur la pastille).
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';

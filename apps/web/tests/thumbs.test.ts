@@ -32,8 +32,8 @@ describe('aperçu sur la barre : seaux et cache', () => {
     c.set(1, 'a');
     c.set(2, 'b');
     c.set(3, 'c');
-    expect(c.get(1)).toBe('a'); // 1 devient le plus récent
-    c.set(4, 'd'); // 2 est évincé
+    expect(c.get(1)).toBe('a');
+    c.set(4, 'd');
     expect(c.has(2)).toBe(false);
     expect([1, 3, 4].every((k) => c.has(k))).toBe(true);
     expect(c.size).toBe(3);
@@ -104,7 +104,7 @@ describe('aperçu sur la barre : conditions', () => {
     expect(clampTooltip(500, 1000, 240)).toBe(500);
     expect(clampTooltip(10, 1000, 240)).toBe(120);
     expect(clampTooltip(990, 1000, 240)).toBe(880);
-    expect(clampTooltip(50, 100, 240)).toBe(120); // barre plus étroite que le cadre
+    expect(clampTooltip(50, 100, 240)).toBe(120);
   });
 });
 
@@ -227,7 +227,7 @@ describe('Thumbs : débounce, annulation, masquage', () => {
     expect(document.querySelectorAll('video')).toHaveLength(1);
     t.cancel();
     await vi.advanceTimersByTimeAsync(IDLE_TEARDOWN_MS - 100);
-    expect(document.querySelectorAll('video')).toHaveLength(1); // un aller-retour rapide ne détruit rien
+    expect(document.querySelectorAll('video')).toHaveLength(1);
     await vi.advanceTimersByTimeAsync(200);
     expect(document.querySelectorAll('video')).toHaveLength(0);
     expect(t.video).toBeNull();
@@ -246,7 +246,7 @@ describe('Thumbs : débounce, annulation, masquage', () => {
     await vi.advanceTimersByTimeAsync(IDLE_TEARDOWN_MS - 1000);
     t.request(200);
     await vi.advanceTimersByTimeAsync(IDLE_TEARDOWN_MS * 2);
-    expect(document.querySelectorAll('video')).toHaveLength(1); // survol actif : jamais détruite
+    expect(document.querySelectorAll('video')).toHaveLength(1);
     expect(source).toHaveBeenCalledTimes(1);
   });
 
@@ -258,8 +258,8 @@ describe('Thumbs : débounce, annulation, masquage', () => {
     const source = vi.fn(() => new Promise<{ url: string; hls: boolean }>((r) => { resolve = r; }));
     const t = new Thumbs(canvas, { allowed: () => true, duration: () => 1400, source });
     t.request(100);
-    await vi.advanceTimersByTimeAsync(300); // tick lancé, source en attente
-    t.cancel(); // le pointeur quitte la barre avant la réponse
+    await vi.advanceTimersByTimeAsync(300);
+    t.cancel();
     resolve({ url: 'http://x/a.mp4', hls: false });
     await vi.advanceTimersByTimeAsync(IDLE_TEARDOWN_MS + 100);
     expect(document.querySelectorAll('video')).toHaveLength(0);

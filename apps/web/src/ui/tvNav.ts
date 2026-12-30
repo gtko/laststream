@@ -1,8 +1,3 @@
-/* Navigation à la télécommande en mode TV (<html data-device="tv">) : une seule règle sur toutes les pages.
- * - Coalescence sur requestAnimationFrame : le premier pas part aussitôt, les appuis en rafale sont regroupés à 1 pas / image.
- * - Écartement des voisines (±4 cartes visibles via .is-shift-l / .is-shift-r, remplace :has(~) sur TV).
- * - Garde contre le double rememberInRow / revealCentered quand spatialMove déplace le focus.
- * - MutationObserver ciblé sur #app et #detail (plus sur document.body entier). */
 import { isPlayerFull } from '../player/sessionLoader';
 import { focusFirstOnScreen, isSpatialMoving, rememberInRow, revealCentered, spatialMove, topLayer, type Dir } from '../remote/spatial';
 import { markUserKeyActivity } from './focusSettle';
@@ -12,15 +7,12 @@ import { mountTvRail, openTvRail } from './tvRail';
 import '../styles/downloads-tv.css';
 
 const DIRS: Record<string, Dir> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
-/** Touche maintenue : un pas toutes les 110 ms au plus, pour que le défilement doux suive au lieu de s'emballer. */
 const REPEAT_MS = 110;
-/** Rangées dont les ±4 voisines s'écartent au focus en mode TV (sans :has(~)). */
 const SHIFT_ROW = '.row, .f-posters, .wk-track';
 const SHIFT_RADIUS = 4;
 
 const isTv = (): boolean => document.documentElement.dataset.device === 'tv';
 
-/** Champ où les flèches servent au texte ou au choix. */
 function keepsArrows(t: EventTarget | null, dir: Dir): boolean {
   if (!(t instanceof Element)) return false;
   if (t.matches('select, textarea, [contenteditable="true"]')) return true;
@@ -38,7 +30,6 @@ let queuedDir: Dir | null = null;
 
 const playerShown = (): boolean => isPlayerFull() || !(document.getElementById('player')?.hidden ?? true);
 
-// ---------- Écartement O(1) des ±4 voisines de la carte focalisée ----------
 let shifted: HTMLElement[] = [];
 
 export function clearSiblingShift(): void {
@@ -46,7 +37,6 @@ export function clearSiblingShift(): void {
   shifted = [];
 }
 
-/** Pose .is-shift-l / .is-shift-r sur au plus 4 voisines de chaque côté dans la rangée de `target`. */
 export function updateSiblingShift(target: Element | null): void {
   clearSiblingShift();
   if (!isTv() || !(target instanceof HTMLElement)) return;
@@ -119,20 +109,17 @@ function armFrameGate(): void {
   });
 }
 
-/** Flèche non prise par la page : déplacement spatial coalescé par image. Exporté pour les tests. */
 export function onTvArrow(e: KeyboardEvent): void {
   const dir = DIRS[e.key];
   if (!dir || leftToPage(e, dir)) return;
   e.preventDefault();
   markUserKeyActivity();
   if (tooSoon(e)) return;
-  // Touche en rafale avant la peinture de l'image en cours : coalescée sur la prochaine image (1 pas / image).
   if (frameBusy && e.repeat) { queuedDir = dir; return; }
   armFrameGate();
   runArrowMove(dir);
 }
 
-/** Tout focus donné par une vue : écartement des voisines, puis centrage si spatialMove ne l'a pas déjà fait. */
 function onFocusIn(e: FocusEvent): void {
   if (!isTv() || !(e.target instanceof HTMLElement) || e.target === document.body || e.target.closest('#tv-rail')) {
     clearSiblingShift();

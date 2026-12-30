@@ -4,7 +4,6 @@ import { summarize } from '../src/data/ratingSummary';
 describe('summarize (note d’ensemble)', () => {
   it('ramène chaque source sur 100 et fait la moyenne, TMDB et Trakt pour moitié', () => {
     const s = summarize({ imdb: 8, rottentomatoes: 90, letterboxd: 4, tmdb: 70, trakt: 70 });
-    // (80 + 90 + 80 + 0,5×70 + 0,5×70) / 4 = 80
     expect(s).toMatchObject({ score: 8, sources: 5, label: 'Excellent', tone: 'hi' });
     expect(s?.keys).toEqual(['imdb', 'rottentomatoes', 'letterboxd', 'tmdb', 'trakt']);
   });

@@ -4,8 +4,6 @@ import { scrobbleDecision } from '../src/sync/scrobble.js';
 import type { SyncLocalData, SyncProgressRow } from '../src/sync/store.js';
 import { DEFAULT_SYNC_OPTIONS } from '../src/sync/types.js';
 
-/* Fusion Laststream ↔ Trakt (LAST-1684) : union des vus, liste à trois voies, reprises sans écraser le plus récent. */
-
 const NOW = '2026-12-01T12:00:00.000Z';
 const empty = (): RemoteData => ({ watchedMovies: [], watchedShows: [], list: [], playback: [] });
 const row = (p: Partial<SyncProgressRow>): SyncProgressRow => ({
@@ -70,8 +68,8 @@ describe('« Ma liste » ↔ watchlist', () => {
   it('un retrait d’un côté est retiré de l’autre', () => {
     const state = { localList: ['movie:tmdb:1', 'movie:tmdb:2'], remoteList: ['movie:tmdb:1', 'movie:tmdb:2'] };
     const remote = empty();
-    remote.list.push(listed(1)); // 2 retiré sur Trakt
-    const plan = mergePlan(local({ library: [lib(2)] }), remote, state, DEFAULT_SYNC_OPTIONS, NOW); // 1 retiré de Ma liste
+    remote.list.push(listed(1));
+    const plan = mergePlan(local({ library: [lib(2)] }), remote, state, DEFAULT_SYNC_OPTIONS, NOW);
     expect(plan.remote.listRemove).toEqual([{ type: 'movie', ids: { tmdb: 1 } }]);
     expect(plan.local.libraryRemove).toEqual([{ type: 'movie', tmdbId: 2, imdbId: null }]);
     expect(plan.localList).toEqual([]);
@@ -87,7 +85,6 @@ describe('« Ma liste » ↔ watchlist', () => {
     expect(plan.remote.listAdd).toEqual([]);
     expect(plan.localList).toEqual(['movie:tmdb:2']);
     expect(plan.remoteList).toEqual(['movie:tmdb:2']);
-    // Synchro suivante : rien ne bouge.
     const again = mergePlan(local({ library: [lib(2)], progress: [row({ tmdbId: 2 })] }), remote, { localList: plan.localList, remoteList: plan.remoteList }, DEFAULT_SYNC_OPTIONS, NOW);
     expect(again.remote.listAdd).toEqual([]);
     expect(again.local.libraryRemove).toEqual([]);
@@ -99,7 +96,6 @@ describe('« Ma liste » ↔ watchlist', () => {
     const first = mergePlan(local({ library: [lib(5, 'series')] }), remote, {}, DEFAULT_SYNC_OPTIONS, NOW);
     expect(first.remote.listAdd).toEqual([]);
     expect(first.local.libraryRemove).toEqual([]);
-    // Passé de « Plan to Watch » à « en cours » depuis la dernière synchro : reste dans « Ma liste ».
     const moved = mergePlan(local({ library: [lib(5, 'series')] }), remote, { localList: ['series:tmdb:5'], remoteList: ['series:tmdb:5'] }, DEFAULT_SYNC_OPTIONS, NOW);
     expect(moved.local.libraryRemove).toEqual([]);
     expect(moved.remote.listAdd).toEqual([]);

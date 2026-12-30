@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- corps JSON de tests */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { PartyBackend } from '../src/party/backend.js';
 import { canonicalName } from '../src/party/names.js';
@@ -67,7 +67,6 @@ function makeRoom(max = 20) {
   const core = new RoomCore(data, [], [], () => clock.now);
   let n = 0;
   core.join({ accountId: 'a-host', username: 'host', avatarColor: '#3b82f6', connId: `c${n++}`, joinedAt: T0 });
-  /** Entre par le lien partagé ; `connect` se connecte ensuite avec l'identifiant et le pseudo attribués. */
   const enter = (name: string, epoch = 0) => {
     const gid = `gid${n++}`.padEnd(20, 'x');
     const verdict = core.enterGuest(gid, name, epoch);
@@ -88,7 +87,7 @@ describe('pseudos : forme canonique', () => {
   it('casse, diacritiques, pleine chasse et lettres confondables grec/cyrillique se replient sur le latin', () => {
     const same = ['Léa', 'LEA', 'léa', 'Lea', 'Ｌｅａ', 'Léa', 'Lеа'];
     for (const name of same) expect(canonicalName(name)).toBe('lea');
-    expect(canonicalName('Hоst')).toBe('host'); // « о » cyrillique
+    expect(canonicalName('Hоst')).toBe('host');
     expect(canonicalName('Straße')).toBe('strasse');
     expect(canonicalName('  A   b ')).toBe('a b');
     expect(canonicalName('Léa')).not.toBe(canonicalName('Léo'));
@@ -102,10 +101,9 @@ describe('pseudos : forme canonique', () => {
     const fx = makeRoom();
     for (const wanted of ['host', 'HOST', 'Hоst', 'Ｈost', 'Hóst']) expect(fx.enter(wanted).verdict).toEqual({ ok: false, reason: 'name_taken' });
     fx.core.join({ accountId: 'a-bob', username: 'Bob', avatarColor: '#000000', connId: 'bob', joinedAt: T0 });
-    expect(fx.enter('Воb').verdict).toEqual({ ok: false, reason: 'name_taken' }); // cyrillique В, о
+    expect(fx.enter('Воb').verdict).toEqual({ ok: false, reason: 'name_taken' });
     expect(fx.enter('Léa').verdict).toMatchObject({ name: 'Léa' });
     expect(fx.enter('Lеа').verdict).toMatchObject({ name: 'Lеа 2' });
-    // WebSocket : un ancien jeton ne passe pas non plus avec un sosie.
     expect(fx.core.canJoinGuest(guestIdentity('legacyidlegacyid0', 'Hоst'))).toBe('name_taken');
     expect(fx.core.canJoinGuest(guestIdentity('legacyidlegacyid1', 'BOB'))).toBe('name_taken');
   });
@@ -116,13 +114,11 @@ describe('réservations des jetons de séance', () => {
     const fx = makeRoom();
     for (let i = 0; i < MAX_GUESTS; i += 1) expect(fx.enter(`g${i}`).verdict.ok).toBe(true);
     expect(fx.enter('de-trop').verdict).toEqual({ ok: false, reason: 'guest_limit' });
-    // Un jeton réservé qui se connecte ne compte qu'une fois.
     const first = fx.core.data.guestNames as Record<string, string>;
     expect(Object.values(first)).toContain('g0');
     fx.clock.now += RESERVATION_MS - 1;
     expect(fx.enter('encore').verdict).toEqual({ ok: false, reason: 'guest_limit' });
     fx.clock.now += 1;
-    // Réservations expirées : le pseudo « g0 » est libre à nouveau et la place aussi.
     expect(fx.enter('g0').verdict).toMatchObject({ ok: true, name: 'g0' });
     expect(Object.keys(fx.core.data.guestReserved ?? {})).toHaveLength(1);
   });
@@ -148,7 +144,6 @@ describe('réservations des jetons de séance', () => {
     fx.clock.now += RESERVATION_MS;
     fx.core.tick();
     expect(Object.values(fx.core.data.guestNames ?? {})).not.toContain('Fantôme');
-    // Plus de GUEST_NAMES_MAX pseudos anciens : le plus ancien connecté reste.
     const connected = fx.enter('Premier');
     const premier = connected.connect() as Member;
     const names = { ...fx.core.data.guestNames };
@@ -204,7 +199,6 @@ describe('salon : entrée par le lien partagé', () => {
     expect(fx.core.dirty.has('room')).toBe(true);
     expect(fx.enter('Tom', 0).verdict).toEqual({ ok: false, reason: 'link_revoked' });
     expect(fx.enter('Tom', 1).verdict).toMatchObject({ ok: true, name: 'Tom' });
-    // L'invité déjà entré se reconnecte avec son jeton de séance (même identifiant, même pseudo).
     fx.core.leave(member.accountId, member.connId);
     expect(fx.core.canJoinGuest(guestIdentity(inside.gid, 'Léa'))).toBe('ok');
   });
@@ -243,7 +237,6 @@ describe('salon : entrée par le lien partagé', () => {
       rate.core.leave(member.accountId, member.connId);
     }
     expect(rate.enter('p-30').verdict).toEqual({ ok: false, reason: 'rate_limited' });
-    // Le compteur est conservé avec l'état du salon (il survit à l'éviction du Durable Object).
     expect(rate.data.entryHits).toHaveLength(30);
     rate.clock.now += 10 * 60_000;
     expect(rate.enter('p-31').verdict.ok).toBe(true);
@@ -257,16 +250,13 @@ describe('salon : entrée par le lien partagé', () => {
     bad.connect();
     const effects = fx.core.handle('a-host', parseClientMessage(JSON.stringify({ t: 'kick', user: 'Troll' })) as never);
     expect(effects.some((e) => e.kind === 'close' && e.code === 4003)).toBe(true);
-    // L'hôte est prévenu : il doit demander la nouvelle valeur du lien.
     expect(effects).toContainEqual({ kind: 'send', to: 'a-host', msg: { t: 'link_renewed' } });
-    // Jeton de séance de l'exclu : refusé ; ancien lien : mort ; nouveau lien : le pseudo (et ses sosies) est banni.
     expect(fx.core.canJoinGuest(guestIdentity(bad.gid, 'Troll'))).toBe('banned');
     expect(fx.enter('Autre', 0).verdict).toEqual({ ok: false, reason: 'link_revoked' });
     const link = fx.core.inviteLink('a-host', false);
     expect(link).toMatchObject({ ok: true, epoch: 1 });
     for (const wanted of ['Troll', 'TROLL', 'Trоll', 'Ｔroll']) expect(fx.enter(wanted, 1).verdict).toEqual({ ok: false, reason: 'name_banned' });
     expect(fx.core.canJoinGuest(guestIdentity('legacyidlegacyid0', 'tróll'))).toBe('banned');
-    // Un autre pseudo entre avec le nouveau lien ; l'invité déjà connecté se reconnecte avec son jeton de séance.
     expect(fx.enter('Tom', 1).verdict).toMatchObject({ ok: true, name: 'Tom' });
     fx.core.leave(friendMember.accountId, friendMember.connId);
     expect(fx.core.canJoinGuest(guestIdentity(friend.gid, 'Léa'))).toBe('ok');
@@ -299,7 +289,6 @@ describe('salon : entrée par le lien partagé', () => {
   });
 });
 
-/** Salon réel (RoomCore) derrière l'API REST, sans WebSocket. */
 function coreParty(cores: Map<string, RoomCore>): PartyBackend {
   return {
     room: (id) => {

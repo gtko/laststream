@@ -1,7 +1,3 @@
-//! Pont HTTP natif pour les débrideurs : la page ne peut pas toujours appeler leurs API (CORS) ni lire leurs fichiers.
-//! Les requêtes partent de cet appareil (IP résidentielle), jamais d'un serveur. Domaines et en-têtes sont limités ;
-//! rien n'est journalisé (ni URL, ni clé, ni corps).
-
 use base64::Engine;
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -10,7 +6,6 @@ use std::time::Duration;
 
 use crate::laststream_app::addon_http::{ip_is_public, system_resolver};
 
-/// Hôtes autorisés : API AllDebrid et TorBox, plus leurs domaines de fichiers (suffixes).
 const ALLOWED_HOSTS: &[&str] = &["api.alldebrid.com", "api.torbox.app"];
 const ALLOWED_SUFFIXES: &[&str] = &[
     ".debrid.it",
@@ -18,9 +13,7 @@ const ALLOWED_SUFFIXES: &[&str] = &[
     ".torbox.app",
     ".real-debrid.com",
 ];
-/// En-têtes de requête transmis (tout le reste est ignoré).
 const ALLOWED_REQUEST_HEADERS: &[&str] = &["authorization", "content-type", "range", "accept"];
-/// En-têtes de réponse renvoyés à la page.
 pub const RESPONSE_HEADERS: &[&str] = &[
     "content-type",
     "content-range",
@@ -42,17 +35,14 @@ pub struct NativeHttpRequest {
     pub method: Option<String>,
     #[serde(default)]
     pub headers: Option<std::collections::HashMap<String, String>>,
-    /// Corps texte (formulaire, JSON).
     #[serde(default)]
     pub body: Option<String>,
-    /// Corps binaire (multipart) encodé en base64.
     #[serde(default)]
     pub body_base64: Option<String>,
     #[serde(default)]
     pub timeout_ms: Option<u64>,
 }
 
-/// Vrai si `host` est un domaine de débrideur autorisé. Un suffixe ne couvre jamais le domaine nu.
 pub fn host_allowed(host: &str) -> bool {
     let host = host.to_ascii_lowercase();
     if host.is_empty()
@@ -69,18 +59,6 @@ pub fn host_allowed(host: &str) -> bool {
             .any(|s| host.ends_with(s) && host.len() > s.len())
 }
 
-/// Politique des hôtes de débrideur, appliquée sur l'appareil seulement (jamais d'appel depuis un serveur) : l'allowlist ne suffit pas,
-/// un nom de l'allowlist ne doit pas se résoudre vers une adresse privée, loopback ou lien local (DNS détourné, résolveur local piégé).
-/// Une seule adresse non publique refuse l'hôte (`host_not_allowed`). Une résolution vide (DNS indisponible, ou proxy système qui
-/// résout à notre place) n'est pas un refus : la connexion échouera d'elle-même. Contrairement aux liens directs d'addon, la connexion
-/// n'est ni épinglée ni coupée du proxy système, pour ne pas casser les réseaux d'entreprise : seuls les domaines de l'allowlist,
-/// que ni l'addon ni la page ne contrôlent, restent exposés à une course entre cette vérification et la connexion (TLS vérifie de toute
-/// façon le certificat du débrideur : aucune requête n'aboutit sur un service local).
-///
-/// Deux tolérances propres à cette famille d'hôtes, pour ne pas faire passer un problème de réseau pour un lien mort :
-/// - `198.18.0.0/15` (plage « benchmark », donc non publique pour les liens directs) est la plage « fake-ip » des proxys en mode TUN
-///   (Clash, sing-box, Surge…) : leur DNS local y répond pour tous les noms, puis le proxy relaie ;
-/// - un bloqueur DNS (Pi-hole) répond `0.0.0.0` ou `::` : c'est `network`, pas un refus de politique.
 pub fn debrid_resolution_ok(
     host: &str,
     resolver: &dyn Fn(&str) -> Vec<IpAddr>,
@@ -96,13 +74,10 @@ pub fn debrid_resolution_ok(
     }
 }
 
-/// Plage `198.18.0.0/15` (RFC 2544, utilisée comme « fake-ip » par les proxys TUN).
 fn is_fake_ip(ip: IpAddr) -> bool {
     matches!(ip, IpAddr::V4(v4) if v4.octets()[0] == 198 && matches!(v4.octets()[1], 18 | 19))
 }
 
-/// Une redirection d'un transfert débrideur n'est suivie que vers un hôte de l'allowlist, en https:443 sans identifiants, dont la
-/// résolution est acceptée par `debrid_resolution_ok`.
 fn debrid_redirect_ok(target: &url::Url, resolver: &dyn Fn(&str) -> Vec<IpAddr>) -> bool {
     target.scheme() == "https"
         && target.username().is_empty()
@@ -113,7 +88,6 @@ fn debrid_redirect_ok(target: &url::Url, resolver: &dyn Fn(&str) -> Vec<IpAddr>)
             .is_some_and(|h| host_allowed(h) && debrid_resolution_ok(h, resolver).is_ok())
 }
 
-/// URL https d'un hôte autorisé, sans identifiants ni port autre que 443.
 pub fn parse_allowed_url(raw: &str) -> Option<url::Url> {
     let url = url::Url::parse(raw).ok()?;
     let ok = url.scheme() == "https"
@@ -138,7 +112,6 @@ fn error_reply(request_id: u64, code: &str) -> Value {
     json!({ "requestId": request_id, "error": code })
 }
 
-/// Exécute la requête (bloquant : à lancer dans un fil). Renvoie la charge du signal `native-http-response`.
 pub fn run(req: &NativeHttpRequest) -> Value {
     let url = match parse_allowed_url(&req.url) {
         Some(url) => url,
@@ -156,7 +129,6 @@ pub fn run(req: &NativeHttpRequest) -> Value {
             .unwrap_or(DEFAULT_TIMEOUT_MS)
             .min(MAX_TIMEOUT_MS),
     );
-    // Redirections suivies seulement vers un hôte autorisé en https:443 sans identifiants, dont la résolution est publique (3 au plus).
     let policy = reqwest::redirect::Policy::custom(|attempt| {
         let allowed = debrid_redirect_ok(attempt.url(), &system_resolver);
         if attempt.previous().len() >= 3 || !allowed {
@@ -299,14 +271,11 @@ mod tests {
                 private
             );
         }
-        // Une seule adresse non publique suffit à refuser.
         assert_eq!(
             debrid_resolution_ok(host, &ips(&["93.184.216.34", "10.0.0.1"])),
             Err("host_not_allowed")
         );
-        // DNS indisponible : pas un refus de politique, la connexion échouera d'elle-même.
         assert_eq!(debrid_resolution_ok(host, &|_| Vec::new()), Ok(()));
-        // Proxy TUN « fake-ip » (198.18.0.0/15) : toléré pour un débrideur, jamais pour un lien direct.
         assert_eq!(debrid_resolution_ok(host, &ips(&["198.18.0.5"])), Ok(()));
         assert_eq!(debrid_resolution_ok(host, &ips(&["198.19.255.1"])), Ok(()));
         assert_eq!(
@@ -321,7 +290,6 @@ mod tests {
         assert!(!crate::laststream_app::addon_http::ip_is_public(
             "198.18.0.5".parse().unwrap()
         ));
-        // Bloqueur DNS : adresse nulle = problème de réseau, pas un lien mort.
         assert_eq!(
             debrid_resolution_ok(host, &ips(&["0.0.0.0"])),
             Err("network")
@@ -354,7 +322,6 @@ mod tests {
         ] {
             assert!(!debrid_redirect_ok(&url(ko), &public), "{}", ko);
         }
-        // Hôte de l'allowlist dont le DNS mène au réseau local : redirection arrêtée.
         assert!(!debrid_redirect_ok(
             &url("https://e1.alldebrid.com/f"),
             &private

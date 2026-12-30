@@ -1,5 +1,3 @@
-// Store du Social v3 : réduction pure (saisie, réactions, sondages, groupes, activité, mode cinéma), actions REST simulées,
-// routage des événements temps réel vers le store, mode cinéma avec minuteurs faux, protection contre les réponses périmées.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { auth } from '../src/data/auth';
@@ -32,7 +30,6 @@ const act = (id: string, at: number): ActivityItem => ({
 });
 const withMe = (over: Partial<SocialState> = {}): SocialState => ({ ...initialSocialState(), me: ME, ...over });
 
-// ---------- Réduction pure ----------
 describe('reduceLiveEvent (v3)', () => {
   it('saisie : enregistrée 5 s, sans effet pour moi-même', () => {
     const s = withMe();
@@ -121,7 +118,6 @@ describe('reduceLiveEvent (v3)', () => {
   });
 });
 
-// ---------- Store branché sur des appels REST simulés et un faux canal ----------
 interface Call { method: string; path: string; body: any }
 interface Reply { status?: number; body?: unknown }
 let calls: Call[] = [];
@@ -163,7 +159,6 @@ function defaultRoutes(): Record<string, (c: Call) => Reply> {
   };
 }
 
-/** Démarre le store et ouvre le canal : l'état est chargé à l'ouverture. */
 async function startConnected(): Promise<FakeWS> {
   start();
   await flush();
@@ -173,7 +168,6 @@ async function startConnected(): Promise<FakeWS> {
   return ws;
 }
 
-/** Retient toutes les réponses réseau jusqu'à l'appel de `release()`, puis les sert comme les routes simulées. */
 function holdReplies(): () => void {
   const serve = globalThis.fetch as unknown as (url: string, init?: RequestInit) => Promise<Response>;
   let release!: () => void;

@@ -1,5 +1,3 @@
-// Cartes Trakt et Simkl des réglages (LAST-1684) : non configuré (propriétaire seulement), connexion par code avec QR, compte lié
-// avec ses options, et synchro silencieuse à l'ouverture (au plus une fois par quart d'heure).
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const api = vi.hoisted(() => ({
@@ -20,7 +18,6 @@ vi.mock('../src/data/auth', () => ({
   onAuthChange: () => () => undefined,
   refreshRemote: vi.fn(() => Promise.resolve()),
 }));
-// Badge « Synchro Trakt / Simkl » du tableau des fonctions : compté à part (tests/featuresFlow.test.ts).
 const unlocked = vi.hoisted(() => [] as string[]);
 vi.mock('../src/data/features', () => ({ unlockFeature: (id: string) => { unlocked.push(id); return true; } }));
 vi.mock('../src/ui/dom', () => ({ detailEl: document.body, toast: vi.fn() }));
@@ -100,7 +97,6 @@ describe('carte Simkl', () => {
     simkl.querySelector<HTMLButtonElement>('[data-sync-connect]')!.click();
     await vi.waitFor(() => expect(document.querySelector('[data-sync-service="simkl"] .sync-code')?.textContent).toBe('BDWP-HQPK'));
     expect(api.startDevice).toHaveBeenCalledWith('p1', 'simkl');
-    // Une connexion à la fois : le bouton Trakt est grisé pendant l'attente.
     expect(document.querySelector<HTMLButtonElement>('[data-sync-service="trakt"] [data-sync-connect]')!.disabled).toBe(true);
     await vi.advanceTimersByTimeAsync(5000);
     expect(api.pollDevice).toHaveBeenCalledWith('p1', 'simkl', 'x'.repeat(20));
@@ -134,7 +130,6 @@ describe('carte Trakt : échecs et déconnexion', () => {
     api.startDevice.mockResolvedValue({ userCode: 'ABCD1234', verificationUrl: 'https://trakt.tv/activate', expiresAt: '', interval: 5, pending: 'x'.repeat(20) });
     api.pollDevice.mockRejectedValue(Object.assign(new Error('refusé'), { status: 400 }));
     await mountSyncCard();
-    // La connexion Simkl laissée en attente par le test précédent est annulée d'abord (un service à la fois).
     document.querySelector<HTMLButtonElement>('[data-sync-cancel]')?.click();
     document.querySelector<HTMLButtonElement>('[data-sync-service="trakt"] [data-sync-connect]')!.click();
     await vi.waitFor(() => expect(document.querySelector('.sync-code')).not.toBeNull());

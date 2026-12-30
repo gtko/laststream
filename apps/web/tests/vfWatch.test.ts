@@ -1,4 +1,3 @@
-// « Prévenir quand la VF sort » : détection d'une copie doublée, épisode suivant, passages de vérification, stockage.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { checkOne, dubTag, dueWatches, CHECK_EVERY_MS, firstDub, frenchDubTag, MAX_PER_RUN, nextEpisode, notAiredYet, PREDICT_EVERY_MS, predictionDue, predictionEpisodes, predictionOf, runVfChecks, type VfCheckDeps } from '../src/data/vfWatch';
 import { addWatch, removeWatch, vfCalendarEvents, vfFound, vfPredictedEvents, vfWatches, watchOf, WATCH_MAX, type VfWatch } from '../src/data/vfWatchStore';

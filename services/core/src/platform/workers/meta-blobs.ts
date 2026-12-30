@@ -4,11 +4,6 @@ import type { MetaBlob, MetaBlobStore } from '../../lt/meta.js';
 import { fichePrefix, legacyKey } from '../../lt/meta-policy.js';
 import type { RowBlob, RowBlobStore } from '../../lt/rows.js';
 
-/**
- * Couches des fiches partagées dans R2 (bucket lastaddon-meta, clés meta/v2/..., voir src/lt/meta-policy.ts). Le contenu
- * JSON est le corps de l'objet ; l'empreinte (etag), l'échéance (expiresAt, ms epoch), la durée de vie (ttl, ms) et la
- * version du schéma sont ses métadonnées personnalisées.
- */
 export function createR2MetaBlobs(bucket: R2Bucket): MetaBlobStore {
   return {
     async get(key) {
@@ -17,7 +12,6 @@ export function createR2MetaBlobs(bucket: R2Bucket): MetaBlobStore {
       const etag = object.customMetadata?.etag;
       const expiresAt = Number(object.customMetadata?.expiresAt);
       if (etag === undefined || !Number.isFinite(expiresAt)) return undefined;
-      // Objet écrit avant le schéma 2 : pas de durée de vie enregistrée (0).
       const ttl = Number(object.customMetadata?.ttl);
       return { body: await object.text(), etag, expiresAt, ttl: Number.isFinite(ttl) ? ttl : 0 };
     },
@@ -30,10 +24,6 @@ export function createR2MetaBlobs(bucket: R2Bucket): MetaBlobStore {
   };
 }
 
-/**
- * Rangées d'accueil communes dans le même bucket (clés rows/<identifiant>.json, voir src/lt/rows.ts). Le corps est la
- * réponse `{ metas }` telle que servie ; l'empreinte (etag) et la date de génération (ms epoch) sont les métadonnées.
- */
 export function createR2RowBlobs(bucket: R2Bucket): RowBlobStore {
   return {
     async get(key) {
@@ -53,14 +43,8 @@ export function createR2RowBlobs(bucket: R2Bucket): RowBlobStore {
   };
 }
 
-/** Pages de listage R2 (et taille maximale d'un lot de suppression) : 1000 clés. */
 const LIST_PAGE = 1000;
 
-/**
- * Purge d'une fiche (DELETE /admin/meta/:type/:id) : supprime tous les objets sous son préfixe (meta/v2/<type>/<id>/, voir
- * meta-policy.ts), listés page à page, et l'ancien objet v1 (meta/<type>/<id>.json) s'il existe, compté dans le total. Le préfixe
- * finit par `/` : une autre fiche (autre identifiant) n'est jamais touchée.
- */
 export function createR2MetaAdmin(bucket: R2Bucket): MetaAdmin {
   return {
     async deleteFiche(kind, tmdbId) {
@@ -76,7 +60,6 @@ export function createR2MetaAdmin(bucket: R2Bucket): MetaAdmin {
         }
         cursor = page.truncated ? page.cursor : undefined;
       } while (cursor !== undefined);
-      // Ancien objet v1 : sans cela, la purge laisserait les notes reprises renaître à la prochaine lecture.
       const legacy = legacyKey(kind, tmdbId);
       const found = await bucket.list({ prefix: legacy, limit: 1 });
       if (found.objects.some((object) => object.key === legacy)) {

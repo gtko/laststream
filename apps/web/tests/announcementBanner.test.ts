@@ -1,5 +1,3 @@
-// Bannière des annonces (application utilisateur) : première annonce non fermée, fermeture mémorisée (50 au plus), absente sur
-// #/admin, erreur réseau sans effet, texte échappé (jamais de HTML), stockage indisponible toléré.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   DISMISSED_KEY, initAnnouncementBanner, pickAnnouncement, readDismissed, rememberDismissed,

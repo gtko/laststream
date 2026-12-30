@@ -4,8 +4,6 @@ import { type RunningApp, startApp } from './lt-harness.js';
 import { as, befriend, castOf, type Cast, HOOK_TIMEOUT_MS, type Persona, personaOf } from './social-v2-harness.js';
 import { type AccountBody, PASSWORD, request } from './user-harness.js';
 
-/** Partage à des amis (POST /share), liens publics (POST /share-links, GET public) et invitation jointe (contrat S3b). */
-
 interface MessageBody {
   messages: { id: string; conv: string; from: string; to?: string; kind: string; body: string; title?: Record<string, unknown>; moment?: Record<string, unknown> }[];
 }
@@ -71,7 +69,6 @@ describe('partage à des amis', () => {
     expect(bobMessage?.conv).toBe(`dm:${cast.bob.pid}`);
     expect(bobMessage?.title).toEqual({ type: 'movie', tmdbId: 603, title: 'Matrix', poster: '/matrix.jpg', rating: 4.5 });
 
-    // Le texte du message est lisible côté destinataire (route v2 existante).
     const inbox = await as<ListBody>(app, cast.bob, 'GET', `/user/social/messages/${cast.alice.pid}`);
     expect(inbox.body.messages.map((message) => message.body)).toEqual(['à voir']);
   });
@@ -333,7 +330,6 @@ describe('invitation jointe à un lien', () => {
     expect(second.status).toBe(429);
     expect(second.body.error).toBe('invite_quota_reached');
 
-    // Un lien sans invitation ne consomme pas le quota.
     const plain = await as<LinkCreated>(app, owner, 'POST', '/user/social/share-links', { body: { ...MATRIX, withInvite: false } });
     expect(plain.status).toBe(201);
   });
@@ -343,13 +339,11 @@ describe('invitation jointe à un lien', () => {
     const created = await as<LinkCreated>(app, owner, 'POST', '/user/social/share-links', { body: { ...MATRIX, withInvite: true } });
     const inviteCode = created.body.inviteCode ?? '';
 
-    // Réservée : état « envoyé », pas encore utilisée.
     const before = await request<InviteList>(app, 'GET', '/user/invites', { token: ownerMember.token });
     expect(before.body.invites.find((invite) => invite.code === inviteCode)).toMatchObject({ state: 'sent', invitee: null });
     const view = await request<PublicLink>(app, 'GET', `/user/social/share-links/${created.body.code}`);
     expect(view.body.inviteCode).toBe(inviteCode);
 
-    // Inscription avec le code du lien : le filleul devient ami de l'auteur, l'invitation est consommée.
     const registered = await request<AccountBody>(app, 'POST', '/user/register', { body: { username: 'dave', password: PASSWORD, invite: inviteCode } });
     expect(registered.status).toBe(201);
     const after = await request<InviteList>(app, 'GET', '/user/invites', { token: ownerMember.token });

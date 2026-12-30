@@ -5,8 +5,6 @@ import { refreshTv, TV_KEYS } from '../src/lt/tv-build.js';
 import { createR2TvBlobs } from '../src/platform/workers/tv-store.js';
 import type { WorkerEnv } from '../src/platform/workers/env.js';
 
-/** Construction du catalogue TV dans le runtime Workers (workerd, 128 Mo) : flux, gzip natif, écriture et lecture R2. */
-
 const encoder = new TextEncoder();
 
 async function gzip(text: string): Promise<Uint8Array> {
@@ -38,7 +36,7 @@ describe('Workers : lecture en flux et R2', () => {
       if (String(record.channel).endsWith('0000')) kept += 1;
     });
     expect(seen).toBe(total);
-    expect(kept).toBe(14); // c10000 … c140000
+    expect(kept).toBe(14);
   }, 120_000);
 
   it('refreshTv : catalogue FR et EPG réduit (gzip en flux) écrits dans R2, relus à l’identique', async () => {
@@ -85,8 +83,6 @@ describe('Workers : lecture en flux et R2', () => {
     if (bucket === undefined) throw new Error('binding TV absent');
     const blobs = createR2TvBlobs(bucket);
     const result = await refreshTv(blobs, { fetch: fake, countries: ['FR'], probe: true, now: () => now });
-    // `removed` fait partie du contrat (RefreshResult, src/lt/tv-build.ts) : 0 au premier passage, sans historique de santé
-    // le retrait exige HEALTH_THRESHOLD (3) échecs consécutifs.
     expect(result).toEqual({ channels: 1, programmes: 1, epgOk: true, removed: 0 });
 
     const catalog = JSON.parse((await blobs.get(TV_KEYS.catalog)) ?? '{}') as { catalog: { channels: { name: string; direct?: boolean }[] } };

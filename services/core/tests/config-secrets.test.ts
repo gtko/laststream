@@ -3,7 +3,6 @@ import { decodeConfig, encodeConfig } from '../src/config/codec.js';
 import type { ConfigInput } from '../src/config/schema.js';
 import { postJson, type RunningApp, SECRET, startApp } from './lt-harness.js';
 
-/** Secrets factices de la configuration : aucun ne doit jamais sortir de /config/decode. */
 const SECRETS = {
   tmdbToken: 'tmdb-token-LONGSECRET-abcd1234',
   tvdbApiKey: '0123456789abcdef0123456789abcdef',

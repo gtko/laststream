@@ -1,43 +1,27 @@
-/**
- * Synchro Trakt / Simkl par profil (LAST-1684) : types communs. Le serveur garde les jetons (chiffrés) et parle seul aux
- * services : le secret de l'application et les jetons ne quittent jamais le serveur.
- */
-
 export type SyncService = 'trakt' | 'simkl';
 
-/** Choix du profil pour un service lié. */
 export interface SyncOptions {
-  /** Films et épisodes vus, dans les deux sens. */
   history: boolean;
-  /** « Ma liste » ↔ watchlist du service. */
   watchlist: boolean;
-  /** Lecture en cours (« watching now ») et vus pendant la lecture. */
   scrobble: boolean;
-  /** Reprise des lectures en pause sur le service (position). */
   playback: boolean;
 }
 
 export const DEFAULT_SYNC_OPTIONS: SyncOptions = { history: true, watchlist: true, scrobble: true, playback: true };
 
-/** Jetons du service, chiffrés en base. `expiresAt` : ms depuis l'époque (0 = sans échéance, cas de Simkl). */
 export interface SyncTokens {
   access: string;
   refresh?: string;
   expiresAt: number;
 }
 
-/** Curseurs et instantané de la dernière synchro réussie. */
 export interface SyncState {
-  /** Instantané « Ma liste » (côté Laststream) et watchlist (côté service) à la fin de la dernière synchro : fusion à trois voies. */
   localList?: string[];
   remoteList?: string[];
-  /** Dernières activités du service (Trakt : /sync/last_activities), pour sauter une synchro sans changement. */
   remoteActivity?: string;
-  /** Empreinte des données du profil à la dernière synchro (même usage). */
   localPrint?: string;
 }
 
-/** Ligne `profile_sync`. */
 export interface SyncLinkRecord {
   profileId: string;
   service: SyncService;
@@ -51,7 +35,6 @@ export interface SyncLinkRecord {
   updatedAt: string;
 }
 
-/** Ce que le client voit d'un lien (jamais les jetons). */
 export interface SyncLinkView {
   service: SyncService;
   connected: true;

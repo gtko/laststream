@@ -1,4 +1,3 @@
-// Télécommande : les listes des Réglages deviennent un bouton « ◀ valeur ▶ » réglé avec gauche / droite.
 import { describe, expect, it, vi } from 'vitest';
 
 import { bindSteps, stepSelect, syncSteps } from '../src/ui/settingsTvStep';

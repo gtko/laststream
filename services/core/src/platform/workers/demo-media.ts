@@ -1,10 +1,8 @@
 import type { R2Bucket, R2Range } from '@cloudflare/workers-types';
 import type { DemoMedia } from '../types.js';
 
-/** Préfixe des films libres du mode démo dans le bucket laststream-app-files. */
 const PREFIX = 'demo/';
 
-/** Premier octet et longueur d'une plage R2 résolue, pour l'en-tête Content-Range. */
 function rangeBounds(range: R2Range, size: number): { start: number; length: number } {
   if ('suffix' in range && range.suffix !== undefined) {
     const length = Math.min(range.suffix, size);
@@ -15,19 +13,10 @@ function rangeBounds(range: R2Range, size: number): { start: number; length: num
   return { start, length };
 }
 
-/**
- * Release GitHub où le workflow demo-media.yml publie les mêmes fichiers (pièces jointes) : secours quand R2 ne les a
- * pas. Le dépôt dans R2 se fait à la main ; sans ce secours, un dépôt oublié laissait la démo sans aucun film lisible.
- */
 const DEMO_RELEASE = 'https://github.com/gtko/laststream/releases/download/demo-media-v1/';
 
-/** Taille totale lue dans « bytes 0-0/1234 ». */
 const totalOf = (contentRange: string | null): string | null => /\/(\d+)$/.exec(contentRange ?? '')?.[1] ?? null;
 
-/**
- * Fichier relayé en flux depuis la release GitHub, plages comprises (GitHub redirige vers son stockage, qui les sert).
- * HEAD : un octet demandé pour connaître la taille, sans corps rendu. Absent ou injoignable : null.
- */
 async function serveFromRelease(fetcher: typeof fetch, request: Request, file: string): Promise<Response | null> {
   const head = request.method === 'HEAD';
   const range = head ? 'bytes=0-0' : request.headers.get('range');
@@ -57,11 +46,6 @@ async function serveFromRelease(fetcher: typeof fetch, request: Request, file: s
   return new Response(upstream.body, { status: upstream.status, headers });
 }
 
-/**
- * Films libres du mode démo dans R2 (clés demo/<fichier>). Les plages (Range) sont servies en 206 : la vidéo se lit et
- * s'avance sans tout télécharger. HEAD sans corps. Fichier absent de R2 : relayé depuis la release GitHub si `fetcher`
- * est fourni, sinon null.
- */
 export function createR2DemoMedia(bucket: R2Bucket, fetcher?: typeof fetch): DemoMedia {
   return {
     async serve(request, file) {
@@ -70,7 +54,7 @@ export function createR2DemoMedia(bucket: R2Bucket, fetcher?: typeof fetch): Dem
       const wantsRange = request.headers.has('range');
       const object = head
         ? await bucket.head(key)
-        : await bucket.get(key, wantsRange ? { range: request.headers as never } : undefined); // R2 lit l'en-tête Range lui-même
+        : await bucket.get(key, wantsRange ? { range: request.headers as never } : undefined);
       if (object === null) return fetcher ? serveFromRelease(fetcher, request, file) : null;
       const headers = new Headers({ ETag: object.httpEtag, 'Accept-Ranges': 'bytes' });
       const body = !head && 'body' in object ? (object.body as unknown as ReadableStream) : null;

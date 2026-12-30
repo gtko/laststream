@@ -1,5 +1,3 @@
-// Fiche serveur (GET …/lt/meta/:type/:tmdbId) dans le détail : notes, TVDB et épisodes viennent de la fiche sans appels
-// séparés ; erreur ou forme inattendue : repli sur les appels séparés ; 304 réutilise le corps gardé. jsdom, fetch simulé.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -30,7 +28,6 @@ function json(body: unknown, status = 200, headers: Record<string, string> = {})
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...headers } });
 }
 
-/** Fiche serveur d'une série : notes, TVDB et épisodes à plat (saisons 1 et 2, trois épisodes). */
 function serverSeries(id: number): any {
   return {
     v: 1, type: 'series', tmdbId: id, imdbId: 'tt0100', tvdbId: 81189, title: 'Série ' + id, originalTitle: null,
@@ -55,7 +52,6 @@ function serverSeries(id: number): any {
   };
 }
 
-/** Détail TMDB d'une série (append_to_response inclus), avec un identifiant TVDB. */
 function tvDetail(id: number): any {
   return {
     id, name: 'Série ' + id, original_name: 'Serie', overview: 'Un synopsis.', tagline: 'Slogan', status: 'Returning Series',
@@ -73,7 +69,6 @@ function tvDetail(id: number): any {
   };
 }
 
-/** Routes simulées : TMDB, MDBList, TVDB, épisodes (404 par défaut) et fiche serveur (`metaReply`). */
 function route(u: URL, init?: RequestInit): Response | Promise<Response> {
   const p = u.pathname;
   if (p.includes('/lt/meta/')) return metaReply(u, init);
@@ -88,7 +83,6 @@ function route(u: URL, init?: RequestInit): Response | Promise<Response> {
 const paths = (): string[] => urls.map((u) => new URL(u).pathname);
 const pathOf = (suffix: string): string => LT + suffix;
 
-/** IndexedDB minimale (même modèle que le test des fiches ETag) : open / transaction / get / put / clear. */
 function fakeIndexedDb() {
   const data = new Map<string, unknown>();
   const request = (run: () => unknown) => {
@@ -123,7 +117,6 @@ function fakeIndexedDb() {
   return { factory, data };
 }
 
-/** Laisse passer les écritures asynchrones du cache (IndexedDB simulée, repli mémoire). */
 const settle = async (): Promise<void> => {
   for (let i = 0; i < 3; i += 1) await new Promise((r) => setTimeout(r, 0));
 };
@@ -174,15 +167,12 @@ describe('fiche serveur dans le détail', () => {
     expect(p.some((x) => x.startsWith(pathOf('mdblist/')))).toBe(false);
     expect(p.some((x) => x.startsWith(pathOf('tvdb/')))).toBe(false);
     expect(p.some((x) => x === pathOf(`series/${id}/episodes`))).toBe(false);
-    // Les épisodes de saison (tmdb/tv/<id>/season/<n>) ne sont plus demandés ; les vidéos de saison (…/videos) restent.
     expect(p.some((x) => new RegExp(`^${pathOf(`tmdb/tv/${id}/season/\\d+`)}$`).test(x))).toBe(false);
-    // Le détail TMDB reste nécessaire (bande-annonce, logo, recommandations) : un seul appel.
     expect(p.filter((x) => x === pathOf(`tmdb/tv/${id}`))).toHaveLength(1);
 
     expect(m.serverMeta).not.toBeNull();
     expect(m.canon.seasons.map((s: any) => s.number)).toEqual([1, 2]);
     expect(m.nEpisodes).toBe(3);
-    // Haut de la fiche : la note d'ensemble seule ; les notes de chaque site sont en bas, dans « Notes » (Infos).
     expect(detail().querySelector('#f-rates .score-sum')).not.toBeNull();
     expect(detail().querySelector('#f-rates .ss-detail')).toBeNull();
     expect(detail().querySelector<HTMLElement>('#f-notes')!.hidden).toBe(false);
@@ -267,7 +257,6 @@ describe('fiche serveur dans le détail', () => {
       if (inm === etag) return new Response(null, { status: 304 });
       return json(body, 200, { etag });
     };
-    // Module neuf : mémoire vide, IndexedDB simulée (ouverte une seule fois par module), sessionStorage vidé.
     vi.resetModules();
     sessionStorage.clear();
     const idb = fakeIndexedDb();
@@ -276,7 +265,6 @@ describe('fiche serveur dans le détail', () => {
     await settle();
     expect(idb.data.size).toBe(1);
 
-    // Le serveur répondrait 304 : le contenu changé côté test ne doit pas remplacer le corps gardé.
     body = { ...body, title: 'Titre modifié' };
     vi.resetModules();
     sessionStorage.clear();

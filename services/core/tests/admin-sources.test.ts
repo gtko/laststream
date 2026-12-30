@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- corps JSON de tests */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { R2_MAX_PAGES, R2_PAGE_LIMIT, nextTvRun, r2UsageOf, sqlStatsOf, tvOverdue, type R2Listing, type R2Page } from '../src/admin/ops-stats.js';
 import type { TvCronState } from '../src/admin/cache-types.js';
@@ -15,7 +15,6 @@ afterEach(async () => {
 
 const SIX_HOURS = 6 * 3600_000;
 
-/** Fetch simulé : enregistre chaque appel et répond par `respond`. */
 function fakeFetch(respond: (url: string, init: RequestInit) => Response | Promise<Response>) {
   const calls: { url: string; init: RequestInit }[] = [];
   const fn = (async (input: string | URL, init?: RequestInit) => {
@@ -27,14 +26,12 @@ function fakeFetch(respond: (url: string, init: RequestInit) => Response | Promi
   return { fn, calls };
 }
 
-/** Fetch qui ne répond jamais avant l'annulation du signal (délai dépassé). */
 const hangingFetch = (): typeof fetch =>
   ((_input: string | URL, init?: RequestInit) =>
     new Promise((_resolve, reject) => {
       init?.signal?.addEventListener('abort', () => reject(new DOMException('annulée', 'AbortError')));
     })) as typeof fetch;
 
-/** Bucket R2 simulé : pages de `size` octets, `pages` pages (0 = objets absents), ou une erreur. */
 function fakeBucket(options: { objects?: number; size?: number; endless?: boolean; broken?: boolean }): R2Listing & { calls: number } {
   const state = { calls: 0 };
   return Object.assign(state, {
@@ -209,7 +206,6 @@ describe('/admin/storage', () => {
     expect(res.body.do).toEqual({ sizeBytes: null, tables: [] });
     expect(Number.isNaN(Date.parse(res.body.cachedAt))).toBe(false);
 
-    // Résultat gardé 5 minutes : un changement côté KV n'apparaît pas tout de suite.
     cache.counts.packs = 99;
     const again = await rig.call<any>('GET', '/admin/storage');
     expect(again.body).toEqual(res.body);
@@ -331,7 +327,6 @@ describe('fonctions pures : stockage, R2, cron', () => {
   });
 
   it('sqlStatsOf : lignes par table (COUNT), tables internes exclues, nom entre guillemets échappé, erreur = null', () => {
-    // Base simulée (node:sqlite n'existe pas sous Workers) : répond au schéma et aux COUNT(*) des tables connues.
     const counts: Record<string, number | 'broken'> = { a: 2, 'b"q': 0, casse: 'broken' };
     const schema = ['_cf_KV', 'a', 'b"q', 'casse', 'sqlite_sequence'];
     const queries: string[] = [];

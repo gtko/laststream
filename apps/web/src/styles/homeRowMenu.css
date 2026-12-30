@@ -1,4 +1,3 @@
-/* Accueil : bouton « ⋯ » du titre d'une rangée, son menu, et l'entrée de l'éditeur en bas de page. */
 .hb-more { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin-inline-start: 8px; vertical-align: middle; border-radius: 50%; color: var(--dim); opacity: 0; transition: opacity 0.15s, background-color 0.15s; }
 .row-section:hover .hb-more, .row-section:focus-within .hb-more, .hb-more:focus-visible, .hb-more[aria-expanded="true"] { opacity: 1; }
 .hb-more:hover, .hb-more[aria-expanded="true"] { background: var(--line); color: var(--text-hi); }
@@ -10,4 +9,3 @@
 .hb-sep { border: 0; height: 1px; background: var(--line-2); margin: 6px 8px; }
 .hb-edit { display: flex; justify-content: center; padding: 24px 0 8px; }
 .hb-edit-btn { display: inline-flex; align-items: center; gap: 8px; }
-

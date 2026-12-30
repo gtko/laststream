@@ -1,4 +1,3 @@
-// Résolveur de titre (ODY-220) : connu de l'app → mémoire locale enregistrée → TMDB.
 import { describe, expect, it, vi } from 'vitest';
 import type { MetaFetcher } from '../src/data/friendHistoryView';
 import { createTitleResolver, TITLE_CACHE_KEY } from '../src/data/titleResolver';

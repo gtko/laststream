@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Lot « series » du catalogue d'avatars Laststream (contrat CONTRACT.md, sections 1, 2, 4 et 5).
 
 Sorties dans <racine du depot>/.avatars-build/series/ :
@@ -43,15 +42,15 @@ RAW = os.path.join(CACHE, "img")
 OUT_IMG = os.path.join(LOT, "i")
 OUT_JSON = os.path.join(LOT, "collections.json")
 
-CAP = 400              # plafond de personnages par collection (contrat §5)
+CAP = 400
 THUMB = 128
 QUALITY = 78
 PREVIEWS = 8
-MIN_CHARS = 8          # collection ecartee sous ce seuil (8 apercus attendus)
-DL_ATTEMPTS = 3        # essais par URL
+MIN_CHARS = 8
+DL_ATTEMPTS = 3
 DL_WORKERS = 12
-TVM_TARGET = 60        # series TVMaze retenues avant le controle des personnages
-TVM_PAUSE = 0.5        # pause entre deux appels TVMaze
+TVM_TARGET = 60
+TVM_PAUSE = 0.5
 MIN_COLLECTIONS = 70
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
@@ -66,12 +65,11 @@ GOT_URL = "https://thronesapi.com/api/v2/Characters"
 DISNEY_REF = "https://disney.fandom.com/"
 SW_REF = "https://starwars.fandom.com/"
 
-notes = []      # journal (non bloquant)
-FAILS = []      # images non obtenues ou non converties
-COLLS = []      # collections en cours de construction
+notes = []
+FAILS = []
+COLLS = []
 
 
-# ---------- HTTP et cache ----------
 def log(msg):
     print(msg, flush=True)
 
@@ -96,7 +94,7 @@ def fetch(url, referer=None, attempts=DL_ATTEMPTS, timeout=60):
             if exc.code in (403, 404):
                 break
             time.sleep(5.0 if exc.code == 429 else 1.5 * (i + 1))
-        except Exception as exc:  # noqa: BLE001 - on reessaie
+        except Exception as exc:  # noqa: BLE001
             last = exc
             time.sleep(1.5 * (i + 1))
     raise last
@@ -130,7 +128,6 @@ def cached(name, producer):
     return value
 
 
-# ---------- utilitaires ----------
 def slug(text, maxlen=40):
     s = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii").lower()
     s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
@@ -219,7 +216,6 @@ def safe_list(label, fn, arg):
         return []
 
 
-# ---------- Super-heros : superhero-api (akabab) ----------
 SRC_SUPER = "superhero-api (akabab)"
 
 
@@ -246,7 +242,7 @@ def build_super():
 
     def pick(pred):
         sel = [h for h in heroes if img(h) and h.get("name") and pred(h)]
-        sel.sort(key=lambda h: (-power(h), h["name"]))  # plus puissants d'abord
+        sel.sort(key=lambda h: (-power(h), h["name"]))
         return [cand(h["name"], [(img(h), None)]) for h in sel]
 
     add_coll("marvel-heros", FAM_HEROES, "Marvel – Héros", SRC_SUPER, "propriétaire (Marvel)",
@@ -266,7 +262,6 @@ def build_super():
              pick(lambda h: pub(h) not in ("", "-", "Marvel Comics", "DC Comics")))
 
 
-# ---------- Disney : disneyapi.dev (noms exacts + filtre films), images Fandom avec Referer ----------
 FROZEN = ["Elsa", "Anna", "Olaf", "Kristoff", "Sven", "Hans", "Marshmallow", "Oaken", "Grand Pabbie",
           "Queen Iduna", "King Agnarr", "Honeymaren", "Kai", "Ryder Nattura"]
 TOY = ["Woody", "Buzz Lightyear", "Jessie", "Bo Peep", "Mr. Potato Head", "Rex", "Hamm", "Slinky Dog",
@@ -296,7 +291,6 @@ PIXAR_FILMS = ["Finding Nemo", "Finding Dory", "Monsters, Inc.", "Monsters Unive
 WINNIE = ["Winnie the Pooh", "Piglet", "Tigger", "Eeyore", "Owl", "Rabbit", "Kanga", "Roo",
           "Christopher Robin", "Gopher"]
 
-# (colId, nom, kid, noms curates, films dont on prend tous les personnages)
 DISNEY_SETS = [
     ("reine-des-neiges", "La Reine des neiges", True, FROZEN, ["Frozen", "Frozen II"]),
     ("toy-story", "Toy Story", True, TOY,
@@ -358,7 +352,7 @@ def disney_name(name):
 def build_disney_all():
     for cid, nom, kid, names, films in DISNEY_SETS:
         found = []
-        for n in names:                      # noms curates d'abord (ordre de popularite)
+        for n in names:
             found += safe_list("disney-nom", disney_name, n)
         for f in films:
             found += safe_list("disney-film", disney_film, f)
@@ -366,7 +360,6 @@ def build_disney_all():
         add_coll(cid, FAM_DISNEY, nom, "Disney API (disneyapi.dev)", "propriétaire (Disney)", cands, kid=kid)
 
 
-# ---------- Star Wars et Harry Potter ----------
 def build_starwars():
     sw = cached("starwars-all", lambda: get_json(SW_URL))
     sw = sorted([c for c in sw if c.get("image") and c.get("name")], key=lambda c: c.get("id", 0))
@@ -383,7 +376,6 @@ def build_hp():
              [cand(c["name"], [(c["image"], None)]) for c in hp])
 
 
-# ---------- Series dediees ----------
 SIMPSONS_PRIO = ["Homer", "Marge", "Bart", "Lisa", "Maggie", "Ned Flanders", "Moe", "Krusty", "Milhouse",
                  "Nelson", "Ralph", "Apu", "Burns", "Smithers", "Sideshow Bob", "Skinner", "Willie",
                  "Lenny", "Carl", "Edna", "Otto", "Patty", "Selma", "Wiggum", "Itchy", "Scratchy"]
@@ -437,7 +429,7 @@ def rm_pack(ids):
 
 def build_rick_morty():
     names = {}
-    for start in range(1, CAP + 1, 20):      # noms par paquets de 20 (429 : pause geree par fetch)
+    for start in range(1, CAP + 1, 20):
         ids = list(range(start, min(start + 19, CAP) + 1))
         try:
             arr = cached("rickmorty-%d-%d" % (ids[0], ids[-1]), lambda ids=ids: rm_pack(ids))
@@ -462,7 +454,6 @@ def build_got():
     add_coll("got", FAM_SERIES, "Game of Thrones", "ThronesAPI", "propriétaire HBO", cands)
 
 
-# ---------- TVMaze : series automatiques ----------
 TVM_SKIP = {"The Simpsons", "Futurama", "Rick and Morty", "Game of Thrones"}
 TVM_AKA_COUNTRIES = {None, "FR", "US", "GB", "CA", "BE", "CH"}
 
@@ -517,7 +508,7 @@ def build_tvmaze():
         try:
             akas = cached("tvmaze-akas-%d" % s["id"],
                           lambda sid=s["id"]: tvm_json("https://api.tvmaze.com/shows/%d/akas" % sid))
-        except Exception:  # noqa: BLE001 - pas d'akas : seul le nom sert d'alias
+        except Exception:  # noqa: BLE001
             akas = []
         extra = []
         for a in akas:
@@ -534,7 +525,6 @@ def build_tvmaze():
                  [cand(nm, [(img, None)]) for nm, img in persons.items()], extra_aliases=extra[:3])
 
 
-# ---------- telechargement et conversion ----------
 def raw_path(cid, cd):
     digest = hashlib.sha1(cd["urls"][0][0].encode("utf-8")).hexdigest()[:16]
     return os.path.join(RAW, cid, digest + ".bin")
@@ -581,7 +571,7 @@ def process_candidate(c, cd):
             to_thumb(raw, dst)
         except Exception as exc:  # noqa: BLE001
             try:
-                os.remove(raw)  # le prochain run retelecharge
+                os.remove(raw)
             except OSError:
                 pass
             return False, "conversion %r" % (exc,)
@@ -637,7 +627,6 @@ def write_collections(final):
     os.replace(tmp, OUT_JSON)
 
 
-# ---------- controle interne ----------
 def validate():
     """Controle du critere : JSON valide, >= 70 collections, WebP 128x128 par personnage, ids, previews."""
     from_file = []

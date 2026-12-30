@@ -12,7 +12,6 @@ import { getLaststream } from '../src/data/stream';
 beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => { vi.useRealTimers(); });
 
-/** Une préparation que le test termine à la main (ou qui échoue / s'interrompt). */
 function job() {
   const j = {
     resolve: (_v: string) => undefined as void,
@@ -50,9 +49,9 @@ describe('course entre candidats : préparation du lien', () => {
     });
     await vi.advanceTimersByTimeAsync(5_900);
     expect(jobs.B!.started).toBe(0);
-    await vi.advanceTimersByTimeAsync(200); // 6,1 s
+    await vi.advanceTimersByTimeAsync(200);
     expect(jobs.B!.started).toBe(1);
-    expect(jobs.A!.aborted).toBe(false); // la première continue de tourner
+    expect(jobs.A!.aborted).toBe(false);
     jobs.B!.resolve('plan-B');
     const win = await race.promise;
     expect(win.candidate).toBe('B');
@@ -160,16 +159,16 @@ describe('sources lentes mémorisées 24 h', () => {
     const mk = (over: Record<string, unknown>, top: Record<string, unknown> = {}) => ({ url: 'https://x/play/c/' + Math.random().toString(36).slice(2), laststream: { resolution: '1080p', height: 1080, source: 'WEB-DL', codec: 'AVC', hdr: [], languages: ['fr'], cached: true, score: 50, estBitrateKbps: 5000, ...over }, ...top });
     const caps = { formats: ['mp4', 'matroska,webm'], videoCodecs: ['h264'], audioCodecs: ['aac'], maxAudioChannels: 2 };
     const views = withWebPlayback(toSourceViews([
-      mk({ audio: ['DTS'] }), // 0 : en cours, audio à convertir
-      mk({ languages: ['en'], audio: ['AAC'] }), // 1 : autre langue
-      mk({ codec: 'HEVC', audio: ['AAC'] }), // 2 : réencodage vidéo
-      mk({ audio: ['AAC'], cached: false }), // 3 : directe mais pas en cache
-      mk({ audio: ['AAC'] }), // 4 : directe et en cache
+      mk({ audio: ['DTS'] }),
+      mk({ languages: ['en'], audio: ['AAC'] }),
+      mk({ codec: 'HEVC', audio: ['AAC'] }),
+      mk({ audio: ['AAC'], cached: false }),
+      mk({ audio: ['AAC'] }),
     ] as never), caps);
     const key = (v: (typeof views)[number]) => sourceKey(v);
     expect(pickRaceCandidate(views, views[0]!, new Set([0]), new Set(), key)?.index).toBe(4);
     expect(pickRaceCandidate(views, views[0]!, new Set([0]), new Set([key(views[4]!)]), key)?.index).toBe(3);
-    expect(pickRaceCandidate(views, views[0]!, new Set([0, 3, 4]), new Set(), key)?.index).toBe(2); // audio du même type avant l'autre langue
+    expect(pickRaceCandidate(views, views[0]!, new Set([0, 3, 4]), new Set(), key)?.index).toBe(2);
     expect(pickRaceCandidate(views, views[0]!, new Set([0, 1, 2, 3, 4]), new Set(), key)).toBeNull();
   });
 });
@@ -200,9 +199,9 @@ describe('paramètres de codecs du serveur : remux plutôt que réencodage', () 
   it('nature de la conversion pour une session HLS', () => {
     expect(probeConversion(probe('h264', 'aac'), caps)).toBe('none');
     expect(probeConversion(probe('h264', 'dts', 6), caps)).toBe('audio');
-    expect(probeConversion(probe('h264', 'aac', 6), caps)).toBe('audio'); // trop de canaux : mixage
+    expect(probeConversion(probe('h264', 'aac', 6), caps)).toBe('audio');
     expect(probeConversion(probe('hevc', 'aac'), caps)).toBe('video');
-    expect(probeConversion(probe('h264', 'aac'), caps, true)).toBe('video'); // transcodage forcé
+    expect(probeConversion(probe('h264', 'aac'), caps, true)).toBe('video');
     expect(probeConversion(null, caps)).toBe('unknown');
     expect(CONVERSION_LABEL.audio).toBe('Conversion audio seulement');
     expect(CONVERSION_LABEL.video).toContain('réencodage');
@@ -210,7 +209,7 @@ describe('paramètres de codecs du serveur : remux plutôt que réencodage', () 
 
   it('démarrage rapide : la vidéo passe telle quelle, seul l’audio demande le transcodage', () => {
     expect(directVideoOk(probe('h264', 'aac'), caps)).toBe(true);
-    expect(directVideoOk(probe('h264', 'dts', 6), caps)).toBe(false); // aucune piste audio lisible
+    expect(directVideoOk(probe('h264', 'dts', 6), caps)).toBe(false);
     expect(directVideoOk({ ...probe('h264', 'aac'), streams: [...probe('h264', 'aac').streams, { track: 'audio', codec: 'dts', channels: 6 }] as never }, caps)).toBe(true);
     expect(directVideoOk(probe('hevc', 'aac'), caps)).toBe(false);
     expect(directVideoOk(null, caps)).toBe(false);
@@ -222,22 +221,20 @@ describe('paramètres de codecs du serveur : remux plutôt que réencodage', () 
     const c = (s: ReturnType<typeof mk>) => conversionOf(s as never, getLaststream(s), caps);
     expect(c(mk({ audio: ['AAC'] }, { filename: 'a.mkv' }))).toBe('none');
     expect(c(mk({ audio: ['DTS'] }))).toBe('audio');
-    expect(c(mk({ audio: ['AAC'] }, { filename: 'a.avi' }))).toBe('audio'); // conteneur seul : remux
+    expect(c(mk({ audio: ['AAC'] }, { filename: 'a.avi' }))).toBe('audio');
     expect(c(mk({ source: 'REMUX', audio: ['TrueHD'] }, { filename: 'a.REMUX.mkv' }))).toBe('audio');
     expect(c(mk({ codec: 'HEVC', audio: ['AAC'] }))).toBe('video');
   });
 
   it('classement navigateur : un réencodage vidéo passe bien après une conversion audio', () => {
     const views = withWebPlayback(toSourceViews([
-      mk({ resolution: '2160p', score: 95, codec: 'HEVC', audio: ['AAC'], estBitrateKbps: 30_000 }), // réencodage vidéo
-      mk({ resolution: '1080p', score: 70, codec: 'AVC', audio: ['DTS'], estBitrateKbps: 9000 }), // audio seulement
-      mk({ resolution: '720p', score: 40, codec: 'AVC', audio: ['AAC'], estBitrateKbps: 3000 }, { filename: 'a.mp4' }), // direct
+      mk({ resolution: '2160p', score: 95, codec: 'HEVC', audio: ['AAC'], estBitrateKbps: 30_000 }),
+      mk({ resolution: '1080p', score: 70, codec: 'AVC', audio: ['DTS'], estBitrateKbps: 9000 }),
+      mk({ resolution: '720p', score: 40, codec: 'AVC', audio: ['AAC'], estBitrateKbps: 3000 }, { filename: 'a.mp4' }),
     ] as never), caps);
     expect(views.map((v) => v.convert)).toEqual(['video', 'audio', null]);
-    expect(views.map(webRank)).toEqual([0, 1, 1]); // 4K réencodé : -3 crans ; 1080p audio : -1 ; 720p direct : 0
-    // À rang égal, la lecture directe l'emporte ; le 4K à réencoder ne passe jamais devant.
+    expect(views.map(webRank)).toEqual([0, 1, 1]);
     expect(recommend(views, 100_000, 'fr', { preferDirect: true })!.view.index).toBe(2);
-    // Un 1080p avec simple conversion audio bat un SD direct.
     const sd = withWebPlayback(toSourceViews([
       mk({ resolution: 'SD', height: 480, score: 30, codec: 'AVC', audio: ['AAC'], estBitrateKbps: 1500 }, { filename: 'a.mp4' }),
       mk({ resolution: '1080p', score: 70, codec: 'AVC', audio: ['DTS'], estBitrateKbps: 9000 }),
@@ -266,4 +263,3 @@ describe('chargement du moteur borné (LAST-1669)', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 });
-

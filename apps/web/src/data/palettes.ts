@@ -1,22 +1,12 @@
-/**
- * Ambiances (thèmes complets) : fond, surfaces, textes et accent de toute l'application.
- * Format `laststream-theme/1` : 4 couleurs suffisent (fond, surface, texte, accent), le reste se déduit ; les jetons
- * produits sont ceux de styles/styles.css (:root). Les palettes libres gardent leur nom et leur licence (MIT), affichés
- * dans Réglages > Apparence. Aucune ne reprend de nom, logo ou image d'un autre media center.
- */
-
 const THEME_FORMAT = 'laststream-theme/1';
 
 export interface PaletteDef {
   id: string;
   name: string;
-  /** « maison » : faite pour Laststream ; « perso » : créée ou importée par l'utilisateur ; sinon licence d'origine. */
   origin: 'maison' | 'MIT' | 'perso';
-  /** Auteur et adresse de la palette d'origine (crédit affiché). */
   credit?: string;
   base: 'dark' | 'light';
   colors: { bg: string; surface: string; text: string; accent: string; line?: string; muted?: string; dim?: string };
-  /** Police des titres (Google Fonts, licence OFL). Absente : celle de l'application (Host Grotesk). */
   fontTitle?: string;
 }
 
@@ -52,13 +42,10 @@ export const PALETTES: readonly [PaletteDef, ...PaletteDef[]] = [
 export const paletteById = (id: unknown): PaletteDef =>
   PALETTES.find((p) => p.id === id) ?? PALETTES[0];
 
-// ---------- Calculs de couleur ----------
-
 type Rgb = [number, number, number];
 const rgbOf = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as Rgb;
 const hexOf = (c: Rgb): string => '#' + c.map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, '0')).join('');
 
-/** Mélange linéaire de deux couleurs #rrggbb (t = 0 : a, t = 1 : b). */
 export function mix(a: string, b: string, t: number): string {
   const x = rgbOf(a);
   const y = rgbOf(b);
@@ -73,14 +60,12 @@ function luminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-/** Rapport de contraste WCAG entre deux couleurs #RRGGBB (1 à 21). */
 export function contrastRatio(a: string, b: string): number {
   const la = luminance(a);
   const lb = luminance(b);
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
-/** Rapproche `fg` de `toward` jusqu'à atteindre `min` de contraste sur `bg` (au pire : `toward`). */
 export function ensureContrast(fg: string, bg: string, min: number, toward: string): string {
   let c = fg.toLowerCase();
   for (let k = 1; k <= 20 && contrastRatio(c, bg) < min; k += 1) c = mix(fg, toward, k / 20);
@@ -89,13 +74,11 @@ export function ensureContrast(fg: string, bg: string, min: number, toward: stri
 
 const rgbVar = (hex: string): string => rgbOf(hex).join(', ');
 
-/** Couleurs d'état selon la base : plus sombres sur fond clair pour rester lisibles. */
 const STATUS: Record<PaletteDef['base'], Record<string, string>> = {
   dark: { '--danger': '#ff8f80', '--danger-text': '#ffc2b8', '--danger-bg': 'rgba(255, 90, 54, 0.12)', '--success': '#4ade80', '--warning': '#fbbf24', '--error': '#e5484d' },
   light: { '--danger': '#b42318', '--danger-text': '#8a1c12', '--danger-bg': 'rgba(180, 35, 24, 0.1)', '--success': '#15803d', '--warning': '#a15c07', '--error': '#c4262d' },
 };
 
-/** Ce qui change entre base claire et sombre : extrême de contraste, survol, encre des voiles, texte le plus fort. */
 function baseTokens(p: PaletteDef, accent: string, strong: string): Record<string, string> {
   const { bg, text } = p.colors;
   if (p.base === 'light') {
@@ -104,7 +87,6 @@ function baseTokens(p: PaletteDef, accent: string, strong: string): Record<strin
   return { '--text-hi': '#ffffff', '--accent-hover': mix(accent, '#ffffff', 0.11), '--on-accent': onAccent(accent, bg), '--ink-rgb': '255, 255, 255' };
 }
 
-/** Jetons CSS d'une ambiance (avec l'accent donné), contrastes AA garantis pour les textes. */
 export function paletteTokens(p: PaletteDef, accent: string = p.colors.accent): Record<string, string> {
   const { bg, surface, text } = p.colors;
   const light = p.base === 'light';
@@ -136,33 +118,23 @@ export function paletteTokens(p: PaletteDef, accent: string = p.colors.accent): 
   };
 }
 
-/** Texte sur l'accent : le fond sombre donné tant qu'il tient 4,5:1, sinon blanc. */
 export function onAccent(accent: string, dark = '#0b0b0c'): string {
   return contrastRatio(accent, dark) >= 4.5 ? dark : '#ffffff';
 }
 
-// ---------- Ambiances personnelles : validation, fichier .lstheme et code de partage ----------
-
-/** Polices de titre proposées (Google Fonts, licence OFL). Toute autre valeur est ignorée. */
 export const TITLE_FONTS = ['Host Grotesk', 'Sora', 'Fraunces', 'Space Grotesk', 'Bricolage Grotesque', 'Outfit', 'DM Serif Display'] as const;
 
 const HEX6 = /^#[0-9a-f]{6}$/i;
 const CODE_PREFIX = 'lstheme1.';
 export const MAX_CUSTOM_PALETTES = 8;
 
-/** Base claire si le fond est clair (luminance relative au-dessus de 0,4). */
 const baseOf = (bg: string): PaletteDef['base'] => (luminance(bg) > 0.4 ? 'light' : 'dark');
 
-/** Identifiant d'une ambiance personnelle, stable pour un nom donné. */
 function customId(name: string): string {
   const slug = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24);
   return 'perso-' + (slug || 'ambiance');
 }
 
-/**
- * Ambiance personnelle à partir de données non fiables (fichier, code, réglages du compte) : seules des couleurs
- * #rrggbb, un nom court et une police de la liste sont gardés. Rien d'autre (pas de CSS, pas d'adresse) n'est lu.
- */
 export function sanitizePalette(raw: unknown): PaletteDef | null {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as { name?: unknown; colors?: unknown; fontTitle?: unknown; credit?: unknown };
@@ -182,13 +154,11 @@ export function sanitizePalette(raw: unknown): PaletteDef | null {
   };
 }
 
-/** Contenu d'un fichier .lstheme (JSON lisible). */
 export function themeFile(p: PaletteDef): string {
   const { bg, surface, text, accent } = p.colors;
   return JSON.stringify({ format: THEME_FORMAT, name: p.name, colors: { bg, surface, text, accent }, ...(p.fontTitle ? { fontTitle: p.fontTitle } : {}) }, null, 2) + '\n';
 }
 
-/** Code de partage compact : « lstheme1. » + JSON en base64url. */
 export function encodeTheme(p: PaletteDef): string {
   const bytes = new TextEncoder().encode(JSON.stringify(JSON.parse(themeFile(p))));
   let bin = '';
@@ -196,7 +166,6 @@ export function encodeTheme(p: PaletteDef): string {
   return CODE_PREFIX + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-/** Lit un code de partage, un lien qui en contient un, ou le texte d'un fichier .lstheme. Invalide : null. */
 export function decodeTheme(input: string): PaletteDef | null {
   const text = input.trim();
   try {

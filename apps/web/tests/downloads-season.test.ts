@@ -1,5 +1,3 @@
-// Saison entière (ODY-234) : plan puis mise en file en une seule vérification de quota.
-// Le magasin et le transfert sont fournis par registerDownloadPlatform ; les sources sont simulées ; aucun OPFS.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TransferFn } from '../src/downloads/manager';
 import {
@@ -14,18 +12,13 @@ import { HLS_URL, httpStream, viewOf } from './downloads-fixtures';
 
 const GB = 1024 ** 3;
 
-// État partagé avec les fausses dépendances (hissé pour les fabriques de vi.mock).
 const state = vi.hoisted(() => ({
   shell: false,
-  /** Sources de tout épisode sans entrée dans `perEpisode`. */
   views: [] as SourceView[],
   perEpisode: new Map<number, SourceView[]>(),
-  /** Épisodes dont le chargement échoue (erreur réseau). */
   failing: new Set<number>(),
-  /** Chargement bloqué tant que cette promesse n'est pas résolue. */
   gate: null as null | Promise<void>,
   delayMs: 0,
-  /** Épisodes chargés, dans l'ordre des appels (null pour un film). */
   loads: [] as Array<number | null>,
   inFlight: 0,
   maxInFlight: 0,
@@ -81,7 +74,6 @@ const saison = (count: number, season = 1): DownloadTarget[] => Array.from({ len
 const view = (filename: string, size: number | undefined, resolution: '1080p' | '720p' = '1080p', languages = ['fr']): SourceView =>
   viewOf(httpStream({ resolution, filename, languages, ...(size !== undefined ? { size } : {}) }));
 
-/** Téléchargements présents dans le gestionnaire (état synchrone, sans passer par le cache). */
 const enCours = async () => (await getDownloads())?.list() ?? [];
 
 function fakeStore(): DownloadStore {
@@ -99,7 +91,6 @@ function fakeStore(): DownloadStore {
   };
 }
 
-/** Transfert qui n'aboutit jamais : il attend l'annulation (pause ou suppression). */
 const waitingTransfer: TransferFn = (p) =>
   new Promise((_, reject) => {
     p.signal.addEventListener('abort', () => reject(new DownloadError('cancelled', false)));
@@ -193,7 +184,7 @@ describe('plan de saison : contenu', () => {
     expect(plan.entries).toHaveLength(50);
     expect(plan.unavailable.map((t) => t.episode)).toEqual([51, 52, 53, 54, 55]);
     expect(state.loads).toHaveLength(50);
-    expect(plan.capped).toBe(5); // distincts des épisodes sans source
+    expect(plan.capped).toBe(5);
   });
 
   it('plafond : un épisode sans source n’est pas compté comme dépassant la limite', async () => {

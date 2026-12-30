@@ -1,6 +1,3 @@
-/* Espace Utilisateurs : comptes (filtres avec compteurs, recherche, sélection et actions groupées, export CSV), invitations et
- * parrainages (arbre et liste des liens révocables), en ligne (présence actualisée toutes les 30 s quand l'onglet est visible).
- * La fiche d'un compte s'ouvre dans un panneau latéral (account-drawer.js). */
 import '../../styles/admin-users.css';
 import * as api from '../../data/adminApi';
 import { pad2 } from '../../data/format';
@@ -16,23 +13,18 @@ import type { AccountExport, AccountList, AccountQuery, AdminAccount, AdminInvit
 import type { CursorPager } from '../../data/adminModel';
 import type { DrawerCtx } from './account-drawer';
 
-/** Donnée d'une section : état de chargement, valeur, erreur. */
 type Slot<T> = { status: string; value: T | null; error: string };
-/** Recherche et filtre de la liste des comptes, tels que la console les garde. */
 type AccQuery = { q: string; status: string; order: string; filter: string };
-/** État de la console lu par ces sections. */
 interface UsersState {
   acc: Slot<AccountList>; accQuery: AccQuery; accSel: Set<string>; accPager: CursorPager;
   ref: Slot<{ roots: ReferralNode[]; total: number; truncated: boolean }>; inv: Slot<{ invites: AdminInvite[] }>; invStatus: string;
   online: Slot<{ accounts: OnlineAccount[] }>;
 }
-/** Contexte de section de la console (shell admin.js). */
 interface UsersCtx extends DrawerCtx {
   S: UsersState;
   paint(): void; isCurrent(): boolean;
   fetch(key: string, fn: () => Promise<unknown>, quiet: boolean): unknown;
 }
-/** Confirmation d'une action groupée. */
 type ConfirmSpec = Parameters<typeof confirmDialog>[0];
 type FormEls = HTMLFormControlsCollection & Record<'quota' | 'q' | 'status' | 'order', HTMLInputElement>;
 
@@ -45,7 +37,6 @@ const BULK_LABEL: Record<string, string> = { quota: tx('Quota mis à jour'), 're
 const BULK_ERROR: Record<string, string> = { cannot_target_owner: tx('propriétaire, non concerné'), not_found: 'introuvable' };
 const ONLINE_MS = 30_000;
 
-/** Un envoi groupé est en cours : les boutons de la barre restent inactifs. */
 let bulkBusy = false;
 let onlineTimer: ReturnType<typeof setInterval> | 0 = 0;
 
@@ -56,7 +47,6 @@ const nameOf = (S: UsersState, id: string) => {
   return a ? a.username : id;
 };
 
-// ---------- Comptes : liste ----------
 function filtersHTML(S: UsersState) {
   const counts: Record<string, number> | null = S.acc.status === 'ready' && S.acc.value ? S.acc.value.counts : null;
   return '<div class="adm-chips" role="group" aria-label="' + tx('Filtrer les comptes') + '">' + ACCOUNT_FILTERS.map(([v, l]) => {
@@ -74,7 +64,6 @@ function searchHTML(q: AccQuery) {
     '<button type="submit" class="btn btn-primary btn-sm">' + tx('Rechercher') + '</button></form>';
 }
 
-/** Barre d'actions groupées, visible dès qu'un compte est coché. */
 function bulkBarHTML(n: number) {
   if (!n) return '';
   const dis = bulkBusy ? ' disabled' : '';
@@ -124,7 +113,6 @@ function accountsHTML(S: UsersState) {
     });
 }
 
-/** Télécharge un texte CSV (le BOM est déjà dans `text`) sous le nom donné. */
 function downloadCsv(text: string, name: string) {
   const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
   const a = document.createElement('a');
@@ -139,7 +127,6 @@ function downloadCsv(text: string, name: string) {
 
 const localDay = (d = new Date()) => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
 
-/** Export CSV des comptes du filtre et de la recherche courants (fichier laststream-comptes-AAAA-MM-JJ.csv, BOM UTF-8 pour Excel). */
 async function exportCsv(ctx: UsersCtx) {
   const q = ctx.S.accQuery;
   let r = null as AccountExport | null;
@@ -150,10 +137,6 @@ async function exportCsv(ctx: UsersCtx) {
   toast(r.truncated ? tx('Export tronqué par le serveur : {n} comptes exportés.', { n: fmtInt(n) }) : tx('{n} compte{v} exporté{v}.', { n: fmtInt(n), v: (n > 1 ? 's' : '') }), { ms: 3500 });
 }
 
-/**
- * Action groupée sur les comptes cochés. `body` : { action, delta | quota } ; `confirm(n)` donne la confirmation si l'action
- * est destructrice. Le résumé (faits / échecs) part en toast ; les comptes en échec restent cochés pour un nouvel essai.
- */
 async function runBulk(...[ctx, body, confirm]: [ctx: UsersCtx, body: Omit<BulkBody, 'ids'>, confirm?: (n: number) => ConfirmSpec]) {
   const S = ctx.S;
   const ids = Array.from(S.accSel);
@@ -269,7 +252,6 @@ function bindAccounts(root: ParentNode, ctx: UsersCtx) {
   });
 }
 
-// ---------- Invitations et parrainages ----------
 function nodeHTML(n: ReferralNode): string {
   const kids = n.children || [];
   const n2 = countDescendants(n);
@@ -331,7 +313,6 @@ function bindInvites(root: ParentNode, ctx: UsersCtx) {
   bindCreateInvite(root, ctx);
 }
 
-// ---------- En ligne ----------
 function onlineHTML(S: UsersState) {
   return sectionHead(tx('En ligne'), tx('Comptes présents en ce moment. Actualisé toutes les 30 secondes quand l’onglet est visible.'),
     '<button type="button" class="btn btn-ghost btn-sm" data-adm-reload>' + tx('Actualiser') + '</button>') +
@@ -349,7 +330,6 @@ function onlineHTML(S: UsersState) {
     });
 }
 
-/** Actualisation de la liste « En ligne » toutes les 30 s, seulement onglet visible et section toujours affichée. */
 function ensureOnlineTimer(ctx: UsersCtx) {
   if (onlineTimer) return;
   onlineTimer = setInterval(() => {

@@ -1,4 +1,3 @@
-// Profil enfant : la mise en avant fait défiler plusieurs titres autorisés (avant, un seul film restait affiché).
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';

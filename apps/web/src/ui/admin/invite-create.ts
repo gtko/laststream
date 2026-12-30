@@ -1,19 +1,14 @@
-/* Admin › Invitations : carte « Créer une invitation ». Un lien de l'administration (sans parrain, hors quota, à usage unique,
- * révocable dans la liste) ou des billets en plus sur le compte de l'administrateur (Réglages › Profil et compte). */
 import * as api from '../../data/adminApi';
 import { toast } from '../dom';
 import { copyToClipboard, esc } from '../util';
 import { admCard, attempt } from './common';
 import { t as tx } from '../../i18n';
 
-/** Billets ajoutés d'un coup au compte de l'administrateur, et plafond du serveur (MAX_INVITE_QUOTA). */
 const MY_TICKETS_STEP = 5;
 const QUOTA_MAX = 100;
 
-/** Contexte de section fourni par l'enveloppe de l'administration. */
 export interface SectionCtx { paint: () => void; refresh: (quiet: boolean) => unknown }
 
-/** Liens créés pendant cette visite : le serveur ne les renvoie qu'une fois, ils restent affichés jusqu'au rechargement. */
 const createdLinks: string[] = [];
 let busy = false;
 

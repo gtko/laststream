@@ -1,5 +1,3 @@
-// Service des téléchargements (ODY-204) : disponibilité, file, choix du flux, quota, feuille, abonnement, purge.
-// Le magasin et le transfert sont fournis par registerDownloadPlatform ; les sources du titre sont simulées ; aucun OPFS.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TransferFn } from '../src/downloads/manager';
 import {
@@ -15,7 +13,6 @@ import { HLS_URL, HTTP_URL, httpStream, viewOf } from './downloads-fixtures';
 const GB = 1024 ** 3;
 const MOVIE: DownloadTarget = { key: 'movie:693134', type: 'movie', id: '693134', name: 'Dune' };
 
-// État partagé avec les fausses dépendances (hissé pour les fabriques de vi.mock).
 const state = vi.hoisted(() => ({
   shell: false,
   views: [] as SourceView[],
@@ -76,7 +73,6 @@ function fakeStore(opts: { removeFails?: boolean } = {}): DownloadStore {
   };
 }
 
-/** Transfert qui n'aboutit jamais : il attend l'annulation (pause ou suppression). Note le lien reçu, en mémoire seulement. */
 const waitingTransfer: TransferFn = (p) => {
   transfers.push({ url: p.url });
   return new Promise((_, reject) => {
@@ -133,7 +129,6 @@ describe('ajout à la file', () => {
     expect(item.source.copies).toEqual([]);
     expect(item.source.ref?.match).toMatchObject({ filename: 'Dune.2021.mkv', size: 2 * GB, addon: 'Lumio' });
     expect(item.estimatedSize).toBe(2 * GB);
-    // Le lien arrive au transfert, en mémoire ; l'index n'en garde rien.
     await vi.waitFor(() => expect(transfers).toEqual([{ url: HTTP_URL }]));
     const serialized = JSON.stringify(await state.index?.all());
     expect(serialized).toContain('Dune.2021.mkv');
@@ -191,7 +186,7 @@ describe('feuille des choix', () => {
     ];
     const choices = await listSourceChoices(MOVIE);
     expect(choices.map((c) => [c.view.filename, c.group, c.sizeBytes])).toEqual([
-      ['c', '1080p', 3 * GB], // le français passe avant la version anglaise, à résolution égale
+      ['c', '1080p', 3 * GB],
       ['b', '1080p', 2 * GB],
       ['a', '720p', GB],
     ]);
@@ -236,7 +231,7 @@ describe('feuille des choix', () => {
     setDownloadSettings({ quality: '720p' });
     expect(recommendedChoice(choices, null)?.group).toBe('720p');
     setDownloadSettings({ quality: '2160p' });
-    expect(recommendedChoice(choices, 10 * GB)?.group).toBe('1080p'); // la mémorisée ne tient pas : repli sur ce qui tient
+    expect(recommendedChoice(choices, 10 * GB)?.group).toBe('1080p');
   });
 
   it('présélection : le plafond de résolution (ODY-236) écarte la 4K tant qu’une autre convient, sans la retirer de la liste', async () => {
@@ -249,7 +244,7 @@ describe('feuille des choix', () => {
     try {
       expect(choices).toHaveLength(2);
       expect(recommendedChoice(choices, null)?.group).toBe('1080p');
-      expect(recommendedChoice([choices[0]!], null)?.group).toBe('2160p'); // rien d'autre : le plafond ne bloque pas
+      expect(recommendedChoice([choices[0]!], null)?.group).toBe('2160p');
     } finally {
       setResolutionCap('auto');
     }
@@ -258,7 +253,6 @@ describe('feuille des choix', () => {
 
 describe('liens hors de la politique web', () => {
   beforeEach(() => {
-    // Sans transfert de plateforme : c'est le transport web, donc les hôtes publics https seulement.
     resetDownloadsForTests();
     registerDownloadPlatform({ store: fakeStore() });
   });

@@ -3,8 +3,6 @@ import { openUserDb } from '../src/platform/node/user-db.js';
 import { SocialV3Store } from '../src/user/social-v3-store.js';
 import type { SqlDb } from '../src/user/sql.js';
 
-/** Liens publics et invitations révoquées par l'administration : une invitation révoquée n'est jamais réservée. */
-
 const NOW = Date.parse('2026-05-01T10:00:00.000Z');
 const PID = 'PID1AAAAAAAAAAAA';
 

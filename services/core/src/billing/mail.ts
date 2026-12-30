@@ -1,8 +1,3 @@
-/**
- * E-mails de l'abonnement (service en ligne). Envoi par un `Mailer` injecté : sous Workers, le binding Cloudflare Email
- * Service (`send_email`, nom EMAIL) ; ailleurs (Node, auto-hébergé, tests) absent ou factice, et rien n'est envoyé.
- */
-
 import { renderBrandedEmail } from '../mail/layout.js';
 
 export interface MailMessage {
@@ -16,7 +11,6 @@ export interface Mailer {
   send(message: MailMessage): Promise<void>;
 }
 
-/** E-mail du lien d'inscription envoyé après un paiement sans compte (français, puis une ligne en anglais). */
 export function signupLinkEmail(to: string, link: string): MailMessage {
   const text = [
     'Merci de soutenir Laststream !',

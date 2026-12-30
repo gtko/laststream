@@ -1,8 +1,3 @@
-/* Import des addons d'une source (Stremio, Nuvio) : étape séparée, désactivée par défaut, absente des versions App Store et
- * Google Play (distribution.ts). Chaque addon choisi est lu depuis l'appareil (manifest) puis inscrit dans le registre local des
- * catalogues (addonCatalog.ts), marqué « importé » : son adresse, qui peut contenir une clé, reste sur cet appareil et n'est
- * jamais envoyée au serveur. Rien n'est recommandé ni classé : l'utilisateur choisit, le journal dit ce qui s'est passé. */
-
 import { addonKeyOf, catalogDisplay, parseManifestCatalogs, readAddonCatalogs, setAddonCatalog, type AddonCatalogEntry } from '../addonCatalog';
 import { appFetch } from '../crossFetch';
 import { isStoreBuild } from '../distribution';
@@ -13,7 +8,6 @@ const TIMEOUT_MS = 10_000;
 
 type AddonOutcome = 'added' | 'ignored' | 'failed';
 
-/** Ligne du journal : nom de l'addon (jamais son adresse), issue, raison en langage clair. */
 export interface AddonLogEntry {
   name: string;
   outcome: AddonOutcome;
@@ -22,7 +16,6 @@ export interface AddonLogEntry {
 
 export const addonImportAvailable = (): boolean => !isStoreBuild();
 
-/** `stremio://…` → `https://…`, adresse terminée par /manifest.json (vide si invalide). */
 export function manifestUrlOf(raw: string): string {
   const u = raw.trim().replace(/^stremio:\/\//i, 'https://');
   if (!/^https?:\/\//i.test(u)) return '';
@@ -37,7 +30,6 @@ export function manifestUrlOf(raw: string): string {
 
 const LOOPBACK = /^(127\.\d+\.\d+\.\d+|localhost|\[::1\])$/i;
 
-/** Raison d'écarter un addon avant toute requête ; null s'il peut être lu. */
 export function precheck(a: MigrationAddon, registry: Record<string, AddonCatalogEntry>): string | null {
   if (a.official) return t('Addon officiel de Stremio : Laststream fournit déjà ces informations.');
   const url = manifestUrlOf(a.manifestUrl);
@@ -67,10 +59,6 @@ async function readManifest(url: string, fetchFn: FetchFn): Promise<unknown> {
   }
 }
 
-/**
- * Importe les addons choisis (`selected` : adresses de manifest) et renvoie le journal, un addon par ligne, dans l'ordre de
- * la source. Les addons non choisis y figurent comme ignorés.
- */
 export async function importAddons(addons: readonly MigrationAddon[], selected: ReadonlySet<string>, opts: { fetchFn?: FetchFn; now?: number } = {}): Promise<AddonLogEntry[]> {
   if (!addonImportAvailable()) return [];
   const fetchFn = opts.fetchFn ?? ((u, i) => appFetch(u, i));
@@ -105,5 +93,4 @@ export async function importAddons(addons: readonly MigrationAddon[], selected: 
   return log;
 }
 
-/** Addons importés sur cet appareil (pour les afficher, les montrer à l'accueil ou les retirer). */
 export const importedAddons = (): Array<[string, AddonCatalogEntry]> => Object.entries(readAddonCatalogs()).filter(([, e]) => e.imported === true);

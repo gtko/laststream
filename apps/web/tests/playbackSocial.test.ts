@@ -1,5 +1,3 @@
-// Social v3 dans le lecteur (lot F5) : mode cinéma, file de bulles, carte de chaleur, anti-spoiler, « regarde aussi »,
-// menu et résumé de fin (DOM sans injection).
 import { describe, expect, it, vi } from 'vitest';
 import { initialCinemaState, initialSocialState, type CinemaState } from '../src/data/socialStore';
 import {
@@ -172,21 +170,16 @@ describe('« regarde aussi »', () => {
     const olivier = friend('p-olivier', watch(), { handle: { name: 'Olivier', tag: '1234', full: 'Olivier#1234' } });
     const lea = friend('p-lea', watch({ pos: 50 }));
     const all = s([olivier, lea]);
-    // Hors salon (null) : inchangé.
     expect(friendsWatching(all, media, NOW).map((p) => p.pid)).toEqual(['p-olivier', 'p-lea']);
     expect(friendsWatching(all, media, NOW, 0, null).map((p) => p.pid)).toEqual(['p-olivier', 'p-lea']);
-    // Salon vide ou sans cet ami : inchangé.
     expect(friendsWatching(all, media, NOW, 0, []).map((p) => p.pid)).toEqual(['p-olivier', 'p-lea']);
     expect(friendsWatching(all, media, NOW, 0, [{ username: 'Hugo' }]).map((p) => p.pid)).toEqual(['p-olivier', 'p-lea']);
-    // Pseudo du salon = nom de l'ami (sans tenir compte de la casse), ou « compte · profil », ou nom complet.
     expect(friendsWatching(all, media, NOW, 0, [{ username: 'olivier' }]).map((p) => p.pid)).toEqual(['p-lea']);
     expect(friendsWatching(all, media, NOW, 0, [{ username: 'greg · Olivier' }]).map((p) => p.pid)).toEqual(['p-lea']);
     expect(friendsWatching(all, media, NOW, 0, [{ username: 'Olivier#1234' }]).map((p) => p.pid)).toEqual(['p-lea']);
     const nick = friend('p-nick', watch(), { nickname: 'Lélé' });
     expect(friendsWatching(s([nick]), media, NOW, 0, [{ username: 'lélé' }])).toHaveLength(0);
-    // Le foyer est filtré de la même façon.
     expect(friendsWatching(s([], [olivier]), media, NOW, 0, [{ username: 'Olivier' }])).toHaveLength(0);
-    // Tout le monde est dans le salon : plus de puce.
     expect(friendsWatching(all, media, NOW, 0, [{ username: 'Olivier' }, { username: 'p-lea' }])).toEqual([]);
   });
 

@@ -1,5 +1,3 @@
-/* Envoi du feedback (LAST-1654) : contexte joint, Sentry, forum. Chargé seulement à l'ouverture de la fenêtre, pour
- * garder le démarrage léger ; les petites fonctions toujours utiles (noteError, disponibilité…) restent dans ./feedback. */
 import { isShellEnvironment } from '../player/shell';
 import { isAndroidApp } from './config';
 import { hasCommunity, isKidProfile } from './auth';
@@ -11,8 +9,6 @@ const MAX_TEXT = 300;
 
 type Platform = 'web' | 'windows' | 'macos' | 'linux' | 'android' | 'tv';
 
-/** Type d'appareil, dit en clair sur le forum. */
-/** Même détection que resolveEnvironment (observability/sentry), sans importer ce module du démarrage. */
 const environment = (): string => (isAndroidApp() ? 'android' : isShellEnvironment() ? 'windows' : 'web');
 
 export function platformOf(env = environment(), ua = navigator.userAgent): Platform {
@@ -35,10 +31,8 @@ function cleanSection(s: ContextSection): ContextSection {
   return out;
 }
 
-/** Écran courant : la route, sans paramètres ni jeton. */
 const screenOf = (): string => (location.hash || '#/').replace(/[?&].*$/, '').replace(/^#\/(reset|join|foyer)\/.*$/, '#/$1/…');
 
-/** Contexte joint à un feedback, par section : application, appareil, modules actifs (lecteur…). */
 export function collectContext(): Record<string, ContextSection> {
   const nav = navigator as Navigator & { connection?: { effectiveType?: string; downlink?: number } };
   const ctx: Record<string, ContextSection> = {
@@ -62,7 +56,6 @@ export function collectContext(): Record<string, ContextSection> {
       const s = provider();
       if (s) ctx[name] = cleanSection(s);
     } catch {
-      // Un module qui ne sait pas se décrire ne bloque pas le feedback.
     }
   }
   return ctx;
@@ -71,28 +64,23 @@ export function collectContext(): Record<string, ContextSection> {
 export interface FeedbackInput {
   kind: FeedbackKind;
   message: string;
-  /** Motif choisi en un geste (lecteur) : « Sous-titres décalés »… */
   reason?: string;
   error?: FeedbackError | null;
-  /** Publier aussi sur le forum (bug ou idée, service en ligne). */
   forum: boolean;
 }
 
 export interface FeedbackResult {
   sentry: boolean;
   forum: { topicId: string; grouped: boolean; reporters: number } | null;
-  /** Code d'erreur du forum s'il a refusé (limite de débit, exclusion…) ; Sentry a reçu le feedback. */
   forumError?: string;
 }
 
 const KIND_LABEL: Record<FeedbackKind, string> = { bug: t('Bug'), idea: t('Idée'), other: t('Autre') };
 
-/** Texte du feedback : motif en tête, puis le message. */
 function composeMessage(input: Pick<FeedbackInput, 'reason' | 'message'>): string {
   return [input.reason ? input.reason + '.' : '', input.message.trim()].filter(Boolean).join(' ');
 }
 
-/** Envoie le feedback : Sentry (détail privé), puis le forum si demandé. Rejette seulement si aucun des deux n'a abouti. */
 export async function sendFeedback(input: FeedbackInput): Promise<FeedbackResult> {
   const message = scrubText(composeMessage(input)).slice(0, 4000);
   const err = input.error || null;
@@ -107,7 +95,6 @@ export async function sendFeedback(input: FeedbackInput): Promise<FeedbackResult
     if (err) tags.errorCode = err.code;
     let associatedEventId: string | undefined;
     if (err) {
-      // L'erreur d'origine devient un événement Sentry à empreinte stable : les retours des membres s'y rattachent.
       const original = err.error instanceof Error ? err.error : new Error(err.title + ' : ' + scrubText(err.message));
       associatedEventId = sentry.captureException(original, { tags, contexts, fingerprint: ['feedback', err.code], level: 'error' });
     }
@@ -140,7 +127,6 @@ export async function sendFeedback(input: FeedbackInput): Promise<FeedbackResult
   return result;
 }
 
-/** Lignes lisibles du contexte joint, pour la fenêtre (« Voir ce qui est joint »). */
 export function contextRows(ctx: Record<string, ContextSection>, err: FeedbackError | null): [string, string][] {
   const rows: [string, string][] = [];
   if (err) rows.push([t('Erreur'), err.title + ' · ' + err.code]);

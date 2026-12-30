@@ -1,4 +1,3 @@
-// Sections sociales de l'accueil (LAST-194) : absence sans données / enfant / hors compte, rendu, clic Rejoindre, échappement.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -148,7 +147,7 @@ describe('sections sociales de l’accueil', () => {
     document.body.innerHTML = '<div id="app">' + slotHTML() + '</div>';
     mount();
     await flush();
-    h.subs.forEach((f) => f(h.st)); // émission du store pendant le chargement du nouveau profil
+    h.subs.forEach((f) => f(h.st));
     expect(document.getElementById('social-slot')!.innerHTML).toBe('');
   });
 
@@ -170,13 +169,13 @@ describe('sections sociales de l’accueil', () => {
     });
     const slot = await mountWith();
     const cards = slot.querySelectorAll<HTMLAnchorElement>('#amis-regardent a.hsr-po');
-    expect(cards).toHaveLength(2); // l'item sans titre est écarté
+    expect(cards).toHaveLength(2);
     expect(cards[0]!.getAttribute('href')).toBe('#/tv/42');
     expect(cards[0]!.textContent).toContain('S3·E6');
     expect(cards[0]!.querySelector('.hsr-livetag')?.textContent).toBe('En cours');
     expect(cards[0]!.querySelector('.hsr-fpill > span:last-child')!.textContent).toBe('Tom');
     expect(cards[0]!.querySelector<HTMLElement>('.hsr-pbar i')!.style.width).toBe('10%');
-    expect(cards[0]!.querySelector('b')).toBeNull(); // le titre n’injecte pas de balise
+    expect(cards[0]!.querySelector('b')).toBeNull();
     expect(cards[1]!.getAttribute('href')).toBe('#/movie/7');
     expect(cards[1]!.textContent).toContain('25 %');
   });

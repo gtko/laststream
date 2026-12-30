@@ -3,8 +3,6 @@ import type { SocialEvent } from '../src/user/social-v2-events.js';
 import { type RunningApp, startApp } from './lt-harness.js';
 import { as, type Acting, befriend, type Cast, castOf, type ErrorBodyV2, HOOK_TIMEOUT_MS } from './social-v2-harness.js';
 
-/** Groupes v3 : création entre amis, membres seuls, messages et lecture par membre, modification, départ, profil enfant. */
-
 interface GroupMessage {
   id: string;
   conv: string;
@@ -73,12 +71,10 @@ const sendTo = (who: Acting, id: string, body: string) =>
   as<{ message: GroupMessage } & ErrorBodyV2>(app, who, 'POST', `/user/social/conv/g:${id}/messages`, { body: { kind: 'text', body } });
 const listGroup = (who: Acting, id: string) => as<{ messages: GroupMessage[] } & ErrorBodyV2>(app, who, 'GET', `/user/social/conv/g:${id}/messages`);
 
-/** Conversation de groupe telle que `who` la voit, dans sa liste. */
 async function groupOf(who: Acting, id: string): Promise<ConversationBody | undefined> {
   return (await conversationsOf(who)).body.conversations.find((c) => c.conv === `g:${id}`);
 }
 
-/** Groupe créé par alice avec bob et carol. */
 async function makeGroup(name = 'Week-end'): Promise<string> {
   const res = await createGroup(cast.alice, { name, members: [cast.bob.pid, cast.carol.pid] });
   expect(res.status).toBe(201);

@@ -1,4 +1,3 @@
-// Démarrage du Social : une seule fois, hooks enregistrés, lecture lancée par le flux normal du lecteur (et son échec avalé).
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';

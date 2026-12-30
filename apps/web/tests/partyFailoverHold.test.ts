@@ -1,7 +1,3 @@
-// Retenue du salon pendant le basculement de source (LAST-1620) : le lecteur abandonne sa source en cours de lecture et en essaie
-// une autre. Le participant se déclare non prêt (`sourceFailing`), comme au départ d'un salon d'attente (LAST-1615, L4), jusqu'à ce
-// que la nouvelle source soit prête (`viewReady`), qu'il n'y ait plus de source à essayer (`sourceFailed`) ou que le plafond
-// LAUNCH_HOLD_MAX_MS (45 s, bridge.ts) soit atteint.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PartyController } from '../src/party/controller';
 
@@ -10,7 +6,6 @@ vi.mock('../src/data/socialApi', async (importOriginal) => ({
   createParty: vi.fn(async () => ({ room: { id: 'r1' } })),
 }));
 
-// Profil courant fixe : le proxy du magasin ne se laisse pas espionner, on remplace seulement `currentProfile`.
 vi.mock('../src/data/userStore', async (importOriginal) => {
   const m = await importOriginal<typeof import('../src/data/userStore')>();
   const store = new Proxy(m.userStore, { get: (target, key) => (key === 'currentProfile' ? () => ({ id: 'p1' }) : Reflect.get(target, key)) });
@@ -20,7 +15,6 @@ vi.mock('../src/data/userStore', async (importOriginal) => {
 let clock = 1000;
 const room = { id: 'r1', title: 'Film', poster: null, media: { type: 'movie', tmdbId: 42, season: null, episode: null }, fingerprint: null };
 
-/** Client de salon minimal : seules les méthodes lues ou appelées par le pont et le contrôleur sont simulées. */
 function fakeClient(over: Record<string, unknown> = {}) {
   return {
     isHost: true,
@@ -44,7 +38,6 @@ function fakeClient(over: Record<string, unknown> = {}) {
   };
 }
 
-/** Lecteur simulé : position et pause mesurables, commandes qui les modifient. */
 function player(time: number, paused: boolean) {
   const st = { time, paused };
   return {

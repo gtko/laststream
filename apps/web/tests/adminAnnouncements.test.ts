@@ -1,8 +1,5 @@
-// Console d'administration, espace Système « Annonces » : état (active, planifiée, expirée, désactivée), validation du formulaire
-// (titre 80, message 500, fin après début), conversion datetime-local, rendu de la liste et du formulaire, échappement.
 import { describe, expect, it } from 'vitest';
 
-// `dom.js` (toast, détail, modale) lit la page à l'import : on pose le squelette minimal avant de charger le module.
 document.body.innerHTML = '<div id="app"></div><div id="detail" hidden></div><div id="modal" hidden><div class="modal"><div id="modal-body"></div></div><button id="modal-close"></button></div><div id="toast"></div>';
 const {
   announcementInput, announcementState, announcementsHTML, announcementWindow, fromLocalInput, toLocalInput,

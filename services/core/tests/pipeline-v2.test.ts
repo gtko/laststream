@@ -8,19 +8,12 @@ import { clearUpstreamTasks } from '../src/sources/collect.js';
 import type { ContentRef } from '../src/types.js';
 import { cfg as baseCfg, GB } from './engine-fixtures.js';
 
-/*
- * Pipeline v2 de bout en bout, sans réseau : sources, Cinemeta, TMDB, sonde et .torrent
- * sont simulés. Chaque test utilise des identifiants IMDb distincts (les caches de métadonnées sont en mémoire).
- */
-
 const SECRET = 'pipeline-v2-test-secret';
 const PLAY = 'https://addon.test';
 const DEBRID = { service: 'alldebrid', apiKey: 'AD-PIPELINE-KEY-1234' };
 const UPSTREAM = { type: 'upstream', name: 'Upstream', url: 'https://upstream.test' };
-/** Trois hashes valides (40 hexadécimaux). A a le plus de seeders, puis B, puis C. */
 const H = { a: '1'.repeat(40), b: '2'.repeat(40), c: '3'.repeat(40) };
 
-/** Configuration de base : avec une clé debrid (utilisée par l'appareil, jamais par le serveur). */
 const cfg = (input: Record<string, unknown> = {}) => baseCfg({ debrid: DEBRID, ...input });
 
 type Route = (url: URL, init?: RequestInit) => Response | undefined;
@@ -29,7 +22,6 @@ function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 }
 
-/** Faux fetch : les routes répondent par hôte ; une URL sans route renvoie 404. Toutes les URL appelées sont gardées. */
 function routedFetch(routes: Route[]): { fetch: FetchFn; calls: string[] } {
   const calls: string[] = [];
   const fetch = (async (input: string | URL | Request, init?: RequestInit) => {
@@ -52,7 +44,6 @@ const upstreamWith =
   (url) =>
     url.hostname === 'upstream.test' ? json({ streams }) : undefined;
 
-/** Réponse TMDB : /find puis fiche film (durée, certification FR, date de sortie). */
 function tmdbWith(options: { certification?: string; releaseDate?: string; runtime?: number }): Route {
   return (url) => {
     if (url.hostname !== 'api.themoviedb.org') return undefined;
@@ -62,14 +53,12 @@ function tmdbWith(options: { certification?: string; releaseDate?: string; runti
         options.certification === undefined
           ? { results: [] }
           : { results: [{ iso_3166_1: 'FR', release_dates: [{ certification: options.certification }] }] };
-      // Année de sortie cohérente avec les releases de test (« 2024 ») : la pipeline écarte les releases d'une autre année.
       return json({ runtime: options.runtime ?? 120, release_date: options.releaseDate ?? '2024-01-01', release_dates });
     }
     return json({}, 404);
   };
 }
 
-/** Fabrique de contexte : sonde désactivée, cache de résultats désactivé (sauf test dédié). */
 function ctxFor(fetch: FetchFn, extra: Partial<PipelineContext> = {}): PipelineContext {
   return {
     playBaseUrl: PLAY,
@@ -78,7 +67,6 @@ function ctxFor(fetch: FetchFn, extra: Partial<PipelineContext> = {}): PipelineC
     fetch,
     probe: async () => null,
     cache: false,
-    // Mode client (seul mode) : les torrents sont livrés sans URL, avec leur infoHash.
     deliverTorrents: true,
     ...extra,
   };
@@ -86,7 +74,6 @@ function ctxFor(fetch: FetchFn, extra: Partial<PipelineContext> = {}): PipelineC
 
 const movie = (imdb: string): ContentRef => ({ type: 'movie', id: imdb, imdbId: imdb });
 
-/** Jeton d'une URL /play/c/ : décodé avec le secret du test. */
 function copiesOfUrl(url: string | undefined): ReturnType<typeof decodeCopiesToken> {
   const marker = '/play/c/';
   const at = url?.indexOf(marker) ?? -1;
@@ -94,11 +81,9 @@ function copiesOfUrl(url: string | undefined): ReturnType<typeof decodeCopiesTok
   return decodeCopiesToken(url.slice(at + marker.length), SECRET);
 }
 
-/** infoHash de la copie de tête d'un stream : lu dans le jeton /play/c/ (un stream ne porte jamais d'infoHash à lire en P2P). */
 const hashOf = (stream: { url?: string; infoHash?: string } | undefined): string | undefined =>
   stream?.infoHash ?? copiesOfUrl(stream?.url)?.copies[0]?.infoHash;
 
-/** Trois copies d'un même release (même titre, hashes différents) : A (50 seeders), B (20), C (5). */
 const THREE_COPIES = [
   { name: 'Upstream', title: 'Film.2024.VFF.1080p.WEB-DL.H264-GRP', infoHash: H.a, description: '👤 50' },
   { name: 'Upstream', title: 'Film.2024.VFF.1080p.WEB-DL.H264-GRP', infoHash: H.b, description: '👤 20' },
@@ -197,7 +182,6 @@ describe('pipeline v2 : filtres de contenu (TMDB, Cinemeta)', () => {
     expect(result.streams[0]?.laststream).toMatchObject({ bitrateMbps: 23.9 });
   });
 
-  /** Film sorti en salle il y a un mois (fenêtre de quatre mois), sans date numérique dans TMDB, et ses releases. */
   const recentFilm = (releases: { title: string; infoHash: string; size: number }[]) => {
     const released = new Date(Date.now() - 30 * 24 * 3600e3).toISOString().slice(0, 10);
     return routedFetch([
@@ -239,8 +223,6 @@ describe('pipeline v2 : filtres de contenu (TMDB, Cinemeta)', () => {
 });
 
 describe('pipeline v2 : cache LRU des résultats', () => {
-  // Pas de mesure de durée (dépend de la charge de la machine, instable sous couverture) : le cache est prouvé par
-  // l'absence de tout appel réseau au second passage.
   it('second appel identique : aucun fetch, même résultat, clés de cache hachées', async () => {
     const lru = new LruCache<PipelineResult>({ max: 200, ttlMs: 5 * 60 * 1000 });
     const { fetch, calls } = routedFetch([CINEMETA, upstreamWith(THREE_COPIES)]);
@@ -268,7 +250,6 @@ describe('pipeline v2 : cache LRU des résultats', () => {
   });
 });
 
-/** Route qui ne répond jamais (la réponse n'arrive pas : seule une limite externe peut rendre la main). */
 const HANGING_HOST = 'slow.test';
 const HANG: Route = (url) =>
   url.hostname === HANGING_HOST ? (new Promise<never>(() => undefined) as unknown as Response) : undefined;

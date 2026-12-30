@@ -1,6 +1,3 @@
-// Hôte simulé du test e2e de la watch party (scripts/relay-e2e/party.mjs) : un vrai PartyClient sur le vrai salon (lastaddon,
-// wrangler dev), un vrai HostRelaySession qui sert les plages du clip par HTTP Range, et des commandes de lecture envoyées au
-// salon (play, pause, sync, chat, sous-titres). Expose window.__host pour que le script pilote et lise l'état.
 import { PartyClient, type SocketLike } from '../../../src/party/client';
 import { HostRelaySession } from '../../../src/relay/session';
 import { urlRangeSource } from '../../../src/relay/sources';
@@ -11,7 +8,6 @@ const ws = params.get('ws') ?? '';
 const media = params.get('media') ?? '';
 const statusEl = document.getElementById('status') as HTMLElement;
 
-/** Position de lecture estimée (secondes), à partir de l'état du salon et de son horloge. */
 function position(client: PartyClient | null): number {
   const s = client?.state;
   if (!client || !s) return 0;
@@ -34,13 +30,11 @@ const handle = {
   pause: () => handle.client?.control('pause', position(handle.client)) ?? false,
   sendChat: (text: string) => handle.client?.sendChat(text) ?? false,
   sendReact: (emoji: string, pos?: number) => handle.client?.sendReact(emoji, pos) ?? false,
-  /** Réactions reçues du salon (écho compris), dans l'ordre d'arrivée. */
   reacts: () => reacts.slice(),
   setSubtitles: (tracks: PartySubtitleTrack[]) => handle.session?.setSubtitles(tracks),
 };
 (window as unknown as { __host: typeof handle }).__host = handle;
 
-// Pas de STUN en loopback : candidats hôte seulement (même réglage que la page de maillage).
 const NativePc = window.RTCPeerConnection;
 class LoopbackPeerConnection extends NativePc {
   constructor(config?: RTCConfiguration) {
@@ -57,7 +51,6 @@ try {
   handle.session = new HostRelaySession({ client, source });
   client.start();
   handle.ready = true;
-  // Rapport périodique de l'hôte (horloge de référence), comme l'hôte réel pendant la lecture.
   setInterval(() => {
     if (client.state?.playing && client.status === 'open') client.control('sync', position(client));
     const s = handle.stats();

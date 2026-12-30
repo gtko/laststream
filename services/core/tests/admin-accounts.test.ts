@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- corps JSON de tests */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { addKidProfile, inviteAndRegister, type Member, PASSWORD, request, startAdmin, type AdminRig } from './admin-harness.js';
 
@@ -124,7 +124,6 @@ describe('/admin : comptes', () => {
     const suspend = await rig.call<any>('POST', `/admin/accounts/${id}/suspend`, { elevation: await rig.elevate() });
     expect(suspend.status).toBe(200);
     expect(suspend.body.status).toBe('suspended');
-    // La session ouverte ne marche plus ; la connexion est refusée avec le bon mot de passe.
     expect((await request(rig.app, 'GET', '/user/me', { token: bob.token })).status).toBe(401);
     const login = await request<{ error: string }>(rig.app, 'POST', '/user/login', { body: { username: 'bob', password: PASSWORD } });
     expect(login.status).toBe(403);
@@ -148,7 +147,6 @@ describe('/admin : comptes', () => {
     expect((await rig.call('POST', `/admin/accounts/${id}/revoke-sessions`, { elevation: await rig.elevate() })).status).toBe(204);
     expect((await request(rig.app, 'GET', '/user/me', { token: carol.token })).status).toBe(401);
     expect((await request(rig.app, 'GET', '/user/me', { token: second.body.token })).status).toBe(401);
-    // Le compte reste utilisable : une nouvelle connexion réussit.
     expect((await request(rig.app, 'POST', '/user/login', { body: { username: 'carol', password: PASSWORD } })).status).toBe(200);
   });
 
@@ -162,7 +160,6 @@ describe('/admin : comptes', () => {
     const path = `/admin/accounts/${carolId}/sessions/${target.id}`;
 
     expect((await rig.call('DELETE', path)).status).toBe(403);
-    // Session de carol désignée sous le compte de bob, identifiant inconnu, identifiant mal formé : refusés, rien révoqué.
     expect((await rig.call('DELETE', `/admin/accounts/${bobId}/sessions/${target.id}`, { elevation: await rig.elevate() })).status).toBe(404);
     expect((await rig.call('DELETE', `/admin/accounts/${carolId}/sessions/${'0'.repeat(24)}`, { elevation: await rig.elevate() })).status).toBe(404);
     expect((await rig.call('DELETE', `/admin/accounts/${carolId}/sessions/pas-une-session`, { elevation: await rig.elevate() })).status).toBe(400);
@@ -172,7 +169,6 @@ describe('/admin : comptes', () => {
     const after = (await rig.call<any>('GET', `/admin/accounts/${carolId}`)).body.sessions as { id: string }[];
     expect(after.map((s) => s.id)).not.toContain(target.id);
     expect(after).toHaveLength(1);
-    // Exactement une des deux sessions reste ouverte ; une seconde révocation de la même session donne 404.
     const statuses = await Promise.all([carol.token, second.body.token].map(async (token) => (await request(rig.app, 'GET', '/user/me', { token })).status));
     expect(statuses.sort()).toEqual([200, 401]);
     expect((await rig.call('DELETE', path, { elevation: await rig.elevate() })).status).toBe(404);
@@ -240,17 +236,14 @@ describe('/admin : comptes', () => {
     expect(ttl).toBeLessThanOrEqual(24 * 3600_000);
     expect(link.body.url).toContain(`token=${link.body.token}`);
 
-    // Route publique (aucune session).
     expect((await request(rig.app, 'POST', '/user/password-reset', { body: { token: 'x'.repeat(43), password: 'nouveau-mot-de-passe' } })).status).toBe(400);
     expect((await request(rig.app, 'POST', '/user/password-reset', { body: { token: link.body.token, password: 'court' } })).status).toBe(400);
     const used = await request(rig.app, 'POST', '/user/password-reset', { body: { token: link.body.token, password: 'nouveau-mot-de-passe' } });
     expect(used.status).toBe(204);
-    // Deuxième usage refusé ; anciennes sessions mortes ; ancien mot de passe invalide, nouveau valide.
     expect((await request(rig.app, 'POST', '/user/password-reset', { body: { token: link.body.token, password: 'encore-un-autre-mdp' } })).status).toBe(400);
     expect((await request(rig.app, 'GET', '/user/me', { token: dave.token })).status).toBe(401);
     expect((await request(rig.app, 'POST', '/user/login', { body: { username: 'dave', password: PASSWORD } })).status).toBe(401);
     expect((await request(rig.app, 'POST', '/user/login', { body: { username: 'dave', password: 'nouveau-mot-de-passe' } })).status).toBe(200);
-    // Le jeton n'apparaît ni dans le journal d'audit ni dans les listes.
     const audit = await rig.call('GET', '/admin/audit');
     expect(JSON.stringify(audit.body)).not.toContain(link.body.token);
   });

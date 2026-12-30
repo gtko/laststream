@@ -1,4 +1,3 @@
-// Menu d'un épisode à la télécommande : reprise du début, « Précédemment », actions de saison et de série, note.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const openSources = vi.fn();
@@ -68,7 +67,7 @@ describe('menu d’un épisode en TV', () => {
     const clicks: string[] = [];
     detail.addEventListener('click', (e) => clicks.push((e.target as HTMLElement).outerHTML.slice(8, 30)));
     let items = tvEpisodeExtras(target(1, 1));
-    expect(ids(items)).toEqual(['season-seen', 'series-seen', 'rate']); // téléchargement de saison masqué : absent
+    expect(ids(items)).toEqual(['season-seen', 'series-seen', 'rate']);
     detail.querySelector<HTMLElement>('[data-dl-season]')!.hidden = false;
     items = tvEpisodeExtras(target(1, 1));
     expect(ids(items)).toEqual(['dl-season', 'season-seen', 'series-seen', 'rate']);

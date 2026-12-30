@@ -1,6 +1,3 @@
-// capacitor.js (app Android Tauri) avec le vrai @capacitor/core de l'interface : plateforme « android », plugins natifs
-// disponibles, appels et écouteurs passés au plugin Tauri `capacitor`, erreurs au format Capacitor. Les méthodes déclarées
-// doivent suivre les `@PluginMethod` des plugins Kotlin.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -10,7 +7,6 @@ import vm from 'node:vm';
 
 const SOURCE = readFileSync(new URL('../src-tauri/src/capacitor.js', import.meta.url), 'utf8');
 
-// Faux `__TAURI_INTERNALS__` : appels enregistrés, canaux rappelables, réponses programmables.
 const invoked = [];
 const callbacks = new Map();
 let nextCallback = 1;
@@ -87,8 +83,6 @@ test('écouteur : canal Tauri, messages remis dans l’ordre, retrait', async ()
   assert.equal(callbacks.has(id), false);
 });
 
-// ---------- Méthodes déclarées = méthodes Kotlin ----------
-
 const PLUGINS = new URL('../src-tauri/gen/android/app/src/main/java/com/laststream/app/', import.meta.url);
 
 function kotlinFiles(dir) {
@@ -114,7 +108,6 @@ test('méthodes déclarées par capacitor.js = @PluginMethod des plugins Kotlin'
   const kotlin = pluginMethods();
   assert.deepEqual(Object.keys(kotlin).sort(), Object.keys(declared).sort());
   for (const [name, methods] of Object.entries(kotlin)) {
-    // checkPermissions / requestPermissions : hérités du Plugin de Capacitor, non annotés.
     const own = declared[name].filter((m) => m !== 'checkPermissions' && m !== 'requestPermissions').sort();
     assert.deepEqual(own, methods, name);
   }

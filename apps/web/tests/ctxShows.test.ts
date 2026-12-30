@@ -1,6 +1,3 @@
-// Menu contextuel des émissions et du tactile (ODY-259) : « Plus d’infos » d’une émission, menu natif sur les cartes du guide
-// et de l’import Stremio, un seul menu quand l’appui long déclenche aussi le menu natif, watch party d’une série qui attend
-// l’état « vu », garde CSS des visuels (avatars et images du chat gardent le glisser natif).
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -17,7 +14,6 @@ vi.mock('../src/ui/ficheModel', async (orig) => ({
     key: type + ':' + id, type, id: Number(id), name: 'Sherlock', posterPath: '/p.jpg', releaseFR: '2010-07-25', cinemaSince: null, overview: '', seasons: [],
   }),
 }));
-// Seul `loadWatched` est remplacé (compté et contrôlable) ; le reste du magasin reste celui de l’application.
 vi.mock('../src/data/userStore', async (orig) => {
   const m = await orig<typeof import('../src/data/userStore')>();
   const base = m.userStore as unknown as Record<string | symbol, unknown>;
@@ -36,7 +32,6 @@ beforeAll(async () => {
   window.scrollTo = () => undefined;
   ctx = await import('../src/ui/ctxmenu');
   stateMod = await import('../src/ui/state');
-  // Entrées « Suivre » et « Noter » : leurs modules s’inscrivent au menu à l’import.
   await import('../src/ui/follows');
   await import('../src/ui/rate');
   ({ auth } = await import('../src/data/auth'));
@@ -54,13 +49,11 @@ afterEach(() => {
   ctx.closeCtx(false);
   vi.useRealTimers();
   document.getElementById('probe')?.remove();
-  // Le minuteur de 400 ms de l’appui long part avec les faux minuteurs : on remet l’état à zéro (sinon rows.js bloque les clics suivants).
   (stateMod.state as any).suppressClick = false;
   (stateMod.state as any).model = null;
   (stateMod.state as any).kind = '';
 });
 
-/** Monte un fragment dans le corps de page et renvoie son premier élément. */
 function mount(html: string): HTMLElement {
   document.getElementById('probe')?.remove();
   const host = document.createElement('div');
@@ -70,27 +63,23 @@ function mount(html: string): HTMLElement {
   return host.firstElementChild as HTMLElement;
 }
 
-/** Premier élément correspondant à `sel` dans le fragment monté. */
 const pick = (sel: string) => document.querySelector('#probe ' + sel) as HTMLElement;
 const menu = () => document.querySelector('.ctxmenu') as HTMLElement | null;
 const menuCount = () => document.querySelectorAll('.ctxmenu').length;
 const labels = () => Array.from(menu()?.querySelectorAll('button') ?? []).map((b) => b.textContent);
 
-/** Clic droit : renvoie l'événement pour lire `defaultPrevented`. */
 function rightClick(el: Element, clientX = 40, clientY = 50): MouseEvent {
   const ev = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX, clientY });
   el.dispatchEvent(ev);
   return ev;
 }
 
-/** Appui tactile (pointerdown d’un doigt) : déclenche le minuteur d’appui long. */
 function pressTouch(el: Element, clientX = 40, clientY = 50): void {
   const ev = new Event('pointerdown', { bubbles: true, cancelable: true });
   Object.defineProperties(ev, { pointerType: { value: 'touch' }, clientX: { value: clientX }, clientY: { value: clientY } });
   el.dispatchEvent(ev);
 }
 
-/** Laisse passer les promesses en attente (chargement de la fiche, du suivi « vu »). */
 const flush = () => new Promise<void>((resolve) => { setTimeout(resolve, 0); });
 
 const TILE = '<button type="button" class="card" data-tile="tv:56" data-open="tv:56">Épisode</button>';
@@ -179,7 +168,6 @@ describe('watch party d’une série depuis le menu d’une affiche', () => {
     expect(spies.loadWatched).toHaveBeenCalledWith('tv:56');
     expect(document.querySelector('.pld-name')).toBeNull();
     release();
-    // Boîte « Watch party » chargée au premier usage (hors démarrage) : elle arrive un instant après.
     await vi.waitFor(() => expect(document.querySelector('.pld-name')?.textContent).toBe('Sherlock'));
   });
 });

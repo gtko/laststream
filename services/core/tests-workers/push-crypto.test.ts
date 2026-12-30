@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { encryptPayload, fromB64url, toB64url, vapidToken } from '../src/user/push/webpush.js';
 
-/** Notifications push (LAST-1701) : la WebCrypto de workerd suffit au chiffrement Web Push et au jeton VAPID. */
-
 describe('Web Push sous Workers', () => {
   it('reproduit l’exemple de la RFC 8291', async () => {
     const body = await encryptPayload(

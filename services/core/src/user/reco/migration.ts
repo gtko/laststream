@@ -1,6 +1,5 @@
 import type { Migration } from '../migrations.js';
 
-/** Algorithme de recommandation : signaux récoltés et goût de chaque profil, ajoutée à MIGRATIONS (migrations.ts). */
 export const RECO_MIGRATION: Migration = {
   version: 47,
   name: 'recommandations : signaux de visionnage et de navigation par profil, profil de goût par profil',

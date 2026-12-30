@@ -1,5 +1,3 @@
-// « Reprendre la lecture » côté amis (LAST-195) : repère et mention seulement si un ami a le titre, « Personne d'autre »
-// seulement après la réponse, rien sur échec réseau ni pour un enfant, un seul appel groupé, calcul de l'avance.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { auth } from '../src/data/auth';
 import { friendAhead } from '../src/data/homeSocial';

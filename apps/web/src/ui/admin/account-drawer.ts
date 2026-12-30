@@ -1,6 +1,3 @@
-/* Fiche d'un compte : panneau latéral (calque « drawer » d'admin-dialog.js) avec les onglets Aperçu, Sessions, Invitations, Activité
- * et la zone sensible (lien de réinitialisation, suspension ou réactivation, suppression). Les actions destructrices passent par
- * confirmDialog ; l'élévation (mot de passe) est gérée par adminApi.js. Les événements sont délégués au calque. */
 import * as api from '../../data/adminApi';
 import { fmtAgo, fmtDateTime, fmtDay, fmtInt } from '../../data/adminModel';
 import { confirmDialog, openLayer } from '../admin-dialog';
@@ -12,18 +9,13 @@ import { t as tr } from '../../i18n';
 import type { AccountDetail, TimelineEvent } from '../../data/adminApi';
 import type { AdminLayer } from '../admin-dialog';
 
-/** Activité du compte : état de chargement, événements, erreur. */
 type Timeline = { status: string; value: TimelineEvent[] | null; error: string };
-/** Section d'origine de la fiche : rafraîchie après une action. */
 export interface DrawerCtx { refresh(quiet: boolean): void }
-/** Fiche ouverte. */
 interface Drawer {
   layer: AdminLayer; id: string; ctx: DrawerCtx; detail: AccountDetail | null; link: { expiresAt: string; url: string } | null;
   msg: string; tab: string; timeline: Timeline; busy: boolean;
 }
-/** Fiche dont le compte est chargé. */
 type Loaded = Drawer & { detail: AccountDetail };
-/** Action de la zone sensible : textes de confirmation, appel, message de fin. */
 interface ActionSpec { title: string; message: string; confirmLabel: string; danger: boolean; expect?: string; run: (id: string) => Promise<unknown>; done?: string }
 type ActionKind = 'suspend' | 'reactivate' | 'revoke' | 'reset' | 'delete';
 
@@ -36,7 +28,6 @@ const TIMELINE_LIMIT = 50;
 
 const idle = (): Timeline => ({ status: 'idle', value: null, error: '' });
 
-/** Pastille d'initiale ; la couleur dépend du pseudo (stable d'une vue à l'autre). */
 export function avatarHTML(name: unknown, large: boolean) {
   const n = String(name || '?');
   const code = [...n].reduce((s, c) => s + c.charCodeAt(0), 0);
@@ -51,10 +42,8 @@ const ACCOUNT_ACTIONS: Record<ActionKind, (u: string) => ActionSpec> = {
   delete: (u) => ({ title: tr('Supprimer {u}', { u }), message: tr('Le compte <strong>{u}</strong>, tous ses profils, sa bibliothèque et ses salons seront supprimés définitivement. Cette action est irréversible.', { u: esc(u) }), confirmLabel: tr('Supprimer définitivement'), danger: true, expect: u, run: api.deleteAccount, done: tr('Compte supprimé.') }),
 };
 
-/** Fiche ouverte : { layer, id, ctx, detail, link, msg, tab, timeline, busy }. `ctx` : section d'origine (rafraîchie après une action). */
 let cur: Drawer | null = null;
 
-// ---------- Rendu ----------
 const dd = (label: string, value: string) => '<div><dt>' + esc(label) + '</dt><dd>' + value + '</dd></div>';
 const tile = (value: string, label: string) => '<div class="adm-tile"><div class="adm-tile-v">' + value + '</div><div class="adm-tile-l">' + esc(label) + '</div></div>';
 
@@ -148,7 +137,6 @@ function dangerHTML(me: Loaded, dis: string) {
     '</section>';
 }
 
-/** Contenu complet du panneau : en-tête du compte, onglets, rubrique active, zone sensible, message d'état. */
 function drawerHTML(me: Loaded) {
   const a = me.detail.account;
   const dis = me.busy ? ' disabled' : '';
@@ -175,8 +163,6 @@ function renderDetail() {
   }
 }
 
-// ---------- Données ----------
-/** Ouvre la fiche d'un compte dans le panneau latéral ; `ctx` est celui de la section qui l'a demandée. */
 export async function openAccount(ctx: DrawerCtx, id: string) {
   const me: Drawer = { layer: null as unknown as AdminLayer, id, ctx, detail: null, link: null, msg: '', tab: 'overview', timeline: idle(), busy: false };
   me.layer = openLayer({ title: tr('Compte'), variant: 'drawer', html: '<p class="adm-empty" role="status">' + tr('Chargement…') + '</p>', onClose: () => { if (cur === me) cur = null; } });
@@ -195,9 +181,8 @@ export async function openAccount(ctx: DrawerCtx, id: string) {
   }
 }
 
-/** Relit la fiche après une action (et la section d'origine) ; l'activité est relue si son onglet est ouvert. */
 async function refreshAfterChange(me: Drawer) {
-  try { me.detail = await api.getAccount(me.id); } catch (_) { /* on garde la fiche actuelle */ }
+  try { me.detail = await api.getAccount(me.id); } catch (_) {}
   if (cur !== me) return;
   me.timeline = idle();
   renderDetail();
@@ -226,7 +211,6 @@ function selectTab(me: Drawer, tab: string) {
   renderDetail();
 }
 
-/** Action destructrice ou de confirmation (ACCOUNT_ACTIONS) : confirmation, appel, message, relecture. */
 async function accountAction(kind: ActionKind) {
   const me = cur;
   if (!me || !me.detail || me.busy) return;
@@ -286,7 +270,7 @@ async function revokeOneSession(sid: string) {
 
 async function copyText(text: string, input: HTMLInputElement | null) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    try { await navigator.clipboard.writeText(text); return true; } catch (_) { /* repli ci-dessous */ }
+    try { await navigator.clipboard.writeText(text); return true; } catch (_) {}
   }
   if (input) { input.select(); try { return document.execCommand('copy'); } catch (_) { return false; } }
   return false;
@@ -298,7 +282,6 @@ async function copyLink() {
   toast(ok ? tr('Lien copié') : tr('Copie impossible : sélectionne le lien à la main'));
 }
 
-// ---------- Événements (délégués au calque) ----------
 function onLayerClick(e: Event) {
   const t = e.target instanceof Element ? e.target : null;
   if (!t || !cur) return;
@@ -314,7 +297,6 @@ function onLayerClick(e: Event) {
   if (t.closest('[data-adm-copy]')) copyLink();
 }
 
-/** Flèches, Début et Fin dans la liste d'onglets (motif ARIA « tabs »). */
 function onLayerKeydown(e: KeyboardEvent) {
   const t = e.target instanceof Element ? e.target : null;
   if (!t || !cur || !t.closest('[role="tablist"]')) return;

@@ -1,8 +1,3 @@
-/* Choix du modèle OpenRouter (Administration > Clés des services) : combobox ARIA avec recherche sans accents, groupes par fournisseur,
- * tri, badges et tarifs ; feuille du bas sur mobile ; saisie libre en repli (erreur réseau ou identifiant personnalisé).
- * La valeur enregistrée reste la chaîne id du modèle, dans un champ caché `name` (lu tel quel par settings.js).
- * Le HTML est une chaîne (comme le reste de la page) ; l'état vit dans une WeakMap par racine et les événements sont
- * délégués au document une seule fois. Données : data/openrouterModels.ts (liste publique, cache 24 h). */
 import {
   badges, cachedModels, ctxLabel, estimateText, filterModels, groupModels, loadModels, priceLabel,
 } from '../data/openrouterModels';
@@ -11,7 +6,6 @@ import '../styles/model-combobox.css';
 import { t as tr } from '../i18n';
 import type { OrModel, SortKey } from '../data/openrouterModels';
 
-/** État d'un widget (par racine `[data-mcb]`). */
 type McbState = {
   open: boolean; sheet: boolean; query: string; sort: SortKey; active: number; pendingCur: boolean;
   suppressOpen: boolean; custom: boolean; flat: OrModel[]; mode: string;
@@ -27,7 +21,6 @@ const PLUS = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke
 const SEARCH_PH = tr('Rechercher un modèle, un fournisseur…');
 const FREE_PH = 'fournisseur/nom-du-modèle';
 
-/** Catalogue partagé par tous les widgets : idle → loading → ok | error. */
 const store: { status: 'idle' | 'loading' | 'ok' | 'error'; models: OrModel[]; byId: Map<string, OrModel> } = { status: 'idle', models: [], byId: new Map() };
 const states = new WeakMap<Root, McbState>();
 let keyboardMode = false;
@@ -44,7 +37,6 @@ function fetchModels(force: boolean) {
   loadModels({ force }).then(setModels, () => { store.status = 'error'; }).then(refreshAll);
 }
 
-/** Premier affichage : cache frais tout de suite, sinon une seule requête pour toute la page. */
 function ensureModels() {
   if (store.status !== 'idle') return;
   const fresh = cachedModels();
@@ -52,7 +44,6 @@ function ensureModels() {
   else fetchModels(false);
 }
 
-/** Champ complet. `id` : identifiant du champ (relié au libellé de la ligne), `value` : modèle enregistré. */
 export function modelComboHTML(id: string, value: string) {
   ensureModels();
   queueMicrotask(refreshAll);
@@ -83,7 +74,6 @@ export function modelComboHTML(id: string, value: string) {
     '<p class="mcb-est" id="' + id + '-est" aria-live="polite"></p></div>';
 }
 
-// ---------- État et rendu ----------
 function st(root: Root): McbState {
   let s = states.get(root);
   if (!s) {
@@ -109,11 +99,9 @@ const current = (root: Root) => store.byId.get(parts(root).hidden.value.trim());
 
 function refreshAll() {
   document.querySelectorAll<Root>('[data-mcb]').forEach(paint);
-  // Garde-fou : une feuille retirée du DOM sans closeList (rerendu, navigation) ne doit pas bloquer le défilement.
   if (!document.querySelector('[data-mcb].is-sheet')) document.documentElement.classList.remove('mcb-lock');
 }
 
-/** Identifiant plausible « fournisseur/modèle » : simple avertissement, la saisie n'est jamais bloquée. */
 const ID_RE = /^[\w.-]+\/[\w.\-:@]+$/;
 const ID_MAX = 200;
 const plausibleId = (v: string) => !v || (v.length <= ID_MAX && ID_RE.test(v));
@@ -136,7 +124,6 @@ function optionHTML(...[m, k, lb, cur, active]: [m: OrModel, k: number, lb: stri
     '<span class="mcb-meta"><span class="mcb-pr">' + esc(priceLabel(m)) + '</span>' + (ctx ? '<span class="mcb-ctx">' + tr('{ctx} de contexte', { ctx }) + '</span>' : '') + '</span></li>';
 }
 
-/** Liste filtrée et groupée ; `st.flat` garde l'ordre affiché pour le clavier. */
 function paintList(root: Root) {
   const s = st(root);
   const p = parts(root);
@@ -145,11 +132,10 @@ function paintList(root: Root) {
   const groups = loading ? [] : groupModels(filterModels(store.models, s.query), s.sort);
   s.flat = groups.flatMap((g) => g.models);
   const curId = p.hidden.value.trim();
-  // À l'ouverture (ou quand la liste arrive pendant qu'elle est ouverte), le modèle actuel est l'option active.
   if (s.pendingCur && !loading) { s.active = Math.max(0, s.flat.findIndex((m) => m.id === curId)); s.pendingCur = false; }
   if (s.active >= s.flat.length) s.active = 0;
   let k = 0;
-  p.list.innerHTML = groups.map((g, gi) => '<li class="mcb-g" role="group" aria-labelledby="' + lb + '-g' + gi + '"><div class="mcb-grp" id="' + lb + '-g' + gi + '" role="presentation">' + esc(g.provider) + '</div>' + // eslint-disable-line laststream/no-html-sink -- textes échappés par esc()
+  p.list.innerHTML = groups.map((g, gi) => '<li class="mcb-g" role="group" aria-labelledby="' + lb + '-g' + gi + '"><div class="mcb-grp" id="' + lb + '-g' + gi + '" role="presentation">' + esc(g.provider) + '</div>' + // eslint-disable-line laststream/no-html-sink
     '<ul class="mcb-gl" role="none">' + g.models.map((m) => optionHTML(m, k++, lb, m.id === curId, s.active)).join('') + '</ul></li>').join('');
   const n = s.flat.length;
   q(root, '.mcb-count').textContent = loading ? tr('Chargement…') : n + (n > 1 ? ' ' + tr('modèles') : ' ' + tr('modèle')) + ' ' + tr('· prix par million de tokens (entrée / sortie)');
@@ -158,7 +144,7 @@ function paintList(root: Root) {
   empty.hidden = loading || n > 0;
   if (!empty.hidden) {
     const qy = s.query.trim();
-    empty.innerHTML = tr('<strong>Aucun modèle pour « {q} »</strong>', { q: esc(qy) }) + '<span>' + tr('Essaie un autre mot, ou utilise un identifiant personnalisé.') + '</span>' + // eslint-disable-line laststream/no-html-sink -- requête échappée par esc()
+    empty.innerHTML = tr('<strong>Aucun modèle pour « {q} »</strong>', { q: esc(qy) }) + '<span>' + tr('Essaie un autre mot, ou utilise un identifiant personnalisé.') + '</span>' + // eslint-disable-line laststream/no-html-sink
       (qy ? '<button type="button" class="mcb-back" data-mcb-custom>' + tr('Utiliser « {q} » comme identifiant', { q: esc(qy) }) + '</button>' : '');
   }
   p.list.hidden = loading || n === 0;
@@ -178,7 +164,6 @@ function setActive(root: Root, i: number, scroll: boolean | 'center') {
   [p.input, p.sheetInput].forEach((inp) => {
     if (ad) inp.setAttribute('aria-activedescendant', ad); else inp.removeAttribute('aria-activedescendant');
   });
-  // Défile la liste seule (scrollIntoView ferait aussi défiler la page).
   if (el && scroll) {
     const list = p.list;
     const top = el.offsetTop - list.offsetTop;
@@ -229,7 +214,6 @@ function paint(root: Root) {
   if (s.open) paintList(root); else setActive(root, s.active, false);
 }
 
-// ---------- Actions ----------
 function openList(root: Root, sheet: boolean) {
   const s = st(root);
   if (isFree(root)) return;
@@ -250,7 +234,6 @@ function openList(root: Root, sheet: boolean) {
   }
 }
 
-/** Ferme et vide la recherche ; le focus revient au champ (ou au bouton sur mobile) si `refocus`. */
 function closeList(root: Root, refocus: boolean) {
   const s = st(root);
   if (!s.open) return;
@@ -262,7 +245,6 @@ function closeList(root: Root, refocus: boolean) {
   paint(root);
   if (!refocus) return;
   const inp = parts(root).input;
-  // Le retour du focus sur le champ ne doit pas rouvrir la liste (voir focusin).
   s.suppressOpen = true;
   try {
     (wasSheet ? parts(root).trig : inp).focus({ preventScroll: true });
@@ -299,13 +281,11 @@ function backToList(root: Root) {
   parts(root).input.focus({ preventScroll: true });
 }
 
-// ---------- Événements délégués ----------
 const rootOf = (t: EventTarget | null) => (t instanceof Element ? t.closest<Root>('[data-mcb]') : null);
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Tab') keyboardMode = true;
   const t = e.target;
-  // Échap avec la liste ouverte, quel que soit l'élément focalisé (tri, pied) : ferme sans quitter la page (events.js).
   const r = rootOf(t);
   if (e.key === 'Escape' && r && st(r).open) { e.preventDefault(); closeList(r, true); return; }
   if (!(t instanceof HTMLInputElement) || t.dataset.mcbQ === undefined) return;
@@ -341,7 +321,6 @@ document.addEventListener('input', (e) => {
     paintInvalid(root);
     return;
   }
-  // openList vide le champ : on garde le premier caractère tapé.
   const v = t.value;
   if (!s.open) { openList(root, t.dataset.mcbQ === 'sheet'); t.value = v; }
   s.query = v;
@@ -376,10 +355,8 @@ document.addEventListener('pointerdown', (e) => {
   if (root) root.classList.remove('is-kbd');
 }, true);
 
-// Retour Android / historique : la page change, la feuille ne doit pas laisser le défilement bloqué.
 window.addEventListener('popstate', () => document.querySelectorAll<Root>('[data-mcb].is-open').forEach((r) => closeList(r, false)));
 
-// Garde le focus dans le champ pendant les clics dans la liste (options, tri, pied).
 document.addEventListener('mousedown', (e) => {
   const t = e.target;
   if (t instanceof Element && t.closest('[data-mcb-pop], [data-mcb-toggle]') && !t.closest('input')) e.preventDefault();
@@ -389,7 +366,6 @@ document.addEventListener('click', (e) => {
   const t = e.target;
   const root = rootOf(t);
   if (!root || !(t instanceof Element)) return;
-  // Clic sur le champ déjà focalisé (après un choix ou Échap) : focusin ne se redéclenche pas, on rouvre ici.
   if (t === parts(root).input && !isFree(root) && !st(root).open) { openList(root, false); return; }
   const opt = t.closest('[data-mcb-opt]');
   if (opt) { choose(root, opt.getAttribute('data-mcb-opt') as string); return; }

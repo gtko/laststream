@@ -1,5 +1,3 @@
-/* Plex comme source : connexion par code PIN plex.tv (même autorisation que l'import d'historique), lecture des bibliothèques
- * Films et Séries avec leurs identifiants (TMDB, IMDb, TVDB), épisodes lus à la demande. Le jeton reste sur l'appareil. */
 import { plexClientId, refOfPlexMeta } from '../data/migration/plex';
 import { mediaJson } from './http';
 import { epKey, isObj, n, pos, s, MediaServerError, type IndexedTitle, type MediaFile, type MediaServer } from './types';
@@ -15,21 +13,19 @@ const headers = (token: string): Record<string, string> => ({
 const container = (data: unknown): Record<string, unknown> => (isObj(data) && isObj(data.MediaContainer) ? data.MediaContainer : {});
 const listOf = (v: unknown): Record<string, unknown>[] => (Array.isArray(v) ? v.filter(isObj) : []);
 
-/** Première adresse du serveur qui répond (locale https, distante, relais), sinon erreur. */
 export async function plexReachable(uris: readonly string[], token: string): Promise<string> {
   for (const uri of uris) {
     const base = uri.replace(/\/+$/, '');
     try {
       await mediaJson(base + '/identity', { headers: headers(token), timeoutMs: 6_000 });
       return base;
-    } catch { /* adresse suivante */ }
+    } catch {}
   }
   throw new MediaServerError('network', t('Le serveur Plex ne répond à aucune de ses adresses depuis cet appareil.'));
 }
 
 const RES_HEIGHT: Record<string, number> = { '4k': 2160, '2160': 2160, '1080': 1080, '720': 720, '576': 576, '480': 480, sd: 480 };
 
-/** Fichiers d'une fiche Plex (`Media[].Part[]`), avec ce que Plex sait de la qualité. */
 function plexFiles(meta: Record<string, unknown>): MediaFile[] {
   const out: MediaFile[] = [];
   for (const media of listOf(meta.Media)) {
@@ -56,7 +52,6 @@ function plexFiles(meta: Record<string, unknown>): MediaFile[] {
   return out;
 }
 
-/** Fiche Plex (film ou série) → titre de l'index ; null sans identifiant exploitable. */
 export function plexTitle(meta: Record<string, unknown>, type: 'movie' | 'tv'): IndexedTitle | null {
   const ref = refOfPlexMeta(meta);
   const key = s(meta.ratingKey);
@@ -72,7 +67,6 @@ export function plexTitle(meta: Record<string, unknown>, type: 'movie' | 'tv'): 
 
 export interface PlexScan { titles: IndexedTitle[]; skipped: number }
 
-/** Lit toutes les bibliothèques Films et Séries du serveur. `onProgress` : titres lus. */
 export async function scanPlex(server: MediaServer, onProgress?: (count: number) => void): Promise<PlexScan> {
   const h = headers(server.token);
   const sections = listOf(container(await mediaJson(server.url + '/library/sections', { headers: h })).Directory)
@@ -95,7 +89,6 @@ export async function scanPlex(server: MediaServer, onProgress?: (count: number)
   return { titles, skipped };
 }
 
-/** Épisodes d'une série Plex, par « saison:épisode ». */
 export async function plexEpisodes(server: MediaServer, showKey: string): Promise<Record<string, MediaFile[]>> {
   const data = await mediaJson(server.url + '/library/metadata/' + encodeURIComponent(showKey) + '/allLeaves', { headers: headers(server.token), timeoutMs: 30_000 });
   const out: Record<string, MediaFile[]> = {};
@@ -109,12 +102,10 @@ export async function plexEpisodes(server: MediaServer, showKey: string): Promis
   return out;
 }
 
-/** Fiche d'un film ou d'un épisode avec ses repères (intro, générique) et ses chapitres, pour les boutons « Passer ». */
 export function plexMarkersMeta(server: MediaServer, item: string, signal?: AbortSignal): Promise<unknown> {
   return mediaJson(server.url + '/library/metadata/' + encodeURIComponent(item) + '?includeMarkers=1&includeChapters=1', { headers: headers(server.token), timeoutMs: 10_000, signal });
 }
 
-/** Adresse de lecture directe d'une partie (fichier d'origine, sans transcodage). */
 export function plexStreamUrl(server: MediaServer, file: MediaFile): string {
   return server.url + file.ref + (file.ref.includes('?') ? '&' : '?') + 'download=0&X-Plex-Token=' + encodeURIComponent(server.token);
 }

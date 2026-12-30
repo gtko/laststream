@@ -49,27 +49,16 @@ import {
   timelineQuery,
 } from './validation.js';
 
-/** Point de montage de l'API d'administration. */
 const ADMIN_MOUNT = '/admin';
 
-/** Réglages tels que l'administration les voit : le stock de clés bêta non réglé prend sa valeur par défaut. */
 const withBetaStock = (settings: AppSettings): AppSettings => ({ ...settings, betaKeyStock: settings.betaKeyStock ?? defaultBetaKeyStock() });
 const WINDOW_MS = 60_000;
-/** Limites par IP et par minute (avant toute authentification) : lectures, écritures, ré-authentification. */
 const LIMITS = { read: 120, write: 30, elevate: 5 } as const;
 const ELEVATE_WINDOW_MS = 10 * 60_000;
 const ROOMS_LISTED = 200;
-/** Export des comptes : au-delà, la liste est tronquée (`truncated: true`). */
 const ACCOUNTS_EXPORT_MAX = 5000;
 const ROOM_PARALLEL = 10;
 
-/**
- * API d'administration, montée sous /admin et réservée au propriétaire (session du compte owner : 401 sans session,
- * 403 pour tout autre compte et pour un profil enfant). Les actions destructrices exigent un jeton d'élévation récent
- * (POST /admin/elevate : mot de passe du propriétaire, valable 10 minutes) dans l'en-tête X-Admin-Elevation. Toute action
- * est inscrite au journal d'audit avant d'être exécutée. Aucune réponse ne contient de hash, de jeton, de configuration
- * chiffrée ni de clé. Voir docs/admin.md.
- */
 export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBackend, maintenance: MaintenanceGate, party: PartyBackend | undefined): void {
   const users = (): UserRepo => backend.users();
   const admin = (): AdminRepo => backend.admin();
@@ -77,7 +66,6 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
   const limiters = {
     read: createSharedLimiter(deps.sharedLimits, 'adminRead', limits.read, WINDOW_MS),
     write: createSharedLimiter(deps.sharedLimits, 'adminWrite', limits.write, WINDOW_MS),
-    // Fenêtre de 10 minutes : hors des périodes de la liaison partagée (10 ou 60 s), Map locale seule.
     elevate: createRateLimiter(limits.elevate, ELEVATE_WINDOW_MS),
   };
   const metricsOf = () => deps.metrics ?? metricsService();
@@ -89,7 +77,6 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     c.header('Cache-Control', 'no-store');
     await next();
   });
-  // Limite de débit par IP, avant l'authentification (préflights exclus).
   router.use('*', async (c, next) => {
     if (c.req.method !== 'OPTIONS') {
       const kind = c.req.method === 'GET' || c.req.method === 'HEAD' ? 'read' : 'write';
@@ -99,13 +86,8 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     await next();
   });
 
-  /**
-   * Session du profil administrateur : compte propriétaire ET X-Profile-Id égal au profil administrateur (par défaut le
-   * plus ancien profil du propriétaire). Sans l'en-tête, ou avec un autre profil (conjoint, enfant) : 403.
-   */
   async function owner(c: Ctx): Promise<Session> {
     const session = await sessionOf(users(), c);
-    // Session verrouillée sur un profil invité (même compte propriétaire) : jamais d'administration.
     assertNotLocked(session);
     if (!session.account.isOwner) throw new UserApiError(403, 'owner_only');
     const profileId = c.req.header('x-profile-id');
@@ -118,7 +100,6 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     return session;
   }
 
-  /** Ré-authentification récente exigée (jeton d'élévation lié à cette session). */
   function elevated(c: Ctx, session: Session): void {
     const verdict = verifyElevation(c.req.header('x-admin-elevation'), { accountId: session.account.id, sessionHash: session.tokenHash }, Date.now(), deps.secret);
     if (verdict === 'expired') throw new UserApiError(403, 'elevation_expired');
@@ -136,14 +117,11 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     return target;
   }
 
-  // Session et ré-authentification
-
   router.get('/me', async (c) => {
     const { account } = await owner(c);
     return sendJson(c, { account: { id: account.id, username: account.username }, elevationTtlSec: ELEVATION_TTL_MS / 1000 });
   });
 
-  /** Désigne un autre profil du propriétaire comme profil administrateur (depuis le profil administrateur seulement). */
   router.put('/admin-profile', async (c) => {
     const session = await owner(c);
     const body = c.get('body') as { profileId?: unknown } | undefined;
@@ -156,7 +134,6 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     return sendJson(c, { adminProfileId: profile.id });
   });
 
-  /** Ré-authentification : le mot de passe du propriétaire donne un jeton d'élévation de 10 minutes (X-Admin-Elevation). */
   router.post('/elevate', async (c) => {
     const session = await owner(c);
     const body = parseWith(elevateBody, c.get('body'));
@@ -172,17 +149,12 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     return sendJson(c, signElevation({ accountId: session.account.id, sessionHash: session.tokenHash }, Date.now(), deps.secret));
   });
 
-  // Comptes
-
   router.get('/accounts', async (c) => {
     await owner(c);
     const query = parseWith(accountListQuery, queryParams(c));
     return sendJson(c, await admin().listAccounts(query));
   });
 
-  // Déclarées avant /accounts/:id (qui capturerait « export » et « bulk »).
-
-  /** Export des comptes (recherche et filtre de la liste), 5000 au plus. Lecture auditée : c'est une sortie de données personnelles. */
   router.get('/accounts/export', async (c) => {
     const session = await owner(c);
     const query = parseWith(accountExportQuery, queryParams(c));
@@ -190,12 +162,6 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     return sendJson(c, await admin().exportAccounts(query, ACCOUNTS_EXPORT_MAX));
   });
 
-  /**
-   * Action groupée sur 100 comptes au plus : quota (absolu ou delta), révocation des sessions ou suspension. Élévation
-   * exigée. Un seul audit pour l'opération, écrit avant son exécution. Le compte propriétaire n'est traité par aucune
-   * action : il est listé dans `skipped` (raison « owner »). Un compte en échec (inconnu, quota hors bornes) est listé dans
-   * `failed` sans interrompre le lot.
-   */
   router.post('/accounts/bulk', async (c) => {
     const session = await owner(c);
     elevated(c, session);
@@ -238,7 +204,6 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     return sendJson(c, { done, failed, skipped });
   });
 
-  /** Comptes présents (présence de moins de deux minutes), avec le titre en cours de lecture s'il existe. */
   router.get('/online', async (c) => {
     await owner(c);
     return sendJson(c, { accounts: await admin().onlineAccounts() });
@@ -257,7 +222,6 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     return sendJson(c, detail);
   });
 
-  /** Chronologie du compte, récent d'abord : audit, inscription, invitations, connexions, salons, signalements. */
   router.get('/accounts/:id/timeline', async (c) => {
     await owner(c);
     const id = parseWith(accountIdParam, c.req.param('id'));
@@ -303,7 +267,6 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     return sendEmpty(c, 204);
   });
 
-  /** Révoque une session du compte (identifiant `sessions[].id` du détail). 404 si elle n'appartient pas à ce compte. */
   router.delete('/accounts/:id/sessions/:sid', async (c) => {
     const session = await owner(c);
     elevated(c, session);
@@ -315,7 +278,6 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     return sendEmpty(c, 204);
   });
 
-  /** Supprime le compte et ses données ; les salons qu'il héberge sont d'abord fermés. */
   router.delete('/accounts/:id', async (c) => {
     const session = await owner(c);
     elevated(c, session);
@@ -327,7 +289,6 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
         try {
           await party.room(roomId).close(null);
         } catch {
-          // Salon déjà terminé : l'annuaire part avec le compte.
         }
       }
     }
@@ -335,7 +296,6 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     return sendEmpty(c, 204);
   });
 
-  /** Lien de réinitialisation à usage unique (24 h). Le jeton n'est montré qu'ici : seule son empreinte est stockée. */
   router.post('/accounts/:id/reset-link', async (c) => {
     const session = await owner(c);
     elevated(c, session);
@@ -349,19 +309,12 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     return sendJson(c, { token, expiresAt, url: `${base}/reset-password?token=${token}` }, 201);
   });
 
-  // Invitations (liens de parrainage ; jamais de code dans les réponses)
-
-  /** Toutes les invitations, ou celles d'un statut, récentes d'abord. */
   router.get('/invites', async (c) => {
     await owner(c);
     const { status, limit } = parseWith(inviteListQuery, queryParams(c));
     return sendJson(c, { invites: await admin().listInvites({ status, limit }) });
   });
 
-  /**
-   * Crée un lien d'invitation de l'administration (sans parrain, hors quota, sans échéance, révocable depuis la liste).
-   * Le code n'est renvoyé qu'ici, une seule fois, avec le lien complet à copier.
-   */
   router.post('/invites', async (c) => {
     const session = await owner(c);
     const invite = await backend.social().createSystemInvite(nowIso());
@@ -370,7 +323,6 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     return sendJson(c, { id: invite.id, code: invite.code, url: `${base}/?invite=${encodeURIComponent(invite.code)}` }, 201);
   });
 
-  /** Révoque une invitation active : son lien n'est plus accepté à l'inscription, et le propriétaire ne peut plus le régénérer. 409 si elle est utilisée ou déjà révoquée. */
   router.delete('/invites/:id', async (c) => {
     const session = await owner(c);
     elevated(c, session);
@@ -379,32 +331,24 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     if (invite === undefined) throw new UserApiError(404, 'invite_not_found');
     if (invite.status !== 'active') throw new UserApiError(409, 'invite_not_active');
     await audit(session, 'invite.revoke', invite.ownerUsername, { inviteId: id, ownerId: invite.ownerId });
-    // Course perdue (inscription ou autre révocation entre-temps) : le lien n'est plus actif.
     if (!(await admin().revokeInvite(id, nowIso()))) throw new UserApiError(409, 'invite_not_active');
     return sendEmpty(c, 204);
   });
 
-  // Clés bêta
-
-  /** Clés distribuées par la page bêta (jamais la clé elle-même) et taille de la liste d'attente. */
   router.get('/beta/keys', async (c) => {
     await owner(c);
     return sendJson(c, { keys: await admin().listBetaKeys(Date.now()), waiting: await admin().betaWaitlistCount() });
   });
 
-  /** Efface une clé bêta et ses traces : la place retourne dans le stock, l'adresse peut redemander une clé (tests, erreur). */
   router.delete('/beta/keys/:emailKey', async (c) => {
     const session = await owner(c);
     elevated(c, session);
     const emailKey = parseWith(betaEmailKeyParam, c.req.param('emailKey'));
     await audit(session, 'beta.key.delete', null, { email: emailKey });
     if (!(await admin().deleteBetaKey(emailKey))) throw new UserApiError(404, 'beta_key_not_found');
-    // Place libérée : la liste d'attente passe d'abord.
     afterBetaResponse(c, drainBetaWaitlist(deps, backend.users(), new URL(c.req.url).origin));
     return sendEmpty(c, 204);
   });
-
-  // Réglages globaux
 
   router.get('/settings', async (c) => {
     await owner(c);
@@ -415,7 +359,6 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     const session = await owner(c);
     const patch = parseWith(settingsPatch, c.get('body'));
     const before = await admin().getSettings();
-    // Fermer le service à tous est une action lourde : ré-authentification exigée pour l'activer.
     if (patch.maintenance?.enabled === true && !before.maintenance.enabled) elevated(c, session);
     await audit(session, 'settings.update', null, {
       ...(patch.inviteDefaultQuota === undefined ? {} : { inviteDefaultQuota: patch.inviteDefaultQuota }),
@@ -425,12 +368,9 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     });
     const next = await admin().updateSettings(patch);
     maintenance.set(next.maintenance);
-    // Stock relevé : les adresses en liste d'attente reçoivent leur clé sans attendre un visiteur sur la page.
     if (patch.betaKeyStock !== undefined) afterBetaResponse(c, drainBetaWaitlist(deps, backend.users(), new URL(c.req.url).origin));
     return sendJson(c, withBetaStock(next));
   });
-
-  // Métriques
 
   router.get('/metrics', async (c) => {
     await owner(c);
@@ -439,8 +379,6 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     const { range } = parseWith(metricsQuery, queryParams(c));
     return sendJson(c, await service.report(range));
   });
-
-  // Caches
 
   router.get('/caches', async (c) => {
     await owner(c);
@@ -474,7 +412,6 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     return sendJson(c, job);
   });
 
-  /** Purge d'un préfixe, par lots, en arrière-plan : la réponse (202) donne l'identifiant à interroger. */
   router.post('/caches/:prefix/purge', async (c) => {
     const session = await owner(c);
     elevated(c, session);
@@ -486,7 +423,6 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     return sendJson(c, await caches.startPurge(prefix), 202);
   });
 
-  /** Supprime toutes les couches R2 d'une fiche : elle est reconstruite à la prochaine lecture. */
   router.delete('/meta/:type/:id', async (c) => {
     const session = await owner(c);
     elevated(c, session);
@@ -496,8 +432,6 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     await audit(session, 'meta.delete', `${type}/${id}`);
     return sendJson(c, { deleted: await metaAdmin.deleteFiche(type === 'movie' ? 'movie' : 'tv', id) });
   });
-
-  // TV (API de l'autre chantier : 501 tant qu'elle n'est pas branchée)
 
   router.get('/tv', async (c) => {
     await owner(c);
@@ -513,9 +447,6 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     return sendJson(c, { ok: true }, 202);
   });
 
-  // Salons de visionnage
-
-  /** Salons de l'annuaire et leur état réel (null : salon terminé ou injoignable), sondés par lots. */
   async function probeRegisteredRooms(backend: PartyBackend): Promise<{ room: RegisteredRoom; info: RoomInfo | null }[]> {
     const registered = await admin().listRegisteredRooms(ROOMS_LISTED);
     const probed: { room: RegisteredRoom; info: RoomInfo | null }[] = [];
@@ -527,7 +458,6 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     return probed;
   }
 
-  /** Salons actifs (tous, privés compris) : l'annuaire recoupé avec les salons réellement vivants. Lecture seule. */
   router.get('/party/rooms', async (c) => {
     await owner(c);
     if (party === undefined) throw new UserApiError(501, 'party_unavailable');
@@ -550,7 +480,6 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     return sendJson(c, { rooms });
   });
 
-  /** Retire de l'annuaire les salons terminés (commande séparée de la lecture). */
   router.post('/party/rooms/prune', async (c) => {
     await owner(c);
     if (party === undefined) throw new UserApiError(501, 'party_unavailable');
@@ -581,7 +510,6 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     return sendJson(c, { reports: await admin().listReports(status, limit) });
   });
 
-  /** Traite un signalement : supprimer le message, suspendre son auteur, ou ignorer. */
   router.post('/party/reports/:id/action', async (c) => {
     const session = await owner(c);
     const id = parseWith(reportIdParam, c.req.param('id'));
@@ -595,7 +523,6 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
       await admin().resolveReport(id, 'ignored', nowIso());
     } else if (action === 'delete') {
       await audit(session, 'report.delete_message', report.against, { reportId: id, roomId: report.roomId });
-      // Le salon a pu se terminer entre-temps : le signalement est clos dans tous les cas.
       if (party !== undefined) await party.room(report.roomId).deleteMessage(report.messageId).catch(() => 'not_found' as const);
       await admin().resolveReport(id, 'deleted', nowIso());
     } else {
@@ -609,8 +536,6 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     }
     return sendJson(c, { id, status: action === 'ignore' ? 'ignored' : action === 'delete' ? 'deleted' : 'suspended' });
   });
-
-  // Journal d'audit
 
   router.get('/audit', async (c) => {
     await owner(c);

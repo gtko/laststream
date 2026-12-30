@@ -1,6 +1,3 @@
-// Lecteur natif Android et retour à l'accueil : la progression écrite à la fermeture du lecteur ne doit pas être effacée
-// par une relecture du compte qui part avant l'arrivée de l'écriture, et l'accueil relit le compte dès le retour de l'app.
-// Jsdom, aucun réseau réel : le compte lastAddon et le plugin natif sont simulés.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -70,7 +67,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-/** Compte lastAddon simulé : une progression n'est visible du serveur qu'une fois son écriture reçue. */
 function fakeAccount(opts: { gate?: Promise<void>; down?: () => boolean } = {}) {
   const acc = { items: [] as Array<Record<string, unknown>>, puts: 0 };
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
@@ -101,8 +97,8 @@ describe('compte : la relecture ne défait pas l’écriture de fin de lecture',
     fakeAccount({ gate });
     const s = new ServerUserStore([PROFILE], PROFILE);
     await s.hydrate();
-    s.setProgress(ENTRY); // fermeture du lecteur : l'écriture part, le serveur ne la tient pas encore
-    const relecture = s.refresh(); // l'accueil relit le compte aussitôt
+    s.setProgress(ENTRY);
+    const relecture = s.refresh();
     release();
     await relecture;
     expect(keys(s)).toEqual(['movie:551']);
@@ -123,7 +119,6 @@ describe('compte : la relecture ne défait pas l’écriture de fin de lecture',
   });
 });
 
-/** Plugin natif simulé : `fire` joue un évènement émis par libVLC (`state`, `progress`, `closed`…). */
 function fakeNativePlugin() {
   const handlers = new Map<string, (d: unknown) => void>();
   const plugin = {
@@ -141,11 +136,10 @@ describe('lecteur natif simulé : progression → « Reprendre la lecture »', (
     const { plugin, fire } = fakeNativePlugin();
     const engine = new NativeEngine(plugin as never);
     await engine.load({ url: 'http://x/a.mkv', startAt: 0, open: { title: 'Titre 551' } } as never);
-    fire('state', { position: 0, duration: 0, paused: false, buffering: true, rate: 1 }); // durée pas encore connue
+    fire('state', { position: 0, duration: 0, paused: false, buffering: true, rate: 1 });
     fire('state', { position: 1200, duration: 6000, paused: false, buffering: false, rate: 1 });
     fire('progress', { position: 1210, duration: 6000 });
     const st = engine.state();
-    // Ce que la session écrit à chaque sauvegarde, à partir de la position et de la durée du moteur :
     userStore.setProgress({ key: 'movie:551', type: 'movie', id: 551, title: 'Titre 551', poster: '/p.jpg', backdrop: '/b.jpg', position: st.time, duration: st.duration });
     home.renderContinue();
     expect(card('movie:551')).not.toBeNull();
@@ -177,8 +171,8 @@ describe('accueil : relecture du compte au retour de l’app et à la fermeture 
   it('une fermeture arrivée pendant une relecture en cours : une seule relecture de plus, pas une par évènement', async () => {
     let finish!: () => void;
     remote.refreshRemote.mockImplementationOnce(() => new Promise<void>((r) => { finish = r; }));
-    document.dispatchEvent(new Event('resume')); // retour de l'app : relecture en cours
-    events.emitDataEvent({ kind: 'player' }); // fermeture pendant la relecture
+    document.dispatchEvent(new Event('resume'));
+    events.emitDataEvent({ kind: 'player' });
     events.emitDataEvent({ kind: 'player' });
     expect(remote.refreshRemote).toHaveBeenCalledTimes(1);
     finish();

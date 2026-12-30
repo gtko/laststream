@@ -1,4 +1,3 @@
-// Partages FTP (LAST-1677) : adresse saisie → hôte, port, dossier ; adresse de lecture sans mot de passe.
 import { describe, expect, it } from 'vitest';
 import { ftpStreamUrl, ftpTarget, ftpUrl } from '../src/mediaServers/ftp';
 import type { MediaServer } from '../src/mediaServers/types';

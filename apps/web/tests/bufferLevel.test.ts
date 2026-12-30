@@ -1,4 +1,3 @@
-// Mémoire tampon de lecture : réglage par appareil (standard | large | max) et son câblage dans les moteurs.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   getBufferLevel, setBufferLevel, hlsBuffer, mpvBufferProps, vlcNetworkCachingMs, type BufferLevel,
@@ -16,11 +15,11 @@ vi.mock('hls.js', () => {
     subtitleTracks: unknown[] = [];
     constructor(cfg: Record<string, unknown>) { hoisted.hlsConfigs.push(cfg); }
     on() { return this; }
-    loadSource() { /* sans réseau */ }
-    attachMedia() { /* sans média */ }
-    startLoad() { /* sans chargement */ }
-    recoverMediaError() { /* sans erreur */ }
-    destroy() { /* rien à libérer */ }
+    loadSource() {}
+    attachMedia() {}
+    startLoad() {}
+    recoverMediaError() {}
+    destroy() {}
   }
   return { default: FakeHls };
 });
@@ -107,7 +106,6 @@ describe('contrat des niveaux', () => {
     expect(hl!.maxBufferLength).toBeLessThan(hm!.maxBufferLength);
     expect(hs!.maxBufferSize).toBeLessThan(hl!.maxBufferSize);
     expect(hl!.maxBufferSize).toBeLessThan(hm!.maxBufferSize);
-    // Hors monotonie stricte dans le contrat (valeurs gardées telles quelles) : backBufferLength 30 / 30 / 60.
     expect(hs!.backBufferLength).toBeLessThanOrEqual(hl!.backBufferLength);
     expect(hl!.backBufferLength).toBeLessThan(hm!.backBufferLength);
     const [vs, vl, vm] = LEVELS.map((lvl) => vlcNetworkCachingMs(lvl));

@@ -1,9 +1,5 @@
-/* Choix du modèle OpenRouter (ui/model-combobox.js) : champ combobox, liste déroulante groupée, feuille du bas sur mobile.
- * Jetons de styles.css (--bg, --surface, --line, --line-2, --text, --muted, --dim, --accent). Anneau de focus fin, au clavier seulement. */
-
 .mcb { position: relative; width: 100%; min-width: 0; --mcb-ring: color-mix(in srgb, var(--accent) 75%, var(--text-hi)); }
 
-/* ---------- Champ ---------- */
 .mcb-field { display: flex; align-items: center; gap: 8px; min-height: 44px; width: 100%; padding: 0 6px 0 14px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--bg); transition: border-color 0.15s; }
 .mcb-field:hover { border-color: var(--line-3); }
 .mcb.is-open:not(.is-sheet) .mcb-field-main { border-color: color-mix(in srgb, var(--accent) 55%, var(--line-2)); }
@@ -17,12 +13,10 @@
 .mcb.is-open:not(.is-sheet) .mcb-field-main .mcb-chev svg { transform: rotate(180deg); }
 .mcb.is-free .mcb-field-main .mcb-chev { display: none; }
 
-/* Focus : pas d'anneau à la souris ; au clavier, un trait fin autour du champ. */
 .mcb .mcb-field:focus-within, .mcb :focus { outline: none; }
 .mcb.is-kbd .mcb-field:focus-within { outline: 1.5px solid var(--mcb-ring); outline-offset: 2px; }
 .mcb .mcb-seg:focus-visible, .mcb .mcb-link:focus-visible, .mcb .mcb-back:focus-visible, .mcb .mcb-trig:focus-visible, .mcb .mcb-chev:focus-visible, .mcb .btn:focus-visible { outline: 1.5px solid var(--mcb-ring); outline-offset: 2px; }
 
-/* Bouton (mobile) : nom, identifiant et prix du modèle. */
 .mcb-trig { display: none; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 6px 10px 6px 14px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--bg); color: var(--text); text-align: start; }
 .mcb-trig > svg { flex: none; color: var(--dim); }
 .mcb-trig-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
@@ -30,8 +24,6 @@
 .mcb-trig-id { font-size: 12px; color: var(--dim); overflow-wrap: anywhere; }
 .mcb-trig-id:empty { display: none; }
 
-/* ---------- Liste ---------- */
-/* Sous le champ (44 px + bordures), et non sous l'estimation qui suit. */
 .mcb-pop { position: absolute; left: 0; right: 0; top: 52px; z-index: 40; display: flex; flex-direction: column; max-height: min(480px, 70vh); border-radius: 12px; border: 1px solid var(--line-2); background: var(--surface); box-shadow: 0 18px 44px rgba(var(--shade-rgb), 0.55); overflow: hidden; }
 .mcb-pop[hidden], .mcb-veil[hidden] { display: none; }
 .mcb-sheet-h { display: none; }
@@ -63,7 +55,6 @@
 .mcb-badge.is-eco { background: rgba(255, 196, 102, 0.14); color: #ffcf8a; }
 .mcb-badge.is-long { background: rgba(120, 170, 255, 0.14); color: #9fc2ff; }
 
-/* États : chargement, aucun résultat */
 .mcb-sk-wrap { flex: 1 1 auto; overflow: hidden; padding: 4px 0; }
 .mcb-sk-wrap[hidden], .mcb-empty[hidden] { display: none; }
 .mcb-sk { display: grid; grid-template-columns: 20px 1fr 90px; gap: 8px; align-items: center; padding: 12px 14px; }
@@ -81,7 +72,6 @@
 .mcb-back { display: inline-flex; align-items: center; min-height: 28px; padding: 0 4px; border-radius: 6px; color: var(--mcb-ring); font-size: inherit; font-weight: 700; }
 .mcb-back:hover { text-decoration: underline; }
 
-/* ---------- Sous le champ ---------- */
 .mcb-warn { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 196, 102, 0.25); background: rgba(255, 196, 102, 0.08); color: #ffcf8a; font-size: 13px; line-height: 1.45; }
 .mcb-warn[hidden], .mcb-note[hidden], .mcb-invalid[hidden] { display: none; }
 .mcb-invalid { margin: 8px 0 0; font-size: 12.5px; line-height: 1.45; color: #ffcf8a; }
@@ -89,7 +79,6 @@
 .mcb-est { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
 .mcb-est:empty { display: none; }
 
-/* ---------- Mobile : bouton, puis feuille du bas (80 % de la hauteur) avec sa propre recherche ---------- */
 @media (max-width: 760px) {
   .mcb:not(.is-free) .mcb-field-main { display: none; }
   .mcb:not(.is-free) .mcb-trig { display: flex; }

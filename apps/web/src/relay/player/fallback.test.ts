@@ -20,7 +20,6 @@ const allOk: CodecEnv = {
   VideoDecoder: { isConfigSupported: async () => ({ supported: true }) },
   AudioDecoder: { isConfigSupported: async () => ({ supported: true }) },
 };
-/** Vidéo décodable, son refusé (E-AC-3 par exemple). */
 const audioRefused: CodecEnv = {
   VideoDecoder: { isConfigSupported: async () => ({ supported: true }) },
   AudioDecoder: { isConfigSupported: async () => ({ supported: false }) },

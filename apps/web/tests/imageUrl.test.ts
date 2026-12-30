@@ -1,4 +1,3 @@
-// Validateur d'images partagé (billets de parrainage, arrivée du foyer) : https seulement, hôtes d'images autorisés, serveur de l'app.
 import { describe, expect, it } from 'vitest';
 import { IMAGE_HOSTS, safeImageUrl } from '../src/data/imageUrl';
 

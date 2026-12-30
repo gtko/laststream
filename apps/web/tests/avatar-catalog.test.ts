@@ -13,7 +13,6 @@ import { avatarAttrs, hydrateAvatars } from '../src/ui/avatar-art';
 const BASE = 'http://srv.test';
 const CATALOG_KEY = 'laststream.avatars.catalog';
 
-/** Catalogue tel que servi par lastAddon (champs bruts, avant normalisation). */
 const RAW_CATALOG = {
   version: '2026-10-20',
   families: [
@@ -41,7 +40,6 @@ const CHARACTERS: Record<string, { id: string; name: string }[]> = {
 
 const reply = (body: unknown, status = 200) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
 
-/** Fixture normalisée (comme le renvoie loadCatalog). */
 const catalog = (): Catalog => ({
   version: RAW_CATALOG.version,
   families: RAW_CATALOG.families,
@@ -54,7 +52,6 @@ function setBase(base: string): void {
   reloadSettings();
 }
 
-/** Serveur simulé : catalogue et fichiers de personnages. */
 function serve(overrides: Record<string, () => unknown> = {}) {
   const fetchMock = vi.fn(async (url: string) => {
     const path = url.slice(BASE.length);
@@ -374,14 +371,11 @@ describe('rendu des avatars « collection »', () => {
     expect(img.getAttribute('decoding')).toBe('async');
     expect(x.dataset.artPending).toBe('1');
     expect(x.dataset.art).toBeUndefined();
-    // Pas de seconde image pendant le chargement.
     await hydrateAvatars(document);
     expect(x.querySelectorAll('img')).toHaveLength(1);
-    // Chargé : l’illustration remplace l’initiale.
     img.dispatchEvent(new Event('load'));
     expect(x.dataset.art).toBe('1');
     expect(x.dataset.artPending).toBeUndefined();
-    // Échec sur un autre profil : l’image disparaît, l’élément garde couleur et initiale, et n’est plus retenté.
     document.body.innerHTML = '<span id="y" class="soc-av"' + avatarAttrs('col:marvel-heros:hulk', '#7b5bf5') + '>H</span>';
     const y = document.getElementById('y') as HTMLElement;
     await hydrateAvatars(document);

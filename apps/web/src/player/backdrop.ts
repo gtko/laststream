@@ -1,12 +1,7 @@
-/* Fond du lecteur : en plein écran, la page derrière est rendue inerte (clavier, lecteurs d'écran, souris) et masquée par le CSS
-   (`body.lp-full` / `body.lp-covered`, voir player.css). Tout repose sur l'état plein écran, jamais sur « lecteur ouvert » :
-   en miniature la page reste interactive. */
 import { isFull, onChange } from './playerState';
 
-/** Restent au-dessus du lecteur (ni inertes ni masqués) : lecteur, fenêtres ouvertes depuis lui, toasts, notes, menus. */
 export const OVER_PLAYER = '#lsplayer, #modal, #toast, .toast, .ss, .cvw-root, .cvd-veil, .ctxmenu, .shd-veil, .sh-veil, [data-over-player]';
 const MARK = 'data-lp-inert';
-/** Éléments rendus inertes par nous : relâchés même s'ils ont quitté le document entre-temps. */
 const locked = new Set<HTMLElement>();
 
 let observer: MutationObserver | null = null;
@@ -24,14 +19,12 @@ function unlockAll(): void {
   locked.clear();
 }
 
-/** Le lecteur est opaque : la page derrière peut être masquée. Sans effet hors plein écran. Prévient showVideo (mpv). */
 export function markCovered(): void {
   if (!isFull() || document.body.classList.contains('lp-covered')) return;
   document.body.classList.add('lp-covered');
   window.dispatchEvent(new Event('lsplayer:covered'));
 }
 
-/** Fondu d'ouverture en cours : lp-covered attend sa fin (ui.js appelle markCovered). */
 const entering = (): boolean => !!document.getElementById('lsplayer')?.classList.contains('is-entering');
 
 function sync(): void {
@@ -51,7 +44,6 @@ function sync(): void {
   }
 }
 
-/** À appeler une fois au démarrage ; renvoie l'arrêt (tests). */
 export function initBackdrop(): () => void {
   if (started) return () => {};
   started = true;

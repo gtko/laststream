@@ -1,4 +1,3 @@
-// « Réagir » en salon (LAST-1615, lot L6) : le bouton reste visible sans notes disponibles (profil sans compte, titre sans id TMDB).
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -22,7 +21,7 @@ describe('startNotes : bouton « Réagir »', () => {
     const setNotesAvailable = vi.fn();
     (S as any).ui = { setNotesAvailable };
     partyBridge.client = { status: 'open', on: () => () => undefined } as never;
-    startNotes({} as never); // hors mode serveur : notesAllowed() est faux
+    startNotes({} as never);
     expect(setNotesAvailable).toHaveBeenLastCalledWith(true);
   });
   it('hors salon, sans notes : il reste masqué', () => {

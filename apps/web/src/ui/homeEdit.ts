@@ -1,7 +1,3 @@
-/* Page « Personnaliser l'accueil » (#/accueil/modifier) : les rangées en cartes compactes avec un aperçu de leurs
- * affiches, à glisser (souris, appui long au doigt), à monter ou descendre (boutons, OK puis flèches à la télécommande),
- * à masquer d'un clic sur l'œil ; points de départ tout faits ; panneau « Ajouter une rangée » (ui/homeAdd.ts).
- * Chaque changement est enregistré tout de suite (data/homeLayout.ts) ; l'accueil se redessine au retour. */
 import '../styles/homeEdit.css';
 import {
   BLOCKS, PRESETS, applyPreset, fullOrder, getLayout, moveBlock, presetOf, removeRow, reorderVisible, saveLayout, setHidden,
@@ -19,7 +15,6 @@ import { state } from './state';
 import { esc } from './util';
 import { t as tr } from '../i18n';
 
-/** Délai de l'appui long au doigt avant de soulever une carte. */
 export const HOLD_TOUCH_MS = 350;
 const THUMBS = 8;
 
@@ -34,14 +29,12 @@ const ICONS = {
 const icon = (name: keyof typeof ICONS, fill = false): string =>
   '<svg viewBox="0 0 24 24" width="18" height="18" ' + (fill ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"') + ' aria-hidden="true">' + ICONS[name] + '</svg>';
 
-/** Conteneur des pages (toujours présent dans l'application). */
 const detailEl = detailNode as HTMLElement;
 
 export const avail = (): string[] => availableBlocks({ social: socialAvailable(), channels: channelsOn() });
 
 interface RowInfo { id: string; title: string; sub: string; custom: boolean }
 
-/** Titre et sous-titre d'une rangée de l'application ou ajoutée. */
 export function infoOf(id: string, l: HomeLayout): RowInfo {
   const c = l.rows.find((r) => r.id === id);
   if (c) return { id, title: c.title, sub: c.sub || tr('Ajoutée par toi'), custom: true };
@@ -49,7 +42,6 @@ export function infoOf(id: string, l: HomeLayout): RowInfo {
   return { id, title: b ? b.label : id, sub: b ? b.kind : '', custom: false };
 }
 
-/** Affiches de la rangée telle qu'elle est sur l'accueil (déjà chargées), pour l'aperçu. */
 function thumbsOf(id: string): string {
   const imgs = Array.from(document.querySelectorAll<HTMLImageElement>('.hb[data-hb="' + id + '"] img')).filter((i) => i.src && !i.closest('.hb-more')).slice(0, THUMBS);
   const cells = imgs.map((i) => '<img src="' + esc(i.src) + '" alt="" loading="lazy" decoding="async">');
@@ -73,7 +65,6 @@ function rowHTML(r: RowInfo): string {
 const hiddenChip = (r: RowInfo): string =>
   '<button type="button" class="he-chip" data-he="show" data-id="' + esc(r.id) + '">' + icon('plus') + esc(r.title) + '</button>';
 
-/** Liste des rangées affichées, puis des masquées, d'après la disposition. */
 export function listsHTML(l: HomeLayout): { shown: string; hidden: string } {
   const hidden = new Set(l.hidden);
   const all = fullOrder(l, avail());
@@ -93,7 +84,6 @@ function pageHTML(): string {
     '<article class="svc-page he-page" aria-labelledby="he-title">' +
     '<header class="he-head"><div class="he-head-text"><h1 class="search-title" id="he-title" tabindex="-1">' + tr('Personnaliser l’accueil') + '</h1>' +
     '<p class="he-intro" id="he-help">' + tr('Glisse les rangées ou utilise les flèches. À la télécommande : OK pour prendre une rangée, haut et bas pour la déplacer, OK pour la poser. L’œil la masque. Tout s’enregistre tout seul.') + '</p>' +
-    // Mode TV : la même aide, en étapes courtes (CSS : affichée à la place de la précédente).
     '<ol class="he-intro-tv" aria-hidden="true"><li>' + tr('OK sur une rangée pour la prendre') + '</li><li>' + tr('▲ ▼ pour la déplacer, OK pour la poser') + '</li><li>' + tr('► puis OK sur l’œil pour la masquer') + '</li></ol></div>' +
     '<div class="he-head-acts"><button type="button" class="btn btn-ghost btn-sm" data-he="reset">' + tr('Réinitialiser') + '</button>' +
     '<a class="btn btn-primary btn-sm" href="#/" data-go>' + tr('Terminé') + '</a></div></header>' +
@@ -104,12 +94,9 @@ function pageHTML(): string {
     '<aside class="he-add" id="he-add" aria-labelledby="he-add-h"></aside></div></article>';
 }
 
-// ---------- État et rendu ----------
-
 let layout: HomeLayout = getLayout();
 let grabbed: string | null = null;
 
-/** Enregistre et redessine les listes. `focus` : sélecteur à refocaliser après le rendu. */
 async function commit(next: HomeLayout, focus?: string): Promise<void> {
   if (!(await saveLayout(next))) { toast(tr('Trop de rangées ajoutées : retire-en une d’abord.')); return; }
   layout = next;
@@ -122,11 +109,11 @@ export function paint(focus?: string): void {
   const pre = detailEl.querySelector('#he-presets');
   if (!list || !hid || !pre) return;
   const { shown, hidden } = listsHTML(layout);
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local, textes venus de l’API ou de l’utilisateur échappés par esc()
+  // eslint-disable-next-line laststream/no-html-sink
   list.innerHTML = shown;
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local, textes venus de l’API ou de l’utilisateur échappés par esc()
+  // eslint-disable-next-line laststream/no-html-sink
   hid.innerHTML = hidden || '<p class="he-empty">' + tr('Aucune rangée masquée. Touche l’œil d’une rangée pour la ranger ici.') + '</p>';
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local, textes venus de l’API ou de l’utilisateur échappés par esc()
+  // eslint-disable-next-line laststream/no-html-sink
   pre.innerHTML = presetsHTML(layout);
   if (grabbed) list.querySelector('.he-row[data-id="' + grabbed + '"]')?.classList.add('is-grabbed');
   if (focus) detailEl.querySelector<HTMLElement>(focus)?.focus({ preventScroll: false });
@@ -134,7 +121,6 @@ export function paint(focus?: string): void {
 
 const rowSel = (id: string, act: string): string => '.he-row[data-id="' + id + '"] [data-he="' + act + '"]';
 
-/** Actions des boutons de la page (délégation). */
 export function onAction(act: string, id: string): void {
   const a = avail();
   if (act === 'up' || act === 'down') void commit(moveBlock(layout, a, id, act === 'up' ? -1 : 1), rowSel(id, act));
@@ -154,21 +140,17 @@ function toggleGrab(id: string): void {
   });
 }
 
-/** Flèches haut et bas sur une rangée prise (OK) : la déplacent ; Échap ou Retour la posent. */
 export function onKey(e: KeyboardEvent): void {
   const el = e.target instanceof Element ? e.target.closest<HTMLElement>('.he-row') : null;
   const id = el?.dataset.id;
   if (!id || grabbed !== id) return;
   if (e.key === 'ArrowUp' || e.key === 'ArrowDown') void commit(moveBlock(layout, avail(), id, e.key === 'ArrowUp' ? -1 : 1), rowSel(id, 'grab'));
   else if (e.key === 'Escape' || e.key === 'Backspace' || e.key === 'GoBack') toggleGrab(id);
-  // Rangée prise : gauche / droite ne quittent pas la rangée (la télécommande la lâcherait ailleurs, encore prise).
-  else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { /* touche avalée */ }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {}
   else return;
   e.preventDefault();
   e.stopPropagation();
 }
-
-// ---------- Glisser ----------
 
 interface Drag { li: HTMLElement; list: HTMLElement; pointer: number }
 let drag: Drag | null = null;
@@ -181,7 +163,6 @@ function lift(li: HTMLElement, pointer: number): void {
   list.classList.add('is-dragging');
 }
 
-/** Place la carte soulevée d'après la position verticale du pointeur. */
 export function dragTo(y: number): void {
   if (!drag) return;
   const others = Array.from(drag.list.querySelectorAll<HTMLElement>('.he-row')).filter((x) => x !== drag?.li);
@@ -220,8 +201,6 @@ function onPointerMove(e: PointerEvent): void {
   dragTo(e.clientY);
 }
 
-// ---------- Page ----------
-
 function wire(page: HTMLElement): void {
   page.addEventListener('click', (e) => {
     const t = e.target instanceof Element ? e.target : null;
@@ -240,7 +219,6 @@ function wire(page: HTMLElement): void {
   list?.addEventListener('contextmenu', (e) => { if (drag) e.preventDefault(); });
 }
 
-/** Rangée ajoutée depuis le panneau : enregistrée, la liste suit. */
 export async function addFromPanel(next: HomeLayout, id: string): Promise<boolean> {
   const before = layout;
   await commit(next, rowSel(id, 'grab'));
@@ -262,7 +240,7 @@ export function showHomeEdit(): void {
   (state as { kind?: string }).kind = 'homeedit';
   document.title = tr('Personnaliser l’accueil · Laststream');
   layout = getLayout();
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local, textes venus de l’API ou de l’utilisateur échappés par esc()
+  // eslint-disable-next-line laststream/no-html-sink
   detailEl.innerHTML = pageHTML();
   const page = detailEl.querySelector<HTMLElement>('.he-page');
   if (!page) return;
@@ -272,4 +250,3 @@ export function showHomeEdit(): void {
   if (aside) mountAddPanel(aside, { layout: () => layout, add: addFromPanel, available: avail });
   detailEl.querySelector<HTMLElement>('#he-title')?.focus({ preventScroll: true });
 }
-

@@ -1,4 +1,3 @@
-/* Encart « Laststream en ligne » (serveur auto-hébergé, ui/cloud-promo.js) : discret, à la largeur des rangées, toujours fermable. */
 #promo-slot:empty { display: none; }
 .cpromo {
   position: relative;
@@ -18,7 +17,6 @@
 
 .cpromo-art { position: relative; min-height: 100%; }
 .cpromo-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-/* Fondu de l'image vers le texte. */
 .cpromo-art::after {
   content: '';
   position: absolute;
@@ -80,7 +78,6 @@
 .cpromo-close:hover { background: var(--line-2); color: var(--text); }
 .cpromo-close:focus-visible, .cpromo-never:focus-visible, .cpromo-go:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-ring-offset); }
 
-/* Mobile : image en bandeau au-dessus du texte. */
 @media (max-width: 760px) {
   .cpromo { grid-template-columns: 1fr; }
   .cpromo-art { aspect-ratio: 16 / 7; min-height: 0; }

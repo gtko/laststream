@@ -1,6 +1,3 @@
-/* Espace Plateforme : clés des services (TMDB, MDBList, TheTVDB, OpenRouter…), partagées par tous les comptes. Le serveur ne
- * renvoie jamais une clé : seulement son état (présente, quatre derniers caractères, origine). Une clé enregistrée ici passe
- * avant la variable du serveur, qui passe avant la clé saisie dans un compte. Écritures sous élévation (mot de passe). */
 import * as api from '../../data/adminApi';
 import { confirmDialog } from '../admin-dialog';
 import { toast } from '../dom';
@@ -13,18 +10,14 @@ import { loadInto } from './view-state';
 import { t as tr } from '../../i18n';
 import type { ProviderTestResult, ServiceKeys, ServiceKeyState } from '../../data/adminApi';
 
-/** Test d'un fournisseur : en cours, terminé (résultat) ou en erreur. */
 type TestState = { state: string; result?: Partial<ProviderTestResult>; error?: string };
-/** État de la console lu par cette section. */
 interface SvcState { serviceKeys?: { status: string; error?: unknown; value?: { services?: ServiceKeys } | null } | null; svcTests?: Record<string, TestState> }
-/** Contexte de section de la console. */
 interface SvcCtx { S: SvcState; paint(): void; isCurrent(): boolean }
 type Field = [field: string, label: string, desc: string];
 
 const DEFAULT_MODEL = 'openai/gpt-4o-mini';
 const MODEL = 'openrouterModel';
 
-/** Champs par groupe : [champ, libellé, description]. Le modèle OpenRouter a son propre sélecteur. */
 const SERVICE_GROUPS: Array<[string, string, Field[]]> = [
   [tr('Catalogue et fiches'), tr('Catalogues, fiches, notes et visuels.'), [
     ['tmdbToken', tr('Jeton TMDB (lecture v4)'), tr('Requis pour les catalogues, les fiches et les recommandations.')],
@@ -55,19 +48,12 @@ const SERVICE_GROUPS: Array<[string, string, Field[]]> = [
 
 const SOURCE_LABEL: Record<string, string> = { db: tr('Administration'), env: tr('Variable du serveur') };
 
-/**
- * Fournisseur testé depuis la ligne d'une clé (POST /admin/providers/:id/test), avec les clés effectives du serveur. Les autres
- * champs (PIN, repères de saut) n'ont pas de test : le PIN est testé avec la clé TheTVDB.
- */
 const TEST_OF: Record<string, string> = { tmdbToken: 'tmdb', mdblistApiKey: 'mdblist', fanartApiKey: 'fanart', tvdbApiKey: 'tvdb', openrouterApiKey: 'openrouter' };
-/** Champs dont la présence rend le fournisseur testable (TMDB : jeton v4 ou clé v3). */
 const TEST_NEEDS: Record<string, string[]> = { tmdb: ['tmdbToken', 'tmdbApiKey'], mdblist: ['mdblistApiKey'], fanart: ['fanartApiKey'], tvdb: ['tvdbApiKey'], openrouter: ['openrouterApiKey'] };
 const TEST_ERROR: Record<string, string> = { rejected: tr('clé refusée'), http: tr('erreur HTTP'), timeout: tr('délai dépassé'), network: tr('réseau injoignable') };
 
-/** Le fournisseur a-t-il une clé en place (administration ou variable du serveur) ? */
 export const testable = (provider: string, keys: ServiceKeys) => (TEST_NEEDS[provider] || []).some((f) => keys[f] && keys[f].set);
 
-/** Résultat d'un test, en texte : en cours, réussi (latence), échec (statut, raison) ou erreur de l'appel. */
 export function testNoteHTML(t: TestState | null | undefined) {
   if (!t) return '';
   if (t.state === 'running') return '<span class="adm-spin" aria-hidden="true"></span><span>' + tr('Test en cours…') + '</span>';
@@ -79,7 +65,6 @@ export function testNoteHTML(t: TestState | null | undefined) {
   return '<span class="adm-test-r is-bad">' + tr('Échec') + (why ? ' · ' + esc(why) : '') + (ms ? ' · ' + ms : '') + '</span>';
 }
 
-/** Texte du champ vide : ce qui est en place aujourd'hui. */
 export function keyPlaceholder(st: ServiceKeyState | null | undefined) {
   if (!st || !st.set) return tr('Non définie');
   const tail = st.last4 ? ' (' + st.last4 + ')' : '';
@@ -128,7 +113,6 @@ export function servicesHTML(S: SvcState) {
     });
 }
 
-/** Modification à envoyer : champs saisis (non vides) et modèle changé. Vide : rien à enregistrer. */
 export function servicesPatch(form: HTMLFormElement, keys: ServiceKeys) {
   const patch: Record<string, string> = {};
   const els = form.elements as unknown as Record<string, HTMLInputElement | undefined>;
@@ -137,7 +121,6 @@ export function servicesPatch(form: HTMLFormElement, keys: ServiceKeys) {
       const input = els['svc.' + f];
       const v = input ? String(input.value || '').trim() : '';
       if (!v) continue;
-      // Modèle : envoyé seulement s'il diffère de celui affiché (en place, sinon celui par défaut).
       if (f !== MODEL || v !== ((keys[f] && keys[f].value) || DEFAULT_MODEL)) patch[f] = v;
     }
   }
@@ -145,7 +128,7 @@ export function servicesPatch(form: HTMLFormElement, keys: ServiceKeys) {
 }
 
 function applyKeys(ctx: SvcCtx, services: ServiceKeys) {
-  ctx.S.svcTests = {}; // les clés ont changé : les résultats de test précédents ne valent plus
+  ctx.S.svcTests = {};
   ctx.S.serviceKeys = { status: 'ready', error: '', value: { services } };
   ctx.paint();
 }
@@ -182,7 +165,6 @@ async function importKeys(ctx: SvcCtx) {
   toast(n ? n + (n > 1 ? ' ' + tr('clés importées') : ' ' + tr('clé importée')) : tr('Aucune clé à importer dans ton compte'));
 }
 
-/** Teste un fournisseur avec la clé en place sur le serveur (pas la saisie non enregistrée). Élévation demandée au besoin. */
 export async function testService(ctx: SvcCtx, provider: string, runner: (id: string) => Promise<ProviderTestResult> = api.testProvider) {
   const tests: Record<string, TestState> = ctx.S.svcTests || (ctx.S.svcTests = {});
   const repaint = () => { if (ctx.isCurrent()) ctx.paint(); };

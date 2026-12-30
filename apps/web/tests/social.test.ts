@@ -1,4 +1,3 @@
-// Fonctions sociales : inscription par invitation, tableau des invitations, présence (la barre des amis est testée dans socialSidebar.test.ts).
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -10,7 +9,6 @@ import { UserApiError } from '../src/data/userApi';
 const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T | null;
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
-/** Choisit le serveur lastAddon (stockage relu, comme au démarrage de l'application). */
 const setServer = (base: string): void => {
   localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ base, config: 'x' }));
   reloadSettings();
@@ -44,7 +42,6 @@ beforeEach(() => {
   stubFetch();
 });
 
-// ---------- Fonctions pures ----------
 describe('liens de parrainage', () => {
   it('lit le code dans ?invite= ou #/join/<code>', () => {
     expect(parseInviteCode('?invite=Kq3abcd', '')).toBe('Kq3abcd');
@@ -90,9 +87,7 @@ describe('serveur officiel', () => {
   });
 });
 
-// ---------- Inscription par invitation ----------
 describe('écran d’inscription', () => {
-  /** Réponse de `GET /user/invites/check` pour un billet de l’administrateur valide (sans parrain) : formulaire classique. */
   const ADMIN_TICKET = { valid: true, inviter: null, message: null, picks: [], expiresAt: null, number: 1001 };
   async function openAuth(url: string, check?: (c: Call) => Response | undefined) {
     history.replaceState(null, '', url);
@@ -165,7 +160,7 @@ describe('écran d’inscription', () => {
     routes = (c) => (c.path === '/user/register' ? json({ error: 'signup_disabled' }, 403) : undefined);
     form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     await tick(80);
-    expect(calls.find((c) => c.path === '/user/register')!.body).toEqual({ username: 'premier', password: 'motdepasse1' }); // pas d'invite
+    expect(calls.find((c) => c.path === '/user/register')!.body).toEqual({ username: 'premier', password: 'motdepasse1' });
     expect($('#auth-msg', overlay())!.textContent).toContain('Inscription sur invitation');
   });
 
@@ -225,10 +220,8 @@ describe('écran d’inscription', () => {
     eye.click();
     expect(input.type).toBe('password');
     expect(eye.getAttribute('aria-label')).toBe('Afficher le mot de passe');
-    // Le bouton est hors du label : le nom accessible du champ reste « Mot de passe ».
     expect($('label[for="auth-f-password"]', overlay())!.textContent).toBe('Mot de passe');
     expect(input.id).toBe('auth-f-password');
-    // Œil ouvert puis envoi : le champ revient en type password (gestionnaire de mots de passe, rien de lisible après une erreur).
     routes = (c) => (c.path === '/user/login' ? json({ error: 'invalid_credentials' }, 401) : undefined);
     eye.click();
     expect(input.type).toBe('text');
@@ -314,7 +307,6 @@ describe('écran d’inscription', () => {
   });
 });
 
-// ---------- Billets de parrainage (« Mes billets de parrainage ») ----------
 describe('Mes invitations', () => {
   const inv = (id: string, code: string, state: string, invitee: string | null = null) => ({
     id, code, state, createdAt: '2026-01-01T00:00:00Z', sentAt: state === 'free' ? null : '2026-01-02T00:00:00Z', usedAt: state === 'used' ? '2026-01-03T00:00:00Z' : null, invitee,
@@ -356,14 +348,12 @@ describe('Mes invitations', () => {
     expect(rows()[1]!.textContent).toContain('Envoyé · expire dans 9 j');
     expect(rows()[0]!.textContent).toContain('1039');
     expect(rows()[3]!.textContent).toContain('1042');
-    // Carte repliée par défaut, aucun billet présélectionné : pas de composeur tant qu'on n'a pas choisi un billet libre.
     expect(document.querySelector('#detail #tk-fold-b')!.getAttribute('aria-expanded')).toBe('false');
     expect(document.querySelector('#detail #tk-msg')).toBeNull();
     (document.querySelector('#detail #tk-fold-b') as HTMLElement).click();
     expect(document.querySelector('#detail #tk-fold-b')!.getAttribute('aria-expanded')).toBe('true');
     rows()[0]!.click();
     await tick(10);
-    // Le billet libre choisi propose le composeur ; le lien n'est plus affiché en clair.
     expect(document.querySelector('#detail #tk-msg')).not.toBeNull();
     expect(document.querySelector('#detail [data-inv-input]')).toBeNull();
   });
@@ -397,10 +387,10 @@ describe('Mes invitations', () => {
     expect(await mod.revokeOne('i1')).toBe(true);
     expect(calls.some((c) => c.method === 'DELETE' && c.path === '/user/invites/i1')).toBe(true);
     expect(rows()[0]!.className).toContain('tk-is-free');
-    expect(await mod.copyInvite('i1')).toBe(true); // le billet annulé porte un nouveau lien
+    expect(await mod.copyInvite('i1')).toBe(true);
     expect((navigator.clipboard.writeText as any).mock.calls.at(-1)[0]).toMatch(/\/\?invite=NewCode99$/);
     expect(await mod.revokeOne('i3')).toBe(false);
-    expect(calls.some((c) => c.path === '/user/invites/i3')).toBe(false); // refusé sans appel : déjà utilisé
+    expect(calls.some((c) => c.path === '/user/invites/i3')).toBe(false);
   });
 
   it('le propriétaire règle le quota d’un compte', async () => {

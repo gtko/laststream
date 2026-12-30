@@ -5,8 +5,6 @@ import { CONFIG_OWNER_KEY, claimLocalConfig, clearLocalAccountData } from '../sr
 import { toSourceViews, withWebPlayback, type SourceView } from '../src/sources/info';
 import type { Stream } from '../src/data/stream';
 
-/* ODY-206 : relancer un épisode déjà lancé reprend la source mémorisée (6 h, même appareil) ; toute raison de ne plus s'y fier la fait oublier. */
-
 const EP = 'tv:1399:2:6';
 const stream = (name: string, over: Record<string, unknown> = {}): Stream => ({
   url: 'https://host.example/play/' + name + '?token=abc',

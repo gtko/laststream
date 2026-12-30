@@ -1,4 +1,3 @@
-// Cartes des rangées d'accueil : « Ce soir à la TV » (paysage 16:9) et « Émissions du moment » (affiche), rendues à une heure injectée.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -9,11 +8,11 @@ vi.mock('hls.js', () => {
     static isSupported = () => true;
     static Events = { FRAG_LOADED: 'f', ERROR: 'e', MANIFEST_PARSED: 'm' };
     static ErrorTypes = { NETWORK_ERROR: 'n', MEDIA_ERROR: 'd' };
-    on() { /* ignoré */ }
-    loadSource() { /* ignoré */ }
-    attachMedia() { /* ignoré */ }
-    startLoad() { /* ignoré */ }
-    destroy() { /* ignoré */ }
+    on() {}
+    loadSource() {}
+    attachMedia() {}
+    startLoad() {}
+    destroy() {}
   }
   return { default: FakeHls };
 });
@@ -37,7 +36,6 @@ let nextCardInner: (d: unknown, airings: Airing[], platform: string, pr: unknown
 let dayWord: (sec: number, now: number) => string;
 
 beforeAll(async () => {
-  // Le module lit le DOM de l'application au chargement : on monte la page d'accueil comme les autres tests d'interface.
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   const mod = await import('../src/ui/shows');
@@ -59,7 +57,6 @@ const M6: GuideChannel = { epgId: 'fr:M6.fr', playId: 'fr:M6.fr', name: 'M6', lo
 const airing = (channel: GuideChannel, title: string, start: number, stop: number, category = 'Divertissement', icon = ''): Airing =>
   ({ channel, start, stop, title, desc: '', icon, category });
 
-/** Rend un HTML de carte et le place dans le document pour l'interroger. */
 function mount(html: string): HTMLElement {
   document.body.innerHTML = '';
   const host = document.createElement('div');
@@ -116,7 +113,7 @@ describe('« Ce soir à la TV » : carte paysage', () => {
     expect(card.querySelector('.tn-title')!.textContent).toBe('Zone interdite');
     expect(card.querySelector('.tn-sub')!.textContent).toBe('Divertissement');
     expect(card.querySelector('.tn-chan .ch-num')!.textContent).toBe('6');
-    expect(card.querySelector('.tn-chan .tn-name')!.textContent).toBe('M6'); // pas de logo : le nom de la chaîne
+    expect(card.querySelector('.tn-chan .tn-name')!.textContent).toBe('M6');
     expect(card.getAttribute('aria-label')).toBe('Zone interdite, M6, 21:10');
     expect(card.getAttribute('data-showwatch')).toBe('fr:M6.fr');
   });
@@ -125,13 +122,13 @@ describe('« Ce soir à la TV » : carte paysage', () => {
     const card = mount(tonightTile(airing(TF1, 'Journal', at(20, 50), at(21, 0), ''), null, at(20, 0)));
     expect(card.querySelector('.tn-chan .tn-logo')!.getAttribute('src')).toBe('https://logo.example/tf1.png');
     expect(card.querySelector('.tn-name')).toBeNull();
-    expect(card.querySelector('.tn-sub')).toBeNull(); // pas de genre au guide : pas de ligne vide
+    expect(card.querySelector('.tn-sub')).toBeNull();
     expect(card.querySelector('.tn-dur')!.textContent).toBe('10 min');
   });
 
   it('en direct à l’heure injectée : badge accent et progression, sinon ni l’un ni l’autre', () => {
     const live = airing(TF1, 'La France a un incroyable talent', at(21, 10), at(22, 45));
-    const onAir = mount(tonightTile(live, null, at(21, 30))); // 20 min sur 95
+    const onAir = mount(tonightTile(live, null, at(21, 30)));
     expect(onAir.querySelector('.show-live')!.textContent).toBe('En direct');
     expect(onAir.querySelector('.progress > span')!.getAttribute('style')).toBe('width:21%');
     expect(onAir.getAttribute('aria-label')).toBe('La France a un incroyable talent, TF1, 21:10, en direct');
@@ -141,7 +138,7 @@ describe('« Ce soir à la TV » : carte paysage', () => {
     expect(before.querySelector('.show-live')).toBeNull();
     expect(before.querySelector('.progress')).toBeNull();
 
-    const ended = mount(tonightTile(live, null, at(22, 45))); // l'heure de fin n'est plus « en cours »
+    const ended = mount(tonightTile(live, null, at(22, 45)));
     expect(ended.querySelector('.show-live')).toBeNull();
   });
 
@@ -152,7 +149,6 @@ describe('« Ce soir à la TV » : carte paysage', () => {
     expect(withFond.getAttribute('data-showopen')).toBe('1003');
     expect(withFond.querySelector('.card-media')!.classList.contains('no-img')).toBe(false);
 
-    // Pas de fond TMDB (affiche seule, pas de paysage) : l'image du guide sert de fond.
     const noBackdrop: Known = { ...known, backdrop: '' };
     const guideImg = mount(tonightTile(airing(M6, 'Top Chef', at(21, 0), at(22, 0), 'Divertissement', 'https://guide.example/icon.jpg'), noBackdrop, at(20, 0)));
     expect(guideImg.querySelector('img')!.getAttribute('src')).toBe('https://guide.example/icon.jpg');
@@ -160,7 +156,7 @@ describe('« Ce soir à la TV » : carte paysage', () => {
     const none = mount(tonightTile(airing(M6, 'Zone interdite', at(21, 10), at(22, 45)), null, at(20, 0)));
     expect(none.querySelector('img')).toBeNull();
     expect(none.querySelector('.card-media')!.classList.contains('no-img')).toBe(true);
-    expect(none.querySelector('.card-fallback .tp-title')!.textContent).toBe('Zone interdite'); // typo du repli
+    expect(none.querySelector('.card-fallback .tp-title')!.textContent).toBe('Zone interdite');
     expect(none.querySelector('.card-fallback.tp')).not.toBeNull();
   });
 
@@ -187,7 +183,7 @@ describe('« Ce soir à la TV » : carte paysage', () => {
     const logo = mount(tonightTile(airing(TF1, 'Journal', at(20, 50), at(21, 0), ''), null, at(20, 0)));
     expect(logo.querySelector('.card-media')!.classList.contains('no-img')).toBe(true);
     expect(logo.querySelector('.card-media .tn-plate img')!.getAttribute('src')).toBe('https://logo.example/tf1.png');
-    expect(logo.querySelector('.card-fallback')).not.toBeNull(); // repli gardé : visible si le logo ne charge pas, masqué par le CSS sinon
+    expect(logo.querySelector('.card-fallback')).not.toBeNull();
     const none = mount(tonightTile(airing(M6, 'Zone interdite', at(21, 10), at(22, 45)), null, at(20, 0)));
     expect(none.querySelector('.tn-plate')).toBeNull();
   });
@@ -237,7 +233,6 @@ describe('« Émissions du moment » : affiche', () => {
   });
 });
 
-// ---- Page « Émissions TV » : héros, onglets de genre, incontournables (fonctions pures, heure injectée) ----
 const show = (over: Partial<Show> = {}): Show => ({
   id: 1, name: 'Émission', poster: '', backdrop: '/b.jpg', airings: [], platform: '', next: null, aliases: [], genres: [], popularity: 0, overview: 'Synopsis.', ...over,
 });
@@ -309,7 +304,7 @@ describe('onglets de genre et incontournables', () => {
       show({ id: 1, genres: [10764, 18] }),
       show({ id: 2, genres: [35] }),
       show({ id: 3, genres: [] }),
-      show({ id: 4, genres: undefined }), // entrée mise en cache avant le champ genres
+      show({ id: 4, genres: undefined }),
     ];
     expect(genreTabs(shows)).toEqual([[10764, 'Téléréalité'], [35, 'Divertissement']]);
     expect(ofGenre(shows, 'all')).toHaveLength(4);
@@ -379,7 +374,6 @@ describe('« Prochaine diffusion » : carte de la fiche', () => {
   });
 });
 
-// ---- Émission du guide sans fiche TMDB : affiche (image du guide ou fond typographique) et genre au guide ----
 describe('émission du guide sans fiche TMDB', () => {
   const epg = (over: Partial<Show> = {}): Show => ({
     id: 'epg:les-enquetes', name: 'Les Enquêtes', poster: '', backdrop: '', airings: [airing(TF1, 'Les Enquêtes', at(21, 0), at(22, 0))], platform: '', next: null,
@@ -424,7 +418,6 @@ describe('émission du guide sans fiche TMDB', () => {
   });
 });
 
-/** Monte un HTML de section complet (pas une carte) et renvoie son conteneur. */
 function mountAll(html: string): HTMLElement {
   document.body.innerHTML = '<div id="host">' + html + '</div>';
   return document.getElementById('host') as HTMLElement;

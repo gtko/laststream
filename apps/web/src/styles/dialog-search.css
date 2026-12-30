@@ -1,4 +1,3 @@
-/* Lecteur : panneau « Chercher une réplique » (LAST-1723). Chargé avec le module, hors démarrage. */
 .lp-panel.is-host:has(.lp-dlg) { width: min(520px, 100%); }
 .lp-dlg { display: flex; flex-direction: column; gap: 10px; padding: 4px 20px 20px 26px; min-height: 0; flex: 1; overflow: hidden; }
 .lp-dlg-form { display: flex; }

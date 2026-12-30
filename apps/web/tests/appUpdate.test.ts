@@ -21,7 +21,7 @@ describe('comparaison de versions', () => {
     expect(shouldCheck(null, now)).toBe(true);
     expect(shouldCheck(now - 1000, now)).toBe(false);
     expect(shouldCheck(now - CHECK_INTERVAL_MS, now)).toBe(true);
-    expect(shouldCheck(now + 5000, now)).toBe(true); // horloge reculée : on revérifie
+    expect(shouldCheck(now + 5000, now)).toBe(true);
   });
 
   it('une version écartée ne revient pas, la suivante oui', () => {
@@ -86,7 +86,7 @@ describe('app Android (Tauri)', () => {
 });
 
 describe('bannière de mise à jour', () => {
-  beforeEach(() => { document.body.innerHTML = ''; try { localStorage.clear(); } catch { /* ignoré */ } });
+  beforeEach(() => { document.body.innerHTML = ''; try { localStorage.clear(); } catch {} });
   const manifest = parseManifest({ versionCode: 9, versionName: '9', url: 'https://x.test/a.apk', sha256: SHA, size: 5_000_000, notes: 'Notes' })!;
 
   it('affiche le texte, installe au tap et suit la progression', async () => {
@@ -152,7 +152,7 @@ describe('version Google Play', () => {
     const again = showPlayUpdateBanner(2026121302, { start: async () => false });
     (again.querySelector('.upd-go') as HTMLButtonElement).click();
     await new Promise((r) => setTimeout(r, 0));
-    expect(document.querySelector('.upd-banner')).not.toBeNull(); // refusé : le bandeau reste
+    expect(document.querySelector('.upd-banner')).not.toBeNull();
     (again.querySelector('.upd-x') as HTMLButtonElement).click();
     expect(dismissedCode()).toBe(2026121302);
   });

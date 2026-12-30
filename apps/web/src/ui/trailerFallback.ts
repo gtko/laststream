@@ -1,20 +1,12 @@
-/* Repli des bandes-annonces : quand YouTube refuse la vidéo (bloquée dans le pays, intégration interdite, supprimée), on
-   passe à la candidate suivante au lieu d'afficher « Vidéo non disponible ». Mémoire des échecs : data/trailerHealth.ts. */
 import { YT_ORIGIN } from './constants';
 import { isTrailerFailed, isUnplayableError, markTrailerFailed, parseYoutubeError } from '../data/trailerHealth';
 
-/** Délai sans erreur après lequel l'iframe est considérée saine (si elle n'envoie aucun état de lecture). */
 const REVEAL_MS = 3000;
 
 interface TrailerCandidate { key: string; vo: boolean }
 interface TrailerHolder { trailers?: unknown; trailer?: string; trailerVO?: boolean }
 interface AmbientOpts { srcFor: (key: string) => string; onReveal?: () => void; onSwap?: (next: TrailerCandidate) => void; onReload?: (iframe: HTMLIFrameElement) => void; onExhausted?: () => void; revealMs?: number }
 
-/**
- * Marque `failedKey` en échec sur cet appareil, retire la vidéo de `d.trailers` et met à jour `d.trailer` / `d.trailerVO`
- * (vides s'il ne reste rien). Renvoie la candidate suivante `{ key, vo }` ou null. `d` peut être absent : l'échec est
- * seulement mémorisé.
- */
 export function nextTrailer(d: TrailerHolder | null | undefined, failedKey: string): TrailerCandidate | null {
   markTrailerFailed(failedKey);
   if (!d) return null;
@@ -26,11 +18,6 @@ export function nextTrailer(d: TrailerHolder | null | undefined, failedKey: stri
   return next;
 }
 
-/**
- * Surveille l'iframe YouTube (API IFrame, `enablejsapi=1`) : `onFail(code)` à la première erreur de lecture, `onPlaying()`
- * une seule fois à la première lecture ou mise en mémoire tampon, ou après `revealMs` sans erreur. À appeler après le
- * `load` de l'iframe. Renvoie une fonction d'annulation (idempotente).
- */
 export function guardEmbed(iframe: HTMLIFrameElement, o: { onFail?: (code: number | null) => void; onPlaying?: () => void; revealMs?: number } = {}): () => void {
   const { onFail, onPlaying, revealMs = REVEAL_MS } = o;
   let off = false;
@@ -64,17 +51,10 @@ export function guardEmbed(iframe: HTMLIFrameElement, o: { onFail?: (code: numbe
   }
   window.addEventListener('message', onMsg);
   timer = setTimeout(reveal, revealMs);
-  try { (iframe.contentWindow as Window).postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), YT_ORIGIN); } catch (_) { /* iframe fermée */ }
+  try { (iframe.contentWindow as Window).postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), YT_ORIGIN); } catch (_) {}
   return cancel;
 }
 
-/**
- * Garde d'un iframe d'aperçu ou de lecture : à chaque chargement, surveille l'erreur ; sur échec, passe à la candidate
- * suivante (`srcFor(key)` donne la nouvelle adresse) ou, s'il n'y en a plus, appelle `onExhausted()`.
- * `d` : détail portant `trailers` ; `key` : vidéo en cours. Rappels : `onReveal()` quand la vidéo joue vraiment,
- * `onSwap(next)` avant le changement d'adresse, `onReload()` à chaque chargement suivant un changement.
- * Renvoie la fonction d'arrêt.
- */
 export function guardAmbient(iframe: HTMLIFrameElement, d: TrailerHolder | null | undefined, key: string, o: AmbientOpts): () => void {
   const { srcFor, onReveal, onSwap, onReload, onExhausted, revealMs } = o;
   let cur = key;
@@ -112,10 +92,6 @@ export function guardAmbient(iframe: HTMLIFrameElement, d: TrailerHolder | null 
   };
 }
 
-/**
- * Retire de `root` les boutons « Bande-annonce » (`[data-trailer]` et `[data-vid]`). Avec `keys`, seuls les `[data-vid]`
- * de ces vidéos partent (les lignes « Bonus » d'une fiche restent).
- */
 export function hideTrailerButtons(root: ParentNode | null | undefined, keys?: string[]): void {
   if (!root) return;
   if (keys) {

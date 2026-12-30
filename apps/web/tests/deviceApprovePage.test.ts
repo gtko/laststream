@@ -1,5 +1,3 @@
-// Page « Connecter un appareil » (#/appareil, ui/deviceApprove.ts) : ouverte par le routeur, code du QR code ou saisi,
-// Connecter / Ce n'est pas moi, erreurs ; refusée au profil enfant.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';

@@ -1,12 +1,3 @@
-/*
- * « Demander à l'IA » (LAST-1733) : l'image du film en pause est envoyée, à la demande, à un modèle de vision (Gemini 4
- * Hydrogen par défaut, via OpenRouter) qui dit qui est à l'écran, son personnage, un autre rôle connu et une ou deux
- * anecdotes. C'est la seule voie où une image quitte l'appareil : seulement sur le bouton, jamais gardée ici (seule la
- * réponse texte est mise en cache, partagée par titre et instant). Le casting TMDB et ce que la reconnaissance locale a
- * trouvé sont donnés au modèle, pour qu'il choisisse parmi de vrais noms plutôt que d'en inventer.
- * Fonction payante par appel : exception accordée par gregoire à la règle « gratuit » ; coût tenu par le cache, une limite
- * par compte et un budget global quotidien.
- */
 import type { Config } from '../config/schema.js';
 import { runtimeEnv } from '../platform/index.js';
 import { isRecord } from '../sources/http.js';
@@ -14,33 +5,16 @@ import { aiBadFormat, complete, extractJSON, plainText } from './ai.js';
 import { digest, LtError, type LtContext, serviceKey, TTL } from './context.js';
 import { tmdbGet } from './providers.js';
 
-/**
- * Modèle par défaut (variable AI_WHO_MODEL pour en changer) : Gemini 4 Hydrogen, choisi par gregoire (Flash Lite jugé trop
- * faible, LAST-1739). Réflexion au plus bas, environ 0,7 centime la question (1,50 $/M en entrée, 7,50 $/M en sortie).
- */
 const WHO_AI_MODEL_DEFAULT = 'google/gemini-4-hydrogen';
-/** Questions par compte et par jour UTC (variable AI_WHO_ACCOUNT_DAILY) : évite de vider le mois en une soirée. */
 const ACCOUNT_DAILY_DEFAULT = 5;
-/**
- * Questions par compte et par mois UTC (variable AI_WHO_ACCOUNT_MONTHLY). Plafond fixé par gregoire : un client ne coûte pas
- * plus de 2 € par an. Au pire 25 × 12 = 300 questions à ~0,7 centime : ~2,1 $, soit ~1,8 €. Les réponses en cache ne
- * comptent pas.
- */
 const ACCOUNT_MONTHLY_DEFAULT = 25;
-/** Questions par jour UTC, tous comptes confondus (variable AI_WHO_DAILY_BUDGET) : garde-fou global, ~7 $ par jour au plus. */
 const GLOBAL_DAILY_DEFAULT = 1000;
 const GLOBAL_QUOTA = 'openrouter-who';
-/** Image envoyée : JPEG en data URL, réduite par l'app (640 px de large) ; au-delà, refusée. */
 const MAX_IMAGE_CHARS = 60_000;
 const MAX_CAST = 40;
 const MAX_LOCAL = 8;
-/** Sortie courte : la réponse tient en quelques lignes de JSON (marge pour la réflexion des modèles qui l'imposent). */
 const MAX_TOKENS = 1200;
 
-/**
- * Réflexion : coupée quand le modèle le permet (Flash, Flash Lite) ; au plus bas pour ceux qui l'imposent (Gemini 4,
- * Gemini Pro). Une identification n'a pas besoin d'un long raisonnement, et chaque jeton de réflexion est payé.
- */
 export function reasoningFor(model: string): Record<string, unknown> {
   return /gemini-4|-pro/.test(model) ? { effort: 'low' } : { enabled: false };
 }
@@ -84,7 +58,6 @@ function intEnv(name: string, fallback: number): number {
   return /^\d{1,9}$/.test(raw) ? Number(raw) : fallback;
 }
 
-/** Modèle choisi : variable AI_WHO_MODEL (identifiant OpenRouter), sinon Gemini 4 Hydrogen. */
 function whoAiModel(): string {
   const raw = runtimeEnv().get('AI_WHO_MODEL')?.trim() ?? '';
   return /^[\w.~-]+\/[\w.:-]+$/.test(raw) ? raw : WHO_AI_MODEL_DEFAULT;
@@ -102,7 +75,6 @@ interface Request {
   cast: CastLine[];
   local: LocalLine[];
   face: Box | null;
-  /** Titre d'animation (LAST-1719) : personnages dessinés, le casting est celui des voix. */
   animated: boolean;
 }
 
@@ -147,7 +119,6 @@ function promptOf(r: Request): string {
   return lines.join('\n');
 }
 
-/** Âge à une date (ou aujourd'hui), à partir de dates TMDB AAAA-MM-JJ. */
 function ageOf(birthday: string | null, until: string | null, now: number): number | null {
   if (!birthday || !/^\d{4}-\d{2}-\d{2}$/.test(birthday)) return null;
   const end = until && /^\d{4}-\d{2}-\d{2}$/.test(until) ? new Date(until + 'T00:00:00Z') : new Date(now);
@@ -157,7 +128,6 @@ function ageOf(birthday: string | null, until: string | null, now: number): numb
   return age >= 0 && age < 130 ? age : null;
 }
 
-/** Fiche TMDB de l'acteur retenu : identifiant du casting, sinon recherche par nom. Absente : null partout. */
 async function personOf(ctx: LtContext, token: string, castId: number | null, name: string, lang: string): Promise<{ id: number | null; name: string; profilePath: string | null; birthday: string | null; deathday: string | null }> {
   const blank = { id: castId, name, profilePath: null, birthday: null, deathday: null };
   try {
@@ -182,18 +152,10 @@ function answerOf(raw: string): Record<string, unknown> {
     const parsed: unknown = JSON.parse(extractJSON(raw));
     if (isRecord(parsed)) return parsed;
   } catch {
-    /* réponse illisible */
   }
   throw aiBadFormat();
 }
 
-/**
- * Question à l'IA sur l'image en pause. Corps : `image` (data URL JPEG), `tmdbId`, `type`, `season`, `episode`, `time`
- * (secondes), `language`, `title`, `cast` ([{id, name, role}]), `local` (visages vus par l'app, en fractions de l'image,
- * avec nom et ressemblance), `face` (visage choisi). Réponse en cache partagé 7 jours par titre, instant (à la seconde),
- * visage choisi (à 10 % près), langue et modèle. Limite du mois du compte atteinte : 429 ai_quota_month ; limite du jour du
- * compte ou budget global du jour : 429 ai_quota.
- */
 export async function whoAi(ctx: LtContext, config: Config, account: string, body: Record<string, unknown>, now = Date.now()): Promise<WhoAiAnswer> {
   const r = requestOf(body);
   const model = whoAiModel();
@@ -203,7 +165,6 @@ export async function whoAi(ctx: LtContext, config: Config, account: string, bod
   const key = digest({ v: 1, t: r.type, id: r.id, s: r.season, e: r.episode, at: Math.round(r.time), face, lang: r.lang, model });
   return ctx.state.cache.get(`whoai:${key}`, TTL.aiText, async () => {
     const mine = `${GLOBAL_QUOTA}:${digest(account).slice(0, 24)}`;
-    // Le mois d'abord : une question refusée pour le mois ne consomme rien du jour.
     if (!(await ctx.mdbQuota.take(mine, intEnv('AI_WHO_ACCOUNT_MONTHLY', ACCOUNT_MONTHLY_DEFAULT), 'month'))) throw new LtError(429, 'ai_quota_month');
     if (!(await ctx.mdbQuota.take(mine, intEnv('AI_WHO_ACCOUNT_DAILY', ACCOUNT_DAILY_DEFAULT)))) throw new LtError(429, 'ai_quota');
     if (!(await ctx.mdbQuota.take(GLOBAL_QUOTA, intEnv('AI_WHO_DAILY_BUDGET', GLOBAL_DAILY_DEFAULT)))) throw new LtError(429, 'ai_quota');

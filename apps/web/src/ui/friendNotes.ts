@@ -1,9 +1,3 @@
-/* Notes d'un ami (ODY-221) : liste des notes posées sur la timeline des titres (affiche, titre avec saison et épisode,
- * « à 3:32 · il y a 2 h », émoji ou texte), un clic ouvre le titre à cette position, et Modifier / Supprimer sur ses propres
- * notes (édition inline, confirmation en alertdialog, mise à jour optimiste puis retour à l'état serveur en cas d'erreur).
- * Le module possède son état et ses écouteurs : `bind(host)` le monte dans un conteneur (la fiche d'un ami, ou Mon profil
- * social), `load(pid)` charge la première page. Les titres et affiches viennent de fetchServerMeta (4 requêtes au plus en
- * même temps, une par titre). Tout texte venu du serveur passe par esc(). */
 import { fetchServerMeta } from '../data/lt';
 import type { FriendNote, MediaRef } from '@laststream/protocol/social';
 import { deleteNote, getFriendNotes, updateNote } from '../data/socialV2Api';
@@ -19,11 +13,9 @@ const TEXT_MAX = 140;
 const META_PARALLEL = 4;
 const HIDDEN_TEXT = tr('Note masquée (Anti-spoiler) : tu n’as pas encore vu ce passage.');
 
-/** Options de la liste : toast(msg), myPid() (pid du profil actif), onDeleted() (une note de moins). */
 export interface FriendNotesOpts { toast?: (msg: string) => void; myPid?: () => string; onDeleted?: () => void }
 interface Editing { id: string; value: string; err: string }
 interface TitleMeta { title: string; poster: string | null }
-/** Page chargée ; `error` : échec (liste vide). */
 interface Page { notes: FriendNote[]; error?: unknown }
 interface NotesState {
   pid: string | null;
@@ -38,7 +30,6 @@ interface NotesState {
 
 const keyOf = (m: MediaRef) => m.type + ':' + m.tmdbId;
 
-/** « emoji » si le texte est un seul pictogramme, sinon « text » (le serveur tranche en dernier). */
 function kindOf(body: string, fallback: FriendNote['kind']): FriendNote['kind'] {
   if (typeof Intl === 'undefined' || typeof Intl.Segmenter !== 'function') return fallback;
   const parts = Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(body));
@@ -51,7 +42,6 @@ function editError(err: unknown) {
   return socialErrorMessage(err);
 }
 
-/** `opts` : toast(msg), myPid() (pid du profil actif), onDeleted() (une note de moins). */
 export function createFriendNotes(opts: FriendNotesOpts) {
   const toast = opts.toast || (() => undefined);
   const myPid = opts.myPid || (() => '');
@@ -65,20 +55,16 @@ export function createFriendNotes(opts: FriendNotesOpts) {
 
   const find = (id: string | null | undefined) => s.items.find((n) => n.id === id);
 
-  // Les titres arrivent un par un : un seul rendu par image pour tout le lot (annulé si l'état a changé entre-temps).
   let paintTimer: number | ReturnType<typeof setTimeout> = 0;
   function schedulePaint() {
     if (paintTimer) return;
     const mine = seq;
     const run = () => {
       paintTimer = 0;
-      // Pas de rendu pendant une édition : le champ garderait son curseur ; le titre apparaît à la fermeture.
       if (mine === seq && !s.editing) render();
     };
     paintTimer = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(run) : setTimeout(run, 0);
   }
-
-  // ---------- Rendu ----------
 
   function metaOf(n: FriendNote): TitleMeta {
     return s.meta.get(keyOf(n.media)) || { title: tr('Titre #') + n.media.tmdbId, poster: null };
@@ -150,21 +136,18 @@ export function createFriendNotes(opts: FriendNotesOpts) {
         (s.moreBusy ? tr('Chargement…') : tr('Voir plus')) + '</button>' : '') + confirmHTML();
   }
 
-  /** `focusFk` : élément à focaliser après le rendu (sinon celui qui l'était, retrouvé par data-fk). */
   function render(focusFk?: string) {
     if (!host) return;
     const a = document.activeElement;
     const keep = focusFk || (a && host.contains(a) ? a.getAttribute('data-fk') : null);
     const caret = a instanceof HTMLInputElement && host.contains(a) ? [a.selectionStart, a.selectionEnd] : null;
-    host.innerHTML = '<div class="ss-notes">' + html() + '</div>'; // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc
+    host.innerHTML = '<div class="ss-notes">' + html() + '</div>'; // eslint-disable-line laststream/no-html-sink
     if (!keep) return;
     const el = Array.from(host.querySelectorAll<HTMLElement>('[data-fk]')).find((x) => x.getAttribute('data-fk') === keep);
     if (!el) return;
     el.focus({ preventScroll: true });
     if (caret && el instanceof HTMLInputElement && !focusFk) el.setSelectionRange(caret[0] as number | null, caret[1] as number | null);
   }
-
-  // ---------- Chargement ----------
 
   async function resolveTitles(list: readonly FriendNote[], mine: number) {
     const todo: MediaRef[] = [];
@@ -239,8 +222,6 @@ export function createFriendNotes(opts: FriendNotesOpts) {
     render();
     await resolveTitles(fresh, mine);
   }
-
-  // ---------- Actions ----------
 
   async function saveEdit(id: string, value: string) {
     const n = find(id);
@@ -350,7 +331,6 @@ export function createFriendNotes(opts: FriendNotesOpts) {
     if (s.editing && e.target instanceof HTMLInputElement && e.target.name === 'body') s.editing.value = e.target.value;
   }
 
-  /** Tab / Maj+Tab restent dans la confirmation (aria-modal) : le focus boucle entre Annuler et Supprimer. */
   function trapTab(e: KeyboardEvent) {
     const dlg = (host as HTMLElement).querySelector('.ss-dlg');
     if (!dlg) return;
@@ -362,7 +342,6 @@ export function createFriendNotes(opts: FriendNotesOpts) {
     if (!dlg.contains(a)) { e.preventDefault(); first.focus(); } else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
   }
 
-  /** Échap ferme la confirmation ou l'édition (sans fermer la barre latérale qui écoute plus haut). */
   function onKey(e: KeyboardEvent) {
     if (e.key === 'Tab' && s.confirm) { trapTab(e); return; }
     if (e.key !== 'Escape' || (!s.confirm && !s.editing)) return;
@@ -380,7 +359,6 @@ export function createFriendNotes(opts: FriendNotesOpts) {
   }
 
   return {
-    /** Monte la liste dans `el` (rendu immédiat de l'état courant) ; un nouveau conteneur remplace le précédent. */
     bind(el: HTMLElement | null | undefined) {
       unbind();
       host = el || null;
@@ -391,9 +369,7 @@ export function createFriendNotes(opts: FriendNotesOpts) {
       host.addEventListener('keydown', onKey);
       render();
     },
-    /** Charge la première page des notes de `pid` (soi-même autorisé). */
     load,
-    /** Abandonne tout chargement ou action en cours et vide l'état. */
     reset() {
       seq++;
       s = freshState();

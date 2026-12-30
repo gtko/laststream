@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HERO_QUIET, QUIET_GAP_PX, ficheQuietSetup, ficheQuietStop, quietGlide } from '../src/ui/ficheQuiet';
 
-// jsdom n'a pas de mise en page : offsetLeft/offsetTop/offsetHeight sont simulés (les rects, eux, ne servent plus).
 const offs = (el: HTMLElement, o: { left: number; top: number; height: number }) => {
   Object.defineProperty(el, 'offsetLeft', { configurable: true, get: () => o.left });
   Object.defineProperty(el, 'offsetTop', { configurable: true, get: () => o.top });

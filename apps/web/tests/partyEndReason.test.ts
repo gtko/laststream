@@ -1,4 +1,3 @@
-// Fin de salon : chaque motif a son message d'origine ; aucun motif connu ne retombe sur « Salon fermé. » ni sur le texte par défaut.
 import { describe, expect, it } from 'vitest';
 import { endReasonText } from '../src/party/join';
 

@@ -138,7 +138,6 @@ describe('parseRawStream : texte Torrentio et champs structurés', () => {
     expect(r.sizeBytes).toBe(Math.round(4.2 * GB));
     expect(r.resolution).toBe('1080p');
     expect(r.frVariant).toBe('VFF');
-    // Le codec et le groupe du titre restent reconnus malgré la description accolée.
     expect(r.codec).toBe('AVC');
     expect(r.group).toBe('GRP');
   });

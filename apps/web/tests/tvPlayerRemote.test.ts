@@ -1,5 +1,3 @@
-// Télécommande du lecteur TV en direct : interface masquée → zapping ou retour de l'interface sans activer le bouton
-// focalisé ; interface visible → flèches entre les boutons du lecteur (navigation spatiale simulée).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const moves: string[] = [];
@@ -17,7 +15,6 @@ beforeEach(() => {
   document.body.innerHTML = '<div id="player"><div class="player-top"><button data-pclose>x</button><button data-pinfo>i</button></div>' +
     '<button data-pplay>p</button><input type="range" data-pvol></div><button id="outside">o</button>';
   root = document.getElementById('player')!;
-  // jsdom ne fait pas de mise en page : tout élément affiché a une boîte.
   vi.spyOn(HTMLElement.prototype, 'getClientRects').mockImplementation(function (this: HTMLElement) {
     return (this.closest('[hidden]') ? [] : [{}]) as unknown as DOMRectList;
   });
@@ -66,7 +63,7 @@ describe('playerRemoteKey', () => {
     close.focus();
     expect(press('Enter', true)).toBe(true);
     expect(click).not.toHaveBeenCalled();
-    expect(document.activeElement).toBe(close); // le focus reste où il était
+    expect(document.activeElement).toBe(close);
   });
 
   it('interface masquée, focus hors du lecteur : OK ou gauche le remet sur lecture / pause', () => {

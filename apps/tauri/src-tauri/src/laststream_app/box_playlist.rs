@@ -1,11 +1,3 @@
-//! Pont HTTP « playlist de box TV » : lit depuis l'appareil la playlist M3U d'une box (Freebox) ou d'une URL M3U saisie par l'utilisateur.
-//! Catégorie strictement bornée, distincte de `native-http` (débrideurs) et de `native-addon-http` (addons, hôtes publics seulement) :
-//! GET uniquement ; soit exactement `http://mafreebox.freebox.fr/freeboxtv/playlist.m3u`, soit une URL http(s) saisie par
-//! l'utilisateur (sans identifiants dans l'URL, sans fragment). Les hôtes privés / réseau local sont autorisés ici et seulement ici.
-//! Réponse <= 20 Mo, 10 s au total, seul un `Accept` fixe est envoyé, redirections (3 max) suivies selon les mêmes règles, et le corps doit
-//! commencer par `#EXTM3U` (sinon `not_playlist`) : la commande ne sert pas à lire d'autres services du réseau local.
-//! Aucune journalisation : l'URL d'une playlist peut contenir des identifiants.
-
 use base64::Engine;
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -30,7 +22,6 @@ fn error_reply(request_id: u64, code: &str) -> Value {
     json!({ "requestId": request_id, "error": code })
 }
 
-/// Valide l'URL sans réseau : la playlist Freebox exacte, ou une URL http(s) sans identifiants ni fragment.
 pub fn parse_box_url(raw: &str) -> Option<url::Url> {
     if raw.len() > MAX_URL_LEN || raw.chars().any(|c| c.is_control() || c.is_whitespace()) {
         return None;
@@ -47,13 +38,11 @@ pub fn parse_box_url(raw: &str) -> Option<url::Url> {
     ok.then_some(url)
 }
 
-/// Cible d'une redirection : mêmes règles que la requête initiale.
 pub fn redirect_target(base: &url::Url, location: &str) -> Option<url::Url> {
     let next = base.join(location).ok()?;
     parse_box_url(next.as_str())
 }
 
-/// Le corps est-il une playlist M3U (BOM et espaces initiaux tolérés) ?
 #[cfg(test)]
 pub fn is_m3u(body: &[u8]) -> bool {
     let body = body.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(body);
@@ -64,7 +53,6 @@ pub fn is_m3u(body: &[u8]) -> bool {
     body[start..].starts_with(b"#EXTM3U")
 }
 
-/// Corps admis : playlist M3U, guide XMLTV (`<?xml` ou `<tv`) ou son archive gzip (`.xml.gz`). Tout le reste (page HTML d'un routeur, JSON…) est refusé.
 pub fn is_playlist_body(body: &[u8]) -> bool {
     if body.starts_with(&[0x1f, 0x8b]) {
         return true;
@@ -78,7 +66,6 @@ pub fn is_playlist_body(body: &[u8]) -> bool {
     head.starts_with(b"#EXTM3U") || head.starts_with(b"<?xml") || head.starts_with(b"<tv")
 }
 
-/// Lit au plus `max` octets ; `Err(true)` si la source en contient davantage, `Err(false)` en cas d'erreur de lecture.
 fn read_limited<R: std::io::Read>(reader: R, max: usize) -> Result<Vec<u8>, bool> {
     use std::io::Read;
     let mut bytes = Vec::new();
@@ -92,7 +79,6 @@ fn read_limited<R: std::io::Read>(reader: R, max: usize) -> Result<Vec<u8>, bool
     Ok(bytes)
 }
 
-/// Exécute la requête (bloquant : à lancer dans un fil). Renvoie la charge du signal `native-http-response`.
 pub fn run(req: &BoxPlaylistRequest) -> Value {
     if !req
         .method
