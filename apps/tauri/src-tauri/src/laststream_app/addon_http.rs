@@ -111,8 +111,13 @@ pub fn public_named_url(raw: &str, max_len: usize) -> Option<url::Url> {
         && !LOCAL_SUFFIXES.iter().any(|s| domain.ends_with(s))
         && !domain.starts_with('.')
         && !domain.ends_with('.')
-        && domain.chars().all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-')
-        && !domain.rsplit('.').next().is_none_or(|l| l.chars().all(|c| c.is_ascii_digit()));
+        && domain
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-')
+        && !domain
+            .rsplit('.')
+            .next()
+            .is_none_or(|l| l.chars().all(|c| c.is_ascii_digit()));
     let ok = host_ok
         && url.scheme() == "https"
         && url.username().is_empty()

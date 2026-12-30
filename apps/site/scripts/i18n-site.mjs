@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -287,7 +286,7 @@ function orderLangNav(html, current) {
     const pick = (re) => { const x = body.match(re); if (x) body = body.replace(x[0], ''); return x ? x[0] : ''; };
     const fr = pick(/<a [^>]*hreflang="fr"[^>]*>[\s\S]*?<\/a>/);
     const en = pick(/<a [^>]*hreflang="en"[^>]*>[\s\S]*?<\/a>/);
-    const more = pick(/<!-- langues:début[\s\S]*?<!-- langues:fin -->/);
+    const more = pick(/<details class="lang-more">[\s\S]*?<\/details>/);
     if (body.trim()) return m;
     const parts = current === 'fr' || !current ? [fr, en, more] : current === 'en' ? [en, fr, more] : [more, fr, en];
     return open + ws + parts.filter(Boolean).join(ws) + close.replace(/^\s*\n/, '\n');

@@ -141,41 +141,34 @@ export type ClientMessage = {
     season: number;
     episode: number;
     fingerprint: Fingerprint | null;
-}
- | {
+} | {
     t: 'source';
     fingerprint: Fingerprint | null;
     language?: string;
-}
- | {
+} | {
     t: 'chat';
     text: string;
     pos: number | null;
-}
- | {
+} | {
     t: 'react';
     emoji: string;
     pos: number | null;
-}
- | {
+} | {
     t: 'settings';
     control?: ControlMode;
     waitLate?: WaitLateMode;
     reactions?: ReactionMode;
-}
- | {
+} | {
     t: 'ready';
     ready: boolean;
     quality: string | null;
 } | {
     t: 'status';
     status: PrepStatus;
-}
- | {
+} | {
     t: 'start';
     countdown: number;
-}
- | {
+} | {
     t: 'vote_open';
     options: VoteInput[];
 } | {
@@ -199,13 +192,11 @@ export type ClientMessage = {
     user: string;
 } | {
     t: 'end';
-}
- | {
+} | {
     t: 'buf';
     ready: boolean;
     ahead: number;
-}
- | {
+} | {
     t: 'rtc';
     to: string;
     data: Record<string, unknown>;
@@ -253,8 +244,7 @@ export type ServerMessage = {
     fingerprint: Fingerprint | null;
     state: PlaybackState;
     serverTime: number;
-}
- | {
+} | {
     t: 'source';
     fingerprint: Fingerprint | null;
     language: string;
@@ -268,38 +258,32 @@ export type ServerMessage = {
 } | {
     t: 'chat';
     line: ChatLine;
-}
- | {
+} | {
     t: 'react';
     user: string;
     by: string;
     emoji: string;
     at: number;
     pos: number | null;
-}
- | {
+} | {
     t: 'settings';
     settings: PartySettings;
     by: string;
-}
- | {
+} | {
     t: 'prep';
     user: string;
     ready: boolean;
     quality: string | null;
     status: PrepStatus;
-}
- | {
+} | {
     t: 'countdown';
     at: number | null;
     by: string;
-}
- | {
+} | {
     t: 'vote';
     options: VoteView[];
     open: boolean;
-}
- | {
+} | {
     t: 'event';
     kind: EventKind;
     by: string;
@@ -318,19 +302,16 @@ export type ServerMessage = {
     by?: string;
     against?: string;
     text?: string;
-}
- | {
+} | {
     t: 'removed';
     messageId: string;
-}
- | {
+} | {
     t: 'wait';
     who: string[];
     since: number;
     maxMs: number;
     resumeAhead: number;
-}
- | {
+} | {
     t: 'link_renewed';
 } | {
     t: 'error';
