@@ -1,4 +1,3 @@
-// Pastilles « VF » d'une saison : déduction, et surtout nombre de recherches plafonné.
 import { describe, expect, it, vi } from 'vitest';
 import { inferDubs, nextProbe, noteSearch, PAUSE_MS, PER_DAY, PER_OPEN, probeDub, seasonDubs, type DubDeps, type DubMark, type DubState } from '../src/data/dubAvail';
 import type { Stream } from '../src/data/stream';

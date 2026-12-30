@@ -5,7 +5,6 @@ import { episodeIds } from '../data/series';
 import { fetchStreamsResult, fetchStreamStatus, planBandwidth, readStoredBandwidth, sortStreams } from '../data/sources';
 import type { DeviceTarget } from '../data/sources';
 import type { Lang, Stream } from '../data/stream';
-import { DUB_LANGS } from '../data/vfWatchStore';
 import { deviceAddonName, fetchDeviceStreams, mergeDeviceStreams } from './deviceFetch';
 import { browserCaps, deviceHardwareCaps, inShell } from '../player/caps';
 import { externalSourceRule } from '../player/external';
@@ -152,18 +151,6 @@ function ownOnly(own: readonly Stream[], imdb: string): LoadedSources {
   return { imdb, views: withWebPlayback(toSourceViews(sortStreams([...own])), inShell() ? null : browserCaps(), { appAudio: false }), pending: [] };
 }
 
-/**
- * Doublage de l'épisode noté au passage pour la fiche (data/dubAvail.ts), sans requête de plus aux extensions. Sans
- * débrideur les torrents manquent à la liste : elle ne prouve pas l'absence de doublage.
- */
-function noteDub(req: SourceRequest, streams: readonly Stream[], complete: boolean, torrents: boolean): void {
-  const lang = getLangPrefs().audio;
-  if (req.type !== 'tv' || req.season == null || req.episode == null || !DUB_LANGS.includes(lang) || !streams.length) return;
-  const { season, episode } = req;
-  void import('../data/dubAvail').then((m) => m.noteSearch({ id: req.id, season, episode, lang }, streams, complete && torrents)).catch(() => undefined);
-}
-
-/** Recherche en cours ou encore en mémoire pour cette demande, sans en lancer une ; null sinon. */
 export const pendingSources = (req: Pick<SourceRequest, 'type' | 'id' | 'season' | 'episode'>): Promise<LoadedSources> | null => inflight.get(requestKey(req))?.promise ?? null;
 
 async function fetchSources(req: SourceRequest, retry: boolean): Promise<LoadedSources> {
@@ -209,7 +196,7 @@ async function fetchSources(req: SourceRequest, retry: boolean): Promise<LoadedS
   // Web sans serveur de streaming : le son AC-3 / E-AC-3 est décodé par l'app (moteur audio de repli), le DTS ne l'est pas.
   let views = withWebPlayback(toSourceViews(streams), inShell() ? null : browserCaps(), { appAudio: false });
   const pending = [...res.pending, ...(device?.pending ?? [])];
-  noteDub(req, all, pending.length === 0, clientOk);
+  if (req.type === 'tv') void import('../data/dubAvail').then((m) => m.noteRequest(req, all, clientOk && !pending.length)).catch(() => undefined);
   if (clientOk) views = await annotateClientViews(views, { onlyCached: res.onlyCached });
   return {
     imdb, views,

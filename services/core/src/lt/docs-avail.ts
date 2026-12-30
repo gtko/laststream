@@ -10,10 +10,7 @@ import type { MetaBlobStore } from './meta.js';
  * relu au plus une fois par minute par isolat ; mémoire seule sans store (Node).
  */
 
-/**
- * Clé d'un titre : `movie:<id TMDB>`, `tv:<id TMDB>` (documentaire, S1E1) ou `show:<id TMDB>` (émission, 3 premiers ou 3 derniers épisodes).
- * Doublage d'un épisode (apps/web/src/data/dubAvail.ts) : `dub-<langue>:<id TMDB>:<saison>:<épisode>`.
- */
+/** Clé d'un titre : `movie:<id TMDB>`, `tv:<id TMDB>` (documentaire, S1E1) ou `show:<id TMDB>` (émission, 3 premiers ou 3 derniers épisodes). */
 const KEY = /^(?:(?:movie|tv|show):[1-9]\d{0,9}|dub-(?:fr|en|es|de|it):[1-9]\d{0,9}:\d{1,4}:\d{1,5})$/;
 /** Titres par requête, au plus. */
 const MAX_KEYS = 60;

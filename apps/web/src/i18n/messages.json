@@ -5686,7 +5686,7 @@
   "src/ui/homeAdd.ts"
  ],
  "Déduit des épisodes voisins": [
-  "src/ui/ficheSections.ts"
+  "src/ui/ficheDubs.ts"
  ],
  "Définir": [
   "src/ui/admin/users.ts"
@@ -18791,7 +18791,7 @@
   "src/ui/subscribe-ui.ts"
  ],
  "Vérifié dans tes sources": [
-  "src/ui/ficheSections.ts"
+  "src/ui/ficheDubs.ts"
  ],
  "WEB · source web": [
   "src/sources/badges.ts"

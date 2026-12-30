@@ -1,4 +1,3 @@
-// Fiche série : petit label sur les épisodes disponibles dans la langue principale (data/dubAvail.ts).
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,7 +8,7 @@ const { EPS, api } = vi.hoisted(() => ({
 }));
 
 const seasonDubs = vi.hoisted(() => vi.fn());
-vi.mock('../src/data/dubAvail', () => ({ seasonDubs, noteSearch: vi.fn() }));
+vi.mock('../src/data/dubAvail', () => ({ seasonDubs, noteRequest: vi.fn() }));
 vi.mock('hls.js', () => ({ default: class { static isSupported = () => false; } }));
 vi.mock('../src/ui/seasons', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/ui/seasons')>()),
@@ -73,6 +72,7 @@ describe('fiche série : doublage par épisode', () => {
 
   it('série déjà dans la langue du profil : aucune recherche', async () => {
     await loadSeason({ ...show(), origLangCode: 'fr' }, 1, state.token);
+    await import('../src/ui/ficheDubs');
     await flush();
     expect(seasonDubs).not.toHaveBeenCalled();
   });

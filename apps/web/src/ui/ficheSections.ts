@@ -16,9 +16,7 @@ import { airedSeasonTargets, episodeDownloadHTML, hydrateDownloads, setSeasonDow
 import { episodeParts, partLabel } from '../data/episodeParts';
 import './epStill';
 import { state } from './state';
-import { pendingSources, preloadSources } from '../sources/load';
-import { dubName, wantedDubLang } from './vfWatch';
-import type { DubMark } from '../data/dubAvail';
+import { preloadSources } from '../sources/load';
 import { observeTiles, posterCard } from './tiles';
 import { progressResume, resumePillHTML } from './resume';
 import { esc, fmtDate, fmtMin, fmtNum } from './util';
@@ -159,38 +157,6 @@ function markFillers(list: Element, n: number, kinds: Map<string, string>) {
   }
 }
 
-/** Petit label (« VF », « EN »…) sur les épisodes disponibles dans la langue audio principale du profil ; rien sur les autres. */
-function markDubs(list: Element, n: number, marks: Map<number, DubMark>, lang: string) {
-  for (const [e, mark] of marks) {
-    const meta = list.querySelector('.ep[data-ep="' + n + ':' + e + '"] .ep-meta');
-    if (!meta) continue;
-    let badge = meta.querySelector<HTMLElement>('.ep-dub');
-    if (!mark.dubbed) { badge?.remove(); continue; }
-    if (!badge) {
-      badge = document.createElement('span');
-      badge.className = 'ep-dub';
-      meta.append(' ', badge);
-    }
-    badge.textContent = lang === 'fr' ? dubName(lang) : lang.toUpperCase();
-    badge.title = mark.sure ? t('Vérifié dans tes sources') : t('Déduit des épisodes voisins');
-  }
-}
-
-/** Doublage des épisodes diffusés de la saison (data/dubAvail.ts : très peu de recherches), sauf série déjà dans cette langue. */
-function fillDubs(m: Fiche, n: number, eps: SeasonEp[], token: number) {
-  const list = root.querySelector<HTMLElement>('#f-eplist');
-  const today = new Date().toISOString().slice(0, 10);
-  const lang = wantedDubLang();
-  if (!list || !lang || n < 1 || m.origLangCode === lang) return;
-  const aired = eps.filter((e) => e.air_date && e.air_date <= today).map((e) => ({ episode: e.episode_number, airDate: e.air_date }));
-  if (!aired.length) return;
-  const first = list.firstElementChild;
-  const alive = () => token === state.token && first !== null && first.parentElement === list;
-  const next = nextToWatch(m);
-  const ready = next && next.s === n ? pendingSources({ type: 'tv', id: String(m.id), season: n, episode: next.e }) : null;
-  void import('../data/dubAvail').then((d) => d.seasonDubs({ id: String(m.id), season: n, lang, eps: aired, alive, ready, onMarks: (marks) => markDubs(list, n, marks, lang) })).catch(() => undefined);
-}
-
 // ---------- Épisodes « Bientôt » en TV ----------
 const isTv = (): boolean => document.documentElement.dataset.device === 'tv';
 /* En TV, la carte entière est l'arrêt de la télécommande (la cloche, petite et posée dans un coin, cassait le parcours de
@@ -307,7 +273,7 @@ export async function loadSeason(m: Fiche, n: number, token: number, wantEp?: nu
   refreshWatchedUI();
   markNext(m);
   preloadNextEpisode(m, n, eps, today);
-  fillDubs(m, n, eps, token);
+  void import('./ficheDubs').then((d) => d.fillDubs(m, n, eps, token)).catch(() => undefined);
   // Saison de l’épisode à regarder : la carte (en cours, sinon prochain non vu, sinon dernier diffusé) est centrée, sans animation.
   const at = inProgressRef(m.key) || nextToWatch(m);
   const target = at && at.s === n ? focusEpisode(eps, { today, isSeen: (ep) => userStore.isWatched(m.key, n, ep), inProgress: (ep) => hasResume(m.key, n, ep) }) : null;
