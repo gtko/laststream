@@ -167,10 +167,6 @@ else if (!isKidProfile() && !forumVisit && typeof matchMedia === 'function') {
   if (desk.matches) rail();
   else desk.addEventListener?.('change', () => { if (desk.matches) rail(); });
 }
-if (!isTvDevice() && !isKidProfile() && typeof matchMedia === 'function' && matchMedia('(min-width: 1024px)').matches) {
-  // Même aperçu qu'en mode TV en haut de l'écran, ouvert au survol d'une affiche.
-  void import('./ui/tvPeek').then((m) => m.startDeskPeek(), () => {});
-}
 // Clavier à l'ordinateur : légende des touches en bas de l'écran, chargée à la première touche de navigation.
 if (!isTvDevice()) {
   const firstNav = (e: KeyboardEvent): void => {

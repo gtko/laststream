@@ -39,9 +39,11 @@ vi.mock('../src/remote/glide', () => ({ glideTo: (_el: Element, _a: string, v: n
 
 import { state } from '../src/ui/state';
 import {
-  MIN_STAGE, PEEK_OPEN_MS, PEEK_SWAP_MS, PEEK_TRAILER_MS, bottomScroll, closePeek, onPeekFocus, onPeekKey, peekHTML, pk, bgImages, hdUrl, onHdLoad,
-  layoutSpan, mouseStage, peekActions, peekSound, togglePeekSound, rowLabel, showPeek, stageHeight, startDeskPeek, startTvPeek,
+  MIN_STAGE, PEEK_OPEN_MS, PEEK_SWAP_MS, PEEK_TRAILER_MS, bottomScroll, closePeek, onPeekFocus, onPeekKey, peekHTML, pk, bgImages, onHdLoad,
+  layoutSpan, mouseStage, peekActions, togglePeekSound, rowLabel, showPeek, stageHeight, startMousePeek, startTvPeek,
 } from '../src/ui/tvPeek';
+import { hdUrl } from '../src/ui/hdImage';
+import { peekSound } from '../src/ui/peekSound';
 
 const box = (top: number, height: number) => ({ left: 0, top, width: 200, height, right: 200, bottom: top + height, x: 0, y: top, toJSON: () => ({}) }) as DOMRect;
 
@@ -83,8 +85,6 @@ afterEach(() => {
 });
 
 /** Largeur d'écran vue par l'aperçu au survol (media query de 1024 px). */
-const wideScreen = (wide: boolean) => vi.stubGlobal('matchMedia', () => ({ matches: wide, addEventListener: () => undefined }));
-afterEach(() => vi.unstubAllGlobals());
 
 describe('calculs', () => {
   it('pose le bas de la vignette en bas de l’écran, borné à la page', () => {
@@ -301,7 +301,7 @@ describe('fermeture', () => {
   });
 });
 
-describe('ordinateur (survol)', () => {
+describe('souris en mode TV (survol)', () => {
   it('scène au-dessus de l’affiche, sans défilement ; trop basse : rien', () => {
     expect(mouseStage(500)).toBe(492);
     expect(mouseStage(MIN_STAGE)).toBeNull();
@@ -312,15 +312,15 @@ describe('ordinateur (survol)', () => {
     expect(peekActions('movie:2')).toContain('is-on');
     expect(peekActions('movie:2')).toContain('data-open="movie:2"');
   });
-  it('crochet de la carte de survol : sur un écran large d’ordinateur, toujours en mode TV', () => {
-    startDeskPeek();
-    startDeskPeek();
+  it('crochet de la carte de survol : en mode TV seulement, jamais sur ordinateur', () => {
+    startMousePeek();
+    startMousePeek();
     const hk = h.hook;
     const { a } = page(600, 650);
     delete document.documentElement.dataset.device;
-    wideScreen(false);
-    expect(hk.open(a)).toBe(false); // écran étroit
-    wideScreen(true);
+    expect(hk.open(a)).toBe(false);
+    expect(pk.el).toBeNull();
+    document.documentElement.dataset.device = 'tv';
     expect(hk.open(a)).toBe(true);
     expect(h.glides).toEqual([]);
     const el = pk.el as HTMLElement;
@@ -334,14 +334,10 @@ describe('ordinateur (survol)', () => {
     hk.close();
     expect(hk.isOpen()).toBe(false);
     expect(hk.owns(a)).toBe(false);
-    wideScreen(false);
-    document.documentElement.dataset.device = 'tv'; // souris en interface TV : aperçu quand même
-    expect(hk.open(a)).toBe(true);
-    expect(pk.el?.classList.contains('is-mouse')).toBe(true);
   });
 
   it('mode TV : l’aperçu ouvert à la télécommande ne se ferme pas par la carte de survol (défilement, clic)', () => {
-    startDeskPeek();
+    startMousePeek();
     const hk = h.hook;
     const { a } = page(600, 650);
     focus(a);
@@ -406,10 +402,8 @@ describe('son de la bande-annonce', () => {
     expect(h.posted).toContain('unMute');
   });
 
-  it('ordinateur : bouton son dans l’aperçu, rappel de touche masqué', async () => {
-    startDeskPeek();
-    delete document.documentElement.dataset.device;
-    wideScreen(true);
+  it('souris en mode TV : bouton son dans l’aperçu, rappel de touche masqué', async () => {
+    startMousePeek();
     const { a } = page(600, 650);
     h.hook.open(a);
     await vi.advanceTimersByTimeAsync(PEEK_TRAILER_MS);
