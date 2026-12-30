@@ -4,7 +4,7 @@
 import { downloadDestination, getDownloads, getSpace, persistStorage, platformAvailability, subscribeDownloads } from '../downloads/service';
 import { getWebDestination, setWebDestination } from '../downloads/settings';
 import { errorMessage, formatBytes, gauge, itemPercent, itemSubtitle } from '../downloads/viewModel';
-import { etaSeconds, formatDuration, formatSpeed, graphPaths, SpeedMeter } from '../downloads/speed';
+import { etaSeconds, formatDuration, formatSpeed, GRAPH_POINTS, graphPaths, SpeedMeter } from '../downloads/speed';
 import { webDownloadErrorMessage } from '../downloads/webMessages';
 import { moveInQueue } from '../downloads/queue';
 import { getShellDownloadFolder } from '../downloads/shellStore';
@@ -25,6 +25,7 @@ import { state } from './state';
 import { esc } from './util';
 import { intlLocale, t as tr } from '../i18n';
 import { IMG } from './constants';
+import { ICON } from './icons';
 import '../styles/downloads-page.css';
 import type { Json } from '../data/lt';
 
@@ -41,6 +42,7 @@ const SPACE_EVERY_MS = 2000;
 const TICK_MS = 1000;
 const GRAPH_W = 300;
 const GRAPH_H = 96;
+const GRAPH_MIN_POINTS = 5;
 
 const isvg = (d: string) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 /** Icônes des téléchargements, plus celles propres à cet écran (file, dossier). */
@@ -113,8 +115,6 @@ function rowSub(item: Item) {
   return [itemSubtitle(item), info.quality].filter(Boolean).join(' · ');
 }
 
-const chip = (text: string, cls = '') => (text ? '<span class="dl-chip' + (cls ? ' ' + cls : '') + '">' + esc(text) + '</span>' : '');
-
 const timeFmt = () => new Intl.DateTimeFormat(intlLocale(), { hour: '2-digit', minute: '2-digit' });
 const dayFmt = () => new Intl.DateTimeFormat(intlLocale(), { day: 'numeric', month: 'short' });
 /** « aujourd’hui à 20:41 », « hier à 08:02 », « 28 nov. à 22:15 ». */
@@ -137,8 +137,10 @@ function locationLabel() {
   return tr('Stockage du navigateur (hors connexion)');
 }
 
+const locationHTML = () => esc(locationLabel()).replace(/[\\/]/g, '$&<wbr>');
+
 const revealBtn = () => (isShellEnvironment() && v.reveal !== false
-  ? '<button type="button" class="btn btn-ghost btn-sm dl-reveal" data-dl-act="reveal">' + IC.folder + '<span>' + tr('Ouvrir le dossier') + '</span></button>' : '');
+  ? '<button type="button" class="btn btn-ghost dl-reveal" data-dl-act="reveal">' + IC.folder + '<span>' + tr('Ouvrir le dossier') + '</span></button>' : '');
 
 /** Fanart du titre : celui du catalogue s'il est connu, sinon demandé une fois à TMDB (en ligne) puis posé sans redessin. */
 function heroBackdrop(item: Item) {
@@ -172,12 +174,18 @@ function heroOf(queue: Item[]) {
   return queue.find((it) => it.state === 'running') || queue.find((it) => it.state === 'paused' || it.state === 'pending') || null;
 }
 
-const stat = (key: string, label: string, value: string) => '<div class="dl-stat"><dt>' + esc(label) + '</dt><dd data-dl-stat="' + key + '">' + esc(value) + '</dd></div>';
-
 function heroStateLabel(item: Item) {
   if (item.state === 'running') return tr('Téléchargement en cours');
   if (item.state === 'paused') return item.error ? tr('En pause : {reason}', { reason: errText(item) }) : tr('En pause');
   return tr('En attente');
+}
+
+function graphHTML() {
+  return '<div class="dl-graph" role="img" aria-label="' + esc(tr('Débit réseau sur la dernière minute')) + '" data-dl-graph>' +
+    '<p class="dl-graph-h"><b data-dl-graph-now>0 o/s</b><span>' + tr('Pic : {peak}', { peak: '<span data-dl-graph-peak>0 o/s</span>' }) + '</span></p>' +
+    '<svg viewBox="0 0 ' + GRAPH_W + ' ' + GRAPH_H + '" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="dl-graph-g" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="var(--accent)" stop-opacity="0.35"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>' +
+      '<path class="dl-graph-a" d="" fill="url(#dl-graph-g)" data-dl-graph-a/><path class="dl-graph-l" d="" data-dl-graph-l/></svg></div>';
 }
 
 function heroHTML(item: Item, off: boolean) {
@@ -186,33 +194,23 @@ function heroHTML(item: Item, off: boolean) {
   const s = item.state;
   const p = itemPercent(item);
   const ep = item.season != null && item.episode != null ? 'S' + item.season + ' É' + item.episode : '';
-  const acts = (s === 'running' ? '<button type="button" class="btn dl-hero-btn" data-dl-act="pause">' + DL_ICON.pause + '<span>' + tr('Mettre en pause') + '</span></button>'
-    : s === 'paused' ? '<button type="button" class="btn btn-primary dl-hero-btn" data-dl-act="resume">' + DL_ICON.play + '<span>' + tr('Reprendre') + '</span></button>' : '') +
-    '<button type="button" class="btn btn-ghost dl-hero-btn" data-dl-act="remove" aria-label="' + esc(tr('Annuler le téléchargement de {label}', { label })) + '">' + DL_ICON.x + '<span>' + tr('Annuler') + '</span></button>';
+  const acts = (s === 'running' ? '<button type="button" class="btn btn-primary" data-dl-act="pause">' + DL_ICON.pause + '<span>' + tr('Mettre en pause') + '</span></button>'
+    : s === 'paused' ? '<button type="button" class="btn btn-primary" data-dl-act="resume">' + DL_ICON.play + '<span>' + tr('Reprendre') + '</span></button>' : '') +
+    '<button type="button" class="btn btn-ghost" data-dl-act="remove" aria-label="' + esc(tr('Annuler le téléchargement de {label}', { label })) + '">' + tr('Annuler') + '</button>';
+  const facts = [info.quality, item.bytesTotal || !info.size ? '' : formatBytes(info.size), info.langs, info.source].filter(Boolean);
+  const since = (item.startedAt ? tr('Commencé') : tr('Ajouté')) + ' ' + whenLabel(item.startedAt || item.createdAt);
   const bg = heroBackdrop(item);
   return '<section class="dl-hero is-' + s + (off ? ' is-na' : '') + '" aria-labelledby="dl-hero-t" data-dl-row="' + esc(item.id) + '" data-dl-hero data-nav>' +
     '<div class="dl-hero-bg' + (bg ? '' : ' no-img') + '" aria-hidden="true">' + (bg ? '<img src="' + esc(bg) + '" alt="" decoding="async">' : '') + '</div>' +
     '<div class="dl-hero-main">' +
-      '<p class="dl-hero-k" data-dl-hero-state>' + esc(heroStateLabel(item)) + '</p>' +
+      '<p class="dl-hero-k"><b data-dl-hero-state>' + esc(heroStateLabel(item)) + '</b> <span data-dl-stat="start">' + esc(since) + '</span></p>' +
       '<h2 class="dl-hero-t" id="dl-hero-t">' + esc(itemName(item)) + (ep ? ' <span>' + esc(ep) + '</span>' : '') + '</h2>' +
-      '<div class="dl-chips">' + chip(info.quality, 'is-q') + chip(info.size ? formatBytes(info.size) : '') + chip(info.langs) + chip(info.source) + '</div>' +
+      (facts.length ? '<p class="dl-facts">' + facts.map((f) => '<span>' + esc(f) + '</span>').join('') + '</p>' : '') +
       (info.filename ? '<p class="dl-file" title="' + esc(info.filename) + '">' + esc(info.filename) + '</p>' : '') +
-      '<div class="dl-hero-prog">' + barHTML(item, true) + '<p class="dl-hero-pct"><b data-dl-pct>' + (p == null ? '—' : p + ' %') + '</b> <span data-dl-sub>' + esc(itemSubtitle(item)) + '</span></p></div>' +
-      '<dl class="dl-stats">' +
-        stat('rate', tr('Débit'), s === 'running' ? '…' : '—') +
-        stat('eta', tr('Temps restant'), s === 'running' ? tr('Calcul…') : s === 'paused' ? tr('En pause') : tr('En attente')) +
-        stat('start', item.startedAt ? tr('Commencé') : tr('Ajouté'), whenLabel(item.startedAt || item.createdAt)) +
-        stat('where', tr('Emplacement'), locationLabel()) +
-      '</dl>' +
-      '<div class="dl-hero-acts">' + acts + revealBtn() + '</div>' +
-    '</div>' +
-    '<div class="dl-graph" role="img" aria-label="' + esc(tr('Débit réseau sur la dernière minute')) + '" data-dl-graph>' +
-      '<div class="dl-graph-h"><span>' + tr('Réseau') + '</span><b data-dl-graph-now>0 o/s</b></div>' +
-      '<svg viewBox="0 0 ' + GRAPH_W + ' ' + GRAPH_H + '" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="dl-graph-g" x1="0" y1="0" x2="0" y2="1">' +
-        '<stop offset="0" stop-color="var(--accent)" stop-opacity="0.45"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>' +
-        '<path class="dl-graph-a" d="" fill="url(#dl-graph-g)" data-dl-graph-a/><path class="dl-graph-l" d="" data-dl-graph-l/></svg>' +
-      '<div class="dl-graph-f"><span>' + tr('Pic : {peak}', { peak: '<b data-dl-graph-peak>0 o/s</b>' }) + '</span><span>' + tr('1 min') + '</span></div>' +
-    '</div>' +
+      '<div class="dl-hero-acts">' + acts + '</div>' +
+    '</div>' + (s === 'running' ? graphHTML() : '') +
+    '<div class="dl-hero-prog">' + barHTML(item, true) + '<div class="dl-hero-pct"><p><b data-dl-pct>' + (p == null ? '—' : p + ' %') + '</b> <span data-dl-sub>' + esc(itemSubtitle(item)) + '</span></p>' +
+      (s === 'running' ? '<p class="dl-hero-own" data-dl-own hidden>' + tr('Débit') + ' <b data-dl-stat="rate">…</b></p><p>' + tr('Temps restant') + ' <b data-dl-stat="eta">' + tr('Calcul…') + '</b></p>' : '') + '</div></div>' +
   '</section>';
 }
 
@@ -302,19 +300,20 @@ function webCardsHTML() {
 
 function spaceCardHTML() {
   return '<section class="dl-card dl-space" aria-label="' + tr('Espace de stockage') + '" data-dl-space>' +
-    '<div class="dl-space-h"' + tvNav() + '><p class="dl-space-l" data-dl-space-l>' + tr('Espace utilisé…') + '</p><a class="dl-link" href="#/settings" data-dl-act="storage-settings">' + tr('Réglages de stockage') + '</a></div>' +
+    '<div class="dl-space-h"' + tvNav() + '><p class="dl-space-l" data-dl-space-l>' + tr('Espace utilisé…') + '</p>' +
+      '<a class="dl-ibtn" href="#/settings" data-dl-act="storage-settings" aria-label="' + tr('Réglages de stockage') + '" title="' + tr('Réglages de stockage') + '">' + ICON.gear + '</a></div>' +
     '<div class="dl-bar dl-bar-lg" role="progressbar" aria-label="' + tr('Espace utilisé') + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-dl-space-bar><i style="width:0%"></i></div>' +
-    '<div class="dl-space-f"><p class="dl-space-free" data-dl-space-free hidden></p><p class="dl-space-where">' + IC.folder + '<span title="' + esc(locationLabel()) + '">' + esc(locationLabel()) + '</span></p>' +
-    (isTvDevice() ? '' : revealBtn()) + '</div>' +
-    '<p class="dl-space-n" data-dl-space-n hidden></p></section>';
+    '<p class="dl-space-free" data-dl-space-free hidden></p><p class="dl-space-n" data-dl-space-n hidden></p>' +
+    '<div class="dl-space-f"' + tvNav() + '><p class="dl-space-where" data-dl-where>' + IC.folder + '<span>' + locationHTML() + '</span></p>' + revealBtn() + '</div></section>';
 }
 
 function headActionsHTML(items: Item[]) {
-  const active = items.some((it) => it.state === 'running' || it.state === 'pending');
-  const paused = items.some((it) => it.state === 'paused');
+  const queue = items.filter((it) => it.state !== 'done' && it.state !== 'error');
+  const active = queue.length > 1 && queue.some((it) => it.state !== 'paused');
+  const paused = queue.length > 1 && !active;
   return (active ? '<button type="button" class="btn btn-ghost btn-sm" data-dl-act="pause-all">' + DL_ICON.pause + '<span>' + tr('Tout mettre en pause') + '</span></button>'
     : paused ? '<button type="button" class="btn btn-ghost btn-sm" data-dl-act="resume-all">' + DL_ICON.play + '<span>' + tr('Tout reprendre') + '</span></button>' : '') +
-    (items.length ? '<button type="button" class="btn btn-sm dl-btn-d" data-dl-act="remove-all">' + tr('Tout supprimer') + '</button>' : '');
+    (items.length ? '<button type="button" class="btn btn-sm dl-clear" data-dl-act="remove-all">' + tr('Tout supprimer') + '</button>' : '');
 }
 
 const shell = (inner: string, actions = '') => topBar(false) +
@@ -356,9 +355,12 @@ function renderList() {
   // Web « Sur cet appareil » sans téléchargement dans l'app : la jauge de l'espace de l'app ne dit rien d'utile.
   const space = isWeb() && downloadDestination() === 'device' && !items.length ? '' : spaceCardHTML();
   // Ordre de lecture (et de la télécommande) : bannière, file, historique, puis espace et réglages du stockage.
+  const lists = section('dl-s-run', tr('File d’attente'), rest, off, queue.length > 1 ? queue : null) +
+    section('dl-s-done', off ? tr('Disponibles hors connexion') : tr('Terminés'), done, off);
+  const main = items.length ? lists : emptyHTML();
+  const side = space + webCardsHTML();
   body.innerHTML = bannersHTML(items) + (hero ? heroHTML(hero, off) : '') + // eslint-disable-line laststream/no-html-sink -- gabarits de l’écran, textes échappés par esc()
-    (items.length ? section('dl-s-run', tr('File d’attente'), rest, off, queue.length > 1 ? queue : null) +
-      section('dl-s-done', off ? tr('Disponibles hors connexion') : tr('Terminés'), done, off) + space : space + emptyHTML()) + webCardsHTML();
+    '<div class="dl-cols' + (main && side ? '' : ' is-solo') + '">' + (main ? '<div class="dl-main">' + main + '</div>' : '') + (side ? '<div class="dl-side">' + side + '</div>' : '') + '</div>';
   if (head) head.innerHTML = headActionsHTML(items); // eslint-disable-line laststream/no-html-sink -- gabarits de l’écran, textes échappés par esc()
   paintSpace();
   paintLive();
@@ -411,6 +413,11 @@ function tick() {
   paintLive();
 }
 
+const measuredFrom = (history: readonly number[]) => {
+  const i = history.findIndex((rate) => rate > 0);
+  return i < 0 ? history.length : i;
+};
+
 const setText = (el: Element | null, text: string) => { if (el && el.textContent !== text) el.textContent = text; };
 
 /** Débit, temps restant et graphe : mis à jour en place, sans redessin. */
@@ -425,9 +432,14 @@ function paintLive() {
       const eta = etaSeconds(item.bytesDone, item.bytesTotal, rate);
       setText(hero.querySelector('[data-dl-stat="eta"]'), eta === null ? (item.bytesTotal ? tr('Calcul…') : tr('Taille inconnue')) : formatDuration(eta));
     }
+    const own = hero.querySelector<HTMLElement>('[data-dl-own]');
+    if (own) own.hidden = items.filter((it: Item) => it.state === 'running').length < 2;
     const graph = hero.querySelector('[data-dl-graph]');
     if (graph) {
-      const { line, area } = graphPaths(v.meter.history, GRAPH_W, GRAPH_H);
+      const history = v.meter.history.slice(measuredFrom(v.meter.history));
+      const { line, area } = graphPaths(history, GRAPH_W, GRAPH_H);
+      const shown = (Math.max(GRAPH_MIN_POINTS, history.length) - 1) / (GRAPH_POINTS - 1) * GRAPH_W;
+      graph.querySelector('svg')!.setAttribute('viewBox', (GRAPH_W - shown).toFixed(1) + ' 0 ' + shown.toFixed(1) + ' ' + GRAPH_H);
       graph.querySelector('[data-dl-graph-l]')!.setAttribute('d', line);
       graph.querySelector('[data-dl-graph-a]')!.setAttribute('d', area);
       setText(graph.querySelector('[data-dl-graph-now]'), formatSpeed(v.meter.current()));
@@ -458,8 +470,11 @@ function paintSpace() {
     free.hidden = typeof s.available !== 'number';
     if (!free.hidden) free.textContent = tr('{free} libres sur le disque', { free: formatBytes(s.available) });
   }
-  bar.setAttribute('aria-valuenow', String(g.percent));
-  (bar.firstElementChild as HTMLElement).style.width = g.percent + '%';
+  const disk = s.limit === null && typeof s.available === 'number' ? s.used + s.available : 0;
+  const share = disk > 0 ? (s.used / disk) * 100 : g.percent;
+  bar.setAttribute('aria-valuenow', String(Math.round(share)));
+  (bar.firstElementChild as HTMLElement).style.width = share.toFixed(1) + '%';
+  bar.classList.toggle('has-use', s.used > 0);
   bar.classList.toggle('is-warn', g.level === 'warn');
   bar.classList.toggle('is-full', g.level === 'full');
   note.hidden = g.level === 'ok';

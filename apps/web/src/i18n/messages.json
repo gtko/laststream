@@ -185,9 +185,6 @@
  "1 jour": [
   "src/ui/forum.ts"
  ],
- "1 min": [
-  "src/ui/downloads.ts"
- ],
  "1 nouveau message": [
   "src/ui/partypanel.ts"
  ],
@@ -5934,9 +5931,6 @@
   "src/ui/socialConvThread.ts",
   "src/ui/socialProfile.ts",
   "src/ui/socialStatusEditor.ts"
- ],
- "Emplacement": [
-  "src/ui/downloads.ts"
  ],
  "Emporte un film pour le regarder sans connexion.": [
   "src/ui/featureCatalog.ts"
@@ -14801,9 +14795,6 @@
  ],
  "Répéter": [
   "src/ui/eveningForm.ts"
- ],
- "Réseau": [
-  "src/ui/downloads.ts"
  ],
  "Réseau coupé : reprise automatique au retour du réseau.": [
   "src/ui/downloadBtn.ts"
