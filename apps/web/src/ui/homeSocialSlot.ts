@@ -2,6 +2,7 @@
  * Emplacement posé par le gabarit de l'accueil, rempli par homeSocialRows.js chargé à la demande. Compte connecté, jamais sur un
  * profil enfant : aucune requête hors de ce cas. */
 import { getLayout } from '../data/homeLayout';
+import { settleBlock } from './homeGhost';
 import { socialAvailable } from './socialButton';
 
 /** Emplacement des trois sections ; chaîne vide si le social n'est pas disponible. */
@@ -16,5 +17,5 @@ export const homeSocialNowSlotHTML = () => (socialAvailable() && !getLayout().hi
 /** Remplit l'emplacement affiché ; un échec de chargement laisse l'accueil sans ces sections. */
 export function mountHomeSocial() {
   if (!['social-slot', 'social-mobile', 'social-now'].some((id) => document.getElementById(id)) || !socialAvailable()) return;
-  void import('./homeSocialRows').then((m) => m.paintHomeSocial()).catch(() => undefined);
+  void import('./homeSocialRows').then((m) => m.paintHomeSocial()).catch(() => undefined).finally(() => { settleBlock('social'); settleBlock('cont'); });
 }

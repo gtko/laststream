@@ -273,6 +273,7 @@ export async function loadSeason(m: Fiche, n: number, token: number, wantEp?: nu
   refreshWatchedUI();
   markNext(m);
   preloadNextEpisode(m, n, eps, today);
+  void import('./ficheDubs').then((d) => d.fillDubs(m, n, eps, token)).catch(() => undefined);
   // Saison de l’épisode à regarder : la carte (en cours, sinon prochain non vu, sinon dernier diffusé) est centrée, sans animation.
   const at = inProgressRef(m.key) || nextToWatch(m);
   const target = at && at.s === n ? focusEpisode(eps, { today, isSeen: (ep) => userStore.isWatched(m.key, n, ep), inProgress: (ep) => hasResume(m.key, n, ep) }) : null;
