@@ -1,7 +1,3 @@
-/* Interface du lecteur plein écran, dans l'esprit Netflix / Nuvio : barre haute (retour, titre, icônes), boutons centraux,
- * barre de position fine qui s'épaissit au survol, pastilles de saut, carte « épisode suivant » avec compte à rebours,
- * panneaux latéraux (épisodes ; audio et sous-titres sur deux colonnes ; vitesse ; infos), écran de pause.
- * Aucune logique de lecture ici : tout passe par les gestionnaires `h` fournis par session.ts. */
 import { esc } from '../ui/util';
 import { setOpenState } from '../ui/disclosure.js';
 import { LI } from './icons';
@@ -32,12 +28,9 @@ const PANEL_ALIAS: Record<string, string> = { audio: 'tracks', subtitles: 'track
 const REMAIN_KEY = 'laststream.player.remaining';
 const MARK_LABEL: Record<string, string> = { intro: tr('Intro'), recap: tr('Récap'), credits: tr('Générique'), postcredits: tr('Scène post-générique'), preview: tr('Aperçu') };
 const CINEMA_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9M12.4 3.4l3.1 4M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>';
-// Visage dans un cadre de visée : « Qui est à l'écran ? » (LAST-1692).
 const WHO_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><circle cx="12" cy="10" r="3"/><path d="M7 18c.8-2.300 2.700-3.500 5-3.500s4.200 1.200 5 3.500"/></svg>';
-// Crochets [ ] : début et fin d'un segment à marquer sur la barre.
 const MARK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H5v16h3M16 4h3v16h-3M9 12h6"/></svg>';
 const SHARE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v14"/></svg>';
-// Smiley de la maquette « Réagir ici » (18 px en bouton plein, 20 px en tactile : voir social-player.css).
 const REACT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg>';
 
 function skeleton() {
@@ -99,12 +92,11 @@ function skeleton() {
     '<div class="lp-toast" role="status" aria-live="polite"><span class="lp-toast-t"></span><button type="button" class="lp-toast-a" hidden></button></div>';
 }
 
-/** Remplace le contenu d'un bouton-icône seulement s'il diffère : pas de nœuds SVG recréés à chaque relevé. */
 const iconOf = new WeakMap<Element, string>();
 function setIcon(el: Element, html: string) {
   if (iconOf.get(el) === html) return;
   iconOf.set(el, html);
-  el.innerHTML = html; // eslint-disable-line laststream/no-html-sink -- icône SVG statique interne
+  el.innerHTML = html; // eslint-disable-line laststream/no-html-sink
 }
 
 export function createPlayerUI(h: PlayerUIHandlers) {
@@ -115,7 +107,7 @@ export function createPlayerUI(h: PlayerUIHandlers) {
   root.setAttribute('aria-modal', 'true');
   root.setAttribute('aria-label', tr('Lecteur vidéo'));
   root.hidden = true;
-  root.innerHTML = skeleton(); // eslint-disable-line laststream/no-html-sink -- gabarit fixe, libellés traduits
+  root.innerHTML = skeleton(); // eslint-disable-line laststream/no-html-sink
   document.body.appendChild(root);
   const q = <T extends HTMLElement = HTMLElement>(s: string): T => root.querySelector(s) as T;
   const mini = createMiniView(root, { state: h.miniState, action: (act: string, d?: unknown) => h.action(act, d), layout: (video, lay) => h.miniLayout(video, lay) });
@@ -124,12 +116,10 @@ export function createPlayerUI(h: PlayerUIHandlers) {
   const seek = q('[data-seek]');
   const vs = q<HTMLInputElement>('.lp-vslider');
   const reactBtn = q('[data-role="react"]');
-  // Bulles des notes (lecture) et popover « Réagir ici » (saisie) : ni l'un ni l'autre ne touche aux contrôles.
   const flash = document.createElement('div');
   flash.className = 'lp-nf-box';
   flash.setAttribute('role', 'status');
   flash.setAttribute('aria-live', 'polite');
-  // Réactions emoji des amis : grands emojis flottants au-dessus de la vidéo, en file (LAST-1614).
   const fx = document.createElement('div');
   fx.className = 'lp-rx';
   fx.setAttribute('aria-hidden', 'true');
@@ -153,7 +143,6 @@ export function createPlayerUI(h: PlayerUIHandlers) {
     onPick: (kind, body, also) => { const pos = reactPos; api.closeReact(true); h.react({ pos, kind, body, also }); },
     onCancel: () => api.closeReact(true),
   });
-  /** Rend le focus au marqueur de la note à `pos` ; si elle n'existe plus (note supprimée), au marqueur le plus proche, sinon au bouton de lecture. */
   function focusNoteMarker(pos: string) {
     const target = nearestMarker([...root.querySelectorAll<HTMLElement>('.lp-note')], pos);
     const fallback = target || q('[data-role="play"]') || seek;
@@ -185,7 +174,6 @@ export function createPlayerUI(h: PlayerUIHandlers) {
     onScrubEnd: (t) => { hideHover(); h.seekTo(t); },
     onClose: (back) => { wake(); syncOpeners(); if (back && !root.hidden && !markBtn.hidden) markBtn.focus({ preventScroll: true }); },
   });
-  // La couche des poignées est une sœur de la barre (les enfants d'un slider ARIA sont ignorés des lecteurs d'écran).
   const seekWrap = document.createElement('div');
   seekWrap.className = 'lp-seekwrap';
   seek.replaceWith(seekWrap);
@@ -195,7 +183,6 @@ export function createPlayerUI(h: PlayerUIHandlers) {
   const cinemaSum = createCinemaSummary(() => { cinemaSum.hide(); }, (pos) => h.seekTo(pos));
   const heat = q('.lp-heat');
   root.append(fx, flash, react.el, noteMenu.el, cinemaMenu.el, cinemaInd.el, cinemaSum.el);
-  // Le panneau s’arrête au-dessus de la barre de contrôles : sa hauteur réelle est lue par le CSS (--lp-bar-h).
   const bottomBar = q('.lp-bottom');
   const syncBarHeight = (): void => root.style.setProperty('--lp-bar-h', bottomBar.offsetHeight + 'px');
   if (typeof globalThis.ResizeObserver === 'function') new globalThis.ResizeObserver(syncBarHeight).observe(bottomBar);
@@ -208,12 +195,11 @@ export function createPlayerUI(h: PlayerUIHandlers) {
   let lastMarks: UiMark[] | undefined;
   let lastEnds = '';
   let remaining = false;
-  try { remaining = globalThis.localStorage.getItem(REMAIN_KEY) === '1'; } catch (_) { /* ignoré */ }
+  try { remaining = globalThis.localStorage.getItem(REMAIN_KEY) === '1'; } catch (_) {}
   let lastTap = { t: 0, side: '' };
   let pauseTimer: ReturnType<typeof setTimeout> | undefined;
   let pauseInfo: PauseInfo | null = null;
   let markList: UiMark[] = [];
-  /** Chapitres automatiques (LAST-1737) : { from, to (fractions), label, quote }. */
   let chapList: UiChapter[] = [];
 
   function flushHud(): void {
@@ -221,7 +207,6 @@ export function createPlayerUI(h: PlayerUIHandlers) {
     syncVisibleHud({ root, seek, vs, q, setIcon, setMarks: (m) => api.setMarks(m) }, last, { dragging, remaining, marks: lastMarks, endsText: lastEnds });
     lastMarks = undefined;
   }
-  // ---------- Surcouches : masquage après UI_IDLE_MS d'inactivité (horloge unique, voir idle.ts) ----------
   function wake() {
     const wasHidden = !root.classList.contains('is-ui');
     root.classList.add('is-ui');
@@ -234,15 +219,12 @@ export function createPlayerUI(h: PlayerUIHandlers) {
     }, UI_IDLE_MS);
   }
   root.addEventListener('mousemove', wake);
-  // Commandes visibles au moment où le doigt se pose (avant le réveil ci-dessous) : un toucher les masque seulement si elles
-  // étaient déjà là ; sinon le réveil au pointerdown puis le clic les faisaient clignoter sans jamais rester (recette LAST-1755).
   let uiAtDown = false;
   root.addEventListener('pointerdown', () => { uiAtDown = root.classList.contains('is-ui'); }, true);
   root.addEventListener('pointerdown', wake);
   root.addEventListener('touchstart', wake, { passive: true });
   root.addEventListener(WAKE_EVENT, wake);
 
-  // ---------- Clics, double-touche ----------
   const side = (e: MouseEvent) => {
     const r = root.getBoundingClientRect();
     const f = (e.clientX - r.left) / r.width;
@@ -256,9 +238,7 @@ export function createPlayerUI(h: PlayerUIHandlers) {
     el.classList.add('is-on');
     setTimeout(() => { el.hidden = true; }, 600);
   }
-  /** Zone de l'image (vidéo, sous-titres, écran de pause), hors boutons et panneaux : touches et gestes. */
   const onImage = (t: Element) => t === video || t.classList.contains('lp-av') || !!t.closest('.lp-av') || t.classList.contains('lp-subs') || t.classList.contains('lp-pause') || t.classList.contains('lp-pause-in') || t.classList.contains('lp-center');
-  // Gestes tactiles (LAST-1755) : glisser à droite pour le volume, à gauche pour la luminosité (si l'appareil la règle).
   const level = q('.lp-level');
   let levelTimer: ReturnType<typeof setTimeout> | undefined;
   const gestures = bindGestures(root, (t) => !root.classList.contains('is-mini') && !panelName && onImage(t), {
@@ -278,7 +258,6 @@ export function createPlayerUI(h: PlayerUIHandlers) {
   root.addEventListener('click', (e) => {
     const t = e.target instanceof Element ? e.target : null;
     if (!t) return;
-    // Mini-lecteur : un contrôle de la vignette agit, le reste de la vignette ramène au plein lecteur.
     if (root.classList.contains('is-mini')) {
       const m = t.closest<HTMLButtonElement>('[data-act]');
       if (m && !m.disabled) h.action(m.dataset.act as string, m.dataset); else h.action('expand');
@@ -289,12 +268,12 @@ export function createPlayerUI(h: PlayerUIHandlers) {
     if (a && !a.disabled) {
       const act = a.dataset.act as string;
       if (act.startsWith('panel:')) { api.togglePanel(act.slice(6)); return; }
-      if (act === 'toggle-remaining') { remaining = !remaining; try { globalThis.localStorage.setItem(REMAIN_KEY, remaining ? '1' : '0'); } catch (_) { /* ignoré */ } if (last) api.update(last); return; }
+      if (act === 'toggle-remaining') { remaining = !remaining; try { globalThis.localStorage.setItem(REMAIN_KEY, remaining ? '1' : '0'); } catch (_) {} if (last) api.update(last); return; }
       h.action(act, a.dataset);
       return;
     }
     if (!onImage(t)) return;
-    if (gestures.justGestured()) return; // fin d'un glissement volume / luminosité : pas une touche
+    if (gestures.justGestured()) return;
     if (panelName) { api.closePanel(); return; }
     const s = side(e);
     const touch = (e as PointerEvent).pointerType === 'touch';
@@ -307,12 +286,10 @@ export function createPlayerUI(h: PlayerUIHandlers) {
       else if (uiAtDown && root.classList.contains('is-ui') && last && !last.paused) root.classList.remove('is-ui');
       return;
     }
-    // Double-clic : plein écran, et le premier clic (lecture / pause) est annulé pour ne pas laisser le film en pause.
     if (dbl) { h.action('toggle-play'); h.action('fullscreen'); lastTap = { t: 0, side: '' }; return; }
     h.action('toggle-play');
   });
 
-  // ---------- Barre de position ----------
   const frac = (e: MouseEvent) => {
     const r = seek.getBoundingClientRect();
     return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
@@ -323,12 +300,10 @@ export function createPlayerUI(h: PlayerUIHandlers) {
   const hoverQ = q('.lp-hover-q');
   let previewTimer: ReturnType<typeof setTimeout> | undefined;
   let loadTimer: ReturnType<typeof setTimeout> | undefined;
-  // Animations d'ouverture / de fermeture (player.css : lp-in, lp-out). Chaque fin repose sur animationend, avec un repli minuté.
   const ENTER_MS = 320;
   const CLOSE_MS = 260;
-  let closeDone: ((ok: boolean) => void) | null = null; // résolution de la promesse de hide() en cours
+  let closeDone: ((ok: boolean) => void) | null = null;
   const reduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  /** Appelle `done` une seule fois, à la fin de l'animation en cours sur le lecteur ou au repli. Renvoie l'annulation. */
   function afterAnim(ms: number, done: () => void) {
     let fin = false;
     let t: ReturnType<typeof setTimeout> | undefined;
@@ -351,7 +326,6 @@ export function createPlayerUI(h: PlayerUIHandlers) {
     closeDone = null;
     if (d) d(ok);
   }
-  /** Cadre d'aperçu au-dessus de la barre, à la fraction `f` : image (si disponible), heure et nom du segment. */
   function showHover(f: number, time: number) {
     if (!last || !last.duration) return;
     const r = seek.getBoundingClientRect();
@@ -366,7 +340,6 @@ export function createPlayerUI(h: PlayerUIHandlers) {
     hover.style.left = clampTooltip(f * r.width, r.width, hover.offsetWidth || 120) + 'px';
     if (h.thumb) h.thumb(time);
   }
-  /** Chapitre survolé éclairé sur la barre. */
   function showChapter(chap: UiChapter | null | undefined) {
     const hl = q('.lp-chap-hl');
     if (!hl) return;
@@ -407,7 +380,6 @@ export function createPlayerUI(h: PlayerUIHandlers) {
   vs.addEventListener('input', () => h.setVolume(Number(vs.value) / 100));
   vs.addEventListener('keydown', (e) => { if (e.key.startsWith('Arrow')) e.stopPropagation(); });
 
-  // ---------- Panneaux (HTML dans panels.ts) ----------
   const focusKeyOf = (el: HTMLElement) => (el.dataset ? [el.dataset.act, el.dataset.id, el.dataset.key, el.dataset.val, el.dataset.by, el.dataset.rate, el.dataset.season, el.dataset.episode, el.tagName === 'SELECT' || el.tagName === 'INPUT' ? el.tagName : '', el.dataset.kind, el.dataset.seen].join('|') : '');
 
   function renderPanel() {
@@ -418,7 +390,7 @@ export function createPlayerUI(h: PlayerUIHandlers) {
     const act = document.activeElement && panel.contains(document.activeElement) ? document.activeElement as HTMLInputElement : null;
     const focusKey = act ? focusKeyOf(act) : null;
     const caret = act && act.matches('.lp-search') ? act.selectionStart : null;
-    panel.innerHTML = html; // eslint-disable-line laststream/no-html-sink -- HTML des panneaux (panels.ts), textes échappés par esc()
+    panel.innerHTML = html; // eslint-disable-line laststream/no-html-sink
     panel.className = 'lp-panel' + (panelName === 'tracks' ? ' is-wide' : panelName === 'episodes' ? ' is-eps' : '');
     syncBarHeight();
     panel.querySelectorAll('.lp-list, .lp-scroll, .lp-col').forEach((l, i) => { if (keep[i]) l.scrollTop = keep[i]; });
@@ -441,7 +413,6 @@ export function createPlayerUI(h: PlayerUIHandlers) {
     if (e.target instanceof HTMLDetailsElement) h.action('style-open', { open: e.target.open ? '1' : '0' });
   }, true);
 
-  // Boutons d'ouverture de la barre : `aria-expanded` et style actif suivent ce qu'ils ont ouvert (ODY-217).
   const openerBtns = Array.from(root.querySelectorAll<HTMLElement>('[data-act^="panel:"], [data-act="info"], [data-act="dialog"], [data-act="source"], [data-act="mark-open"], [data-act="react"], [data-act="cinema"]'));
   function syncOpeners() {
     for (const b of openerBtns) {
@@ -464,7 +435,6 @@ export function createPlayerUI(h: PlayerUIHandlers) {
     video,
     thumbCanvas: q<HTMLCanvasElement>('.lp-hover-c'),
     thumbImg: q<HTMLImageElement>('.lp-hover-i'),
-    /** Aperçu au clavier : montre le cadre à `time` un instant (saut de 10 s, flèches sur la barre). */
     previewTime(time: number, ms = 1300) {
       if (!last || !last.duration) return;
       showHover(Math.min(1, Math.max(0, time / last.duration)), time);
@@ -472,10 +442,9 @@ export function createPlayerUI(h: PlayerUIHandlers) {
       previewTimer = setTimeout(hideHover, ms);
     },
     get panel() { return panelName; },
-    /** Ouverture : fondu + léger zoom depuis la page ; la page n'est masquée (body.lp-covered) qu'une fois le lecteur opaque. */
     show() {
       const wasHidden = root.hidden;
-      settleClose(false); // réouverture pendant la fermeture : la fermeture est abandonnée
+      settleClose(false);
       root.hidden = false;
       root.classList.add('is-ui');
       if (wasHidden && !mini.active) {
@@ -485,10 +454,6 @@ export function createPlayerUI(h: PlayerUIHandlers) {
       } else if (!root.classList.contains('is-entering')) markCovered();
       wake();
     },
-    /**
-     * Fermeture : le lecteur redevient opaque (#000), la page réapparaît dessous et il s'efface en fondu. Résout `true` une fois
-     * masqué (`instant` : fermeture depuis la miniature, sans animation), `false` si un show() a repris la main entre-temps (l'appelant ne doit alors rien défaire).
-     */
     hide(instant = false) {
       const finish = () => { root.hidden = true; root.classList.remove('is-closing'); };
       api.closeMark(false); api.closePanel(true); api.setPauseScreen(null); api.closeReact(false); api.closeNoteMenu(false); flash.replaceChildren(); fxQueue.clear(); fx.replaceChildren();
@@ -507,28 +472,21 @@ export function createPlayerUI(h: PlayerUIHandlers) {
     isOpen: () => !root.hidden,
     wake, hideControls() { clearTimeout(hideTimer); root.classList.remove('is-ui'); releaseTvFocus(root); },
     focusFirst() { const c = q('[data-role="play"]'); if (c) c.focus({ preventScroll: true }); },
-    /** Bouton « Signaler un problème » : visible seulement si le feedback a une destination (Sentry ou forum). */
     syncFeedback() { q('[data-role="feedback"]').hidden = !feedbackAvailable(); },
     setHeading(title?: string, sub?: string) { q('.lp-title').textContent = title || ''; q('.lp-sub').textContent = sub || ''; mini.setTitle(title as string, sub); },
-    /** Mini-lecteur : vignette en bas à droite (ou barre mobile) à la place du plein écran. */
     setMini(on: boolean) {
       if (on) { api.closeMark(false); api.closePanel(true); mini.enter(); } else mini.leave();
     },
-    /** Reprend la géométrie du mini-lecteur (moteur mpv choisi ou quitté pendant la réduction). */
     relayoutMini() { mini.relayout(); },
     isMini: () => mini.active,
-    /** « Watch party » : compte connecté seulement (la visibilité des salons publics se règle dans le panneau). */
     setPartyAvailable(ok: boolean) { q('[data-role="party"]').hidden = !ok; },
-    /** Le bouton « Réduire » n'existe pas partout (lecteur natif Android : le PiP système suffit). */
     setMiniAvailable(ok: boolean) {
       q('[data-role="mini"]').hidden = !ok;
       const back = q('[data-role="back"]');
-      // Retour : le lecteur décide (lecture en cours réduite, sinon fermée) ; sans réduction possible, il ferme.
       back.dataset.act = ok ? 'leave' : 'close';
       back.setAttribute('aria-label', tr('Retour (Échap)'));
       back.dataset.tip = tr('Retour (Échap)');
     },
-    /** Chargeur (voir loaderView.ts) ; sans titre ni message, il s'efface en fondu et les contrôles prennent la place. */
     setLoading(title?: string | null, msg?: string | null, extra?: LoadingExtra) {
       const el = q('.lp-loading');
       clearTimeout(loadTimer);
@@ -540,14 +498,11 @@ export function createPlayerUI(h: PlayerUIHandlers) {
       el.hidden = false;
       renderLoading(el, title, msg, extra);
     },
-    /** Bloc à lire pendant le chargement : Précédemment / résumé et casting (loadContext.ts). */
     setLoadContext(ctx: LoadContext | null) { renderLoadContext(q('.lp-loading'), ctx); },
-    /** Recherche d'épisode : focus du champ à l'ouverture, de la loupe à la fermeture. */
     focusEpSearch(open: boolean) {
       const el = panel.querySelector<HTMLElement>(open ? '.lp-search' : '[data-act="ep-search"]');
       if (el) el.focus({ preventScroll: true });
     },
-    /** Fait défiler la liste d'épisodes jusqu'à l'épisode donné (0 : aucun) et lui donne le focus. */
     revealEpisode(n?: number | null) {
       const row = n ? panel.querySelector<HTMLElement>('.lp-ep-row[data-ep="' + n + '"] .lp-ep') : null;
       if (!row) return;
@@ -560,15 +515,13 @@ export function createPlayerUI(h: PlayerUIHandlers) {
       if (!title) return;
       q('.lp-err-title').textContent = title;
       q('.lp-err-msg').textContent = msg || '';
-      q('.lp-err-actions').innerHTML = (actions as ErrorAction[]).map((a, i) => '<button type="button" class="btn ' + (i === 0 ? 'btn-primary' : 'btn-ghost') + '" data-act="' + esc(a.act) + '">' + esc(a.label) + '</button>').join(''); // eslint-disable-line laststream/no-html-sink -- actions échappées par esc()
-      // Erreur interceptée : notée pour le feedback (LAST-1654), avec un lien « Signaler ce problème » s'il a une destination.
+      q('.lp-err-actions').innerHTML = (actions as ErrorAction[]).map((a, i) => '<button type="button" class="btn ' + (i === 0 ? 'btn-primary' : 'btn-ghost') + '" data-act="' + esc(a.act) + '">' + esc(a.label) + '</button>').join(''); // eslint-disable-line laststream/no-html-sink
       noteError({ where: 'player', title, message: msg || '' });
       q('.lp-err-report').hidden = !feedbackAvailable();
       root.classList.add('is-ui');
       const f = root.querySelector<HTMLElement>('.lp-err-actions button');
       if (f) f.focus({ preventScroll: true });
     },
-    /** `st` : état du moteur (voir engines.ts). */
     update(st: UiPlayState, marks?: UiMark[]) {
       const resumed = !!last && last.paused && !st.paused;
       last = st;
@@ -580,7 +533,6 @@ export function createPlayerUI(h: PlayerUIHandlers) {
       if (st.paused) root.classList.add('is-ui');
       else if (resumed) wake();
       if (root.classList.contains('is-ui')) flushHud();
-      // Écran de pause : après 8 s à l'arrêt (hors panneau ouvert et hors « Qui est à l'écran ? », qui montre l'image).
       const who = root.classList.contains('is-who');
       if (st.paused && pauseInfo && !panelName && !who) {
         if (!pauseTimer) pauseTimer = setTimeout(() => { if (last && last.paused && !panelName && !root.classList.contains('is-who')) q('.lp-pause').hidden = false; }, 8000);
@@ -590,20 +542,18 @@ export function createPlayerUI(h: PlayerUIHandlers) {
         q('.lp-pause').hidden = true;
       }
     },
-    /** `loading` : seuls retour, titre et « Sources » restent visibles ; `ready` : les contrôles apparaissent puis se masquent seuls. */
     setPhase(phase: string) {
       root.classList.toggle('is-loading', phase === 'loading');
       root.classList.toggle('is-ready', phase === 'ready');
       if (phase === 'ready') wake();
       else { root.classList.add('is-ui'); clearTimeout(hideTimer); }
     },
-    /** Informations de l'écran de pause : { logo, title, episode, synopsis, backdrop } ou null. */
     setPauseScreen(info: PauseInfo | null) {
       pauseInfo = info;
       const el = q('.lp-pause');
       if (!info) { clearTimeout(pauseTimer); pauseTimer = undefined; el.hidden = true; return; }
       el.style.backgroundImage = info.backdrop ? 'linear-gradient(90deg, rgba(0,0,0,.88) 0%, rgba(0,0,0,.55) 60%, rgba(0,0,0,.35) 100%), url("' + info.backdrop + '")' : '';
-      q('.lp-pause-logo').innerHTML = info.logo ? '<img src="' + esc(info.logo) + '" alt="' + esc(info.title) + '">' : '<span>' + esc(info.title) + '</span>'; // eslint-disable-line laststream/no-html-sink -- logo et titre échappés par esc()
+      q('.lp-pause-logo').innerHTML = info.logo ? '<img src="' + esc(info.logo) + '" alt="' + esc(info.title) + '">' : '<span>' + esc(info.title) + '</span>'; // eslint-disable-line laststream/no-html-sink
       q('.lp-pause-ep').textContent = info.episode || '';
       q('.lp-pause-syn').textContent = info.synopsis || '';
     },
@@ -613,12 +563,8 @@ export function createPlayerUI(h: PlayerUIHandlers) {
       if (el.dataset.key === key) return;
       el.dataset.key = key;
       markList = marks;
-      el.innerHTML = marks.map((m) => '<i class="lp-mark lp-mark-' + m.kind + '" title="' + MARK_LABEL[m.kind] + '" style="left:' + m.from * 100 + '%;width:' + Math.max(0.4, (m.to - m.from) * 100) + '%"></i>').join(''); // eslint-disable-line laststream/no-html-sink -- gabarit local, valeurs numériques et libellés fixes
+      el.innerHTML = marks.map((m) => '<i class="lp-mark lp-mark-' + m.kind + '" title="' + MARK_LABEL[m.kind] + '" style="left:' + m.from * 100 + '%;width:' + Math.max(0.4, (m.to - m.from) * 100) + '%"></i>').join(''); // eslint-disable-line laststream/no-html-sink
     },
-    /**
-     * Chapitres automatiques (LAST-1737) : `list` = { from, to } en fractions de la durée, `label`, `quote` ; la barre est
-     * coupée à chaque changement de scène et l'aperçu au survol nomme la scène. Liste vide : barre d'origine.
-     */
     setChapters(list: UiChapter[]) {
       const el = q('.lp-chaps');
       const key = JSON.stringify(list);
@@ -639,7 +585,6 @@ export function createPlayerUI(h: PlayerUIHandlers) {
         el.append(hl);
       }
     },
-    /** Marqueurs des notes sur la piste (groupes de `clusterNotes`) ; un clic amène la lecture à la note. */
     setNoteMarkers(clusters: NoteCluster[]) {
       const own = {
         mine: (n: Note) => n.author.pid === h.myPid(),
@@ -652,23 +597,19 @@ export function createPlayerUI(h: PlayerUIHandlers) {
         },
       };
       const layer = q('.lp-notes');
-      // Le rendu remplace tous les repères : le focus d'un repère (clavier, lecteur d'écran) est rendu au même repère, ou au plus proche.
       const keep = layer.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.pos : null;
       renderNoteMarkers(layer, clusters, (pos) => h.seekTo(pos), own);
       if (keep != null) focusNoteMarker(keep);
       if (noteMenu.isOpen()) noteMenu.refresh(clusters.flatMap((c) => c.notes));
     },
-    /** « Réagir ici » n'apparaît qu'avec le social disponible (jamais pour un profil enfant). */
     setNotesAvailable(ok: boolean) {
       reactBtn.hidden = !ok;
       if (!ok) api.closeReact(false);
     },
-    /** Le marquage de segment n'existe qu'avec un épisode identifié et un serveur configuré. */
     setMarkAvailable(ok: boolean) {
       markBtn.hidden = !ok;
       if (!ok) api.closeMark(false);
     },
-    /** Ouvre le marquage sur la barre : poignées de début et de fin, type, Envoyer. */
     openMark() {
       api.closeNoteMenu(false);
       if (!last || !Number.isFinite(last.duration) || last.duration <= 0) return;
@@ -682,7 +623,6 @@ export function createPlayerUI(h: PlayerUIHandlers) {
     closeMark(back?: boolean) { mark.close(!!back); },
     isMarkOpen: () => mark.isOpen(),
     isReactOpen: () => react.isOpen(),
-    /** Bulle brève à la lecture d'une note : elle disparaît seule après ~4 s et ne capte pas les clics. */
     showNoteFlash(note: Note) {
       if (note.kind === 'emoji') { fxQueue.push({ emoji: note.body, name: note.author.handle.name }); return; }
       const node = noteFlashEl(note);
@@ -691,7 +631,6 @@ export function createPlayerUI(h: PlayerUIHandlers) {
       const t = setTimeout(() => { flashTimers.delete(t); node.remove(); }, 4000);
       flashTimers.add(t);
     },
-    /** Popover « Réagir ici » pour la position `pos` (secondes), figée à l'ouverture. */
     openReact(pos: number, opts?: ReactOpts) {
       api.closeNoteMenu(false);
       reactPos = pos;
@@ -702,8 +641,6 @@ export function createPlayerUI(h: PlayerUIHandlers) {
       react.open(formatClock(pos), opts);
       syncOpeners();
     },
-    // ---------- Social v3 : carte de chaleur, anti-spoiler, puce « regarde aussi », mode cinéma ----------
-    /** Carte de chaleur au-dessus de la barre : barres { h (0..1), level (0..3) } ; liste vide = masquée. */
     setHeat(bars: HeatBar[]) {
       heat.replaceChildren();
       heat.hidden = !bars.length;
@@ -714,18 +651,15 @@ export function createPlayerUI(h: PlayerUIHandlers) {
         heat.append(i);
       }
     },
-    /** Position de lecture sur la carte (les tranches suivantes sont estompées si antiSpoiler) et marqueurs estompés. */
     setSocialTime(time: number, duration: number, antiSpoiler: boolean) {
       fadeFutureMarkers(q('.lp-notes'), time, antiSpoiler);
       const bars = heat.children;
       const at = antiSpoiler ? bucketAt(time, duration, bars.length) : bars.length;
       for (let i = 0; i < bars.length; i++) (bars[i] as Element).classList.toggle('is-future', antiSpoiler && i > at);
     },
-    /** Classes de masquage du social (mode cinéma ou « messages seulement ») : voir social-player.css. */
     setSocialHidden(hidden: ReadonlySet<string>) {
       for (const k of ['notes', 'markers', 'friendsPresence']) root.classList.toggle('lp-hide-' + k, hidden.has(k));
     },
-    /** « X regarde aussi · 1:12:20 [Se caler sur elle] » ; null = retirée. */
     setFriendChip(info: FriendChip | null) {
       const chip = q('.lp-watchchip');
       if (!info) { chip.hidden = true; return; }
@@ -765,7 +699,6 @@ export function createPlayerUI(h: PlayerUIHandlers) {
     isCinemaMenuOpen: () => cinemaMenu.isOpen(),
     showCinemaSummary(s: MissedSummary) { wake(); cinemaSum.show(s); },
     hideCinemaSummary() { cinemaSum.hide(); },
-    /** Ferme le menu Modifier / Supprimer ; `back` rend le focus au marqueur de la note. */
     closeNoteMenu(back?: boolean) {
       if (!noteMenu.isOpen()) return;
       const pos = noteMenu.anchorPos();
@@ -773,7 +706,6 @@ export function createPlayerUI(h: PlayerUIHandlers) {
       syncOpeners();
       if (back && !root.hidden) focusNoteMarker(pos);
     },
-    /** Ferme le popover ; `back` rend le focus au bouton « Réagir ici ». */
     closeReact(back?: boolean) {
       if (!react.isOpen()) return;
       react.close();
@@ -785,11 +717,8 @@ export function createPlayerUI(h: PlayerUIHandlers) {
       q('[data-role="next"]').hidden = !hasNext;
     },
     setPipAvailable(ok: boolean) { q('[data-role="pip"]').hidden = !ok; },
-    /** « Qui est à l'écran ? » : lecteur web avec un casting illustré (voir sessionWho.ts). */
     setWhoAvailable(ok: boolean) { q('[data-role="who"]').hidden = !ok; },
-    /** Bouton « Caster » : un appareil Chromecast est visible et la source est lue dans la page. */
     setCastAvailable(ok: boolean) { q('[data-role="cast"]').hidden = !ok; },
-    /** Écran de diffusion : { label, time, duration, paused, backdrop } pendant la lecture sur le téléviseur, null sinon. */
     setCasting(c: CastingInfo | null) {
       const el = q('.lp-cast');
       const was = !el.hidden;
@@ -801,7 +730,6 @@ export function createPlayerUI(h: PlayerUIHandlers) {
       q('.lp-cast-time').textContent = c.duration > 0 ? formatClock(c.time) + ' / ' + formatClock(c.duration) : formatClock(c.time);
       q('[data-act="cast-toggle"]').textContent = c.paused ? tr('Lecture') : tr('Pause');
       el.style.backgroundImage = c.backdrop ? 'linear-gradient(rgba(0,0,0,.78), rgba(0,0,0,.78)), url("' + c.backdrop + '")' : '';
-      // Focus prêt pour la télécommande et le clavier à l'ouverture de l'écran.
       if (!was && !panelName) q('[data-act="cast-here"]').focus({ preventScroll: true });
     },
     setSkip(seg: Pick<SkipSegment, 'kind' | 'inferred'> | null) {
@@ -809,15 +737,13 @@ export function createPlayerUI(h: PlayerUIHandlers) {
       if (!seg) { b.hidden = true; q('.lp-skipno').hidden = true; return; }
       const wasHidden = b.hidden;
       const key = seg.kind + (seg.inferred ? '?' : '');
-      if (wasHidden || b.dataset.kind !== key) { b.dataset.kind = key; b.innerHTML = LI.skip + '<span>' + esc(skipLabel(seg)) + '</span>'; } // eslint-disable-line laststream/no-html-sink -- libellé échappé par esc()
+      if (wasHidden || b.dataset.kind !== key) { b.dataset.kind = key; b.innerHTML = LI.skip + '<span>' + esc(skipLabel(seg)) + '</span>'; } // eslint-disable-line laststream/no-html-sink
       const no = q('.lp-skipno');
       no.hidden = !seg.inferred;
       no.textContent = seg.kind === 'intro' ? tr('Ce n’est pas l’intro') : seg.kind === 'recap' ? tr('Ce n’est pas le récap') : tr('Ce n’est pas ça');
       b.hidden = false;
-      // Focus prêt pour la télécommande (Entrée) dès l'apparition, sans voler le focus d'un panneau ou d'une fenêtre ouverts.
       if (wasHidden && !panelName && !document.querySelector('#modal:not([hidden])')) b.focus({ preventScroll: true });
     },
-    /** « Fin à 23 h 52 » à côté du temps (LAST-1703) ; texte vide : masqué. Réécrit seulement quand l'interface est visible. */
     setEndsAt(text: string) {
       lastEnds = text;
       if (!root.classList.contains('is-ui')) return;
@@ -825,7 +751,6 @@ export function createPlayerUI(h: PlayerUIHandlers) {
       if (el.textContent !== text) el.textContent = text;
       el.hidden = !text;
     },
-    /** Carte « épisode suivant » : { title, still, countdown, ratio, kicker?, playLabel?, note?, late? }. `late` : rappel du soir, « On continue » / « Arrêter là ». */
     setNextCard(card: NextCard | null) {
       const el = q('.lp-next');
       if (!card) { el.hidden = true; el.dataset.key = ''; el.classList.remove('is-late'); return; }
@@ -838,7 +763,7 @@ export function createPlayerUI(h: PlayerUIHandlers) {
         const ring = card.countdown !== null
           ? '<span class="lp-ring" aria-label="' + tr('Lancement dans {countdown} secondes', { countdown: card.countdown }) + '"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="' + r + '" class="lp-ring-bg"/><circle cx="24" cy="24" r="' + r + '" class="lp-ring-fg" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + (c * (1 - card.ratio)).toFixed(1) + '" transform="rotate(-90 24 24)"/></svg><b>' + card.countdown + '</b></span>'
           : '';
-        el.innerHTML = '<span class="lp-next-still">' + (card.still ? '<img src="' + esc(card.still) + '" alt="">' : '') + ring + '</span>' + // eslint-disable-line laststream/no-html-sink -- textes de la carte échappés par esc()
+        el.innerHTML = '<span class="lp-next-still">' + (card.still ? '<img src="' + esc(card.still) + '" alt="">' : '') + ring + '</span>' + // eslint-disable-line laststream/no-html-sink
           '<div class="lp-next-body"><p class="lp-next-k">' + esc(card.kicker || tr('Épisode suivant')) + '</p><p class="lp-next-t">' + esc(card.title) + '</p>' +
           (card.note ? '<p class="lp-next-note">' + esc(card.note) + '</p>' : '') +
           '<div class="lp-next-actions"><button type="button" class="btn btn-primary" data-act="next" aria-label="' + esc(card.late ? tr('On continue avec l’épisode suivant') : tr('Lire maintenant') + ' ' + (card.playLabel ? tr('la partie suivante') : tr('l’épisode suivant'))) + '">' + LI.next + esc(card.playLabel || tr('Lire maintenant')) + '</button>' +
@@ -848,10 +773,8 @@ export function createPlayerUI(h: PlayerUIHandlers) {
       }
       el.classList.toggle('is-late', !!card.late);
       el.hidden = false;
-      // Rappel du soir : « On continue » prêt pour la télécommande (OK), sans voler le focus d'un panneau ou d'une fenêtre.
       if (lateNew && !panelName && !document.querySelector('#modal:not([hidden])')) { const b = el.querySelector<HTMLElement>('[data-act="next"]'); if (b) b.focus({ preventScroll: true }); }
     },
-    /** Films, au générique : « Plus d'infos » et « Recommandés ». */
     setEndRow(show: boolean) {
       const el = q('.lp-endrow');
       if (!show) { el.hidden = true; return; }
@@ -861,13 +784,11 @@ export function createPlayerUI(h: PlayerUIHandlers) {
     setResume(pos: number | null) {
       const el = q('.lp-resume');
       if (pos === null) { el.hidden = true; return; }
-      el.innerHTML = '<p>' + tr('Tu en étais à <strong>{pos}</strong>', { pos: formatClock(pos) }) + '</p><div><button type="button" class="btn btn-primary" data-act="resume">' + tr('Reprendre à {pos}', { pos: formatClock(pos) }) + '</button><button type="button" class="btn btn-ghost" data-act="restart">' + tr('Recommencer') + '</button></div>'; // eslint-disable-line laststream/no-html-sink -- gabarit fixe, heure formatée
+      el.innerHTML = '<p>' + tr('Tu en étais à <strong>{pos}</strong>', { pos: formatClock(pos) }) + '</p><div><button type="button" class="btn btn-primary" data-act="resume">' + tr('Reprendre à {pos}', { pos: formatClock(pos) }) + '</button><button type="button" class="btn btn-ghost" data-act="restart">' + tr('Recommencer') + '</button></div>'; // eslint-disable-line laststream/no-html-sink
       el.hidden = false;
       const b = el.querySelector<HTMLElement>('[data-act="resume"]');
       if (b) b.focus({ preventScroll: true });
     },
-    /** Sous-titre à l'écran. `bottomHtml` : second sous-titre (mode apprentissage) : la langue apprise (`htmlText`) en haut,
-     * plus petite et en italique, la langue principale dessous. */
     setCue(htmlText: string, cue: unknown, bottomHtml = '') {
       const el = q('.lp-subs'), style = cue as CueStyle;
       const dual = !!(htmlText && bottomHtml);
@@ -877,10 +798,9 @@ export function createPlayerUI(h: PlayerUIHandlers) {
       const key = htmlText + '\u0000' + bottomHtml;
       if (el.dataset.html === key) return;
       el.dataset.html = key;
-      if (dual) el.innerHTML = '<span class="lp-sub-top">' + htmlText + '</span><span class="lp-sub-bot">' + bottomHtml + '</span>'; // eslint-disable-line laststream/no-html-sink -- cues échappées par cueHtml (subs.ts)
-      else { const one = htmlText || bottomHtml; el.innerHTML = one ? '<span>' + one + '</span>' : ''; } // eslint-disable-line laststream/no-html-sink -- cues échappées par cueHtml (subs.ts)
+      if (dual) el.innerHTML = '<span class="lp-sub-top">' + htmlText + '</span><span class="lp-sub-bot">' + bottomHtml + '</span>'; // eslint-disable-line laststream/no-html-sink
+      else { const one = htmlText || bottomHtml; el.innerHTML = one ? '<span>' + one + '</span>' : ''; } // eslint-disable-line laststream/no-html-sink
     },
-    /** Note persistante sur l'image (ex. « Son DTS non pris en charge ») ; `link` { label, href } ajoute un lien ; vide : masquée. */
     setSoundNote(text?: string, link?: UiLink) {
       const el = q('.lp-sndnote');
       el.textContent = text || '';
@@ -894,7 +814,6 @@ export function createPlayerUI(h: PlayerUIHandlers) {
       }
       el.hidden = !text;
     },
-    /** Message bref ; `action` { label, run } ajoute un bouton (ex. « Annuler »). */
     toast(msg: string, ms = 3200, action?: ToastAction) {
       const t = q('.lp-toast');
       q('.lp-toast-t').textContent = msg;
@@ -933,14 +852,13 @@ export function createPlayerUI(h: PlayerUIHandlers) {
       const t = c && (c.querySelector<HTMLElement>('.lp-opt.is-on') || c.querySelector<HTMLElement>('button:not([disabled])'));
       if (t) t.focus({ preventScroll: true });
     },
-    /** Panneau dont le contenu est fourni par l'appelant (sélecteur de sources) ; renvoie l'élément hôte. */
     mountPanel(name: string, title: string) {
       panelName = name;
       panel.hidden = false;
       panel.className = 'lp-panel is-wide is-host';
       syncBarHeight();
       root.classList.add('has-panel', 'is-ui');
-      panel.innerHTML = head(title) + '<div class="lp-host"></div>'; // eslint-disable-line laststream/no-html-sink -- titre échappé par head()
+      panel.innerHTML = head(title) + '<div class="lp-host"></div>'; // eslint-disable-line laststream/no-html-sink
       syncOpeners();
       return panel.querySelector('.lp-host') as HTMLElement;
     },
@@ -956,7 +874,6 @@ export function createPlayerUI(h: PlayerUIHandlers) {
       syncOpeners();
       if (!silent) { api.focusFirst(); if (h.panelClosed) h.panelClosed(was); }
     },
-    /** Déplacement au clavier / à la télécommande dans le panneau ouvert. */
     navPanel(dir: string) {
       if (panelName === 'sources') return;
       const items = Array.from(panel.querySelectorAll<HTMLElement>('button:not([disabled]), select'));
@@ -980,7 +897,6 @@ export function createPlayerUI(h: PlayerUIHandlers) {
         if (dir === 'left') api.closePanel();
         return;
       }
-      // Haut / bas : reste dans la colonne courante pour le panneau à deux colonnes.
       const colEl = panelName === 'tracks' && cur ? cur.closest('[data-col]') : null;
       const scope = colEl ? Array.from(colEl.querySelectorAll<HTMLElement>('button:not([disabled])')) : items;
       const j = scope.indexOf(cur as HTMLElement);

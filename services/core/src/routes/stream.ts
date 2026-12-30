@@ -18,14 +18,9 @@ import { libreStreams, libresOfDeps } from '../lt/libres.js';
 const MOVIE_ID = /^tt\d{1,12}$/;
 const SERIES_ID = /^(tt\d{1,12}):(\d{1,4}):(\d{1,4})$/;
 const CACHE_CONTROL = 'max-age=60';
-/** Résultat partiel (indexeurs lents en cours) : jamais mis en cache par le client, il doit être rechargé. */
 const PARTIAL_CACHE_CONTROL = 'no-store';
 const HOST_PATTERN = /^(?:[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*|\[[0-9A-Fa-f:.]+\])(?::\d{1,5})?$/;
 
-/**
- * Identifiant Stremio → ContentRef. Film : `tt1234567`. Épisode : `tt1234567:S:E`.
- * Renvoie undefined si le type n'est pas movie/series ou si l'identifiant ne correspond pas au type.
- */
 function parseContentRef(type: string, id: string): ContentRef | undefined {
   if (type === 'movie') {
     return MOVIE_ID.test(id) ? { type: 'movie', id, imdbId: id } : undefined;
@@ -42,17 +37,12 @@ function parseContentRef(type: string, id: string): ContentRef | undefined {
 const ALT_ID = /^(?:mal|kitsu):[1-9]\d{0,8}:[1-9]\d{0,3}$/;
 const ALT_IDS_MAX = 2;
 
-/**
- * Identifiants d'anime de l'épisode (`?alt=mal:<id>:<épisode>,kitsu:<id>:<épisode>`), fournis par l'app pour un anime en
- * numérotation MyAnimeList. Séries seulement ; valeur mal formée ignorée.
- */
 function withAltIds(ref: ContentRef, alt: string | string[] | undefined): ContentRef {
   if (ref.type !== 'series' || typeof alt !== 'string') return ref;
   const ids = [...new Set(alt.split(',').filter((id) => ALT_ID.test(id)))].slice(0, ALT_IDS_MAX);
   return ids.length === 0 ? ref : { ...ref, altIds: ids };
 }
 
-/** Ce que publicBaseUrl lit d'une requête : son URL et ses en-têtes (HonoRequest, ou une requête simulée). */
 export interface RequestLike {
   url: string;
   header(name: string): string | undefined;
@@ -62,13 +52,6 @@ function firstToken(value: string | undefined): string | undefined {
   return value?.split(',')[0]?.trim() || undefined;
 }
 
-/**
- * Base publique des liens de lecture.
- * - LASTADDON_PUBLIC_URL, si défini (validé au démarrage), prime toujours.
- * - Sinon, en mode public (LASTADDON_PUBLIC=1) : erreur, la base doit être configurée (voir assertStartupEnv).
- * - Sinon : protocole et hôte de la requête. X-Forwarded-Proto / X-Forwarded-Host ne sont lus que si
- *   LASTADDON_TRUST_PROXY=1 ou si la requête vient du relais authentifié (LASTADDON_EDGE_SECRET) ; valeurs validées (protocole http(s), hôte au format nom ou IP avec port).
- */
 export function publicBaseUrl(req: RequestLike, edge = false): string {
   const configured = configuredPublicUrl();
   if (configured !== undefined) return configured;
@@ -86,32 +69,20 @@ export function publicBaseUrl(req: RequestLike, edge = false): string {
   return `${scheme}://${host ?? 'localhost'}`;
 }
 
-/**
- * Le serveur n'appelle jamais AllDebrid (compte sanctionné pour des appels depuis des IP de serveurs). Les torrents sont
- * livrés sans lien ; l'appareil vérifie le cache et débride avec sa propre clé, depuis son IP.
- */
 const noticeOf = (config: Config): { debrid: 'client'; onlyCached: boolean } => ({ debrid: 'client', onlyCached: config.onlyCached });
 
-/** Addons bloqués pour le serveur : l'appareil les interroge lui-même (champ absent quand il n'y en a pas). */
 const deviceOf = (c: Ctx, result: { deviceFetch?: DeviceFetchEntry[] }): { deviceFetch?: DeviceFetchEntry[] } => {
   if (result.deviceFetch === undefined || result.deviceFetch.length === 0) return {};
-  // Les URL peuvent porter la clé de débrideur de l'utilisateur : jamais mises en cache.
   c.header('Cache-Control', PARTIAL_CACHE_CONTROL);
   return { deviceFetch: result.deviceFetch };
 };
 
-/** Film pas encore disponible en numérique : `notYetDigital` (et la date de sortie numérique annoncée, si connue). */
 const notYetDigitalOf = (result: { notYetDigital?: boolean; digitalDate?: string }): { notYetDigital?: true; digitalDate?: string } => {
   if (result.notYetDigital !== true) return {};
   return result.digitalDate === undefined ? { notYetDigital: true } : { notYetDigital: true, digitalDate: result.digitalDate };
 };
 
-/**
- * Route Stremio : GET /:config/stream/:type/:id.json.
- * Configuration invalide : 400 sans détail. Type ou identifiant hors format : liste vide.
- */
 export function registerStreamRoutes(app: App, deps: AppDeps, backend: UserBackend): void {
-  /** Configuration de l'URL, complétée par les clés serveur, ou la réponse 400 à renvoyer. */
   const configOf = async (c: Ctx): Promise<Config | Response> => {
     try {
       const decoded = decodeConfig(c.req.param('config') as string, deps.secret, { allowPlain: deps.allowPlain });
@@ -124,7 +95,6 @@ export function registerStreamRoutes(app: App, deps: AppDeps, backend: UserBacke
     }
   };
 
-  // État partagé de lecture (packs, hébergeurs en panne, torrents) : créé ici, la plateforme étant installée.
   const playState = defaultPlayState();
 
   const contextOf = (c: Ctx, wait: PipelineContext['wait']): PipelineContext => ({
@@ -148,11 +118,6 @@ export function registerStreamRoutes(app: App, deps: AppDeps, backend: UserBacke
     }
   };
 
-  /**
-   * GET /:config/stream/:type/:id.json. Les indexeurs lents ne retardent pas la réponse : passé l'échéance douce, les
-   * flux arrivés sont rendus avec `pending` (noms des indexeurs en cours) et `laststream.partial`. `?wait=full` attend
-   * tous les indexeurs (dans le budget dur).
-   */
   app.get('/:config/stream/:type/:idjson{[^/]+\\.json}', async (c) => {
     const config = await configOf(c);
     if (config instanceof Response) return config;
@@ -162,14 +127,11 @@ export function registerStreamRoutes(app: App, deps: AppDeps, backend: UserBacke
     if (parsed === undefined) return sendJson(c, { streams: [] });
     const ref = withAltIds(parsed, queryParams(c).alt);
 
-    // Addons amont : manifest (nom, logo) chargé en arrière-plan, pour les provenances affichées aux requêtes suivantes.
     if (deps.fetch === undefined) {
       for (const source of config.sources) if (source.type === 'upstream' && source.enabled !== false) warmUpstreamManifest(source);
     }
     const result = await getStreams(config, ref, contextOf(c, queryParams(c).wait === 'full' ? 'full' : 'soft'));
-    // Classiques libres (lt/libres.ts) : liens directs Archive et Commons en tête, pour tout le monde, sans source configurée.
     if (ref.type === 'movie') result.streams = [...(await libreStreamsOf(ref.imdbId)), ...result.streams];
-    // Registre des URL émises (miniatures) : écrit après la réponse, sans la retarder.
     platform().scheduler.background(issuedUrls().noteStreams(result.streams));
     if (result.partial === true) {
       c.header('Cache-Control', PARTIAL_CACHE_CONTROL);
@@ -178,7 +140,6 @@ export function registerStreamRoutes(app: App, deps: AppDeps, backend: UserBacke
     return sendJson(c, { streams: result.streams, ...deviceOf(c, result), ...notYetDigitalOf(result), ...noticeOf(config) });
   });
 
-  /** GET /:config/lt/streams/status/:type/:id : `{ pending, count }`, sans lancer de recherche. */
   app.get('/:config/lt/streams/status/:type/:id', async (c) => {
     const config = await configOf(c);
     if (config instanceof Response) return config;

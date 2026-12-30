@@ -1,10 +1,3 @@
-/* Téléphone télécommande (LAST-1690), côté écran (TV, app ordinateur, navigateur). Chargé à la demande : à l'ouverture de
- * « Piloter avec mon téléphone », ou au démarrage si cet écran a déjà été appairé (link.ts).
- *
- * L'écran ouvre un appairage (POST /remote/pair, compte connecté), garde son jeton, se connecte à la WebSocket et demande une
- * clé de QR code à usage unique. Les commandes des téléphones arrivent vérifiées par le serveur ; elles sont jouées ici comme
- * des touches de télécommande (flèches, Entrée, Retour), et comme les boutons du lecteur pour la lecture. L'état du lecteur
- * repart vers les téléphones tant qu'au moins un est connecté. */
 import { call, UserApiError } from '../data/userApi';
 import { requireBase } from '../data/config';
 import { closePlayer, isPlayerFull, isPlayerOpen, leavePlayer, loadedPlayer } from '../player/sessionLoader';
@@ -24,7 +17,6 @@ type Command = { a: string; [k: string]: unknown };
 
 export interface ScreenView {
   status: 'idle' | 'connecting' | 'ready' | 'unavailable' | 'error';
-  /** Adresse du QR code en cours (null : pas de code demandé, ou en attente). */
   qr: string | null;
   exp: number;
   phones: RemotePhone[];
@@ -37,19 +29,16 @@ let ws: WebSocket | null = null;
 let retryMs = 2000;
 let retryTimer = 0;
 let armTimer = 0;
-/** Nombre de fenêtres « QR code » ouvertes : tant qu'il y en a une, une clé valide est toujours affichée. */
 let arming = 0;
 let publishTimer = 0;
 let lastSent = '';
 let lastSentAt = 0;
 let repaired = false;
 
-/** Champ de l'écran qui attend un texte du téléphone (publié dans l'état), et qui reçoit ce texte. */
 export interface InputRequest { n: number; label: string; kind: string; value: string }
 let input: InputRequest | null = null;
 let onText: ((c: { v: string; n: number; go: boolean }) => void) | null = null;
 
-/** Demande (ou retire, null) la saisie d'un texte au téléphone ; l'état part tout de suite. */
 export function requestInput(req: InputRequest | null, receive?: (c: { v: string; n: number; go: boolean }) => void): void {
   input = req;
   onText = req ? receive ?? null : null;
@@ -58,7 +47,6 @@ export function requestInput(req: InputRequest | null, receive?: (c: { v: string
 
 const emit = (): void => { for (const fn of listeners) fn({ ...view, phones: [...view.phones] }); };
 
-/** Suit l'état de la télécommande (fenêtre du QR code) ; rend la fonction de désabonnement. */
 export function subscribe(fn: (v: ScreenView) => void): () => void {
   listeners.add(fn);
   fn({ ...view, phones: [...view.phones] });
@@ -69,13 +57,11 @@ function send(msg: object): void {
   if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg));
 }
 
-/** Demande une clé de QR code ; une nouvelle est redemandée un peu avant l'échéance tant que la fenêtre reste ouverte. */
 function arm(): void {
   clearTimeout(armTimer);
   if (arming > 0) send({ t: 'arm' });
 }
 
-/** Ouvre la fenêtre du QR code : connexion (et appairage si besoin), puis clé affichée. Rend la fonction de fermeture. */
 export function startArming(): () => void {
   arming++;
   repaired = false;
@@ -87,7 +73,6 @@ export function startArming(): () => void {
       clearTimeout(armTimer);
       view.qr = null;
       emit();
-      // Plus aucun téléphone ni fenêtre : inutile de garder la connexion.
       if (!pair) stop();
     }
   };
@@ -96,7 +81,6 @@ export function startArming(): () => void {
 export function revoke(rid: string): void { send({ t: 'revoke', rid }); }
 export function revokeAll(): void { send({ t: 'revokeAll' }); }
 
-/** Oublie l'appairage de cet écran : tous les téléphones sont déconnectés. */
 export function unpair(): void {
   revokeAll();
   writePair(SCREEN_KEY, null);
@@ -113,10 +97,9 @@ function stop(): void {
   publishTimer = 0;
   const s = ws;
   ws = null;
-  if (s) { s.onclose = null; try { s.close(1000, 'bye'); } catch (_) { /* déjà fermée */ } }
+  if (s) { s.onclose = null; try { s.close(1000, 'bye'); } catch (_) {} }
 }
 
-/** Reprise au démarrage d'un écran déjà appairé : les téléphones le retrouvent sans rescanner. */
 export function resume(): void {
   if (pair && !ws) void connect();
 }
@@ -151,7 +134,6 @@ function onClose(code: number): void {
   publishTimer = 0;
   view.qr = null;
   if (code === CLOSE.unauthorized || code === CLOSE.ended) {
-    // Appairage effacé ou expiré : un nouveau est ouvert si la fenêtre du QR code le demande (une fois).
     writePair(SCREEN_KEY, null);
     pair = null;
     view.phones = [];
@@ -160,7 +142,7 @@ function onClose(code: number): void {
     emit();
     return;
   }
-  if (code === CLOSE.replaced) { view.status = 'idle'; emit(); return; } // un autre onglet a pris la place
+  if (code === CLOSE.replaced) { view.status = 'idle'; emit(); return; }
   view.status = 'connecting';
   emit();
   if (!pair && arming === 0) return;
@@ -183,13 +165,11 @@ function onMessage(raw: string): void {
         view.qr = pairUrl(requireBase(), pair.id, m.k);
         view.exp = m.exp;
         emit();
-        // Nouvelle clé 20 s avant l'échéance (horloges de l'écran et du serveur pas tout à fait d'accord).
         armTimer = window.setTimeout(arm, Math.max(10_000, m.exp - Date.now() - 20_000));
       }
       break;
     case 'remotes':
       setPhones(m.list);
-      // Clé consommée par un téléphone : une autre est affichée pour le suivant.
       if (m.armed === false) arm();
       break;
     case 'cmd':
@@ -205,7 +185,6 @@ function setPhones(list: unknown): void {
   const before = new Set(view.phones.filter((p) => p.online).map((p) => p.rid));
   view.phones = list.filter((p) => p && typeof p.rid === 'string').map((p) => ({ rid: p.rid, name: String(p.name || t('Téléphone')), online: !!p.online }));
   if (view.phones.length) unlockFeature('telecommande');
-  // Qui pilote l'écran se voit : un téléphone qui arrive est annoncé.
   for (const p of view.phones) if (p.online && !before.has(p.rid)) toast(t('{name} pilote Laststream', { name: p.name }));
   emit();
   const anyOnline = view.phones.some((p) => p.online);
@@ -219,7 +198,6 @@ function setPhones(list: unknown): void {
   }
 }
 
-/** Page affichée, pour le téléphone (la recherche y montre son champ, le lecteur ses commandes). */
 function routeName(): string {
   const h = location.hash || '';
   if (h === '#/search') return 'search';
@@ -231,7 +209,6 @@ function snapshot(): Record<string, unknown> {
   return { v: 1, route: routeName(), player, input };
 }
 
-/** Envoie l'état s'il a changé (au plus une fois par seconde), et au moins toutes les 5 s pendant la lecture. */
 function publish(): void {
   const s = snapshot();
   const json = JSON.stringify(s);
@@ -242,12 +219,10 @@ function publish(): void {
   send({ t: 'state', s: { ...s, at: now } });
 }
 
-/** Après une commande : état renvoyé vite (le téléphone voit l'effet). */
 const publishSoon = (): void => { if (publishTimer) window.setTimeout(publish, 250); };
 
 const KEYS: Record<string, string> = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
 
-/** Touche envoyée à l'élément actif, comme une vraie télécommande ; vrai si quelqu'un l'a prise en charge. */
 function press(key: string): boolean {
   const target = document.activeElement instanceof HTMLElement ? document.activeElement : document.body;
   const ev = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, composed: true });
@@ -255,9 +230,7 @@ function press(key: string): boolean {
   return ev.defaultPrevented || document.activeElement !== target;
 }
 
-/** Retour : même règle que la touche Retour de la télécommande LG (ui/webosKeys.js), sans jamais quitter l'app. */
 function remoteBack(): void {
-  // Pas d'import de webosKeys.js : il sortirait du lot principal en un fichier à part (budget du démarrage).
   if (press('Escape')) return;
   if (hasLayers()) history.back();
   else if (isPlayerFull()) leavePlayer();
@@ -268,7 +241,6 @@ function pressOk(): void {
   const el = document.activeElement;
   if (press('Enter')) return;
   if (el instanceof HTMLElement && el !== document.body) {
-    // Case à cocher, lien, bouton, carte : l'activation d'une vraie touche Entrée.
     if (el instanceof HTMLInputElement && (el.type === 'text' || el.type === 'search')) return;
     el.click();
     return;
@@ -290,7 +262,6 @@ async function searchFor(q: string): Promise<void> {
   input.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
-/** Demandes « Parcourir » du téléphone : réponse adressée à lui seul (trame data), la page de l'écran ne bouge pas. */
 const BROWSE: Record<string, (c: Command) => Promise<Record<string, unknown> | null>> = {
   browse: async () => ({ kind: 'rows', rows: homeRows() }),
   find: async (c) => ({ kind: 'find', q: String(c.q || ''), items: await findTitles(String(c.q || '')) }),

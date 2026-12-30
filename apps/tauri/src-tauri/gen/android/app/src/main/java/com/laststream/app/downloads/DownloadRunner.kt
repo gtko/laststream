@@ -6,32 +6,23 @@ import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** Exécute un transfert : le moteur en production, un faux dans les tests. Le 4e paramètre enregistre une action qui coupe la connexion en cours (annulation rapide). */
 typealias TransferRun = (TransferRequest, () -> Boolean, (Progress) -> Unit, ((() -> Unit)?) -> Unit) -> TransferResult
 
-/** Retours d'un job vers l'appelant (le plugin). Jamais d'URL ni de message brut : seulement un code. */
 interface JobCallbacks {
     fun onProgress(p: Progress)
     fun onDone(r: TransferResult)
     fun onError(code: String)
 }
 
-/** Écouteur de l'état global : appelé depuis les threads des jobs ; liste vide = plus rien ne tourne. */
 fun interface RunnerListener {
     fun onState(jobs: List<JobSnapshot>)
 }
 
-/**
- * Exécute les téléchargements : un thread par job, 4 simultanés au plus (les suivants attendent), table `id → job`.
- * Un nouveau `start` pour un id actif annule l'ancien puis attend sa fin avant de commencer (jamais deux écritures dans
- * le même `.part`). Indépendant du service Android : l'état sort par `RunnerListener`. JVM pur.
- */
 class DownloadRunner(maxParallel: Int = MAX_PARALLEL, private val replaceWaitMs: Long = REPLACE_WAIT_MS) {
     companion object {
         const val MAX_PARALLEL = 4
         const val REPLACE_WAIT_MS = 40_000L
 
-        /** Instance de l'application. */
         val shared = DownloadRunner()
     }
 
@@ -43,13 +34,11 @@ class DownloadRunner(maxParallel: Int = MAX_PARALLEL, private val replaceWaitMs:
         @Volatile var total: Long? = null
         @Volatile var abort: (() -> Unit)? = null
 
-        /** Demande l'annulation et coupe la connexion en cours : une lecture bloquée ne attend pas son délai. */
         fun cancel() {
             cancelled.set(true)
             try { abort?.invoke() } catch (_: Exception) { }
         }
 
-        /** Enregistré par le moteur à chaque connexion ; si l'annulation est déjà demandée, coupe tout de suite. */
         fun register(a: (() -> Unit)?) {
             abort = a
             if (a != null && cancelled.get()) try { a() } catch (_: Exception) { }
@@ -65,7 +54,6 @@ class DownloadRunner(maxParallel: Int = MAX_PARALLEL, private val replaceWaitMs:
 
     fun setListener(l: RunnerListener?) { listener = l }
 
-    /** Jobs en cours (en attente ou actifs). */
     fun activeCount(): Int = synchronized(lock) { jobs.size }
 
     fun isActive(): Boolean = activeCount() > 0
@@ -74,10 +62,6 @@ class DownloadRunner(maxParallel: Int = MAX_PARALLEL, private val replaceWaitMs:
 
     private fun notifyState() { listener?.onState(snapshot()) }
 
-    /**
-     * Démarre un job. `gate` s'exécute sur le thread du job avant le transfert : faux = échec `network` (transitoire),
-     * utilisé pour démarrer le service de premier plan.
-     */
     fun start(req: TransferRequest, title: String, callbacks: JobCallbacks, gate: () -> Boolean, run: TransferRun) {
         val job = Job(req.id, title, callbacks)
         job.total = req.bytesTotal
@@ -92,7 +76,6 @@ class DownloadRunner(maxParallel: Int = MAX_PARALLEL, private val replaceWaitMs:
             var outcomeCode: String? = null
             var result: TransferResult? = null
             try {
-                // L'ancien job doit avoir fini : sinon deux écritures dans le même .part. Délai dépassé = échec transitoire, sans transfert.
                 val oldEnded = previous?.finished?.await(replaceWaitMs, TimeUnit.MILLISECONDS) ?: true
                 when {
                     !oldEnded -> outcomeCode = DownloadCode.NETWORK
@@ -121,7 +104,6 @@ class DownloadRunner(maxParallel: Int = MAX_PARALLEL, private val replaceWaitMs:
 
     private fun safeGate(gate: () -> Boolean): Boolean = try { gate() } catch (_: Throwable) { false }
 
-    /** Annule un job (le `.part` est gardé) ; retourne son verrou de fin, ou null s'il n'y en a pas. */
     fun cancel(id: String, code: String? = null): CountDownLatch? {
         val job = synchronized(lock) { jobs[id] } ?: return null
         if (code != null) job.forcedCode = code
@@ -129,7 +111,6 @@ class DownloadRunner(maxParallel: Int = MAX_PARALLEL, private val replaceWaitMs:
         return job.finished
     }
 
-    /** Annule tout. Avec `code`, les jobs échouent avec ce code plutôt que `cancelled`. */
     fun cancelAll(code: String? = null) {
         val all = synchronized(lock) { jobs.values.toList() }
         for (j in all) {
@@ -138,7 +119,6 @@ class DownloadRunner(maxParallel: Int = MAX_PARALLEL, private val replaceWaitMs:
         }
     }
 
-    /** Annule un job et attend sa fin (au plus `timeoutMs`) : pour supprimer ses fichiers sans écriture concurrente. */
     fun cancelAndAwait(id: String, timeoutMs: Long): Boolean {
         val latch = cancel(id) ?: return true
         return latch.await(timeoutMs, TimeUnit.MILLISECONDS)

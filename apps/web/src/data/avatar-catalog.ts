@@ -1,11 +1,3 @@
-/*
- * Avatars par collections (Pokémon, Disney, Marvel…) servis par lastAddon sous `<base>/avatars/` :
- *   - `catalog.json` : familles, collections, « les plus choisis » ;
- *   - `c/<colId>.json` : personnages d'une collection (ordre de popularité) ;
- *   - `i/<colId>/<charId>.webp` : vignette carrée.
- * Un profil garde `col:<colId>:<charId>` (format pur dans avatars.ts). Tout ce qui est lu ici est gardé en mémoire ;
- * le catalogue seul (1 h) aussi en sessionStorage. Le rendu de l'image est dans ui/avatar-art.js.
- */
 import { getBase } from './config';
 import { appFetch } from './crossFetch';
 import { isValidAvatar, parseColAvatar } from './avatars';
@@ -13,10 +5,8 @@ import { userStore } from './userStore';
 
 import './avatars';
 
-/** Famille du catalogue (section du sélecteur). Ne pas confondre avec `AvatarFamily` de avatars.ts (onglets DiceBear). */
 interface AvatarFamily { id: string; label: string }
 
-/** Collection : un jeu de personnages, ou un style d'un univers (voir `group`). */
 export interface AvatarCollection {
   id: string;
   family: string;
@@ -24,16 +14,11 @@ export interface AvatarCollection {
   source: string;
   license: string;
   free: boolean;
-  /** Visible sur un profil enfant. */
   kid: boolean;
   total: number;
-  /** Titres alternatifs (anglais, romaji, français) pour rapprocher la collection de ce que l'on regarde. */
   aliases: string[];
-  /** Univers commun à plusieurs collections (ex. les styles Pokémon). */
   group?: string;
-  /** Libellé du style, quand la collection fait partie d'un groupe. */
   style?: string;
-  /** charId des personnages les plus connus (8 au plus). */
   previews: string[];
 }
 
@@ -41,7 +26,6 @@ export interface Catalog {
   version: string;
   families: AvatarFamily[];
   collections: AvatarCollection[];
-  /** Avatars « Les plus choisis » : valeurs `col:<colId>:<charId>`. */
   featured: string[];
 }
 
@@ -49,15 +33,12 @@ interface CatalogCharacter { id: string; name: string }
 
 export interface CollectionCharacters { id: string; characters: CatalogCharacter[] }
 
-/** Une entrée du sélecteur par univers : `styles` = collections à afficher avec un choix de style. */
 export interface CollectionGroup { id: string; name: string; family: string; styles: AvatarCollection[] }
 
-/** Personnage trouvé par `searchCharacters`. */
 export interface CharacterHit { colId: string; charId: string; name: string; colName: string }
 
 export interface SearchOptions { kidOnly?: boolean; limit?: number }
 
-/** Erreur du catalogue : `code` = not_configured | offline | http_<status> | bad_catalog | bad_collection | bad_json | invalid_id. */
 export class AvatarCatalogError extends Error {
   readonly code: string;
   constructor(code: string) {
@@ -81,12 +62,9 @@ const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 const strList = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x !== '') : []);
 const idList = (v: unknown): string[] => strList(v).filter((x) => ID_RE.test(x));
 
-/** Texte comparable : minuscules, sans accents ni ponctuation (« Pokémon : Journeys » -> « pokemon journeys »). */
 export function normalizeText(raw: string): string {
   return raw.normalize('NFD').replace(/\p{M}+/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
-
-// ---------- Validation des données reçues ----------
 
 function normalizeCollection(raw: unknown): AvatarCollection | null {
   const o = obj(raw);
@@ -130,9 +108,6 @@ function normalizeCatalog(raw: unknown): Catalog | null {
   };
 }
 
-// ---------- Réseau et caches ----------
-
-/** Lit du JSON depuis lastAddon ; lève AvatarCatalogError (offline, http_<status>, bad_json). */
 async function getJson(url: string): Promise<unknown> {
   let res: Response;
   try {
@@ -160,7 +135,6 @@ function writeSession(key: string, value: unknown): void {
   try {
     globalThis.sessionStorage?.setItem(key, JSON.stringify(value));
   } catch {
-    // Stockage indisponible (navigation privée, quota) : le cache mémoire suffit.
   }
 }
 
@@ -168,7 +142,6 @@ let catalogMem: { base: string; at: number; data: Catalog } | null = null;
 let catalogPending: { base: string; promise: Promise<Catalog> } | null = null;
 const collectionMem = new Map<string, Promise<CollectionCharacters>>();
 
-/** Catalogue encore frais (mémoire puis sessionStorage) pour cette adresse, sinon null. */
 function freshCatalog(base: string): Catalog | null {
   const now = Date.now();
   if (catalogMem && catalogMem.base === base && now - catalogMem.at >= 0 && now - catalogMem.at < CATALOG_TTL_MS) return catalogMem.data;
@@ -183,10 +156,6 @@ function freshCatalog(base: string): Catalog | null {
   return null;
 }
 
-/**
- * Catalogue des avatars (`/avatars/catalog.json`), mis en cache 1 h. Rejette avec AvatarCatalogError si lastAddon est
- * injoignable, répond une erreur ou envoie des données inexploitables : l'appelant affiche alors un message, rien d'autre.
- */
 export function loadCatalog(): Promise<Catalog> {
   const base = getBase();
   if (!base) return Promise.reject(new AvatarCatalogError('not_configured'));
@@ -209,7 +178,6 @@ export function loadCatalog(): Promise<Catalog> {
   return promise;
 }
 
-/** Personnages d'une collection (`/avatars/c/<colId>.json`, ordre de popularité). Mis en cache en mémoire ; un échec n'est pas gardé. */
 export function loadCollection(colId: string): Promise<CollectionCharacters> {
   const base = getBase();
   if (!base) return Promise.reject(new AvatarCatalogError('not_configured'));
@@ -231,7 +199,6 @@ export function loadCollection(colId: string): Promise<CollectionCharacters> {
   return promise;
 }
 
-/** Vide les caches en mémoire et de session (tests, changement de serveur). */
 export function resetAvatarCatalog(): void {
   catalogMem = null;
   catalogPending = null;
@@ -239,26 +206,15 @@ export function resetAvatarCatalog(): void {
   try {
     globalThis.sessionStorage?.removeItem(CATALOG_KEY);
   } catch {
-    // Rien à effacer.
   }
 }
 
-/**
- * URL de la vignette d'un personnage, sur l'adresse lastAddon réglée. '' si l'adresse n'est pas configurée ou si un
- * identifiant est invalide : l'appelant garde alors l'initiale sur la couleur du profil.
- */
 export function avatarImageUrl(colId: string, charId: string): string {
   const base = getBase();
   if (!base || !ID_RE.test(colId) || !ID_RE.test(charId)) return '';
   return base + '/avatars/i/' + colId + '/' + charId + '.webp';
 }
 
-// ---------- Regroupement et filtres ----------
-
-/**
- * Regroupe les collections par `group` : une entrée par univers, avec ses styles (dans l'ordre du catalogue). Une
- * collection sans `group` forme son propre groupe.
- */
 export function groupCollections(cat: Catalog): CollectionGroup[] {
   const groups = new Map<string, CollectionGroup>();
   for (const c of cat.collections) {
@@ -273,15 +229,10 @@ export function groupCollections(cat: Catalog): CollectionGroup[] {
   return [...groups.values()];
 }
 
-/** Collections visibles sur un profil enfant. */
 export function kidCollections(cat: Catalog): AvatarCollection[] {
   return cat.collections.filter((c) => c.kid);
 }
 
-/**
- * Vrai si la valeur d'avatar peut être portée par un profil enfant. `col:` : la collection doit exister et être `kid`.
- * DiceBear et Héros : règle inchangée (valides = autorisés). Absence d'avatar : toujours permise.
- */
 export function isKidAllowed(cat: Catalog, value: unknown): boolean {
   if (value === null || value === undefined || value === '') return true;
   const col = parseColAvatar(value);
@@ -289,11 +240,8 @@ export function isKidAllowed(cat: Catalog, value: unknown): boolean {
   return cat.collections.some((c) => c.id === col.colId && c.kid);
 }
 
-// ---------- Récents (par profil) ----------
-
 const recentKey = (profileId: string): string => 'laststream.avatars.recent.' + profileId;
 
-/** Derniers avatars choisis par ce profil (le plus récent d'abord, 12 au plus). Valeurs invalides ignorées. */
 export function recentAvatars(profileId: string): string[] {
   try {
     const raw = globalThis.localStorage?.getItem(recentKey(profileId));
@@ -306,20 +254,15 @@ export function recentAvatars(profileId: string): string[] {
   }
 }
 
-/** Ajoute un avatar choisi en tête des récents (sans doublon, 12 au plus). Valeur invalide : rien. */
 export function pushRecentAvatar(profileId: string, value: string): void {
   if (!isValidAvatar(value)) return;
   try {
     const next = [value, ...recentAvatars(profileId).filter((v) => v !== value)].slice(0, RECENT_MAX);
     globalThis.localStorage?.setItem(recentKey(profileId), JSON.stringify(next));
   } catch {
-    // Stockage indisponible : les récents ne sont simplement pas gardés.
   }
 }
 
-// ---------- Recherche et suggestions ----------
-
-/** 0 : le nom ou un alias commence par la requête ; 1 : un mot commence par elle ; 2 : sous-chaîne ; -1 : aucun. */
 function nameScore(keys: string[], q: string, substring: boolean): number {
   if (keys.some((k) => k.startsWith(q))) return 0;
   if (keys.some((k) => (' ' + k).includes(' ' + q))) return 1;
@@ -329,7 +272,6 @@ function nameScore(keys: string[], q: string, substring: boolean): number {
 
 const collectionKeys = (c: AvatarCollection): string[] => [c.name, ...c.aliases].map(normalizeText).filter((k) => k !== '');
 
-/** Recherche de collections sur le nom et les alias (synchrone). Requête de 2 caractères au moins, 30 résultats au plus. */
 export function searchCatalog(cat: Catalog, query: string, opts: SearchOptions = {}): AvatarCollection[] {
   const q = normalizeText(query);
   if (q.length < MIN_QUERY) return [];
@@ -343,11 +285,6 @@ export function searchCatalog(cat: Catalog, query: string, opts: SearchOptions =
   return scored.slice(0, opts.limit ?? 30).map((x) => x.c);
 }
 
-/**
- * Recherche de personnages : charge les fichiers `c/<colId>.json` (6 à la fois, en cache) et filtre par nom. Les
- * collections dont le nom ou un alias correspond à la requête passent en premier et voient tous leurs personnages.
- * Les collections en échec sont ignorées. Renvoie `limit` résultats au plus.
- */
 export async function searchCharacters(cat: Catalog, query: string, limit = 60): Promise<CharacterHit[]> {
   const q = normalizeText(query);
   if (q.length < MIN_QUERY || limit <= 0) return [];
@@ -370,11 +307,6 @@ export async function searchCharacters(cat: Catalog, query: string, limit = 60):
   return hits;
 }
 
-/**
- * Avatars suggérés « D'après ce que tu regardes » : une collection est retenue si un de ses noms (nom, alias) apparaît en
- * mots entiers dans un titre (titres normalisés, les plus récents d'abord, clés de 3 caractères au moins). Ses aperçus
- * sont ensuite pris à tour de rôle entre collections retenues, sans doublon : 12 avatars au plus.
- */
 export function suggestFromWatching(cat: Catalog, titles: string[]): { colId: string; charId: string }[] {
   const keysOf = cat.collections.map((c) => ({ c, keys: collectionKeys(c).filter((k) => k.length >= MIN_TITLE_KEY) }));
   const matched: AvatarCollection[] = [];
@@ -405,10 +337,6 @@ export function suggestFromWatching(cat: Catalog, titles: string[]): { colId: st
   return out;
 }
 
-/**
- * Titres regardés du profil courant : « continuer à regarder » puis bibliothèque (les plus récents d'abord), sans doublon.
- * Lit le `userStore` (local ou serveur) ; [] en cas d'erreur.
- */
 export async function watchingTitles(): Promise<string[]> {
   try {
     const cont = userStore.continueWatching(20).map((e) => e.title);

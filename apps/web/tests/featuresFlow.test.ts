@@ -1,6 +1,3 @@
-// Tableau des fonctions (#/fonctions) côté app : déblocage (une fois, jamais pour un enfant), relais au serveur,
-// synchro avec les réglages du profil, badges constatés d'après l'état, annonce « Badge débloqué », page ouverte par le
-// routeur (résumé, filtres, « Essayer »), entrée du menu du profil.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -174,7 +171,6 @@ describe('annonce « Badge débloqué »', () => {
     expect(shown()[0]).toContain('Badge débloqué');
     expect(shown()[0]).toContain('Clip de 15 s');
     expect((document.querySelector('.feat-toast') as HTMLAnchorElement).getAttribute('href')).toBe('#/fonctions');
-    // Petit feu d'artifice (décoratif) et avancement du tableau.
     expect(document.querySelectorAll('.feat-toast .feat-fw-b')).toHaveLength(3);
     expect(document.querySelector('.feat-fw')!.getAttribute('aria-hidden')).toBe('true');
     expect(shown()[0]).toMatch(/\d+ sur \d+ · Voir mes badges/);
@@ -193,7 +189,6 @@ describe('annonce « Badge débloqué »', () => {
     expect(document.querySelector('.feat-toast')).toBeNull();
     features.unlockFeature('clip');
     await vi.waitFor(() => { if (!document.querySelector('.feat-toast')) throw new Error('pas encore'); });
-    // Réglages : un changement relit l'état et annonce le badge.
     signIn(2);
     location.hash = '#/settings';
     document.body.dispatchEvent(new Event('change', { bubbles: true }));
@@ -216,12 +211,10 @@ describe('page #/fonctions', () => {
   it('résumé, groupes, jour du déblocage et « Essayer » relayé', async () => {
     store.writeBadges({ 'qui-ecran': '2026-12-01' });
     await openPage();
-    // La visite de la page elle-même ne débloque rien ; le badge « Qui est à l'écran ? » est affiché avec sa date.
     expect(detail().querySelector('.feat-count')?.textContent).toMatch(/^1 \/ \d+$/);
     expect(detail().querySelector('[data-feat="qui-ecran"]')?.classList.contains('is-on')).toBe(true);
     expect(detail().querySelector('[data-feat="qui-ecran"] .feat-when')?.textContent).toContain('2026');
     expect(detail().querySelectorAll('.feat-group').length).toBe(4);
-    // Forum : service en ligne seulement (absent ici).
     expect(detail().querySelector('[data-feat="forum"]')).toBeNull();
     expect(detail().querySelector('.feat-recent')?.textContent).toContain('Qui est à l’écran ?');
     await settle();
@@ -316,7 +309,6 @@ describe('widget « À découvrir » de l\'accueil', () => {
     await settle();
     const ev = calls.filter((c) => c.path === '/onboarding/event').map((c) => c.body.event);
     expect(ev).toEqual(['fonctions_widget_vu', 'fonction_widget_essayee']);
-    // Un badge gagné pendant que l'accueil est affiché : le widget se redessine sans lui.
     const first = items[0]!.dataset.featHome as never;
     features.unlockFeature(first, { silent: true });
     expect([...slot()!.querySelectorAll<HTMLElement>('[data-feat-home]')].map((a) => a.dataset.featHome)).not.toContain(first);
@@ -356,4 +348,3 @@ describe('widget « À découvrir » de l\'accueil', () => {
     get.mockRestore();
   });
 });
-

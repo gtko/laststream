@@ -1,9 +1,3 @@
-// Concept 9 — tests de mutation sur le cœur pur de services/core (engine/, parse/) et sur tout fichier qui a un plancher.
-// Usage :
-//   node scripts/arch/mutation-pr.mjs <ref-de-base>   PR : mute seulement les fichiers du cœur modifiés ; chaque fichier
-//                                                     doit garder au moins son score enregistré (nouveau fichier : 80 %).
-//   node scripts/arch/mutation-pr.mjs --all --update  mute tout le cœur et remonte les planchers (jamais à la baisse).
-// Planchers : scripts/arch/baselines.json, clé « mutation-score-floors » (ne peut que monter, voir ratchet-shrink-only.mjs).
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,7 +24,6 @@ if (!all && !baseRef) {
 
 const baselines = JSON.parse(fs.readFileSync(BASELINES, 'utf8'));
 const floors = baselines[KEY] ?? {};
-// Un fichier qui a un plancher reste muté même s'il quitte engine/ ou parse/ (déplacement vers la coquille).
 const inZone = (f) => (f in floors || ZONES.some((z) => f.startsWith(z))) && /\.ts$/.test(f) && !/\.test\.ts$|\/types\.ts$/.test(f);
 let targets;
 if (all) {

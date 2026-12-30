@@ -1,6 +1,3 @@
-// bridge.js dans une WebView2 simulée : `chrome.webview` natif non modifiable, `window.ipc` de wry qui l'appelle.
-// Le polyfill doit s'installer quand même, la page doit joindre la coque (`shell_post`) et l'IPC interne de Tauri doit
-// repartir vers le `chrome.webview` natif sans boucler.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';

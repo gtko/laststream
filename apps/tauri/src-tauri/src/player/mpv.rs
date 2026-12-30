@@ -1,15 +1,3 @@
-//! Moteur mpv de la coque Tauri (protocole : `laststream_app/laststream_player/protocol.rs`).
-//!
-//! - Les appels de la page sont traités dans l'ordre par un fil ; les événements de mpv sont lus par un autre fil.
-//! - Les sous-titres passent par un client mpv à part, en commandes asynchrones, une à la fois : un fichier de
-//!   sous-titres lent ne bloque pas la lecture, et tout changement de média annule ce qui reste à charger.
-//! - Chaque chargement reçoit un numéro : `mpv-event-video-ready` part une fois `ready=false` au début du chargement,
-//!   puis une fois `ready=true` à la première image de ce même chargement.
-//! - Si mpv s'arrête sans qu'on le lui demande, il est relancé (3 fois en 60 s au plus) : réglages, propriétés suivies
-//!   et média sont rejoués, à la dernière position connue. Au-delà, la lecture finit en erreur et la coque prévient.
-//!
-//! La surface vidéo dépend du système (voir `video.rs`).
-
 use std::collections::VecDeque;
 use std::ffi::{c_char, CString};
 use std::panic::{catch_unwind, AssertUnwindSafe};
@@ -45,7 +33,6 @@ const MIN_RESUME_SECONDS: f64 = 1.0;
 const THREAD_POLL: Duration = Duration::from_millis(100);
 
 const MIB: u64 = 1024 * 1024;
-/// Tampon par défaut (mesures LAST-146).
 const BUFFER_OPTIONS: [(&str, &str); 6] = [
     ("cache", "yes"),
     ("cache-secs", "3600"),
@@ -56,19 +43,12 @@ const BUFFER_OPTIONS: [(&str, &str); 6] = [
 ];
 const _: () = assert!(120 * MIB == 125829120 && 30 * MIB == 31457280);
 
-// ---------- Sous-titres ----------
-
-/// Ce que le fil des appels demande au chargeur de sous-titres.
 enum SubtitleOrder {
-    /// `sub-add` ou `sub-remove`, arguments mpv complets.
     Run(Vec<String>),
-    /// Le média va changer : vider la file, annuler la commande en cours, répondre quand mpv l'a lâchée.
     Hold(Sender<()>),
-    /// Le nouveau média est demandé : les commandes suivantes peuvent partir.
     Release,
 }
 
-/// File des commandes de sous-titres d'un client mpv : une seule en vol, identifiée par son numéro de réponse.
 struct SubtitleQueue {
     waiting: VecDeque<Vec<String>>,
     running: Option<(u64, String)>,
@@ -97,7 +77,6 @@ impl SubtitleQueue {
                 self.waiting.clear();
                 match &self.running {
                     Some((id, _)) => {
-                        // SAFETY: client valide, possédé par le fil du chargeur ; un numéro inconnu est ignoré par mpv.
                         unsafe { sys::mpv_abort_async_command(client.ctx.as_ptr(), *id) };
                         self.on_released = Some(done);
                     }
@@ -109,7 +88,6 @@ impl SubtitleQueue {
         }
     }
 
-    /// Réponse de mpv à la commande `id`.
     fn finished(&mut self, id: u64, error: i32) {
         if self.running.as_ref().map(|(running, _)| *running) != Some(id) {
             return;
@@ -124,7 +102,6 @@ impl SubtitleQueue {
         }
     }
 
-    /// Lance la commande suivante si rien n'est en vol et qu'aucun changement de média n'est en cours.
     fn launch_next(&mut self, client: &Mpv) {
         while self.running.is_none() && !self.held {
             let Some(args) = self.waiting.pop_front() else {
@@ -145,8 +122,6 @@ impl SubtitleQueue {
             } else {
                 self.last_id + 1
             };
-            // SAFETY: client valide ; `argv` finit par un pointeur nul et ses chaînes vivent pendant l'appel (mpv les
-            // copie avant de rendre la main).
             let status = unsafe {
                 sys::mpv_command_async(client.ctx.as_ptr(), self.last_id, argv.as_mut_ptr())
             };
@@ -159,7 +134,6 @@ impl SubtitleQueue {
     }
 }
 
-/// Réveil du fil des sous-titres : un ordre, ou des événements en attente sur le client mpv.
 enum SubtitleWake {
     Order(SubtitleOrder),
     Mpv,
@@ -185,7 +159,6 @@ fn run_subtitle_loader(client: &mut Mpv, orders: Receiver<SubtitleOrder>) {
             SubtitleWake::Closed => return,
             SubtitleWake::Order(order) => queue.order(client, order),
             SubtitleWake::Mpv => {
-                // SAFETY: client valide ; chaque événement reste lisible jusqu'au `mpv_wait_event` suivant.
                 while let Some(event) =
                     unsafe { sys::mpv_wait_event(client.ctx.as_ptr(), 0.0).as_ref() }
                 {
@@ -204,9 +177,6 @@ fn run_subtitle_loader(client: &mut Mpv, orders: Receiver<SubtitleOrder>) {
     }
 }
 
-// ---------- Numéros de chargement (`mpv-event-video-ready`) ----------
-
-/// Où en est le dernier chargement demandé.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 enum LoadPhase {
     #[default]
@@ -218,17 +188,13 @@ enum LoadPhase {
 #[derive(Debug, Default)]
 struct LoadTracker {
     issued: u64,
-    /// Dernier chargement (ou arrêt) demandé par la page.
     latest: Option<u64>,
-    /// Chargements de fichier pas encore commencés par mpv, dans l'ordre.
     queued: VecDeque<u64>,
-    /// Chargement que mpv est en train d'ouvrir.
     opening: Option<u64>,
     phase: LoadPhase,
 }
 
 impl LoadTracker {
-    /// Nouveau chargement (ou arrêt si `opens_file` est faux) : son numéro.
     fn issue(&mut self, opens_file: bool) -> u64 {
         self.issued += 1;
         self.latest = Some(self.issued);
@@ -238,25 +204,21 @@ impl LoadTracker {
         }
         self.issued
     }
-    /// Relance de mpv : les chargements en cours sont perdus, la numérotation continue.
     fn forget(&mut self) {
         *self = LoadTracker {
             issued: self.issued,
             ..LoadTracker::default()
         };
     }
-    /// `START_FILE` : mpv commence le plus ancien chargement en attente.
     fn on_start_file(&mut self) {
         self.opening = self.queued.pop_front();
         self.phase = LoadPhase::Opening;
     }
-    /// `FILE_LOADED` : ne compte que pour le dernier chargement demandé.
     fn on_file_loaded(&mut self) {
         if self.opening.is_some() && self.opening == self.latest {
             self.phase = LoadPhase::Loaded;
         }
     }
-    /// `PLAYBACK_RESTART` : le numéro à annoncer prêt, une seule fois par chargement.
     fn on_first_frame(&mut self) -> Option<u64> {
         if self.phase != LoadPhase::Loaded {
             return None;
@@ -266,14 +228,10 @@ impl LoadTracker {
     }
 }
 
-// ---------- Reprise après un arrêt inattendu ----------
-
-/// Ce qu'il faut rejouer sur un mpv neuf : derniers réglages, propriétés suivies, média et position.
 #[derive(Debug, Default)]
 struct ResumeState {
     settings: Vec<(&'static str, Setting)>,
     observed: Vec<(&'static str, protocol::PropKind)>,
-    /// Adresse et position de départ demandées par la page.
     media: Option<(String, Option<f64>)>,
     position: Option<f64>,
 }
@@ -330,8 +288,6 @@ impl ResumeState {
     }
 }
 
-// ---------- Contexte partagé par les instances successives de mpv ----------
-
 #[derive(Clone)]
 struct Context {
     in_rx: Receiver<String>,
@@ -340,7 +296,6 @@ struct Context {
     resume: Arc<Mutex<ResumeState>>,
     died: Sender<String>,
     surface: Arc<dyn VideoSurface>,
-    /// Appelé quand le budget de relance est épuisé (boîte d'erreur côté coque).
     on_lost: Arc<dyn Fn() + Send + Sync>,
     shutdown: Arc<AtomicBool>,
 }
@@ -384,7 +339,6 @@ fn create_mpv(surface: &dyn VideoSurface) -> Result<Mpv, libmpv2::Error> {
         init.set_property("title", "Laststream")?;
         init.set_property("audio-client-name", "Laststream")?;
         init.set_property("terminal", "yes")?;
-        // Journal de mpv : muet par défaut ; LASTSTREAM_MPV_LOG=v (ou debug, info…) l'active sur la sortie d'erreur.
         let level = std::env::var("LASTSTREAM_MPV_LOG")
             .ok()
             .filter(|l| {
@@ -407,7 +361,6 @@ fn create_mpv(surface: &dyn VideoSurface) -> Result<Mpv, libmpv2::Error> {
             "stream-lavf-o",
             "reconnect=1,reconnect_streamed=1,reconnect_on_network_error=1,reconnect_on_http_error=%23%408,429,500,502,503,504,reconnect_delay_max=15",
         )?;
-        // `network-timeout` 30 s (LAST-187) ; RTSP par lavf (UDP puis TCP, Freebox, LAST-505).
         for (name, value) in [
             ("network-timeout", "30"),
             ("rtsp-transport", "lavf"),
@@ -431,7 +384,6 @@ fn create_mpv(surface: &dyn VideoSurface) -> Result<Mpv, libmpv2::Error> {
     })
 }
 
-/// Une instance de mpv et ses fils.
 struct Generation {
     stop: Arc<AtomicBool>,
     mpv: Arc<Mpv>,
@@ -444,7 +396,6 @@ impl Generation {
         let mpv = create_mpv(ctx.surface.as_ref())
             .map_err(|e| format!("mpv: création impossible: {e}"))?;
         let mpv = Arc::new(mpv);
-        // macOS : le calque OpenGL se branche sur ce mpv (API de rendu) ; Windows : rien à faire (wid).
         ctx.surface.attach(&mpv);
         let mut generation = Generation {
             stop: Arc::new(AtomicBool::new(false)),
@@ -486,7 +437,6 @@ impl Generation {
 
     fn stop(self) {
         self.stop.store(true, Ordering::SeqCst);
-        // Le rendu (macOS) est débranché avant la destruction de mpv.
         self.surface.detach();
         let _ = self.mpv.command("quit", &[]);
         let deadline = Instant::now() + GENERATION_STOP_TIMEOUT;
@@ -544,7 +494,6 @@ fn restart(ctx: &Context, policy: &mut RestartPolicy) -> Option<Generation> {
     }
 }
 
-/// Fil des événements : propriétés suivies, fin de lecture, étapes du chargement, position pour la reprise.
 fn run_event_loop(
     client: Mpv,
     to_observe: Receiver<(&'static str, Format)>,
@@ -553,7 +502,6 @@ fn run_event_loop(
 ) {
     let _ = client.disable_deprecated_events();
     let _ = client.observe_property("time-pos", Format::Double, POSITION_OBSERVER_ID);
-    // La position n'est fiable qu'une fois le fichier ouvert.
     let mut file_open = false;
     while !stop.load(Ordering::SeqCst) {
         for (name, format) in to_observe.drain() {
@@ -597,7 +545,6 @@ fn run_event_loop(
                 .on_first_frame()
                 .map(|load_id| protocol::video_ready(load_id, true)),
             Event::EndFile(reason) => {
-                // Fin normale ou en erreur : rien à reprendre si mpv tombe ensuite.
                 if matches!(
                     reason,
                     mpv_end_file_reason::Eof | mpv_end_file_reason::Error
@@ -618,12 +565,10 @@ fn run_event_loop(
     }
 }
 
-/// `Some(n)` quand un nombre JSON est entier et tient dans un int64.
 fn integral_value(value: f64) -> Option<i64> {
     (value.is_finite() && value.fract() == 0.0 && value.abs() < 9.0e15).then_some(value as i64)
 }
 
-/// Exécute les appels de la page sur le client principal ; les sous-titres partent vers leur propre fil.
 struct CallRunner<'a> {
     mpv: &'a Mpv,
     ctx: &'a Context,
@@ -644,7 +589,6 @@ impl CallRunner<'_> {
                     .ok();
             }
             PlayerCall::Command(command) => self.change_media(command),
-            // Traitement GPU NVIDIA : jamais proposé par cette coque.
             PlayerCall::GpuProcessing(_) => {}
             PlayerCall::Frame { id, max_width } => {
                 let frame = screenshot_raw(self.mpv).and_then(|node| {
@@ -657,11 +601,9 @@ impl CallRunner<'_> {
     }
 
     fn set(&self, name: &str, value: Setting) {
-        // La surface vidéo impose sa sortie quand la page ne doit pas la changer (macOS : rendu libmpv).
         if name == "vo" && !self.ctx.surface.page_may_set_vo() {
             return;
         }
-        // Profil d'image (LAST-1726) : la coque choisit les shaders, la page ne donne qu'un nom de profil.
         if name == protocol::PICTURE {
             if let Setting::Text(profile) = value {
                 for (option, setting) in picture::mpv_settings(&profile) {
@@ -675,7 +617,6 @@ impl CallRunner<'_> {
         let result =
             match value {
                 Setting::Flag(flag) => self.mpv.set_property(name, flag),
-                // Une propriété entière (aid, sid…) refuse un double : second essai en int64.
                 Setting::Number(number) => self.mpv.set_property(name, number).or_else(|error| {
                     match integral_value(number) {
                         Some(integer) => self.mpv.set_property(name, integer),
@@ -692,7 +633,6 @@ impl CallRunner<'_> {
         }
     }
 
-    /// `stop` ou `loadfile` : les sous-titres en cours sont abandonnés avant que le média change.
     fn change_media(&self, command: MediaCommand) {
         let (released, wait_release) = flume::bounded(1);
         let held = self.subtitles.send(SubtitleOrder::Hold(released)).is_ok()
@@ -708,7 +648,6 @@ impl CallRunner<'_> {
         let words: Vec<&str> = args.iter().map(String::as_str).collect();
         if let Some((name, rest)) = words.split_first() {
             let mut result = self.mpv.command(name, rest);
-            // libmpv antérieur à 0.38 : `loadfile <url> replace <options>`, sans l'index -1.
             if result.is_err() && rest.len() == 4 && rest[2] == "-1" {
                 result = self.mpv.command(name, &[rest[0], rest[1], rest[3]]);
             }
@@ -720,7 +659,6 @@ impl CallRunner<'_> {
     }
 }
 
-/// Résultat de `screenshot-raw video` (image sans sous-titres ni OSD), libéré par mpv à la fin de son usage.
 struct ScreenshotNode(sys::mpv_node);
 
 impl Drop for ScreenshotNode {
@@ -729,7 +667,6 @@ impl Drop for ScreenshotNode {
     }
 }
 
-/// Champs de l'image dans la table renvoyée par mpv (`w`, `h`, `stride`, `format`, `data`).
 struct ScreenshotView<'a> {
     width: i64,
     height: i64,
@@ -746,7 +683,6 @@ impl ScreenshotNode {
         let (mut width, mut height, mut stride) = (0, 0, 0);
         let mut format = String::new();
         let mut data: &[u8] = &[];
-        // SAFETY : table remplie par mpv ; clés et valeurs valides tant que le nœud n'est pas libéré (Drop).
         unsafe {
             let list = &*self.0.u.list;
             for i in 0..list.num.max(0) as usize {
@@ -793,12 +729,10 @@ impl ScreenshotView<'_> {
     }
 }
 
-/// Copie de l'image affichée, convertie aussitôt par l'appelant : rien n'est gardé.
 fn screenshot_raw(mpv: &Mpv) -> Option<ScreenshotNode> {
     let command = std::ffi::CString::new("screenshot-raw").ok()?;
     let mode = std::ffi::CString::new("video").ok()?;
     let mut argv = [command.as_ptr(), mode.as_ptr(), std::ptr::null()];
-    // SAFETY : arguments terminés par NULL ; le nœud n'est lu que si mpv a répondu sans erreur.
     let node = unsafe {
         let mut node: sys::mpv_node = std::mem::zeroed();
         if sys::mpv_command_ret(mpv.ctx.as_ptr(), argv.as_mut_ptr(), &mut node) < 0 {
@@ -809,7 +743,6 @@ fn screenshot_raw(mpv: &Mpv) -> Option<ScreenshotNode> {
     Some(node)
 }
 
-/// Fil des appels : d'abord le préambule (reprise), puis les messages de la page, dans l'ordre.
 fn run_message_loop(
     mpv: Arc<Mpv>,
     mut subtitle_client: Mpv,
@@ -864,7 +797,6 @@ fn run_message_loop(
     }
 }
 
-/// `vo` demandé par la page : toujours `gpu-next` puis `gpu` en repli (comme la coque Windows).
 fn with_gpu_next_fallback(vo: String) -> String {
     let mut outputs: Vec<&str> = vo
         .split(',')
@@ -878,8 +810,6 @@ fn with_gpu_next_fallback(vo: String) -> String {
     }
     format!("{},", outputs.join(","))
 }
-
-// ---------- Moteur exposé à la coque ----------
 
 pub struct MpvPlayer {
     in_tx: Sender<String>,
@@ -934,7 +864,6 @@ impl Player for MpvPlayer {
             .ok();
     }
     fn set_backend(&self, _params: Option<&Value>) {
-        // Seul mpv existe ici : toute demande est acquittée par le moteur réellement actif.
         self.web_tx
             .send(RPCResponse::response_message(Some(
                 protocol::active_backend(),

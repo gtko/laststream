@@ -1,6 +1,3 @@
-/* Jellyfin et Emby comme sources (même API, héritée d'Emby) : connexion par nom d'utilisateur et mot de passe, lecture des
- * films et séries avec leurs identifiants (TMDB, IMDb, TVDB), épisodes lus à la demande. Le mot de passe n'est pas gardé :
- * seul le jeton d'accès renvoyé par le serveur reste sur l'appareil. */
 import { mediaJson } from './http';
 import { epKey, imdbId, isObj, lang2, n, pos, s, MediaServerError, type IndexedTitle, type MediaFile, type MediaServer, type MediaServerKind } from './types';
 import { t } from '../i18n';
@@ -22,13 +19,11 @@ function deviceId(): string {
   }
 }
 
-/** Racine de l'API : Emby sert son API sous `/emby`, Jellyfin à la racine. */
 export function apiBase(kind: MediaServerKind, url: string): string {
   const base = url.replace(/\/+$/, '');
   return kind === 'emby' ? base.replace(/\/emby$/i, '') + '/emby' : base;
 }
 
-/** En-têtes d'authentification : `Authorization` pour Jellyfin (10.11 refuse l'ancien en-tête), `X-Emby-Authorization` pour Emby. */
 export function authHeaders(kind: MediaServerKind, token = ''): Record<string, string> {
   const value = 'MediaBrowser Client="Laststream", Device="Laststream", DeviceId="' + deviceId() + '", Version="' + VERSION + '"' + (token ? ', Token="' + token + '"' : '');
   return kind === 'emby'
@@ -38,7 +33,6 @@ export function authHeaders(kind: MediaServerKind, token = ''): Record<string, s
 
 export interface JellyfinLogin { url: string; token: string; userId: string; serverName: string }
 
-/** Ouvre une session sur le serveur ; le mot de passe n'est envoyé qu'au serveur lui-même. */
 export async function loginJellyfin(kind: 'jellyfin' | 'emby', url: string, username: string, password: string): Promise<JellyfinLogin> {
   const api = apiBase(kind, url);
   let info: unknown = null;
@@ -60,7 +54,6 @@ export async function loginJellyfin(kind: 'jellyfin' | 'emby', url: string, user
 
 const items = (data: unknown): Record<string, unknown>[] => (isObj(data) && Array.isArray(data.Items) ? data.Items.filter(isObj) : []);
 
-/** Fichiers d'un élément (`MediaSources[]`) ; un film en plusieurs versions donne plusieurs fichiers. */
 function jellyfinFiles(item: Record<string, unknown>): MediaFile[] {
   const id = s(item.Id);
   const sources = Array.isArray(item.MediaSources) ? item.MediaSources.filter(isObj) : [];
@@ -94,7 +87,6 @@ function jellyfinFiles(item: Record<string, unknown>): MediaFile[] {
   });
 }
 
-/** Élément Jellyfin (Movie ou Series) → titre de l'index ; null sans identifiant ou sans fichier. */
 export function jellyfinTitle(item: Record<string, unknown>): IndexedTitle | null {
   const type = s(item.Type) === 'Movie' ? 'movie' : s(item.Type) === 'Series' ? 'tv' : null;
   const key = s(item.Id);
@@ -147,25 +139,21 @@ export async function jellyfinEpisodes(server: MediaServer, seriesId: string): P
     const files = jellyfinFiles(ep);
     if (!files.length) continue;
     (out[epKey(season, episode)] ??= []).push(...files);
-    // Fichier double (`S01E01-E02`) : aussi rangé sous le second épisode.
     const end = n(ep.IndexNumberEnd);
     if (end !== undefined && end > episode) for (let e = episode + 1; e <= end; e += 1) (out[epKey(season, e)] ??= []).push(...files);
   }
   return out;
 }
 
-/** Jellyfin 10.10+ : segments de l'élément (intro, générique, récap, aperçu) ; lève une erreur sur un serveur plus ancien ou Emby. */
 export function jellyfinMediaSegments(server: MediaServer, itemId: string, signal?: AbortSignal): Promise<unknown> {
   return mediaJson(apiBase(server.kind, server.url) + '/MediaSegments/' + encodeURIComponent(itemId), { headers: authHeaders(server.kind, server.token), timeoutMs: 10_000, signal });
 }
 
-/** Élément avec ses chapitres (marqueurs Emby IntroStart / IntroEnd / CreditsStart, chapitres nommés du fichier). */
 export function jellyfinItemChapters(server: MediaServer, itemId: string, signal?: AbortSignal): Promise<unknown> {
   const q = new URLSearchParams({ Fields: 'Chapters', EnableImages: 'false', EnableUserData: 'false' });
   return mediaJson(apiBase(server.kind, server.url) + '/Users/' + encodeURIComponent(server.userId ?? '') + '/Items/' + encodeURIComponent(itemId) + '?' + q, { headers: authHeaders(server.kind, server.token), timeoutMs: 10_000, signal });
 }
 
-/** Lecture du fichier d'origine (`static=true` : ni transcodage ni remux). */
 export function jellyfinStreamUrl(server: MediaServer, file: MediaFile): string {
   const q = new URLSearchParams({ static: 'true', MediaSourceId: file.sourceId ?? file.ref, api_key: server.token, ApiKey: server.token });
   return apiBase(server.kind, server.url) + '/Videos/' + encodeURIComponent(file.ref) + '/stream' + (file.container ? '.' + file.container : '') + '?' + q;

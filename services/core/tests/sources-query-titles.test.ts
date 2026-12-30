@@ -25,7 +25,6 @@ function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 }
 
-/** Faux fetch TMDB : une réponse par URL exacte ; toute URL non prévue répond 500. Aucun réseau. */
 function tmdb(table: Record<string, Handler>) {
   const mock = vi.fn(async (input: Parameters<typeof fetch>[0], _init?: RequestInit) => {
     const handler = table[String(input)];
@@ -34,7 +33,6 @@ function tmdb(table: Record<string, Handler>) {
   return { fetch: mock as unknown as FetchFn, mock };
 }
 
-/** Dune Deuxième Partie (TMDB 693134) : titre anglais, titre français avec accent et ponctuation, original anglais. */
 function duneTable(): Record<string, Handler> {
   return {
     [`${API}/find/tt15239678?external_source=imdb_id`]: () => json({ movie_results: [{ id: 693134 }], tv_results: [] }),
@@ -45,7 +43,6 @@ function duneTable(): Record<string, Handler> {
   };
 }
 
-/** Severance (TMDB 4242) : série dont les titres anglais et français sont identiques. */
 function severanceTable(): Record<string, Handler> {
   return {
     [`${API}/find/tt9000001?external_source=imdb_id`]: () => json({ movie_results: [], tv_results: [{ id: 4242 }] }),
@@ -154,13 +151,13 @@ describe('getTitleVariants : cache de 7 jours (horloge simulée)', () => {
     const options = { tmdbToken: TOKEN, fetch, cache };
 
     await getTitleVariants(MOVIE, options);
-    expect(mock).toHaveBeenCalledTimes(5); // find, en-US, fr-FR, release_dates, watch/providers (films)
+    expect(mock).toHaveBeenCalledTimes(5);
 
     vi.setSystemTime(Date.now() + SEVEN_DAYS_MS - 1);
     await getTitleVariants(MOVIE, options);
     expect(mock).toHaveBeenCalledTimes(5);
 
-    vi.setSystemTime(Date.now() + 1); // exactement 7 jours : périmé, servi puis rafraîchi
+    vi.setSystemTime(Date.now() + 1);
     const again = await getTitleVariants(MOVIE, options);
     expect(again.titles).toEqual(['Dune: Part Two', 'Dune : Deuxième Partie']);
     await vi.waitFor(() => expect(mock).toHaveBeenCalledTimes(10));
@@ -175,7 +172,7 @@ describe('getTitleVariants : requêtes simultanées', () => {
 
     const [first, second] = await Promise.all([getTitleVariants(MOVIE, options), getTitleVariants(MOVIE, options)]);
 
-    expect(mock).toHaveBeenCalledTimes(5); // find, en-US, fr-FR, release_dates, watch/providers (films)
+    expect(mock).toHaveBeenCalledTimes(5);
     expect(second).toEqual(first);
   });
 });
@@ -306,7 +303,6 @@ describe('yearMatches', () => {
   });
 });
 
-/** Frieren (série, TMDB 209867) : titres alternatifs TMDB (romaji, titre d'exportation) hors de `titles`. */
 const FRIEREN: ContentRef = { type: 'series', id: 'tt9100001:1:5', imdbId: 'tt9100001', season: 1, episode: 5 };
 
 const FRIEREN_ALTERNATIVES = [

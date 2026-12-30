@@ -1,4 +1,3 @@
-/* Gestes tactiles du lecteur : glisser verticalement règle la luminosité (gauche) ou le volume (droite). */
 import { describe, expect, it, vi } from 'vitest';
 import { bindGestures, type GestureHooks } from '../src/player/gestures';
 

@@ -16,7 +16,6 @@ const EAC3: AudioTrackInfo = { codec: 'eac3', codecString: 'ec-3', sampleRate: 4
 
 type Verdict = boolean | 'throw';
 
-/** Faux décodeurs : `video` et `audio` décident de la réponse à partir de la configuration demandée. */
 function mockEnv(video: (cfg: VideoDecoderConfig) => Verdict, audio: (cfg: AudioDecoderConfig) => Verdict): CodecEnv {
   return {
     VideoDecoder: {

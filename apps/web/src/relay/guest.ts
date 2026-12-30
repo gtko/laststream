@@ -1,8 +1,3 @@
-/* Côté invité : lit des plages du fichier de l'hôte par un DataChannel. Chaque plage est demandée par morceaux de requête
- * (4 Mo par défaut), avec délai d'inactivité, reprise sur erreur (hôte occupé, source momentanée, délai) qui repart de
- * l'octet reçu, annulation côté hôte, cache LRU de plages et statistiques de réception.
- * Les erreurs sont des `RelayError` au message fixe : aucune URL n'y figure. */
-
 import {
   MAX_RANGE_BYTES, RelayError, decodeFrame, encodeCancel, encodeInfoReq, encodeReq, isValidRange, toBytes,
   type ChannelLike, type RelayFrame,
@@ -17,22 +12,15 @@ export interface RangeInfo {
 
 export interface DownloadStats {
   bytesReceived: number;
-  /** Débit descendant moyen (octets/s) sur quelques secondes. */
   rateBps: number;
 }
 
 export interface RangeClientOptions {
-  /** Délai sans trame de l'hôte avant abandon de la requête (ms). */
   timeoutMs?: number;
-  /** Reprises par requête après délai dépassé (défaut 2). */
   retries?: number;
-  /** Reprises après busy ou source, passagers côté hôte (défaut 6, ou `retries` si seul celui-ci est fourni). */
   busyRetries?: number;
-  /** Attente avant la n-ième reprise : n × retryDelayMs. */
   retryDelayMs?: number;
-  /** Taille d'une requête REQ (≤ 8 Mo). */
   requestBytes?: number;
-  /** Taille du cache de plages (octets). */
   cacheBytes?: number;
   onStats?: (stats: DownloadStats) => void;
   now?: () => number;
@@ -43,7 +31,6 @@ interface Waiter {
   abort(err: RelayError): void;
 }
 
-/** Cache LRU de plages : une plage couverte par une entrée est servie depuis elle. */
 class RangeCache {
   private readonly items = new Map<number, { start: number; end: number; bytes: Uint8Array }>();
   private seq = 0;
@@ -131,7 +118,6 @@ export class RangeClient {
     channel.addEventListener('close', this.onClose);
   }
 
-  /** Taille et type du fichier (une seule requête INFO, mise en cache). */
   info(): Promise<RangeInfo> {
     if (!this.infoP) {
       this.infoP = this.retry(() => this.askInfo()).catch((err: unknown) => {
@@ -146,7 +132,6 @@ export class RangeClient {
     return this.info().then((i) => i.size);
   }
 
-  /** Octets [start, end) du fichier (end exclu). Annulable par `signal`. */
   async read(start: number, end: number, signal?: AbortSignal): Promise<Uint8Array> {
     if (!isValidRange(start, end)) throw new RelayError('bad_request');
     if (this.closed) throw new RelayError('closed');
@@ -166,12 +151,10 @@ export class RangeClient {
     return { bytesReceived: this.bytesReceived, rateBps: this.meter.rate() };
   }
 
-  /** Octets reçus de l'hôte (ce client ne parle qu'à l'hôte, aucun octet n'arrive d'un pair). */
   bytesStats(): ByteSourceStats {
     return { bytesFromHost: this.bytesReceived, bytesFromPeers: 0 };
   }
 
-  /** Arrête le client : les requêtes en cours échouent avec `closed`. Le canal reste à la charge de l'appelant. */
   close(): void {
     if (this.closed) return;
     this.closed = true;
@@ -197,7 +180,6 @@ export class RangeClient {
     return buf;
   }
 
-  /** Une tentative : demande [p.next, end) et recopie les morceaux reçus à la suite. */
   private pull(progress: { next: number }, end: number, buf: Uint8Array, base: number, signal?: AbortSignal): Promise<void> {
     return this.call<void>((id) => encodeReq(id, progress.next, end), (f, done, fail) => {
       if (f.t === 'err') return fail(new RelayError(f.code));
@@ -213,10 +195,6 @@ export class RangeClient {
     }, signal);
   }
 
-  /**
-   * Reprises : seules les erreurs réessayables (busy, source, timeout) sont rejouées, avec attente croissante.
-   * Délai dépassé : au plus `retries` ; busy et source : au plus `busyRetries`.
-   */
   private async retry<T>(attempt: () => Promise<T>, signal?: AbortSignal): Promise<T> {
     const used: Record<'timeout' | 'passing', number> = { timeout: 0, passing: 0 };
     let waits = 0;
@@ -234,10 +212,6 @@ export class RangeClient {
     }
   }
 
-  /**
-   * Envoie une requête et traite les trames de même reqId jusqu'à `done` ou `fail`. Délai d'inactivité, annulation par
-   * `signal` ; `notify` envoie CANCEL à l'hôte pour qu'il arrête d'envoyer.
-   */
   private call<T>(
     request: (reqId: number) => Uint8Array,
     onFrame: (f: RelayFrame, done: (v: T) => void, fail: (e: RelayError, notify?: boolean) => void) => void,
@@ -292,7 +266,6 @@ export class RangeClient {
     try {
       this.channel.send(frame);
     } catch {
-      /* canal déjà fermé : rien à annuler */
     }
   }
 

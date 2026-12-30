@@ -1,6 +1,3 @@
-/* Panneau « Ajouter une rangée » de la page Personnaliser l'accueil : une phrase pour l'IA, puis des onglets
- * Collections (catalogue), Studios (sociétés de production TMDB) et Genres, et l'entrée « Créer ma collection »
- * (ui/homeCreate.ts). La rangée choisie est posée à la place voulue (en haut, après « Reprendre », en bas). */
 import { addRow, newRowId, type CustomRow, type HomeLayout, type Place, type RowSource } from '../data/homeLayout';
 import { genreChoices } from '../data/homeRowSources';
 import { loadCatalog, searchCatalog } from '../data/collections/catalog';
@@ -13,21 +10,18 @@ import { t as tr } from '../i18n';
 
 export interface AddDeps {
   layout: () => HomeLayout;
-  /** Enregistre la disposition ; vrai si elle a été acceptée. */
   add: (next: HomeLayout, id: string) => Promise<boolean>;
   available: () => string[];
 }
 
 type Tab = 'col' | 'studio' | 'genre';
 
-/** Studios proposés d'un clic ; un autre se cherche par son nom. */
 export const STUDIOS = ['Disney', 'Pixar', 'Studio Ghibli', 'Marvel Studios', 'DreamWorks Animation', 'A24', 'Lucasfilm', 'Illumination', 'Blumhouse', 'Gaumont', 'Warner Bros.', 'Universal Pictures'];
 const COLLECTIONS_SHOWN = 40;
 let salt = 0;
 
 const panel = { place: 'after-cont' as Place, tab: 'col' as Tab, genreType: 'movie' as 'movie' | 'tv', query: '' };
 
-/** Pose une rangée neuve à la place choisie. */
 export async function addSource(deps: AddDeps, title: string, sub: string, src: RowSource): Promise<void> {
   const row: CustomRow = { id: newRowId(Date.now(), salt++), title: title.slice(0, 80), sub, src };
   const ok = await deps.add(addRow(deps.layout(), row, panel.place, deps.available()), row.id);
@@ -80,11 +74,10 @@ async function paintTab(aside: HTMLElement): Promise<void> {
   if (!body) return;
   const tab = panel.tab;
   const html = tab === 'col' ? await collectionsHTML().catch(() => '<p class="he-empty">' + tr('Les collections n’ont pas pu être chargées.') + '</p>') : tab === 'studio' ? studiosHTML() : genresHTML();
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local, textes venus de l’API ou de l’utilisateur échappés par esc()
+  // eslint-disable-next-line laststream/no-html-sink
   if (panel.tab === tab) body.innerHTML = html;
 }
 
-/** Studio choisi par son nom : sociétés TMDB correspondantes, puis leurs films par popularité. */
 export async function addStudio(deps: AddDeps, name: string): Promise<void> {
   const j = await tmdb('search/company', { query: name }).catch(() => null);
   const ids = (studioIds(j?.results, name) as number[]).slice(0, 20);
@@ -123,9 +116,8 @@ function onSubmit(e: Event, aside: HTMLElement, deps: AddDeps): void {
 
 let typing = 0;
 
-/** Monte le panneau dans `aside`. */
 export function mountAddPanel(aside: HTMLElement, deps: AddDeps): void {
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local, textes venus de l’API ou de l’utilisateur échappés par esc()
+  // eslint-disable-next-line laststream/no-html-sink
   aside.innerHTML = shellHTML();
   const ac = new AbortController();
   const { signal } = ac;

@@ -4,13 +4,6 @@ import { platform, setPlatform } from '../src/platform/index.js';
 import type { KvCache } from '../src/platform/types.js';
 import { askedCount, chunkLetter, fakeLookup, fullToken, json, KEYS, mockUpstream, type MockUpstream, postJson, type RunningApp, startApp } from './lt-harness.js';
 
-/*
- * Recommandations partagées entre profils : le lot résolu vit au niveau 2 (KV, fournisseur openrouter) sous une clé
- * d'empreinte de goûts. Deux profils aux goûts proches déclenchent un seul appel OpenRouter ; les exclusions propres à
- * chaque profil s'appliquent après lecture du cache ; la clé et la valeur ne portent aucune donnée personnelle ; un
- * lot périmé est servi tout de suite puis rafraîchi (24 h de fraîcheur, 24 h de service périmé).
- */
-
 const OPENROUTER = 'https://openrouter.ai/api/v1/chat/completions';
 const HOUR = 3600e3;
 const T0 = Date.UTC(2026, 9, 19, 12);
@@ -20,8 +13,6 @@ interface Payload {
   messages: { role: string; content: string }[];
 }
 
-/** Réponse du modèle : `count` titres « Film A### » numérotés, sauf si un test la remplace. */
-/** Réponse du modèle : les titres demandés, « Film X### » numérotés (X : lettre du lot), sauf si un test la remplace. */
 type Reply = (payload: Payload) => { items: { t: string; y: number; k: string; r: string }[] };
 const defaultReply: Reply = (payload) => {
   const system = payload.messages[0]?.content ?? '';
@@ -36,7 +27,6 @@ let upstream: MockUpstream;
 let app: RunningApp;
 
 const original = platform();
-/** Valeurs écrites dans le niveau 2 « openrouter » (la dernière écriture de chaque clé). */
 const written = new Map<string, string>();
 const store = createMemoryKvCache(() => Date.now());
 const openrouterKv: KvCache = {
@@ -89,7 +79,6 @@ async function itemsOf(res: Response): Promise<Record<string, unknown>[]> {
 
 const titlesOf = async (res: Response): Promise<string[]> => (await itemsOf(res)).map((item) => String(item.title));
 
-/** Enregistrements du niveau 2 « recommend » : `e` fin de fraîcheur, `s` fin du service périmé, `v` le lot. */
 interface StoredBatch {
   e: number;
   s: number;
@@ -98,8 +87,6 @@ interface StoredBatch {
 const batchesInKv = (): [string, StoredBatch][] =>
   [...written].filter(([key]) => key.startsWith('recommend:')).map(([key, value]) => [key, JSON.parse(value) as StoredBatch]);
 
-// Profil A : goûts marqués, un titre déjà vu (Film A001). Profil B : mêmes goûts, dans un autre ordre, avec des notes
-// décimales et une autre taille de liste (45 demandés, même lot que 50), un autre titre déjà vu (Film A002).
 const alice = {
   history: [
     { title: 'Dune', year: 2021, type: 'movie' },
@@ -148,14 +135,12 @@ describe('lt/recommend : lot partagé par empreinte de goûts', () => {
   });
 
   it('même empreinte, historiques hors empreinte différents : le modèle ne voit ni ne sert aucun titre de l historique', async () => {
-    // Les 10 titres aimés (poids 2) forment l'empreinte ; l'historique (poids 1) reste hors des 10 retenus, et diffère.
     const favourites = Array.from({ length: 10 }, (_, index) => ({
       title: `Favori ${String(index + 1).padStart(2, '0')}`,
       year: 2005,
       type: 'movie',
     }));
     const secrets = ['Secret Alpha', 'Secret Beta', 'Secret Gamma', 'Secret Delta'];
-    // Le modèle cite chaque titre secret qu'il trouve dans son prompt : si l'historique y est, il fuit dans `reason_fr`.
     reply = (payload) => {
       const count = Number(/Donne exactement (\d+) titres/.exec(payload.messages[0]?.content ?? '')?.[1] ?? 0);
       const cited = secrets.filter((title) => (payload.messages[1]?.content ?? '').includes(title)).join(', ');
@@ -220,17 +205,14 @@ describe('lt/recommend : fraîcheur 24 h, périmé servi puis rafraîchi', () =>
     expect(written24h?.e).toBe(T0 + 24 * HOUR);
     expect(written24h?.s).toBe(T0 + 48 * HOUR);
 
-    // Fraîcheur passée, service périmé encore permis : la réponse part avec l'ancien lot, sans attendre.
     vi.setSystemTime(T0 + 24 * HOUR + 60e3);
     reply = () => ({ items: [{ t: 'Film A002', y: 2000, k: 'movie', r: 'Nouveau' }] });
     const stale = await itemsOf(await post(body));
     expect(stale.map((item) => item.reason_fr)).toEqual(['Ancien']);
 
-    // Le rafraîchissement part en arrière-plan : le niveau 2 reçoit le nouveau lot, un seul appel de plus.
     await vi.waitFor(() => expect(batchesInKv().some(([, batch]) => batch.v.items[0]?.reason_fr === 'Nouveau')).toBe(true));
     expect(openrouterCalls() - before).toBe(8);
 
-    // Lot rafraîchi : servi tel quel, sans nouvel appel.
     const refreshed = await itemsOf(await post(body));
     expect(refreshed.map((item) => item.reason_fr)).toEqual(['Nouveau']);
     expect(openrouterCalls() - before).toBe(8);

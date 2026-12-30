@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app.js';
 import { checkDependencies, createHealthReporter, HEALTH_CACHE_MS, HEALTH_TIMEOUT_MS, healthReport } from '../src/health/probes.js';
 
-/** Sonde qui ne répond jamais (dépendance bloquée). */
 const never = (): Promise<never> => new Promise<never>(() => {});
 
 describe('sondes de dépendances de /health', () => {
@@ -72,8 +71,6 @@ describe('sondes de dépendances de /health', () => {
         settled = true;
         return deps;
       });
-      // Minuteries simulées : chaque sonde expire à 100 ms. Parallèle : le rapport est résolu à 100 ms.
-      // Séquentiel : la 2e sonde ne démarrerait qu'à 100 ms et le rapport ne serait résolu qu'à 300 ms.
       await vi.advanceTimersByTimeAsync(100);
       expect(settled).toBe(true);
       const deps = await pending;

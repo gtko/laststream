@@ -9,7 +9,6 @@ const BASE_URL = 'https://up.example.com/addon';
 const SOURCE = { name: 'Amont', url: `${BASE_URL}/manifest.json` };
 const SECRET_KEY = 'UP-SECRET-KEY-42';
 
-/** Faux fetch : aucun appel réseau, la réponse est produite par le gestionnaire fourni. */
 function mockFetch(handler: (url: string, init?: RequestInit) => Promise<Response>) {
   const mock = vi.fn(handler);
   return { fetch: mock as unknown as FetchFn, mock };
@@ -19,7 +18,6 @@ function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 }
 
-/** Renvoie l'erreur levée par la promesse ; échoue si elle se résout. */
 async function errorOf(promise: Promise<unknown>): Promise<Error> {
   try {
     await promise;
@@ -29,7 +27,6 @@ async function errorOf(promise: Promise<unknown>): Promise<Error> {
   throw new Error('aucune erreur levée');
 }
 
-/** Fetch qui ne répond jamais et se rejette seulement lorsque le signal est annulé. */
 function hangingFetch(_url: string, init?: RequestInit): Promise<Response> {
   return new Promise<Response>((_resolve, reject) => {
     init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
@@ -175,7 +172,6 @@ describe('fetchUpstream', () => {
 });
 
 describe('fetchUpstream : marquage « bloqué » (repli appareil)', () => {
-  /** `blocked` de l'erreur levée par fetchUpstream pour cette réponse (ou erreur réseau levée par le fetch). */
   async function blockedOf(respond: () => Response | Promise<Response>): Promise<boolean> {
     const { fetch } = mockFetch(async () => respond());
     const error = await errorOf(fetchUpstream(SOURCE, MOVIE, { fetch }));
@@ -183,7 +179,6 @@ describe('fetchUpstream : marquage « bloqué » (repli appareil)', () => {
     return (error as SourceError).blocked;
   }
 
-  /** Charge le manifest de l'addon dans le cache (comme le fait l'appel /config/test ou le préchargement). */
   async function knownManifest(): Promise<void> {
     const { fetch } = mockFetch(async () => jsonResponse({ id: 'org.up', resources: ['stream'] }));
     await testUpstream(SOURCE, { fetch });
@@ -316,7 +311,6 @@ beforeEach(() => {
   clearUpstreamManifestCache();
 });
 
-/** URL d'appel réellement envoyée au fetch simulé (premier appel). */
 function calledUrl(mock: ReturnType<typeof mockFetch>['mock']): string {
   return String(mock.mock.calls[0]?.[0]);
 }

@@ -10,7 +10,6 @@ interface FriendsBody {
   outgoing: unknown[];
 }
 
-/** Amis vus par le profil principal d'un membre (API sociale v2, par pid). */
 const friendsOf = async (member: Member, name: string) => {
   const me = await personaOf(app, member.token, member.profile, name);
   return as<FriendsBody>(app, me, 'GET', '/user/social/friends');
@@ -48,7 +47,6 @@ describe('parrainage : inscription par lien', () => {
     expect(res.body.invites).toHaveLength(4);
     expect(res.body.invites.every((invite) => invite.state === 'free' && invite.invitee === null)).toBe(true);
     expect(new Set(res.body.invites.map((invite) => invite.code)).size).toBe(4);
-    // Relire ne crée rien de plus et garde les mêmes codes.
     expect((await invites(alice)).body.invites.map((i) => i.code)).toEqual(res.body.invites.map((i) => i.code));
   });
 
@@ -60,7 +58,6 @@ describe('parrainage : inscription par lien', () => {
     const used = (await invites(alice)).body.invites.filter((invite) => invite.state === 'used');
     expect(used).toHaveLength(1);
     expect(used[0]).toMatchObject({ invitee: 'bob', code });
-    // Réutilisation refusée, y compris pour un autre pseudo.
     const again = await register('carol', code);
     expect(again.status).toBe(403);
     expect(again.body).toEqual({ error: 'invite_invalid' });
@@ -141,7 +138,6 @@ describe('parrainage : inscription par lien', () => {
     expect(revoked.body.invite.state).toBe('free');
     expect((await register('bob', first?.code)).body).toEqual({ error: 'invite_invalid' });
     expect((await register('bob', revoked.body.invite.code)).status).toBe(201);
-    // Toujours 4 emplacements.
     expect((await invites(alice)).body.invites).toHaveLength(4);
   });
 

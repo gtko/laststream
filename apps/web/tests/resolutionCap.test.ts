@@ -101,7 +101,7 @@ describe('plafond de résolution : tri des sources', () => {
 
 describe('plafond de résolution : recommandation', () => {
   const list = () => toSourceViews([
-    mk('2160p', { score: 95, estBitrateKbps: 18000 }), // 4K légère : sous le plafond équilibré (25 Mb/s)
+    mk('2160p', { score: 95, estBitrateKbps: 18000 }),
     mk('1440p', { score: 90, estBitrateKbps: 20000 }),
     mk('1080p', { score: 80, estBitrateKbps: 8000 }),
     mk('720p', { score: 60, estBitrateKbps: 4000 }),
@@ -155,7 +155,6 @@ describe('plafond de résolution : recommandation', () => {
     const cached = (r: NonNullable<ReturnType<typeof recommend>>) => ({ ...r, view: { ...r.view, status: 'cached' as const } });
     const r720 = recommend(toSourceViews([mk('720p'), mk('2160p')]), null, 'fr', { maxHeight: 720 })!;
     expect(isGoodMatch(cached(r720))).toBe(true);
-    // Un 720p ne suffit pas sous un plafond de 1080p : un 1080p peut encore arriver.
     const wait = recommend(toSourceViews([mk('720p'), mk('2160p')]), null, 'fr', { maxHeight: 1080 })!;
     expect(wait.view.group).toBe('720p');
     expect(wait.atCap).toBeUndefined();

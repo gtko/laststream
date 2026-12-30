@@ -1,4 +1,3 @@
-// Repli appareil jusqu'au panneau « Sources » réel (rendu DOM du sélecteur), serveur et addon simulés au niveau fetch.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

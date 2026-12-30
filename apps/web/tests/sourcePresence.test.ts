@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { addonsKnown, configSig, countEnabledAddons, decideMode } from '../src/mediaServers/presence';
 import { ownedHomeFilter, ownedKeysOf } from '../src/mediaServers/owned';
 
-/* Sans source qui puisse lire un titre, « Lecture » et « Télécharger » laissent la place à « Bande-annonce ». */
 describe('présence de sources', () => {
   it('compte seulement les extensions amont activées avec une adresse', () => {
     expect(countEnabledAddons(undefined)).toBe(0);

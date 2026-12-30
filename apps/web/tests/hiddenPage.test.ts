@@ -1,4 +1,3 @@
-// Page « Titres masqués » (#/hidden) : route, pagination, recherche, tri, sélection et réaffichage groupé, réglages.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -12,7 +11,6 @@ function mockFetch(url: string): Response {
 }
 
 const settle = (ms = 200) => new Promise((r) => setTimeout(r, ms));
-/** Laisse la grille se redessiner (le rendu des pages est asynchrone). */
 const tick = () => settle(60);
 const $ = (sel: string) => document.querySelector('#detail ' + sel) as HTMLElement | null;
 const click = (el: Element | null) => {
@@ -39,17 +37,14 @@ beforeAll(async () => {
   hf = await import('../src/data/homeFilters');
 });
 
-/** Vide la liste des titres masqués (les tests se suivent dans le même jeu de données). */
 function reset(): void {
   hf.unhideTitles(hf.hiddenTitles().map((h) => h.key));
 }
 
-/** Ajoute n titres, alternativement films et séries (n/2 de chaque). */
 function seed(n: number): void {
   for (let i = 0; i < n; i++) hf.hideTitle({ key: (i % 2 ? 'tv:' : 'movie:') + (1000 + i), title: title(i), poster: i % 3 ? '/p' + i + '.jpg' : '' });
 }
 
-/** Ouvre #/hidden depuis les réglages, puis remet recherche, filtre et tri par défaut (la vue reste en mémoire d'une ouverture à l'autre). */
 async function openHidden(): Promise<void> {
   location.hash = '#/settings';
   await settle(300);
@@ -202,7 +197,7 @@ describe('sélection et réaffichage groupé', () => {
 
   it('« Tout sélectionner (filtre courant) » couvre aussi les titres hors de la page affichée', async () => {
     reset();
-    seed(130); // 65 films, 65 séries
+    seed(130);
     await openHidden();
     click($('[data-hid-type="movie"]'));
     await tick();

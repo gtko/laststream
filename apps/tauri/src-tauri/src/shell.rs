@@ -1,7 +1,3 @@
-//! État de la coque et répartition des commandes de la page (même liste blanche, mêmes réponses que l'ancienne coque
-//! Windows, `app.rs`, retirée du dépôt). Les commandes sont traitées une à une, dans l'ordre d'arrivée,
-//! sur le fil `ipc-dispatch` ; une panique dans l'une n'empêche pas les suivantes.
-
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -22,14 +18,10 @@ use crate::laststream_app::{
 use crate::player::Player;
 use crate::{external, web::MAIN, window_ops};
 
-/// Ce que la coque sait de la page et des services, partagé entre fils.
 pub struct Shell<R: Runtime> {
     pub app: AppHandle<R>,
-    /// Messages vers la page (enveloppes `ipc::RPCResponse` déjà sérialisées).
     pub web_tx: flume::Sender<String>,
-    /// Origine de l'interface chargée : seuls ses messages sont acceptés (rien avant la première navigation).
     pub trusted_origin: Mutex<Option<String>>,
-    /// Serveur de streaming local (`streamingServerUrl` de la poignée de main), seulement en mode local.
     pub local_server_url: Mutex<Option<String>>,
     pub player: Arc<dyn Player>,
     pub updater_tx: Mutex<Option<flume::Sender<String>>>,
@@ -85,16 +77,13 @@ impl<R: Runtime> Shell<R> {
         self.send(RPCResponse::response_message(Some(json!([name, payload]))));
     }
 
-    /// Message brut de la page (`chrome.webview.postMessage`), déjà filtré par origine.
     pub fn receive(&self, raw: &str) {
-        // Message illisible : ignoré, comme la coque Windows.
         let Ok(request) = serde_json::from_str::<RPCRequest>(raw) else {
             return;
         };
         self.dispatch_tx.send(request).ok();
     }
 
-    /// `url` est-elle de l'origine de l'interface chargée ?
     pub fn is_trusted(&self, url: &url::Url) -> bool {
         let origin = url.origin().ascii_serialization();
         robust::lock(&self.trusted_origin, "origine de confiance").as_deref()
@@ -202,7 +191,6 @@ impl<R: Runtime> Shell<R> {
                 serde_json::from_value::<native_range::NativeRangeRequest>(p.clone()).ok()
             }) {
                 Some(request) => native_range::start(request, self.web_tx.clone()),
-                // Requête illisible : réponse finale quand même (jamais de silence).
                 None => self.send(RPCResponse::native_range_response(
                     native_range::bad_request(params.as_ref()),
                 )),
@@ -250,7 +238,6 @@ impl<R: Runtime> Shell<R> {
                         report_error("app-ready", &"canal de mise à jour fermé");
                     }
                 }
-                // Toujours après la réponse `init` : le bus de l'app n'existe qu'ensuite.
                 self.player.send_capabilities();
             }
             Some("app-error") => {
@@ -262,7 +249,6 @@ impl<R: Runtime> Shell<R> {
             Some("player-get-capabilities") => self.player.send_capabilities(),
             Some("player-set-backend") => self.player.set_backend(params.as_ref()),
             Some("open-external") => {
-                // safe_url ne laisse passer que http(s).
                 if let Some(url) = params.as_ref().and_then(Value::as_str).and_then(safe_url) {
                     open::that_detached(url).ok();
                 }
@@ -287,8 +273,6 @@ impl<R: Runtime> Shell<R> {
         }
     }
 
-    /// `download-folder-pick` : sélecteur natif, un seul à la fois, sur un fil à part (la boîte ne bloque pas les autres
-    /// commandes) ; `downloads::finish_pick` teste l'écriture puis enregistre le dossier dans shell.json.
     fn pick_download_folder(self: &Arc<Self>) {
         if self.download_picker_open.swap(true, Ordering::SeqCst) {
             self.send(RPCResponse::download_reply(
@@ -313,7 +297,6 @@ impl<R: Runtime> Shell<R> {
         });
     }
 
-    /// Dossiers de vidéos (LAST-1667) : réponses `media-folder-reply`, toujours sur un fil à part (sélecteur, disque réseau lent).
     fn media_folder(self: &Arc<Self>, method: &str, request: FolderRequest) {
         let shell = Arc::clone(self);
         let method = method.to_owned();
@@ -396,7 +379,6 @@ impl<R: Runtime> Shell<R> {
         });
     }
 
-    /// `pick-cache-directory` (protocole Stremio, réservé au serveur de streaming local de la coque).
     fn pick_cache_directory(
         self: &Arc<Self>,
         request: CacheDirectoryRequest,

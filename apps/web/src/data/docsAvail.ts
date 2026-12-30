@@ -5,90 +5,49 @@ import { postLt } from './lt';
 import { requestJson } from './transport';
 import { fetchStreamsResult, fetchStreamStatus, type DeviceTarget, type StreamsResult, type StreamsStatus } from './sources';
 
-/*
- * Documentaires : un titre n'est affiché que si une extension (addon) de l'utilisateur en a au moins une copie.
- * Exception à la règle générale (on n'interroge pas les sources pour remplir une rangée) voulue par gregoire : les
- * documentaires sont rares dans les addons, une fiche vide déçoit. Seules les extensions sont interrogées, jamais le
- * débrideur : lastAddon ne l'appelle jamais, et les addons interrogés depuis l'appareil le sont sans clé de débrideur.
- * Les requêtes sont bridées (MAX_PARALLEL à la fois) et les réponses mémorisées sur l'appareil (3 jours à 3 mois, voir ttlOf)
- * et sur le serveur, partagées entre comptes qui ont les mêmes extensions (lt/docs-avail.ts côté services/core) : en général,
- * une rangée s'affiche sans aucune vérification. Une rangée n'attend jamais plus de DEADLINE_MS.
- */
-
 export type Verdict = 'yes' | 'no' | 'unknown';
 
-/** Épisode à vérifier : [saison, épisode]. */
 export type Ep = readonly [number, number];
 
-/**
- * Titre à vérifier. `ns` : espace des verdicts mémorisés (par défaut `type`) ; les émissions utilisent `show`, car leur
- * vérification (plusieurs épisodes, voir `episodes`) n'est pas celle des documentaires (S1E1 seulement).
- */
 interface Item { type: 'movie' | 'tv'; id: string | number; key: string; date?: string; ns?: string; episodes?: () => Promise<readonly Ep[]> }
 
-/**
- * Options d'une vérification : espace de mémoire, épisodes à interroger (séries ; S1E1 par défaut) et date de sortie
- * (AAAA-MM-JJ, fixe la durée de mémoire, voir ttlOf).
- */
 export interface VerdictOpts { ns?: string; episodes?: () => Promise<readonly Ep[]>; date?: string }
 
 export interface DocsAvailDeps {
   imdbOf: (type: 'movie' | 'tv', id: string | number) => Promise<string | null | undefined>;
   streams: (type: 'movie' | 'tv', imdb: string, ep?: Ep) => Promise<StreamsResult>;
   status: (type: 'movie' | 'tv', imdb: string, ep?: Ep) => Promise<StreamsStatus | null>;
-  /** Nombre de flux renvoyés par les addons interrogés depuis l'appareil (URL sans clé de débrideur). */
   device: (targets: DeviceTarget[]) => Promise<number>;
-  /** Verdicts partagés connus du serveur (GET lt/docs-avail). */
   sharedRead: (keys: string[]) => Promise<SharedTable>;
-  /** Envoie au serveur les verdicts vérifiés ici (POST lt/docs-avail). */
   sharedWrite: (verdicts: Array<{ key: string; ok: boolean }>) => Promise<void>;
   wait: (ms: number) => Promise<void>;
   now: () => number;
   store: Pick<Storage, 'getItem' | 'setItem'> | null;
 }
 
-/**
- * Durée de mémoire d'un verdict. Titre récent : disponible 3 jours, absent 24 h (les copies arrivent vite après la sortie).
- * Titre sorti depuis plus de 6 mois (ou sans date) : disponible 3 mois, absent 30 jours (ça ne bouge presque plus).
- * Incertain : jamais mémorisé.
- */
 const DAY_MS = 24 * 3_600_000;
 export const CACHE_NO_MS = DAY_MS;
 const CACHE_YES_MS = 3 * DAY_MS;
 export const CACHE_OLD_NO_MS = 30 * DAY_MS;
 const CACHE_OLD_YES_MS = 90 * DAY_MS;
-/** Au-delà de 6 mois après la sortie, un titre est « ancien ». */
 const OLD_AFTER_MS = 183 * DAY_MS;
 
-/** Le titre est-il sorti depuis plus de 6 mois ? Date inconnue ou invalide : non (règle prudente des titres récents). */
 export function isOldRelease(date: string | undefined, now: number): boolean {
   const t = date ? Date.parse(date) : NaN;
   return Number.isFinite(t) && now - t > OLD_AFTER_MS;
 }
 
 const ttlOf = (ok: boolean, old: boolean): number => (old ? (ok ? CACHE_OLD_YES_MS : CACHE_OLD_NO_MS) : (ok ? CACHE_YES_MS : CACHE_NO_MS));
-/** Vérifications simultanées au plus, toutes rangées confondues. */
 export const MAX_PARALLEL = 6;
-/** Addons interrogés depuis l'appareil : 8 s suffisent pour dire « il y a une copie » (la lecture garde 15 s). */
 const DEVICE_TIMEOUT_MS = 8_000;
-/** Recherche encore en cours côté serveur (indexeurs lents) : on repasse voir après ces délais. */
 const STATUS_RETRY_MS = [4_000];
 const STORE_PREFIX = 'laststream.docAvail:';
 
-// ---------- Adresse sans clé de débrideur ----------
-
-/** Options de configuration (style Torrentio : `clé=valeur|clé=valeur`) qui portent une clé ou un réglage de débrideur. */
 const DEBRID_OPTIONS = new Set(['realdebrid', 'alldebrid', 'premiumize', 'debridlink', 'offcloud', 'torbox', 'putio', 'easydebrid', 'debrider', 'debridoptions']);
-/** Segment opaque (configuration encodée, jeton) : impossible d'en retirer la clé, l'addon n'est pas interrogé. */
 const OPAQUE = /^[A-Za-z0-9+/_=.~-]{24,}$/;
 
-/** Valeur qui ressemble à un jeton (longue, chiffres et majuscules mêlés) : une liste `yts,eztv,…` n'en est pas un. */
 const secretLike = (v: string): boolean => OPAQUE.test(v) && !/^[a-z0-9,.]+$/.test(v);
 
-/**
- * URL /stream d'un addon sans clé de débrideur, ou null si on ne sait pas la retirer (configuration chiffrée ou encodée,
- * paramètres de requête). Seules les configurations en clair `clé=valeur|…` dans le chemin sont nettoyées.
- */
 export function keylessStreamUrl(raw: string): string | null {
   let url: URL;
   try { url = new URL(raw); } catch { return null; }
@@ -113,8 +72,6 @@ export function keylessStreamUrl(raw: string): string | null {
   return url.origin + '/' + [...config, ...parts.slice(at)].join('/');
 }
 
-// ---------- Mémoire ----------
-
 const memory = new Map<string, { ok: boolean; at: number }>();
 
 function readCache(store: DocsAvailDeps['store'], key: string, now: number, old: boolean): Verdict | null {
@@ -124,7 +81,7 @@ function readCache(store: DocsAvailDeps['store'], key: string, now: number, old:
       const raw = store.getItem(STORE_PREFIX + key);
       const parsed = raw ? (JSON.parse(raw) as { ok?: unknown; at?: unknown }) : null;
       if (parsed && typeof parsed.ok === 'boolean' && typeof parsed.at === 'number') e = { ok: parsed.ok, at: parsed.at };
-    } catch { /* stockage indisponible */ }
+    } catch {}
   }
   if (!e || now - e.at > ttlOf(e.ok, old) || e.at > now) return null;
   memory.set(key, e);
@@ -134,10 +91,9 @@ function readCache(store: DocsAvailDeps['store'], key: string, now: number, old:
 function writeCache(store: DocsAvailDeps['store'], key: string, ok: boolean, now: number): void {
   const e = { ok, at: now };
   memory.set(key, e);
-  try { store?.setItem(STORE_PREFIX + key, JSON.stringify(e)); } catch { /* plein ou indisponible */ }
+  try { store?.setItem(STORE_PREFIX + key, JSON.stringify(e)); } catch {}
 }
 
-/** Vide la mémoire de la session (tests). */
 export function clearDocsAvailMemory(): void {
   memory.clear();
   inflight.clear();
@@ -145,8 +101,6 @@ export function clearDocsAvailMemory(): void {
   if (flushTimer !== undefined) clearTimeout(flushTimer);
   flushTimer = undefined;
 }
-
-// ---------- Bridage ----------
 
 let running = 0;
 const waiting: Array<() => void> = [];
@@ -162,11 +116,8 @@ async function limited<T>(work: () => Promise<T>): Promise<T> {
   }
 }
 
-// ---------- Vérification ----------
-
 const inflight = new Map<string, Promise<Verdict>>();
 
-/** Un épisode (ou le film) : 'yes' s'il a une copie, sinon 'no', ou `pending` si des indexeurs cherchent encore. */
 async function probeOne(type: 'movie' | 'tv', imdb: string, ep: Ep | undefined, deps: DocsAvailDeps): Promise<'yes' | 'no' | 'pending'> {
   const res = await deps.streams(type, imdb, ep);
   if (res.streams.length > 0) return 'yes';
@@ -179,7 +130,6 @@ async function probeOne(type: 'movie' | 'tv', imdb: string, ep: Ep | undefined, 
   return res.pending.length ? 'pending' : 'no';
 }
 
-/** Vérifie le film, ou les épisodes l'un après l'autre (arrêt au premier qui a une copie). */
 async function probe(type: 'movie' | 'tv', id: string | number, deps: DocsAvailDeps, opts: VerdictOpts): Promise<Verdict> {
   const imdb = await deps.imdbOf(type, id);
   if (!imdb) return imdb === null ? 'no' : 'unknown';
@@ -205,10 +155,6 @@ async function probe(type: 'movie' | 'tv', id: string | number, deps: DocsAvailD
   return 'unknown';
 }
 
-/**
- * Verdict d'un titre : mémoire d'abord, sinon une vérification bridée (partagée entre appels simultanés). `date` (sortie,
- * AAAA-MM-JJ) fixe la durée de mémoire (voir ttlOf).
- */
 export function docVerdict(type: 'movie' | 'tv', id: string | number, deps: DocsAvailDeps, opts: VerdictOpts = {}): Promise<Verdict> {
   const key = `${opts.ns ?? type}:${id}`;
   const now = deps.now();
@@ -230,12 +176,8 @@ export function docVerdict(type: 'movie' | 'tv', id: string | number, deps: Docs
   return run;
 }
 
-// ---------- Mémoire partagée (serveur) ----------
-
-/** Verdicts lus sur le serveur : `{ clé: [1|0, date en s] }`. */
 type SharedTable = Record<string, [number, number]>;
 
-/** Verdicts vérifiés par cet appareil, envoyés au serveur par lots (une écriture toutes les FLUSH_MS au plus). */
 const outbox = new Map<string, boolean>();
 let flushTimer: ReturnType<typeof setTimeout> | undefined;
 const FLUSH_MS = 4_000;
@@ -252,7 +194,6 @@ function queueShared(key: string, ok: boolean, deps: DocsAvailDeps): void {
   }, FLUSH_MS);
 }
 
-/** Lit les verdicts partagés des titres encore inconnus de l'appareil et les range dans sa mémoire. */
 async function preloadShared(items: readonly Item[], deps: DocsAvailDeps): Promise<void> {
   const now = deps.now();
   const keyOf = (it: Item): string => `${it.ns ?? it.type}:${it.id}`;
@@ -271,22 +212,13 @@ async function preloadShared(items: readonly Item[], deps: DocsAvailDeps): Promi
   }
 }
 
-// ---------- Filtre d'une rangée ----------
-
-/** Attente maximale avant d'afficher une rangée : au-delà, les titres pas encore vérifiés sont montrés, puis retirés s'ils sont absents. */
 export const DEADLINE_MS = 2_500;
 
 export interface DocsFilterOpts {
   deadlineMs?: number;
-  /** Titre montré avant sa vérification, puis trouvé absent : l'interface le retire. */
   onAbsent?: (key: string) => void;
 }
 
-/**
- * Titres à afficher, dans l'ordre : les `need` premiers qui ne sont pas connus absents. Mémoire de l'appareil, puis mémoire
- * partagée du serveur (une requête), puis vérifications bridées. On attend au plus `deadlineMs` : les titres encore en cours
- * sont alors affichés et `onAbsent` signale ceux qui se révèlent absents. Une panne ne masque rien.
- */
 export async function filterDocsAvailable<T extends Item>(items: readonly T[], need: number, deps: DocsAvailDeps = defaultDeps(), opts: DocsFilterOpts = {}): Promise<T[]> {
   const deadline = opts.deadlineMs ?? DEADLINE_MS;
   let timedOut = false;
@@ -301,7 +233,6 @@ export async function filterDocsAvailable<T extends Item>(items: readonly T[], n
     return p;
   };
   for (;;) {
-    // Candidats : les `need` premiers titres qui ne sont pas absents.
     const picked: T[] = [];
     const waiting: Array<Promise<Verdict>> = [];
     for (const it of items) {

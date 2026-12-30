@@ -1,23 +1,14 @@
-// Têtes à l'envers (personnage suspendu, allongé tête en bas) : empreinte prise sur le visage retourné d'un demi-tour.
-
-/** Visage repéré, réduit à ce que ce module lit : score et cadre de la détection. */
 interface Spotted { detection: { score: number; box: { x: number; y: number; width: number; height: number; area: number } } }
 
 interface TurnDeps<F extends Spotted> {
-  /** Visages plausibles d'une image (détection + repères, faux visages écartés). */
   detect(c: HTMLCanvasElement): Promise<F[]>;
-  /** Empreinte d'un visage repéré sur cette image. */
   print(c: HTMLCanvasElement, f: F): Promise<Float32Array>;
-  /** Rend la main au navigateur entre deux calculs. */
   breathe(): Promise<void>;
 }
 
-/** Marge autour du visage pour le recadrage : le détecteur a besoin d'un peu de tête et de cou autour. */
 const TURN_MARGIN = 0.45;
-/** Recadrage plus petit que ça : pas d'empreinte fiable, on ne cherche pas. */
 const MIN_CROP_PX = 36;
 
-/** Visage le plus grand d'un recadrage, droit ou retourné d'un demi-tour (null si aucun). */
 async function bestFaceIn<F extends Spotted>(src: HTMLCanvasElement, r: { x: number; y: number; w: number; h: number }, turned: boolean, deps: TurnDeps<F>): Promise<{ c: HTMLCanvasElement; f: F } | null> {
   const c = document.createElement('canvas');
   c.width = r.w;
@@ -33,14 +24,6 @@ async function bestFaceIn<F extends Spotted>(src: HTMLCanvasElement, r: { x: num
   return f ? { c, f } : null;
 }
 
-/**
- * face-api trouve une tête à l'envers, mais pose ses 68 repères comme sur un visage droit : l'empreinte ne ressemble à
- * personne (distance 0,5 à 0,8 au même visage droit, banc face-api). Le visage est recadré et cherché droit puis retourné :
- * s'il est plus net retourné, c'est une tête à l'envers et l'empreinte du visage retourné est rendue (distance 0,04 à
- * 0,16 au visage droit). Sur un visage droit, la version retournée est toujours moins nette (banc : 35 visages, aucune
- * exception) : rien n'est rendu, donc pas de faux rapprochement (les empreintes retournées de visages droits tombent à
- * 0,49-0,56 d'autres personnes). Coût : deux détections sur un petit recadrage par visage.
- */
 export async function upsideDownPrint<F extends Spotted>(src: HTMLCanvasElement, face: F, deps: TurnDeps<F>): Promise<Float32Array | null> {
   const b = face.detection.box;
   const mx = b.width * TURN_MARGIN, my = b.height * TURN_MARGIN;

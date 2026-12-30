@@ -1,7 +1,3 @@
-//! Fenêtre principale : plein écran, image dans l'image (PiP), déplacement, premier plan, masquage dans la barre système.
-//! Mêmes signaux que la coque Windows : `win-pip-changed {pip}` puis `win-visibility-changed {visible, visibility, isFullscreen}`
-//! après chaque changement, `win-state-changed {state}` (1 réduite, 2 agrandie, 4 plein écran, 8 active).
-
 use std::sync::Mutex;
 
 use tauri::{
@@ -16,12 +12,10 @@ use crate::laststream_app::{
 use crate::shell::Shell;
 use crate::web::MAIN;
 
-/// Taille de la fenêtre PiP (points logiques), marge au coin bas-droit de la zone de travail, taille minimale en PiP.
 const PIP_SIZE: (f64, f64) = (480.0, 270.0);
 const PIP_MARGIN: f64 = 24.0;
 const PIP_MIN: (f64, f64) = (240.0, 135.0);
 
-/// Géométrie et état d'avant le PiP, rétablis à la sortie.
 struct Saved {
     position: PhysicalPosition<i32>,
     size: PhysicalSize<u32>,
@@ -30,7 +24,6 @@ struct Saved {
 }
 
 static PIP: Mutex<Option<Saved>> = Mutex::new(None);
-/// « Toujours au premier plan » choisi dans la barre système (rétabli en sortant du PiP).
 pub static ALWAYS_ON_TOP: Mutex<bool> = Mutex::new(false);
 
 fn main_window<R: Runtime>(app: &AppHandle<R>) -> Option<WebviewWindow<R>> {
@@ -41,7 +34,6 @@ pub fn is_pip() -> bool {
     robust::lock(&PIP, "état PiP").is_some()
 }
 
-/// Signaux d'état envoyés à la page après un changement.
 pub fn announce<R: Runtime>(shell: &Shell<R>) {
     let Some(window) = main_window(&shell.app) else {
         return;
@@ -57,7 +49,6 @@ pub fn announce<R: Runtime>(shell: &Shell<R>) {
     announce_state(shell);
 }
 
-/// `win-state-changed {state}` (drapeaux compatibles Qt).
 pub fn announce_state<R: Runtime>(shell: &Shell<R>) {
     let Some(window) = main_window(&shell.app) else {
         return;
@@ -78,7 +69,6 @@ pub fn announce_state<R: Runtime>(shell: &Shell<R>) {
     shell.send(RPCResponse::state_change(state));
 }
 
-/// `win-set-visibility {fullscreen}` : quitte d'abord le PiP, puis plein écran réel (macOS : plein écran natif).
 pub fn set_fullscreen<R: Runtime>(shell: &Shell<R>, fullscreen: bool) {
     if let Some(window) = main_window(&shell.app) {
         if fullscreen && is_pip() {
@@ -90,7 +80,6 @@ pub fn set_fullscreen<R: Runtime>(shell: &Shell<R>, fullscreen: bool) {
     announce(shell);
 }
 
-/// `win-set-pip {pip}` : fenêtre sans cadre, toujours au premier plan, 480×270 en bas à droite de l'écran courant.
 pub fn set_pip<R: Runtime>(shell: &Shell<R>, pip: bool) {
     if let Some(window) = main_window(&shell.app) {
         if pip {
@@ -163,14 +152,12 @@ fn leave_pip<R: Runtime>(window: &WebviewWindow<R>) {
     }
 }
 
-/// `win-drag` : déplacement natif de la fenêtre (PiP sans cadre).
 pub fn drag<R: Runtime>(shell: &Shell<R>) {
     if let Some(window) = main_window(&shell.app) {
         window.start_dragging().ok();
     }
 }
 
-/// `win-focus` : montre la fenêtre et la met au premier plan.
 pub fn focus<R: Runtime>(shell: &Shell<R>) {
     show(&shell.app);
     announce_state(shell);
@@ -184,7 +171,6 @@ pub fn show<R: Runtime>(app: &AppHandle<R>) {
     }
 }
 
-/// Bouton Fermer : la fenêtre se cache dans la barre système (seul « Quitter » ferme l'app), comme la coque Windows.
 pub fn hide_to_tray<R: Runtime>(shell: &Shell<R>) {
     if let Some(window) = main_window(&shell.app) {
         crate::window_state::save(&window);

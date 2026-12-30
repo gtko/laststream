@@ -1,5 +1,3 @@
-// Page Recherche : résultats en groupes (films, séries, personnalités), filtres, « Charger plus », section studio,
-// recherche par description (IA, quota) et réplique citée (« Lire à ce moment »). TMDB et le serveur sont simulés.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -47,7 +45,6 @@ let showSearch: () => void;
 const detail = () => document.getElementById('detail') as HTMLElement;
 const q = <T extends HTMLElement = HTMLElement>(sel: string) => detail().querySelector<T>(sel);
 
-/** Tape la requête puis envoie le formulaire (sans attendre l'anti-rebond). */
 function submit(text: string) {
   const inp = q<HTMLInputElement>('#search-input')!;
   inp.value = text;

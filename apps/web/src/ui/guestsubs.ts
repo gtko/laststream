@@ -1,19 +1,11 @@
-/* Sous-titres texte de l'hôte, côté invité d'une watch party : bouton « Sous-titres » de la barre (addMenuButton), menu des pistes
- * (popover dans controls.sideSlot), calque dans controls.subtitleLayer. Les pistes arrivent du salon déjà validées (texte seul,
- * GuestRelaySession.onSubtitles) ; le VTT est lu avec parseCues et la cue active suit la position de lecture (tick).
- * Habillage du lecteur principal : classes `lp-subs` (player.css) et réglages lus avec src/player/subs.ts. Le dernier choix de
- * langue est mémorisé dans ce seul navigateur. Aucune URL ici. */
 import { LI } from '../player/icons';
 import { activeCue, cueHtml, parseCues, readSubStyle, type Cue } from '../player/subs';
 import { t as tr } from '../i18n';
 
-/** Clé locale du dernier choix de langue (chaîne vide = sous-titres désactivés). */
 export const SUBS_KEY = 'laststream.party.subs';
-/** Nombre maximal de pistes affichées (miroir de MAX_PARTY_TRACKS côté hôte). */
 const MAX_TRACKS = 8;
 
 interface GuestTrack { id: string; lang: string; label: string; vtt: string }
-/** Barre de l'invité (createGuestControls) : ce que ce module en utilise. */
 interface GuestControls {
   root: HTMLElement; subtitleLayer: HTMLElement; sideSlot: HTMLElement;
   addMenuButton(o: { id: string; icon: string; label: string; onClick: () => void }): HTMLElement;
@@ -21,7 +13,6 @@ interface GuestControls {
 const CC_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
   '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.2 10.3a2 2 0 1 0 0 3.4M16.2 10.3a2 2 0 1 0 0 3.4"/></svg>';
 
-/** Pistes reçues : seules les chaînes attendues sont gardées, le libellé se replie sur la langue. */
 export function cleanTracks(list: unknown): GuestTrack[] {
   if (!Array.isArray(list)) return [];
   const out: GuestTrack[] = [];
@@ -35,7 +26,6 @@ export function cleanTracks(list: unknown): GuestTrack[] {
   return out;
 }
 
-/** Dernier choix de langue ; null si rien n'a été choisi ou si le stockage est indisponible. */
 function readRemembered() {
   try {
     const v = globalThis.localStorage?.getItem(SUBS_KEY);
@@ -49,15 +39,9 @@ function writeRemembered(lang: string) {
   try {
     globalThis.localStorage?.setItem(SUBS_KEY, lang);
   } catch {
-    // stockage refusé : le choix vaut pour cette page seulement
   }
 }
 
-/**
- * Crée le menu et le calque des sous-titres dans `controls` (createGuestControls). Retourne :
- * setTracks(pistes) (liste du salon, [] = aucune), tick(positionSec) (recale la cue), closeMenu(), destroy().
- * onOpen() est appelé quand le menu s'ouvre (le chat se ferme alors, pour ne pas se superposer).
- */
 export function createGuestSubs(controls: GuestControls, { onOpen }: { onOpen?: () => void } = {}) {
   const doc = controls.root.ownerDocument;
   const layer = controls.subtitleLayer;
@@ -78,7 +62,6 @@ export function createGuestSubs(controls: GuestControls, { onOpen }: { onOpen?: 
   btn.setAttribute('aria-expanded', 'false');
 
   let tracks: GuestTrack[] = [];
-  /** Piste active (id) et ses cues ; cache des cues analysées pour la liste courante. */
   let selected: string | null = null;
   let cues: Cue[] | null = null;
   let cache = new Map<string, Cue[]>();
@@ -105,13 +88,12 @@ export function createGuestSubs(controls: GuestControls, { onOpen }: { onOpen?: 
     return c;
   }
 
-  /** Affiche la cue active ; ne touche au DOM que si le texte change. Le HTML vient de cueHtml (texte échappé). */
   function paint() {
     const cue = cues ? activeCue(cues, lastPos) : null;
     const html = cue ? cueHtml(cue.text) : '';
     if (html === lastHtml) return;
     lastHtml = html;
-    layer.innerHTML = html ? '<span>' + html + '</span>' : ''; // eslint-disable-line laststream/no-html-sink -- texte de la cue échappé par cueHtml
+    layer.innerHTML = html ? '<span>' + html + '</span>' : ''; // eslint-disable-line laststream/no-html-sink
   }
 
   function item(id: string | null, label: string) {
@@ -121,7 +103,7 @@ export function createGuestSubs(controls: GuestControls, { onOpen }: { onOpen?: 
     b.className = 'gs-item';
     b.setAttribute('role', 'menuitemradio');
     b.setAttribute('aria-checked', checked ? 'true' : 'false');
-    b.innerHTML = '<span class="gs-check" aria-hidden="true">' + (checked ? LI.check : '') + '</span><span class="gs-label"></span>'; // eslint-disable-line laststream/no-html-sink -- icône SVG constante, libellé posé par textContent
+    b.innerHTML = '<span class="gs-check" aria-hidden="true">' + (checked ? LI.check : '') + '</span><span class="gs-label"></span>'; // eslint-disable-line laststream/no-html-sink
     (b.querySelector('.gs-label') as HTMLElement).textContent = label;
     b.addEventListener('click', () => choose(id));
     return b;
@@ -142,7 +124,6 @@ export function createGuestSubs(controls: GuestControls, { onOpen }: { onOpen?: 
     paint();
   }
 
-  /** Choix de l'invité : la langue est mémorisée (sauf piste sans langue, impossible à retrouver ensuite). */
   function choose(id: string | null) {
     if (destroyed) return;
     const t = id === null ? null : tracks.find((x) => x.id === id) ?? null;
@@ -152,7 +133,6 @@ export function createGuestSubs(controls: GuestControls, { onOpen }: { onOpen?: 
     closeMenu();
   }
 
-  /** Liste reçue du salon : la langue précédemment choisie est réactivée si elle est présente. */
   function setTracks(list: unknown) {
     if (destroyed) return;
     tracks = cleanTracks(list);
@@ -164,7 +144,6 @@ export function createGuestSubs(controls: GuestControls, { onOpen }: { onOpen?: 
     select(pick);
   }
 
-  /** Position de lecture (secondes) : recale la cue affichée. */
   function tick(pos: number) {
     if (destroyed) return;
     lastPos = Number.isFinite(pos) ? pos : 0;
@@ -191,14 +170,12 @@ export function createGuestSubs(controls: GuestControls, { onOpen }: { onOpen?: 
     else openMenu();
   }
 
-  // Le menu se referme au clic hors de lui (bouton compris : il bascule) et à Échap.
   listen(doc, 'pointerdown', (e: Event) => {
     if (!open) return;
     const t = e.target instanceof Node ? e.target : null;
     if (t && (pop.contains(t) || btn.contains(t))) return;
     closeMenu();
   });
-  // Phase de capture : Échap ferme le menu avant le gestionnaire global de la page (events.js) qui quitterait la page.
   listen(doc, 'keydown', (e: Event) => {
     if (open && (e as KeyboardEvent).key === 'Escape') {
       e.preventDefault();

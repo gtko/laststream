@@ -12,19 +12,6 @@ import { openTokens, runSync, sealTokens, servicesConfigured, syncProvider, Sync
 import { forgetNoLink } from './scrobble.js';
 import { DEFAULT_SYNC_OPTIONS, parseOptions, type SyncService, viewOf } from './types.js';
 
-/**
- * Synchro Trakt / Simkl par profil (LAST-1684), sous /user/profiles/:id/sync :
- *
- * - GET    /sync                         → état de chaque service (identifiants posés ? compte lié ?)
- * - POST   /sync/:service/device         → code à saisir sur le site du service (connexion par code, adaptée à la TV)
- * - POST   /sync/:service/device/poll    → { pending } : attente, refus, expiration, ou compte lié
- * - PATCH  /sync/:service                → options (historique, liste, scrobbling, reprises)
- * - POST   /sync/:service/run            → synchronise maintenant
- * - DELETE /sync/:service                → délie (et révoque le jeton chez le service)
- *
- * Les jetons et le secret de l'application restent sur le serveur ; le client ne voit que l'état.
- */
-
 const SERVICE = z.enum(['trakt', 'simkl']);
 const DEVICE_PURPOSE = 'sync-device';
 const pollSchema = z.object({ pending: z.string().min(16).max(2048) });
@@ -33,7 +20,6 @@ const optionsSchema = z.object({
 });
 const runSchema = z.object({ force: z.boolean().optional() }).optional();
 
-/** Code d'erreur de synchro → statut HTTP. */
 const RUN_STATUS: Record<SyncRunError['code'], number> = { not_configured: 503, reconnect: 409, busy: 409, unavailable: 502, not_linked: 404 };
 
 export function registerSyncRoutes(router: App, deps: AppDeps, backend: UserBackend): void {
@@ -162,7 +148,6 @@ export function registerSyncRoutes(router: App, deps: AppDeps, backend: UserBack
     if (link === undefined) return sendEmpty(c, 204);
     await users().deleteSyncLink(profile.id, service);
     forgetNoLink(profile.id);
-    // Révocation au mieux : le lien est déjà supprimé de notre côté.
     const tokens = openTokens(link.sealed, service, profile.id, deps.secret);
     if (tokens !== null) {
       const client = await syncProvider(service, env(), fetchFn).catch(() => null);

@@ -3,7 +3,6 @@ import { LtError, TTL, TtlCache } from '../src/lt/context.js';
 import { parseSkipTarget } from '../src/lt/skip.js';
 import { fakeLookup, json, mockUpstream, type MockUpstream, type RunningApp, startApp, tokenFor, type UpstreamCall } from './lt-harness.js';
 
-/** Clés factices : IntroDB et Anime Skip (jamais renvoyées par les routes). */
 const INTRODB_KEY = 'idb_test_key_0123456789';
 const ANIMESKIP_CLIENT = 'animeskip-client-0123456789';
 
@@ -13,15 +12,12 @@ const ARM = 'https://arm.haglund.dev/api/v2/imdb';
 const ANISKIP = 'https://api.aniskip.com/v2/skip-times';
 const ANIMESKIP = 'https://api.anime-skip.com/graphql';
 
-/** Fixtures : Game of Thrones S1E1 (live-action), Frieren S1E1 et S2E1 (anime), un film. */
 const GOT = 'tt0944947';
 const FRIEREN = 'tt22248376';
 const MOVIE = 'tt0000002';
 const UNKNOWN = 'tt0000001';
 const BROKEN = 'tt0000003';
-/** Jujutsu Kaisen S1E1 (MAL 40748) : AniSkip et IntroDB concordent sur l'intro, un générique « mixed » parasite. */
 const JJK = 'tt12343534';
-/** Fixture de repli : génériques mêlés seuls (MAL 40750), un recap qui chevauche l'intro. */
 const MIXED = 'tt0000011';
 
 let upstream: MockUpstream;
@@ -66,7 +62,6 @@ beforeAll(async () => {
       }
       return json({ error: 'unexpected' }, 599);
     },
-    // SkipDB sans donnée pour ces cibles (forme réelle observée : Stargate Universe S01E03, tt1286039).
     [SKIPDB]: (call) =>
       json({
         imdb_id: call.url.searchParams.get('imdb_id'),
@@ -191,7 +186,6 @@ describe('lt/skip : série live-action (IntroDB)', () => {
   });
 
   it('clé IntroDB configurée : envoyée en X-API-Key ; absente sinon', async () => {
-    // Épisodes distincts pour échapper au cache partagé.
     await skip(tokenFor({ introdbApiKey: INTRODB_KEY }), 'series', GOT, 1, 2);
     expect(callsTo(INTRODB).at(-1)?.headers['x-api-key']).toBe(INTRODB_KEY);
     await skip(tokenFor({}), 'series', GOT, 1, 3);

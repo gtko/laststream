@@ -21,8 +21,8 @@ let carol: Member;
 beforeEach(async () => {
   app = await startApp({});
   alice = await bootstrapOwner(app);
-  bob = await inviteAndRegister(app, alice, 'bob'); // ami d'alice
-  carol = await inviteAndRegister(app, bob, 'carol'); // amie de bob seulement
+  bob = await inviteAndRegister(app, alice, 'bob');
+  carol = await inviteAndRegister(app, bob, 'carol');
 });
 
 afterEach(async () => {
@@ -87,7 +87,6 @@ describe('visibilité de la bibliothèque', () => {
     expect(stranger.status).toBe(404);
     expect(unknown.status).toBe(404);
     expect(stranger.body).toEqual(unknown.body);
-    // Sans session : 401.
     expect((await request(app, 'GET', '/user/friends/alice/library')).status).toBe(401);
   });
 

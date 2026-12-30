@@ -15,8 +15,6 @@ import {
 import type { RowBlob, RowBlobStore } from '../src/lt/rows.js';
 import { fakeLookup, type RunningApp, startApp, tokenFor } from './lt-harness.js';
 
-/** Classiques libres (lt/libres.ts) : règle « libre partout », choix des fichiers, streams, index, routes. */
-
 const NOW = Date.UTC(2026, 10, 27);
 
 class MemoryRows implements RowBlobStore {
@@ -33,7 +31,6 @@ class MemoryRows implements RowBlobStore {
 const lit = (value: string) => ({ type: 'literal', value });
 const uri = (value: string) => ({ type: 'uri', value });
 
-/** Ligne SPARQL : film, IMDb, date, liens, et au choix vidéo, Archive, TMDB, auteur et décès. */
 function row(o: { film: string; imdb: string; date: string; links?: number; video?: string; ia?: string; tmdb?: number; author?: string; death?: string }) {
   return {
     film: uri(`http://www.wikidata.org/entity/${o.film}`),
@@ -50,7 +47,6 @@ function row(o: { film: string; imdb: string; date: string; links?: number; vide
 
 const sparql = (rows: unknown[]) => ({ results: { bindings: rows } });
 
-/** Nosferatu (1922) : Murnau (†1931), Galeen (†1949), Erdmann (†1948), sur Commons et Archive. */
 const NOSFERATU = [
   row({ film: 'Q151895', imdb: 'tt0013442', date: '1922-03-04', links: 60, video: 'Nosferatu%20(1922).webm', tmdb: 653, author: 'Q55405', death: '1931-03-11' }),
   row({ film: 'Q151895', imdb: 'tt0013442', date: '1922-03-04', links: 60, ia: 'nosferatu_1922', author: 'Q71512', death: '1949-06-30' }),
@@ -263,7 +259,6 @@ describe('streams', () => {
   });
 });
 
-/** Wikidata et Archive simulés ; compte les appels à chacun. */
 function upstream(rows: unknown[], archive: Record<string, unknown> = {}) {
   const calls = { sparql: 0, archive: [] as string[], commons: 0 };
   const fetchFn = (input: string): Promise<Response> => {
@@ -377,7 +372,6 @@ describe('routes', () => {
   const films: LibreFilm[] = [
     { imdb: 'tt0013442', tmdb: 653, year: 1922, links: 60, commons: 'https://commons.wikimedia.org/wiki/Special:FilePath/Nosferatu.webm' },
     { imdb: 'tt0000417', year: 1902, links: 50, commons: 'https://commons.wikimedia.org/wiki/Special:FilePath/Voyage.webm' },
-    // Ogg sans conversion WebM connue : illisible, jamais montré dans la rangée.
     { imdb: 'tt0000005', tmdb: 5, year: 1893, links: 40, commons: 'https://commons.wikimedia.org/wiki/Special:FilePath/Blacksmith.ogv' },
   ];
 

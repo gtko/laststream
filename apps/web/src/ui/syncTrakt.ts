@@ -1,7 +1,3 @@
-/* Cartes « Trakt » et « Simkl » des réglages (LAST-1684), par profil. Connexion par code : l'app affiche un code court (et
- * un QR code, pratique depuis la TV) à saisir sur le site du service depuis un téléphone ; le serveur garde les jetons.
- * Ensuite : options (vus, À regarder plus tard, en cours de lecture, reprises), synchro à la demande, déliaison. Chaque service a sa
- * carte, visible dès que le propriétaire du serveur a posé ses identifiants. */
 import { auth, canAdmin, isServerMode, refreshRemote } from '../data/auth';
 import { getSyncState, pollDevice, runSync, setSyncOptions, startDevice, unlinkSync } from '../data/syncApi';
 import { confirmDialog } from './admin-dialog';
@@ -21,7 +17,6 @@ const root = detailEl as HTMLElement;
 const SERVICES: SyncService[] = ['trakt', 'simkl'];
 const NAMES: Record<SyncService, string> = { trakt: 'Trakt', simkl: 'Simkl' };
 
-/** État des cartes : services lus sur le serveur, connexion en cours (un service à la fois), messages par service. */
 const ui: {
   services: Services | null;
   device: Device | null;
@@ -114,7 +109,6 @@ function bodyHTML(s: SyncService, st: SyncServiceState) {
 }
 
 function cardHTML(s: SyncService, st: SyncServiceState) {
-  // Simkl demande d'être cité là où ses données apparaissent.
   const credit = s === 'simkl' ? '<p class="set-hint sync-credit">' + tr('Synchro assurée par') + ' <a href="https://simkl.com" target="_blank" rel="noopener noreferrer">Simkl</a></p>' : '';
   return card(NAMES[s], bodyHTML(s, st) + credit, {
     attrs: 'id="sync-card-' + s + '" data-sync-service="' + s + '"',
@@ -125,10 +119,9 @@ function cardHTML(s: SyncService, st: SyncServiceState) {
 function paint() {
   const el = slot();
   if (!el || !ui.services) return;
-  // Rien à montrer à un profil pour un service que le serveur n'a pas (sauf au propriétaire, pour qu'il sache quoi poser).
   const services = ui.services;
   const html = SERVICES.filter((s) => services[s] && (services[s].configured || canAdmin())).map((s) => cardHTML(s, services[s])).join('');
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local, textes dynamiques (nom, code, adresse) échappés par esc
+  // eslint-disable-next-line laststream/no-html-sink
   el.innerHTML = html;
   const qr = el.querySelector('[data-sync-qr]');
   if (qr && ui.device) qr.appendChild(qrSvg(ui.device.verificationUrlComplete || ui.device.verificationUrl, tr('QR code vers la page {s}', { s: NAMES[ui.device.service] })));
@@ -140,14 +133,13 @@ function say(s: SyncService, text: string, bad = false) {
   if (m) { m.textContent = text; m.classList.toggle('is-bad', bad); } else paint();
 }
 
-/** Monte les cartes dans leur emplacement (appelée après chaque rendu de la page des réglages). */
 export async function mountSyncCard() {
   if (!isServerMode() || !slot()) return;
   if (ui.device && ui.device.profileId !== profileId()) stopDevice();
   try {
     ui.services = (await getSyncState(profileId())).services;
   } catch {
-    return; // serveur ancien sans /sync : pas de carte
+    return;
   }
   paint();
 }
@@ -181,13 +173,12 @@ function schedulePoll(intervalSec: number) {
 async function poll() {
   const d = ui.device;
   if (!d) return;
-  if (!slot() || d.profileId !== profileId()) { stopDevice(); return; } // page quittée ou profil changé
+  if (!slot() || d.profileId !== profileId()) { stopDevice(); return; }
   const s = d.service;
   let res: Awaited<ReturnType<typeof pollDevice>>;
   try {
     res = await pollDevice(profileId(), s, d.pending);
   } catch (err) {
-    // Code refusé (scellé pour un autre profil, altéré) : on arrête ; coupure réseau : on réessaie plus lentement.
     if (err && (err as { status?: number }).status === 400) { stopDevice(); paint(); say(s, tr('Le code a expiré. Recommence.'), true); return; }
     schedulePoll(d.interval * 2);
     return;
@@ -232,7 +223,7 @@ async function syncNow(s: SyncService, force: boolean) {
     ui.busy[s] = false;
     const e = err as { code?: unknown } | null;
     const code = e && typeof e.code === 'string' ? e.code.replace(/^sync_/, '') : '';
-    try { ui.services = (await getSyncState(profileId())).services; } catch { /* état inchangé */ }
+    try { ui.services = (await getSyncState(profileId())).services; } catch {}
     paint();
     say(s, errorText(code, s), true);
   }

@@ -1,5 +1,3 @@
-// Salon d'attente : sélecteur de titre de l'hôte (recherche, ajout, retrait, lancement du vote), invitation d'un ami
-// depuis l'onglet Amis, copie du lien d'invitation et message « a rejoint par le lien ».
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';

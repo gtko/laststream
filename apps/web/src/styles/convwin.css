@@ -1,5 +1,3 @@
-/* Discussions Social v3 (lot F3) : fenêtre ancrée à gauche de la barre latérale (bureau), plein écran mobile, messages, cartes,
- * sondages, liste des conversations, boîtes de dialogue. Visuel de la maquette Chat / MobileChat ; jetons du prototype. */
 .cvw-root, .cvd-veil, .cvl {
   --cv-card: var(--line); --cv-pill: var(--raise); --cv-pill-line: var(--line-3); --cv-accent-soft: #ff7a5c;
 }
@@ -10,7 +8,6 @@
 .cv-stack .is-a { left: 0; top: 0; }
 .cv-stack .is-b { right: 0; bottom: 0; border: 2px solid var(--surface); }
 
-/* ---------- Fenêtre ancrée ---------- */
 .cvw-root { position: fixed; right: var(--cvw-right, 16px); bottom: 0; z-index: 58; display: flex; flex-direction: row-reverse; align-items: flex-end; gap: 16px; max-width: calc(100vw - 32px); color: var(--text); font-family: var(--ff-body); font-size: 14px; pointer-events: none; }
 body.lp-open .cvw-root { z-index: 619; }
 .has-tabbar .cvw-root:not(.is-sheet) { bottom: var(--tabbar-space); }
@@ -68,7 +65,6 @@ body.lp-open .cvw-root { z-index: 619; }
 .cvw-eit { font-size: 24px; line-height: 1; padding: 4px 0; border-radius: 10px; }
 .cvw-eit:hover { background: var(--cv-card); }
 
-/* Onglets réduits */
 .cvw-tabs { display: flex; flex-direction: row-reverse; align-items: flex-end; gap: 8px; }
 .cvw-tab { position: relative; width: 220px; height: 46px; display: flex; align-items: center; background: var(--surface); border: 1px solid var(--line-2); border-bottom: 0; border-radius: 12px 12px 0 0; }
 .cvw-tab:hover { background: var(--cv-card); }
@@ -79,7 +75,6 @@ body.lp-open .cvw-root { z-index: 619; }
 .cvw-tab:hover .cvw-tab-x, .cvw-tab:focus-within .cvw-tab-x { display: grid; }
 .cvw-tab:hover .cvw-badge, .cvw-tab:focus-within .cvw-badge { display: none; }
 
-/* ---------- Messages ---------- */
 .cvm-day { align-self: center; flex: none; font-size: 11px; color: var(--dim); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
 .cvm-row { flex: none; display: flex; flex-direction: column; gap: 4px; max-width: 100%; }
 .cvm-row.is-mine { align-items: flex-end; }
@@ -141,7 +136,6 @@ body.lp-open .cvw-root { z-index: 619; }
 .cvm-dots i:nth-child(3) { animation-delay: 0.3s; }
 @keyframes cvm-dot { 0%, 80%, 100% { opacity: 0.35; } 40% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .cvm-dots i { animation: none; } }
-/* Actions au survol (bureau) */
 .cvm-acts { position: absolute; top: -14px; display: none; gap: 2px; padding: 2px; border-radius: 10px; background: var(--cv-pill); border: 1px solid var(--cv-pill-line); box-shadow: 0 4px 14px rgba(var(--shade-rgb), 0.4); z-index: 2; }
 .cvm-row.is-mine .cvm-acts { right: 0; }
 .cvm-row.is-theirs .cvm-acts { left: 0; }
@@ -157,7 +151,6 @@ body.lp-open .cvw-root { z-index: 619; }
 .cvw-panel:not(.is-sheet) .cvm-row.is-mine .cvm-bar { right: 0; }
 .cvw-panel:not(.is-sheet) .cvm-row.is-theirs .cvm-bar { left: 0; }
 
-/* ---------- Plein écran mobile ---------- */
 .cvw-root.is-sheet { inset: 0; right: 0; bottom: 0; max-width: none; z-index: 70; background: var(--bg); }
 body.lp-open .cvw-root.is-sheet { z-index: 630; }
 .cvw-root.is-sheet .cvw-slot { flex: 1; }
@@ -177,7 +170,6 @@ body.lp-open .cvw-root.is-sheet { z-index: 630; }
 .is-sheet .cvm-row { -webkit-touch-callout: none; user-select: none; }
 .is-sheet .cvm-bub { user-select: text; }
 
-/* ---------- Liste des conversations ---------- */
 .cvl { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 .cvl-bar { display: flex; gap: 8px; padding: 12px 14px 6px; }
 .cvl-search { flex: 1; min-width: 0; height: 38px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line-2); padding: 0 12px; color: var(--text); font: inherit; font-size: 13px; }
@@ -206,7 +198,6 @@ body.lp-open .cvw-root.is-sheet { z-index: 630; }
 .cvl-poll-o b { position: relative; }
 .cvl-poll-hint { color: var(--dim); }
 
-/* ---------- Boîtes de dialogue ---------- */
 .cvd-veil { position: fixed; inset: 0; z-index: 800; background: rgba(var(--shade-rgb), 0.6); display: flex; align-items: center; justify-content: center; padding: 16px; font-family: var(--ff-body); color: var(--text); }
 .cvd { width: min(420px, 100%); max-height: 90dvh; overflow-y: auto; background: var(--surface); border: 1px solid var(--line-2); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
 .cvd-title { margin: 0; font-family: var(--ff-title); font-size: 17px; }
@@ -223,7 +214,6 @@ body.lp-open .cvw-root.is-sheet { z-index: 630; }
 .cvd-foot { display: flex; justify-content: flex-end; gap: 8px; }
 .cvd-foot .cvm-btn { height: 36px; padding: 0 14px; font-size: 13px; }
 
-/* « Proposer une watch party » : recherche d'un titre, puis saison / épisode et visibilité (ODY-173). */
 .wpc-search { display: flex; flex-direction: column; gap: 8px; }
 .wpc-status { min-height: 16px; }
 .wpc-res { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; max-height: 300px; overflow-y: auto; }

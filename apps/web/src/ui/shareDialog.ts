@@ -1,6 +1,3 @@
-/* Social v3 (lot F4) : fenêtre « Partager » (maquette Partage / MobilePartage). Bureau : boîte centrée de 760 px, amis et groupes
- * à gauche, « Hors de Laststream » à droite. Mobile (< 768 px) : panneau du bas. Le module enregistre openShareDialog dans
- * socialHooks ; main.js appelle configureShareDialog({ toast }). Tout texte venant du serveur passe par textContent. */
 import '../styles/share.css';
 import { Capacitor } from '@capacitor/core';
 import * as store from '../data/socialStore';
@@ -18,7 +15,6 @@ import * as M from './shareModel';
 import { t as tr } from '../i18n';
 
 let toastFn: (...args: Json[]) => void = () => undefined;
-/** Branche le message bref de l'application. À appeler une fois depuis main.js. */
 export function configureShareDialog(d: Json) { if (d && typeof d.toast === 'function') toastFn = d.toast; }
 
 const svg = (inner: string, size = 16, sw = 2) =>
@@ -37,10 +33,9 @@ const ICO = {
   partyL: svg('<rect x="3" y="5" width="18" height="12" rx="2"/><path d="m10 9 4 2-4 2z" fill="currentColor"/>', 20),
 };
 
-/** Copie dans le presse-papiers ; false si le navigateur refuse. */
 async function copyText(text: string) {
   if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-    try { await navigator.clipboard.writeText(text); return true; } catch { /* repli ci-dessous */ }
+    try { await navigator.clipboard.writeText(text); return true; } catch {}
   }
   try {
     const ta = document.createElement('textarea');
@@ -56,10 +51,6 @@ async function copyText(text: string) {
   } catch { return false; }
 }
 
-/**
- * Partage du système : plugin Capacitor Share s'il est présent (Android), sinon navigator.share, sinon copie du lien.
- * Renvoie 'native' | 'web' | 'copied' | 'cancelled' | 'failed'.
- */
 async function nativeShare({ title, text, url }: { title: string; text: string; url: string }) {
   const plug = Capacitor && (Capacitor as Json).Plugins ? (Capacitor as Json).Plugins.Share : null;
   if (plug && typeof plug.share === 'function') {
@@ -92,15 +83,8 @@ function linkErrorText(e: Json) {
 }
 
 let current: Json = null;
-/** Ferme la fenêtre ouverte, s'il y en a une. */
 export function closeShareDialog() { if (current) current.close(); }
 
-/**
- * Hook `openShareDialog`. opts = { media: {type, tmdbId, title, poster?, season?, episode?} | null, pos?: number,
- * duration?: number (durée du titre en secondes : sans elle, pas d'option « Un extrait »),
- * to?: string[] (pids présélectionnés), conv?: string ("dm:<pid>" ou "g:<id>" présélectionné) }.
- * Sans média, un sélecteur de titre s'affiche d'abord.
- */
 export function openShareDialog(opts: Json) {
   if (!socialAvailable()) return null;
   closeShareDialog();
@@ -113,7 +97,6 @@ export function openShareDialog(opts: Json) {
     lists: store.getState().lists || [], added: new Set(), preDone: false, view: 'main',
   };
   st.mode = M.canShareMoment(st.media, st.pos) ? 'moment' : 'title';
-  // Extrait : début = position actuelle, fin = début + 30 s (bornée à la durée). Durée inconnue : pas d'extrait.
   st.duration = typeof o.duration === 'number' && Number.isFinite(o.duration) && o.duration >= M.CLIP_MIN_SEC ? Math.floor(o.duration) : 0;
   st.initPos = st.pos;
   st.clipStart = 0;
@@ -136,7 +119,6 @@ export function openShareDialog(opts: Json) {
   const mePid = () => { const me = store.getState().me; return me ? me.pid : ''; };
   const say = (msg: string, tone?: string) => { if (ui.status) { ui.status.textContent = msg || ''; ui.status.dataset.tone = tone || ''; } };
 
-  // ---------- Fermeture, clavier ----------
   function close() {
     if (!alive) return;
     alive = false;
@@ -148,7 +130,7 @@ export function openShareDialog(opts: Json) {
     if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus();
   }
   function onKey(e: KeyboardEvent) {
-    if (!alive || document.querySelector('.cvd-veil')) return; // une boîte de dialogue ouverte par-dessus garde le clavier
+    if (!alive || document.querySelector('.cvd-veil')) return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
     if (e.key !== 'Tab') return;
     const f = Array.from(box.querySelectorAll<HTMLButtonElement>('button, input, textarea, select, [tabindex]')).filter((x) => !x.disabled && x.tabIndex >= 0 && x.offsetParent !== null);
@@ -163,7 +145,6 @@ export function openShareDialog(opts: Json) {
   const api = { close, el: box, state: st };
   current = api;
 
-  // ---------- Données ----------
   const unsub = store.subscribe(() => {
     if (!alive) return;
     applyPreselect();
@@ -181,7 +162,6 @@ export function openShareDialog(opts: Json) {
   Promise.resolve().then(() => store.loadLists()).then((l) => { st.lists = l; paintLists(); }).catch(() => undefined);
   Promise.resolve().then(() => getInvites()).then((d) => { st.invitesLeft = M.freeInvites(d); if (st.invitesLeft === 0) st.withInvite = false; paintInvite(); }).catch(() => undefined);
 
-  // ---------- Éléments partagés ----------
   function poster(w: number, hgt: number) {
     const wrap = h('div', 'shd-poster');
     wrap.style.width = w + 'px';
@@ -210,7 +190,7 @@ export function openShareDialog(opts: Json) {
     } else {
       av.append(avatarEl({ name: t.name, avatarColor: t.avatarColor, avatar: t.avatar }, size));
     }
-    if (on) { const ck = h('span', 'shd-ck', null, { 'aria-hidden': 'true' }); ck.innerHTML = ICO.check; av.append(ck); } // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc() ou SVG fixe
+    if (on) { const ck = h('span', 'shd-ck', null, { 'aria-hidden': 'true' }); ck.innerHTML = ICO.check; av.append(ck); } // eslint-disable-line laststream/no-html-sink
     b.append(av, h('span', 'shd-fr-name', t.name));
     b.addEventListener('click', () => toggleKey(t.key));
     return b;
@@ -238,7 +218,6 @@ export function openShareDialog(opts: Json) {
 
   const canMoment = () => M.canShareMoment(st.media, st.pos);
   const canClip = () => canMoment() && st.duration >= M.CLIP_MIN_SEC;
-  /** Début et fin de ce qui part selon le mode (moment : `pos` seul ; extrait : la plage choisie). */
   const posNow = () => (st.mode === 'clip' ? st.clipStart : st.pos);
   const endNow = () => (st.mode === 'clip' ? st.clipEnd : undefined);
   const clipSub = () => tr('Extrait · {v} · de {clipStart} à {clipEnd}', { v: M.posLabel(st.clipEnd - st.clipStart), clipStart: M.posLabel(st.clipStart), clipEnd: M.posLabel(st.clipEnd) });
@@ -310,7 +289,6 @@ export function openShareDialog(opts: Json) {
     if (again) again.focus();
   }
 
-  /** Mobile avec extrait possible : trois puces « Ce moment / Un extrait / Le titre », l'éditeur d'extrait en dessous. */
   function paintChips() {
     const chips = h('div', 'shd-chips shd-modes', null, { role: 'radiogroup', 'aria-label': tr('Ce que tu partages') });
     for (const [id, label] of [['moment', tr('Ce moment')], ['clip', tr('Un extrait')], ['title', tr('Le titre')]]) {
@@ -324,14 +302,12 @@ export function openShareDialog(opts: Json) {
     paintClip();
   }
 
-  // ---------- Éditeur d'extrait : frise, poignées, champs ----------
   const timeAt = (clientX: number) => {
     const r = ui.clip.bar.getBoundingClientRect();
     if (!r.width) return null;
     return Math.round(Math.min(1, Math.max(0, (clientX - r.left) / r.width)) * st.duration);
   };
 
-  /** Déplace une poignée ('start' | 'end') ; l'autre suit si la plage sort de 1 s à 5 min. */
   function setClip(which: string, v: number) {
     const r = which === 'start' ? M.clampClip(v, st.clipEnd, st.duration, 'start') : M.clampClip(st.clipStart, v, st.duration, 'end');
     st.clipStart = r.start;
@@ -372,12 +348,12 @@ export function openShareDialog(opts: Json) {
       const begin = (e: PointerEvent) => {
         e.preventDefault();
         dragging = true;
-        try { el.setPointerCapture(e.pointerId); } catch { /* sans capture, le suivi reste sur la poignée */ }
+        try { el.setPointerCapture(e.pointerId); } catch {}
         el.focus();
       };
       const stop = (e: PointerEvent) => {
         dragging = false;
-        try { el.releasePointerCapture(e.pointerId); } catch { /* déjà relâché */ }
+        try { el.releasePointerCapture(e.pointerId); } catch {}
       };
       el.addEventListener('pointerdown', begin);
       el.addEventListener('pointermove', (e) => {
@@ -393,7 +369,6 @@ export function openShareDialog(opts: Json) {
     };
     c.hs = handle('start', tr('Début de l’extrait'));
     c.he = handle('end', tr('Fin de l’extrait'));
-    // Clic sur la frise : la poignée la plus proche saute là et se laisse glisser.
     bar.addEventListener('pointerdown', (e) => {
       if (e.target !== bar) return;
       const t = timeAt(e.clientX);
@@ -490,7 +465,6 @@ export function openShareDialog(opts: Json) {
     if (ui.partyRow) ui.partyRow.disabled = none;
   }
 
-  // ---------- Actions ----------
   async function send() {
     if (st.busy || !st.keys.length) return;
     const input = M.buildShareInput({ keys: st.keys, media: st.media, mode: st.mode, pos: posNow(), end: endNow(), body: st.body });
@@ -514,7 +488,7 @@ export function openShareDialog(opts: Json) {
   function startParty() {
     const pids = M.friendPids(targets(), st.keys, mePid());
     if (!pids.length) return;
-    pids.forEach((pid) => { try { inviteToParty(pid); } catch { /* invitation suivante */ } });
+    pids.forEach((pid) => { try { inviteToParty(pid); } catch {} });
     toastFn(pids.length === 1 ? tr('Invitation à la watch party envoyée') : tr('Invitations à la watch party envoyées'));
     close();
   }
@@ -627,7 +601,6 @@ export function openShareDialog(opts: Json) {
     return sw;
   }
 
-  // ---------- Listes partagées ----------
   function itemOf() {
     const it: Json = { type: st.media.type, tmdbId: st.media.tmdbId, title: st.media.title };
     if (st.media.poster) it.poster = st.media.poster;
@@ -695,7 +668,6 @@ export function openShareDialog(opts: Json) {
     ui.lists.append(nw);
   }
 
-  // ---------- Sélecteur de titre (sans média) ----------
   function buildPicker() {
     st.view = 'pick';
     box.textContent = '';
@@ -709,7 +681,7 @@ export function openShareDialog(opts: Json) {
     head.append(hc, iconBtn('shd-x', tr('Fermer'), SVG.close, close));
     const wrap = h('div', 'shd-pick');
     const field = h('div', 'shd-search');
-    field.innerHTML = ICO.search; // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc() ou SVG fixe
+    field.innerHTML = ICO.search; // eslint-disable-line laststream/no-html-sink
     const inp = h('input', null, null, { type: 'search', placeholder: tr('Titre d’un film ou d’une série'), 'aria-label': tr('Rechercher un film ou une série'), autocomplete: 'off' });
     field.append(inp);
     const res = h('div', 'shd-results', null, { role: 'list' });
@@ -758,7 +730,6 @@ export function openShareDialog(opts: Json) {
     inp.focus();
   }
 
-  // ---------- Fenêtre principale ----------
   function buildMain() {
     st.view = 'main';
     box.textContent = '';
@@ -791,7 +762,6 @@ export function openShareDialog(opts: Json) {
     return [lab, ta];
   }
 
-  // ---------- Mes liens (repliable) : copier, révoquer ----------
   function myLinksSection() {
     const wrap = h('div', 'shd-mine');
     const toggle = h('button', 'shd-mine-b', null, { type: 'button', 'aria-expanded': 'false' });
@@ -872,11 +842,10 @@ export function openShareDialog(opts: Json) {
     ui.firstFocus = null;
 
     const cols = h('div', 'shd-cols');
-    // à des amis
     const left = h('div', 'shd-col shd-left');
     left.append(h('div', 'shd-lb', tr('À des amis')));
     const search = h('div', 'shd-search');
-    search.innerHTML = ICO.search; // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc() ou SVG fixe
+    search.innerHTML = ICO.search; // eslint-disable-line laststream/no-html-sink
     const sInp = h('input', null, null, { type: 'search', placeholder: tr('Ami, groupe ou Nom#TAG'), 'aria-label': tr('Chercher un ami ou un groupe'), autocomplete: 'off' });
     sInp.addEventListener('input', () => { st.q = sInp.value; paintGrid(); });
     search.append(sInp);
@@ -886,7 +855,7 @@ export function openShareDialog(opts: Json) {
     ui.status = h('p', 'shd-status', '', { role: 'alert' });
     const foot = h('div', 'shd-foot');
     ui.party = h('button', 'shd-btn is-sec', null, { type: 'button' });
-    ui.party.innerHTML = ICO.party; // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc() ou SVG fixe
+    ui.party.innerHTML = ICO.party; // eslint-disable-line laststream/no-html-sink
     ui.party.append(tr('Watch party'));
     ui.party.addEventListener('click', startParty);
     ui.send = h('button', 'shd-btn is-pri', tr('Envoyer'), { type: 'button' });
@@ -894,7 +863,6 @@ export function openShareDialog(opts: Json) {
     foot.append(ui.party, ui.send);
     left.append(search, ui.grid, ui.opts, lab, ta, ui.status, foot);
 
-    // hors de Laststream
     const right = h('div', 'shd-col shd-right');
     right.append(h('div', 'shd-lb', tr('Hors de Laststream')));
     const lk = h('div', 'shd-link');
@@ -909,7 +877,7 @@ export function openShareDialog(opts: Json) {
     const sh = (icon: string, label: string, fn: () => void, expanded?: Json) => {
       const b = h('button', 'shd-sh', null, { type: 'button' });
       const ic = h('span', 'shd-sh-i', null, { 'aria-hidden': 'true' });
-      ic.innerHTML = icon; // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc() ou SVG fixe
+      ic.innerHTML = icon; // eslint-disable-line laststream/no-html-sink
       b.append(ic, h('span', null, label));
       if (expanded) b.setAttribute('aria-expanded', 'false');
       b.addEventListener('click', () => { void fn(); });
@@ -974,7 +942,7 @@ export function openShareDialog(opts: Json) {
     const act = (icon: string, title: string, sub: string, fn: () => void) => {
       const b = h('button', 'shd-ac', null, { type: 'button' });
       const ic = h('span', 'shd-ac-i', null, { 'aria-hidden': 'true' });
-      ic.innerHTML = icon; // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc() ou SVG fixe
+      ic.innerHTML = icon; // eslint-disable-line laststream/no-html-sink
       const tx = h('span', 'shd-ac-t');
       const subEl = h('span', 'shd-ac-s', sub);
       tx.append(h('span', 'shd-ac-n', title), subEl);

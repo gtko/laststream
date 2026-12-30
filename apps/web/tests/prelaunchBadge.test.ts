@@ -1,4 +1,3 @@
-// Badge « Prêt » sur « Lecture » : posé quand la lecture est préparée d'avance, retiré à l'échec, à l'oubli ou après 10 min.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { isReady, onPrelaunch, resetReadyBadges, setReadyKeyOf, syncReadyBadges } from '../src/ui/prelaunchBadge';
 
@@ -21,7 +20,7 @@ describe('badge « Prêt »', () => {
     expect(document.getElementById('a')?.classList.contains('is-prepared')).toBe(true);
     expect(badge('b')).toBeNull();
     expect(badge('c')).toBeNull();
-    syncReadyBadges(); // déjà posé : pas de doublon
+    syncReadyBadges();
     expect(document.querySelectorAll('#a .play-ready')).toHaveLength(1);
   });
 

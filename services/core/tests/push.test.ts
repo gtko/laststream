@@ -14,8 +14,6 @@ import { type ProgressWrite, UserStore } from '../src/user/store.js';
 import { type RunningApp, startApp } from './lt-harness.js';
 import { createProfileVia, loginAs, PASSWORD, request } from './user-harness.js';
 
-/** Notifications push (LAST-1701) : chiffrement Web Push, VAPID, FCM, abonnements par profil, job du récap mensuel. */
-
 const subtle = crypto.subtle;
 
 async function hkdf(salt: Uint8Array, ikm: Uint8Array, info: string | Uint8Array, length: number): Promise<Uint8Array> {
@@ -24,7 +22,6 @@ async function hkdf(salt: Uint8Array, ikm: Uint8Array, info: string | Uint8Array
   return new Uint8Array(await subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info: infoBytes }, key, length * 8));
 }
 
-/** Côté navigateur : déchiffre un corps aes128gcm (un seul enregistrement). */
 async function decrypt(body: Uint8Array, uaPrivate: webcrypto.CryptoKey, uaPublic: Uint8Array, auth: Uint8Array): Promise<string> {
   const salt = body.slice(0, 16);
   const idlen = body[20]!;
@@ -216,7 +213,6 @@ describe('job du récap mensuel', () => {
     store.upsertProgress(play({}));
     store.upsertProgress(play({ tmdbId: 604, profileId: 'p3' }));
     store.upsertProgress(play({ tmdbId: 605, profileId: 'p2', updatedAt: '2026-10-30T20:00:00.000Z' }));
-    // Film seulement ouvert 7 min en novembre : ne compte pas (LAST-1702).
     store.upsertProgress(play({ tmdbId: 606, profileId: 'p2', positionSec: 420, finished: false }));
 
     const { account } = serviceAccount();
@@ -233,12 +229,9 @@ describe('job du récap mensuel', () => {
 
     const now = Date.UTC(2026, 11, 1, 17, 41);
     expect(await runRecapPush(users, now, config, fake)).toBe(1);
-    // Léo n'a fait qu'ouvrir un film en novembre, Zoé est un profil enfant.
     expect(sent).toEqual([{ token: 'token-alice-phone', title: 'Alice, ton récap de novembre est prêt' }]);
     expect(push.pushTarget(await pushSubscriptionId('p1', 'token-alice-old'), 'p1')).toBeUndefined();
-    // Relancé : rien de plus.
     expect(await runRecapPush(users, now + 3_600_000, config, fake)).toBe(0);
-    // Hors fenêtre : le job ne lit même pas la base.
     await runPushJobs(users, Date.UTC(2026, 11, 5), config, fake);
     expect(sent).toHaveLength(1);
   });

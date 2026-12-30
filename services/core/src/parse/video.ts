@@ -1,6 +1,5 @@
 import type { Codec, Hdr, Resolution, SourceKind } from '../types.js';
 
-/** Informations techniques extraites d'un nom de release, d'un nom de fichier ou d'une description. */
 export interface VideoInfo {
   resolution: Resolution;
   height: number;
@@ -13,11 +12,9 @@ export interface VideoInfo {
   tags: string[];
 }
 
-/** Caractère provisoire qui protège le point décimal des canaux (5.1, 7.1, 2.0). */
 const DECIMAL_DOT = '';
 const CHANNEL_SUFFIX = '(?:[. ]?\\d\\.\\d)?';
 const MEDIA_EXTENSION = /\.(?:mkv|mp4|avi|m4v|wmv|mov|webm|iso)$/i;
-/** Suffixes techniques qui ressemblent à un groupe (WEB-DL, Blu-ray, DTS-HD...). */
 const NON_GROUP_SUFFIXES = new Set([
   'DL', 'RIP', 'RAY', 'HD', 'MA', 'UHD', 'BD', 'BR', 'SD', 'TV', 'WEB', 'DVD',
   'X264', 'X265', 'H264', 'H265', 'HEVC', 'AVC', 'AV1',
@@ -25,17 +22,12 @@ const NON_GROUP_SUFFIXES = new Set([
 const TECHNICAL_BRACKET =
   /^(?:\d{3,4}[pi]|2560x1440|4K|2K|QHD|UHD|FHD|HD|SD|x26[45]|HEVC|AVC|AV1|WEB(?:[- ]?DL|[- ]?RIP)?|BLU[- ]?RAY|BD|DVD(?:[- ]?RIP)?|HDR\S*|MULTI|VOSTFR|VF[FQ2]?|TRUEFRENCH|FRENCH|SUBFRENCH)$/i;
 
-/**
- * Regex de token : le motif doit être isolé par des espaces ou par les bords du texte normalisé.
- * `caseSensitive` sert aux mots ambigus en minuscules (TS, CAM, SCR, HC, DV, SD).
- */
 function tok(pattern: string, caseSensitive = false): RegExp {
   return new RegExp(`(?:^| )(?:${pattern})(?= |$)`, caseSensitive ? '' : 'i');
 }
 
 const RE_RES_2160 = tok('2160[pi]|4K|UHD');
 const RE_RES_1440 = tok('1440[pi]|2560x1440');
-/** « 2K » / « QHD » : ambigus (« 2K Remaster 1080p »), retenus seulement quand aucune autre résolution n'est annoncée. */
 const RE_RES_1440_LOOSE = tok('QHD|2K');
 const RE_RES_1080 = tok('1080[pi]|FHD');
 const RE_RES_720 = tok('720[pi]');
@@ -44,7 +36,6 @@ const RE_RES_576 = tok('576[pi]');
 const RE_SD_CAPS = tok('SD', true);
 const RE_SD_LABEL = tok('SDTV|DVD[- ]?RIP');
 
-/** Ordre de priorité des sources : le premier motif trouvé gagne. */
 const SOURCE_RULES: Array<[SourceKind, RegExp]> = [
   ['REMUX', tok('(?:BD)?REMUX')],
   ['BluRay', tok('BLU[- ]?RAY|BD[- ]?RIP|BR[- ]?RIP')],
@@ -70,7 +61,6 @@ const RE_HLG = tok('HLG');
 const RE_DTS_HD_MA = tok('DTS[- ]?HD[- ]?MA');
 const RE_DTS_HD = tok('DTS[- ]?HD');
 const RE_DTS = tok('DTS');
-/** Pistes audio après DTS, dans l'ordre de qualité de la liste. */
 const AUDIO_RULES: Array<[string, RegExp]> = [
   ['TrueHD', tok('TRUE[- ]?HD')],
   ['Atmos', tok('ATMOS')],
@@ -93,7 +83,6 @@ interface TagRule {
   re: RegExp;
 }
 
-/** Tags notables. Les familles CAM/TS/SCR sont aussi ajoutées, pour le filtrage excludedTags. */
 const TAG_RULES: TagRule[] = [
   { tag: 'CAM', family: 'CAM', re: tok('CAM', true) },
   { tag: 'HDCAM', family: 'CAM', re: tok('HD[- ]?CAM') },
@@ -116,7 +105,6 @@ const TAG_RULES: TagRule[] = [
   { tag: 'INTERNAL', re: tok('INTERNAL') },
 ];
 
-/** Retire l'extension de fichier. Un `.ts` en minuscules est une extension, un `TS` en majuscules est un tag. */
 function stripExtension(text: string): string {
   return text.trim().replace(MEDIA_EXTENSION, '').replace(/\.ts$/, '').trim();
 }
@@ -126,12 +114,10 @@ function isTechnicalBracket(content: string): boolean {
 }
 
 interface SplitName {
-  /** Nom sans le groupe de release ni le groupe en tête. */
   core: string;
   group?: string;
 }
 
-/** Sépare le groupe (`-GROUPE` en fin de nom, sinon `[Groupe]` en tête) du reste du nom. */
 function splitName(name: string): SplitName {
   const trailing = /(?<=[A-Za-z0-9])-([A-Za-z0-9]{2,20})$/.exec(name);
   if (trailing) {
@@ -140,7 +126,6 @@ function splitName(name: string): SplitName {
     if (!NON_GROUP_SUFFIXES.has(candidate.toUpperCase())) {
       return { core: prefix, group: candidate };
     }
-    // Suffixe technique (WEB-DL, Blu-ray...) : on garde le mot, sans le tiret.
     return { core: `${prefix} ${candidate}` };
   }
   const bracket = /^\[([^\]]{2,30})\]\s*/.exec(name);
@@ -151,10 +136,6 @@ function splitName(name: string): SplitName {
   return { core: name };
 }
 
-/**
- * Normalise : les séparateurs (. _ espaces, crochets...) deviennent des espaces.
- * Les tirets (WEB-DL, DTS-HD) et le + (HDR10+, DD+) sont conservés, ainsi que le point des canaux (5.1).
- */
 function normalize(core: string): string {
   return core
     .replace(/\bH\.(?=26[45]\b)/gi, 'H')
@@ -197,7 +178,6 @@ function detectTags(norm: string): { tags: string[]; families: Set<string> } {
 function detectSource(norm: string, families: ReadonlySet<string>): SourceKind {
   const rule = SOURCE_RULES.find(([, re]) => re.test(norm));
   if (rule) return rule[0];
-  // CAM, TS et SCR n'ont pas de marqueur de source propre : on prend la famille du tag.
   for (const family of ['CAM', 'TS', 'SCR'] as const) {
     if (families.has(family)) return family;
   }
@@ -220,7 +200,6 @@ function detectHdr(norm: string): Hdr[] {
 
 function detectAudio(norm: string): string[] {
   const audio: string[] = [];
-  // DTS-HD MA inclut le DTS de base : une seule entrée par famille DTS.
   if (RE_DTS_HD_MA.test(norm)) audio.push('DTS-HD MA');
   else if (RE_DTS_HD.test(norm)) audio.push('DTS-HD');
   else if (RE_DTS.test(norm)) audio.push('DTS');
@@ -235,10 +214,6 @@ function detectChannels(norm: string): string | undefined {
   return rule ? rule[0] : undefined;
 }
 
-/**
- * Analyse un nom de release (ou une description) : résolution, source, codec, HDR, audio, canaux,
- * groupe et tags. Les champs non détectés valent `unknown`, `[]` ou sont absents.
- */
 export function parseVideo(text: string): VideoInfo {
   const { core, group } = splitName(stripExtension(text));
   const norm = normalize(core);

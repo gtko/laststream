@@ -1,4 +1,3 @@
-/** Raisons d'échec de /play. Chaque raison a un titre, une explication, un conseil et un statut HTTP. */
 export type PlayFailureReason =
   | 'not_cached'
   | 'dead_link'
@@ -14,7 +13,6 @@ export type PlayFailureReason =
   | 'quota'
   | 'unknown';
 
-/** Description d'une raison d'échec, en français. Texte fixe : aucune donnée utilisateur n'y entre. */
 export interface PlayFailureInfo {
   status: number;
   title: string;
@@ -22,7 +20,6 @@ export interface PlayFailureInfo {
   advice: string;
 }
 
-/** Table des raisons d'échec de /play. */
 export const PLAY_FAILURES: Readonly<Record<PlayFailureReason, PlayFailureInfo>> = {
   not_cached: {
     status: 404,
@@ -104,12 +101,10 @@ export const PLAY_FAILURES: Readonly<Record<PlayFailureReason, PlayFailureInfo>>
   },
 };
 
-/** Vrai si la valeur est une raison d'échec connue (et non une clé héritée de l'objet). */
 export function isPlayFailureReason(value: unknown): value is PlayFailureReason {
   return typeof value === 'string' && Object.hasOwn(PLAY_FAILURES, value);
 }
 
-/** Statut HTTP d'une raison. Une raison inconnue donne le statut de « unknown ». */
 export function failureStatus(reason: unknown): number {
   return failureInfo(reason).status;
 }
@@ -118,7 +113,6 @@ function failureInfo(reason: unknown): PlayFailureInfo {
   return PLAY_FAILURES[isPlayFailureReason(reason) ? reason : 'unknown'];
 }
 
-/** Échappement HTML strict (&, <, >, ", ') pour toute valeur insérée dans la page. */
 export function escapeHtml(text: string): string {
   return text
     .replace(/&/g, '&amp;')
@@ -128,7 +122,6 @@ export function escapeHtml(text: string): string {
     .replace(/'/g, '&#39;');
 }
 
-/** Rendu d'un échec : statut, type de contenu et corps (JSON ou page HTML). */
 export interface RenderedFailure {
   status: number;
   contentType: string;
@@ -136,20 +129,14 @@ export interface RenderedFailure {
 }
 
 export interface RenderFailureOptions {
-  /** Valeur de l'en-tête Accept de la requête. Absent : page HTML. */
   accept?: string | undefined;
 }
 
 interface AcceptQuality {
   q: number;
-  /** Vrai si le type est nommé explicitement (et non seulement couvert par un wildcard). */
   explicit: boolean;
 }
 
-/**
- * Qualité (q) d'un type média dans un en-tête Accept : valeur exacte, sinon wildcard du même sous-type
- * principal (text suivi de /*), sinon le wildcard global. q vaut 0 si le type n'est pas accepté.
- */
 function acceptQuality(accept: string, type: string): AcceptQuality {
   const [major = ''] = type.split('/');
   let exact: number | undefined;
@@ -178,11 +165,6 @@ function qualityParam(params: readonly string[]): number {
   return 1;
 }
 
-/**
- * JSON si le client accepte application/json mieux que text/html. À égalité, JSON gagne seulement si JSON
- * est nommé explicitement et que HTML n'est accepté que par le wildcard global (ex. « application/json » suivi
- * du wildcard global). Sinon HTML.
- */
 function wantsJson(accept: string | undefined): boolean {
   if (accept === undefined) return false;
   const json = acceptQuality(accept, 'application/json');
@@ -192,11 +174,6 @@ function wantsJson(accept: string | undefined): boolean {
   return json.explicit && !html.explicit;
 }
 
-/**
- * Corps de réponse d'un échec de /play. JSON `{error, reason, message}` si Accept demande du JSON,
- * sinon une petite page HTML en français, sans script ni style. Seules les valeurs fixes de la table sont
- * écrites : une raison inconnue devient « unknown ». Aucune donnée de requête n'entre dans le rendu.
- */
 export function renderFailure(reason: unknown, opts: RenderFailureOptions = {}): RenderedFailure {
   const key: PlayFailureReason = isPlayFailureReason(reason) ? reason : 'unknown';
   const info = PLAY_FAILURES[key];

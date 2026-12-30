@@ -1,14 +1,11 @@
-// Magasin par segments (ODY-199) : le stockage est simulé en mémoire (un Map par identifiant), les erreurs sont injectées.
 import { describe, expect, it } from 'vitest';
 import { SegmentedStore, type SegmentBackend } from '../../src/downloads/segmented';
 
 type MemoryBackend = SegmentBackend & {
   files: Map<string, Map<number, Uint8Array<ArrayBuffer>>>;
-  /** Fait échouer la prochaine écriture (`write`), sans effet. */
   failNextWrite(err: unknown): void;
 };
 
-/** Stockage en mémoire : pour chaque identifiant, ses segments (décalage -> octets). */
 function memoryBackend(): MemoryBackend {
   const files = new Map<string, Map<number, Uint8Array<ArrayBuffer>>>();
   let failure: { err: unknown } | undefined;
@@ -64,7 +61,6 @@ const concat = (...parts: Uint8Array[]): Uint8Array<ArrayBuffer> => {
   }
   return out;
 };
-/** Octets d'un Blob ; null s'il est absent. */
 async function octets(blob: Blob | null): Promise<Uint8Array | null> {
   return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
 }
@@ -157,7 +153,7 @@ describe('SegmentedStore', () => {
     const sink = await store.open('a');
     await sink.write(0, A);
     await sink.write(1000, B);
-    await backend.write('a', 3000, C); // trou entre 2000 et 3000
+    await backend.write('a', 3000, C);
 
     expect(await store.size('a')).toBe(2000);
     expect(await backend.list('a')).toHaveLength(3);
@@ -204,7 +200,6 @@ describe('SegmentedStore', () => {
     await sink.write(1000, B);
     await sink.write(2000, A);
 
-    // La suppression de la fin échoue à mi-parcours : le segment de 2000 est parti (supprimé en premier), pas celui de 1000.
     const remove = backend.remove.bind(backend);
     backend.remove = async (id, starts) => {
       await remove(id, starts?.slice(0, 1));

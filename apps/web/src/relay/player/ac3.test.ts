@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { isAc3Codec, loadAc3Decoder, sampleToAudioData } from './ac3';
 
-// Compteur d'imports de @mediabunny/ac3 : la factory ne tourne qu'à la première importation du module.
 const ac3 = vi.hoisted(() => ({ imports: 0, register: vi.fn() }));
 vi.mock('@mediabunny/ac3', () => {
   ac3.imports += 1;
@@ -10,7 +9,6 @@ vi.mock('@mediabunny/ac3', () => {
 
 describe('sampleToAudioData', () => {
   it('convertit via toAudioData (secondes -> µs) et ferme l’échantillon', () => {
-    // Un AudioSample mediabunny a un timestamp en secondes ; toAudioData() le sort en µs.
     const data = { timestamp: 1_500_000, numberOfFrames: 1536, sampleRate: 48000 } as unknown as AudioData;
     const sample = { toAudioData: vi.fn(() => data), close: vi.fn() };
     const out = sampleToAudioData(sample);

@@ -1,10 +1,6 @@
-/* Aperçu d'image au survol de la barre : une vidéo secondaire muette, sur la même source, est déplacée à l'instant survolé
- * (cadence limitée, pointeur au repos) et dessinée dans un canevas ; les images sont gardées par seau de 10 s.
- * Affichage seulement : on ne lit jamais les pixels, un canevas « teinté » ne gêne donc pas. Ne bloque jamais la lecture. */
 import type Hls from 'hls.js';
 import { FrameCache, IDLE_TEARDOWN_HLS_MS, IDLE_TEARDOWN_MS, MAX_THUMB_FAILURES, REST_MS, bucketOf, bucketTime, shouldSeek, thumbSize } from './thumbs';
 
-/** Réglages de l'aperçu : autorisé maintenant ?, durée du média, source à lire (HLS ou lien direct). */
 export interface ThumbsOptions {
   allowed(): boolean;
   duration(): number;
@@ -22,25 +18,20 @@ export class Thumbs {
   target: { t: number; bucket: number } | null = null;
   lastMoveAt = 0;
   lastSeekAt = 0;
-  /** Seau en cours de chargement. */
   pending: number | null = null;
   timer: Timer | undefined;
-  /** Détruit la vidéo d'aperçu quand la barre n'est plus survolée. */
   idleTimer: Timer | undefined;
   ready = false;
   gen = 0;
   failures = 0;
-  /** Trop d'échecs sur cette source : plus d'aperçu, sans bruit. */
   dead = false;
 
-  /** `canvas` : canevas visible du cadre d'aperçu. */
   constructor(canvas: HTMLCanvasElement, opts: ThumbsOptions) {
     this.canvas = canvas;
     this.ctx = canvas.getContext ? canvas.getContext('2d') : null;
     this.opts = opts;
   }
 
-  /** Nouvelle source (changement de source ou d'épisode) : on repart de zéro. */
   reset(): void {
     this.cancel();
     this.cache.clear();
@@ -53,11 +44,11 @@ export class Thumbs {
   teardownVideo(): void {
     clearTimeout(this.idleTimer);
     this.idleTimer = undefined;
-    if (this.hls) { try { this.hls.destroy(); } catch (_) { /* déjà détruit */ } this.hls = null; }
+    if (this.hls) { try { this.hls.destroy(); } catch (_) {} this.hls = null; }
     if (this.video) {
-      try { this.video.pause(); } catch (_) { /* ignoré */ }
+      try { this.video.pause(); } catch (_) {}
       this.video.removeAttribute('src');
-      try { this.video.load(); } catch (_) { /* ignoré */ }
+      try { this.video.load(); } catch (_) {}
       this.video.remove();
       this.video = null;
     }
@@ -65,7 +56,6 @@ export class Thumbs {
     this.pending = null;
   }
 
-  /** Le pointeur est en `t` (secondes) : montre l'image la plus proche tout de suite, puis demande la bonne au repos. */
   request(t: number, now = Date.now()): boolean {
     if (!this.ctx || this.dead || !this.opts.allowed()) { this.hideCanvas(); return false; }
     const bucket = bucketOf(t);
@@ -81,33 +71,28 @@ export class Thumbs {
     return !!near;
   }
 
-  /** Abandonne l'aperçu en cours (le pointeur a quitté la barre) ; une image en route est simplement ignorée. */
   cancel(): void {
     this.target = null;
     clearTimeout(this.timer);
     this.timer = undefined;
     this.pending = null;
     this.canvas.hidden = true;
-    // Même sans vidéo encore : une ouverture en cours (source en attente) est alors abandonnée par release().
-    // En HLS, chaque recréation ouvre une session du serveur : on garde la vidéo plus longtemps.
     clearTimeout(this.idleTimer);
     this.idleTimer = setTimeout(() => this.release(), this.hls ? IDLE_TEARDOWN_HLS_MS : IDLE_TEARDOWN_MS);
   }
 
-  /** Barre au repos depuis un moment : plus de seconde lecture en parallèle ; les images gardées restent (cache borné). */
   release(): void {
-    this.gen += 1; // une ouverture en cours (source, hls.js) est abandonnée
+    this.gen += 1;
     this.teardownVideo();
   }
 
   hideCanvas(): void { this.canvas.hidden = true; }
 
-  /** Dessine une image gardée à sa taille propre (ratio de la vidéo) ; le canevas visible prend la même taille. */
   draw(src: HTMLCanvasElement): void {
     const { width: w, height: h } = src;
     if (this.canvas.width !== w) this.canvas.width = w;
     if (this.canvas.height !== h) this.canvas.height = h;
-    try { this.ctx?.drawImage(src, 0, 0, w, h); } catch (_) { /* image non dessinable : on garde la précédente */ }
+    try { this.ctx?.drawImage(src, 0, 0, w, h); } catch (_) {}
   }
 
   async tick(): Promise<void> {
@@ -115,7 +100,6 @@ export class Thumbs {
     if (!tg || this.dead || !this.opts.allowed()) return;
     const now = Date.now();
     if (!shouldSeek({ now, bucket: tg.bucket, lastMoveAt: this.lastMoveAt, lastSeekAt: this.lastSeekAt, pendingBucket: this.pending, cached: this.cache.has(tg.bucket) })) {
-      // Trop tôt : on réessaie dès que la cadence le permet.
       if (!this.cache.has(tg.bucket) && this.pending !== tg.bucket) this.timer = setTimeout(() => this.tick(), 60);
       return;
     }
@@ -140,7 +124,6 @@ export class Thumbs {
     v.style.cssText = 'position:absolute;width:2px;height:2px;opacity:0;pointer-events:none;left:-9px;top:-9px';
     document.body.appendChild(v);
     this.video = v;
-    // Un évènement tardif d'une vidéo déjà détruite ne touche ni l'état ni le compteur d'échecs de la suivante.
     v.addEventListener('seeked', () => { if (v === this.video) this.onSeeked(); });
     v.addEventListener('error', () => { if (v !== this.video) return; this.pending = null; this.fail(); });
     if (src.hls) {
@@ -151,7 +134,7 @@ export class Thumbs {
         const h = new H({ maxBufferLength: 2, maxMaxBufferLength: 4, startLevel: 0, capLevelToPlayerSize: true, enableWorker: true });
         this.hls = h;
         h.on(H.Events.ERROR, (_e, d) => { if (d && d.fatal) { this.pending = null; this.fail(true); } });
-        h.on(H.Events.MANIFEST_PARSED, () => { try { h.audioTrack = -1; } catch (_) { /* pas d'audio à charger */ } });
+        h.on(H.Events.MANIFEST_PARSED, () => { try { h.audioTrack = -1; } catch (_) {} });
         h.loadSource(src.url);
         h.attachMedia(v);
       } catch (_) { return false; }
@@ -162,7 +145,6 @@ export class Thumbs {
     return true;
   }
 
-  /** Échec de lecture de la vidéo d'aperçu : après quelques essais on abandonne cette source et on masque la vignette. */
   fail(fatal = false): void {
     this.failures = fatal ? MAX_THUMB_FAILURES : this.failures + 1;
     if (this.failures >= MAX_THUMB_FAILURES) {
@@ -178,7 +160,6 @@ export class Thumbs {
     const b = this.pending;
     this.pending = null;
     if (!v || b === null) return;
-    // Image prise dans un canevas hors écran, gardée pour ce seau.
     const { w, h } = thumbSize(v.videoWidth, v.videoHeight);
     const c = document.createElement('canvas');
     c.width = w;
@@ -193,11 +174,9 @@ export class Thumbs {
       this.draw(c);
       this.canvas.hidden = false;
     } else if (this.target) {
-      // Le pointeur a changé de seau pendant le déplacement : on enchaîne.
       this.timer = setTimeout(() => this.tick(), 20);
     }
   }
 
   destroy(): void { this.reset(); }
 }
-

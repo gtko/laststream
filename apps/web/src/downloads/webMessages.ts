@@ -1,5 +1,3 @@
-/* Messages affichés à l'utilisateur quand un téléchargement échoue dans le navigateur (ODY-199). Le gestionnaire ne porte
- * que des codes (`DownloadErrorCode`) ; l'interface (ODY-204) les traduit ici. Pas de lien, pas de détail technique. */
 import type { DownloadErrorCode } from './types';
 import { t } from '../i18n';
 

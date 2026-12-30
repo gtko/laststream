@@ -17,12 +17,6 @@ import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.concurrent.thread
 
-/**
- * Mise à jour en un tap : `getVersion()` donne le versionCode installé ; `install({url, sha256, versionCode})` télécharge l'APK
- * (https seulement), vérifie son empreinte SHA-256, puis ouvre l'installeur système. Si l'autorisation « sources inconnues »
- * n'est pas accordée à Laststream, l'écran Android correspondant s'ouvre et la promesse est rejetée avec le code `permission`.
- * Évènements : `updateProgress {percent}` pendant le téléchargement.
- */
 @CapacitorPlugin(name = "LaststreamUpdate")
 class AppUpdatePlugin : Plugin() {
     @Volatile private var busy = false
@@ -57,7 +51,6 @@ class AppUpdatePlugin : Plugin() {
         val code = call.getLong("versionCode") ?: 0L
         if (!UpdateLogic.isDownloadUrl(url) || !UpdateLogic.isSha256(sha)) { call.reject("Mise à jour invalide", "bad_request"); return }
         if (!canRequestInstalls()) {
-            // Autorisation à donner une fois : l'écran Android s'ouvre, l'utilisateur revient puis appuie de nouveau sur « Installer ».
             try { openUnknownSourcesSettings() } catch (_: Exception) { }
             call.reject("Autorise l’installation depuis Laststream, puis réessaie.", "permission")
             return
@@ -73,7 +66,6 @@ class AppUpdatePlugin : Plugin() {
                     call.reject("Empreinte du fichier incorrecte", "hash")
                     return@thread
                 }
-                // Clé différente de celle de l'app installée : Android refuserait (« Application non installée »). On le dit clairement.
                 if (signedByOtherKey(file)) {
                     file.delete()
                     call.reject("Signature différente de l’application installée", "signature")
@@ -99,7 +91,6 @@ class AppUpdatePlugin : Plugin() {
         c.instanceFollowRedirects = true
         try {
             if (c.responseCode !in 200..299) throw IllegalStateException("Serveur : ${c.responseCode}")
-            // Une redirection ne doit pas faire retomber en http.
             if (c.url.protocol != "https") throw IllegalStateException("Adresse non sécurisée")
             val total = c.contentLengthLong
             var done = 0L
@@ -123,7 +114,6 @@ class AppUpdatePlugin : Plugin() {
         return out
     }
 
-    /** Vrai seulement si les deux certificats sont lisibles et différents ; dans le doute, l'installeur système tranche. */
     private fun signedByOtherKey(apk: File): Boolean = try {
         val pm = context.packageManager
         val installed: Set<String>

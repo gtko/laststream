@@ -1,7 +1,3 @@
-/* Stockage OPFS (origin private file system) des téléchargements web (ODY-199) : un dossier par téléchargement, un fichier par
- * segment (nom = décalage, sur 16 chiffres). Chaque segment est écrit par `createWritable()` : le fichier n'est remplacé qu'à
- * `close()`, donc un segment est complet ou absent. `createWritable` manque à Safari hors worker : `opfsAvailable()` le
- * détecte et le web retombe alors sur IndexedDB. Types locaux : le lib DOM de TypeScript n'a pas les itérateurs de dossiers. */
 import type { Segment, SegmentBackend } from './segmented';
 
 export interface OpfsWritable {
@@ -19,7 +15,6 @@ export interface OpfsDirectory {
   removeEntry(name: string, opts?: { recursive?: boolean }): Promise<void>;
   entries(): AsyncIterable<[string, { kind: 'file' | 'directory' }]>;
 }
-/** Ce qu'il faut de `navigator.storage` pour ouvrir la racine. */
 export interface OpfsStorage {
   getDirectory?: () => Promise<OpfsDirectory>;
 }
@@ -29,12 +24,10 @@ const SEGMENT_NAME = /^\d{16}$/;
 
 const segmentName = (start: number): string => String(start).padStart(16, '0');
 
-/** Nom de dossier sûr pour un identifiant (`tt1:1:2`) : encodage URL, points compris (`.` et `..` sont interdits). */
 export const directoryName = (id: string): string => encodeURIComponent(id).replace(/\./g, '%2E') || '%00';
 
 const notFound = (err: unknown): boolean => (err as { name?: unknown } | null)?.name === 'NotFoundError';
 
-/** OPFS utilisable ici : racine accessible et `createWritable` présent sur les fichiers (absent de Safari hors worker). */
 export async function opfsAvailable(
   storage: OpfsStorage | undefined = typeof navigator === 'undefined' ? undefined : (navigator.storage as unknown as OpfsStorage | undefined),
   writableSupported: boolean = typeof FileSystemFileHandle !== 'undefined' && 'createWritable' in FileSystemFileHandle.prototype,
@@ -44,7 +37,6 @@ export async function opfsAvailable(
     const root = await storage.getDirectory();
     return await root.getDirectoryHandle(ROOT, { create: true });
   } catch {
-    // Navigation privée de Firefox, politique du navigateur : SecurityError ou NotAllowedError.
     return null;
   }
 }
@@ -90,7 +82,6 @@ export class OpfsBackend implements SegmentBackend {
       await writable.write(data);
       await writable.close();
     } catch (err) {
-      // Rien n'est validé : on annule l'écriture et on retire le fichier vide que la création a pu laisser.
       await writable?.abort().catch(() => undefined);
       if (!existed) await dir.removeEntry(name).catch(() => undefined);
       throw err;

@@ -1,12 +1,9 @@
-// LAST-1620 : sources lisibles (fournisseur, release, infos techniques), doublons regroupés, repli vers la même release chez un
-// autre fournisseur d'abord, message de repli.
 import { describe, expect, it } from 'vitest';
 import { sourceKeyOf, toSourceViews, type SourceView } from '../src/sources/info';
 import { groupReleases, normalizedFilename, providerOf, sameRelease, sourceDetail } from '../src/sources/release';
 import { buildSourceRows } from '../src/party/lobbyModel';
 import { failoverOrder, failoverStatusText, fileLevelFailure, pickRaceCandidate } from '../src/player/failover';
 
-/** Source directe d'un addon : `addon` (origine), fichier, taille, et options du flux. */
 function direct(n: number, addon: string, file: string, size: number, extra: Record<string, unknown> = {}, stream: Record<string, unknown> = {}) {
   return {
     url: 'https://' + addon.toLowerCase() + '.example/f/' + n,
@@ -45,7 +42,6 @@ describe('identité de release', () => {
     const [a, b, c] = views(direct(1, 'A', '', 4.9e9), direct(2, 'B', '', 4.9e9), direct(3, 'C', '', 4.9e9, { resolution: '1080p', height: 1080 }));
     expect(sameRelease(a!, b!)).toBe(true);
     expect(sameRelease(a!, c!)).toBe(false);
-    // Nom connu d'un seul côté, ou autre version (codec) : la taille seule ne prouve rien.
     const [named, hevc, avc] = views(direct(4, 'D', FILE, 4.9e9), direct(5, 'E', '', 4.9e9), direct(6, 'F', '', 4.9e9, { codec: 'AVC' }));
     expect(sameRelease(named!, b!)).toBe(false);
     expect(sameRelease(hevc!, avc!)).toBe(false);
@@ -101,7 +97,6 @@ describe('« Ma source » : lignes distinctes', () => {
 });
 
 describe('repli : même release chez un autre fournisseur d’abord', () => {
-  // 0 : Lumpi (en échec) ; 1 : autre release mieux classée ; 2 : même fichier chez StreamFusion ; 3 : autre langue
   const ranked = views(
     direct(0, 'Lumpi', FILE, 18.3e9),
     direct(1, 'Lumpi', 'Better.Copy.2160p.WEB-DL.mkv', 9e9),

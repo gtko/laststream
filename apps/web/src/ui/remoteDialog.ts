@@ -1,5 +1,3 @@
-/* Fenêtre « Piloter avec mon téléphone » (LAST-1690) : QR code à scanner, téléphones appairés et déconnexion. Chargée à la
- * demande, avec la télécommande (remote/screen.ts). */
 import { openModal } from './modal';
 import { qrSvg } from './qrcode';
 import { esc } from './util';
@@ -15,7 +13,6 @@ const STATUS: Record<Exclude<ScreenView['status'], 'ready'>, () => string> = {
   idle: () => tr('Préparation du code…'),
 };
 
-/** Ouvre la fenêtre ; elle garde un code valide affiché tant qu'elle reste ouverte. */
 export function openRemoteDialog(opener: Element) {
   openModal(
     '<div class="rm-dlg" data-remote-dlg><h2 class="rm-title">' + tr('Piloter avec mon téléphone') + '</h2>' +
@@ -45,7 +42,7 @@ export function openRemoteDialog(opener: Element) {
     qrEl.classList.toggle('is-empty', !v.qr);
     status.textContent = v.status === 'ready' ? '' : (STATUS[v.status as keyof typeof STATUS] || STATUS.idle)();
     const list = root.querySelector('[data-rm-phones]') as HTMLElement;
-    // eslint-disable-next-line laststream/no-html-sink -- gabarit local, noms des téléphones échappés par esc
+    // eslint-disable-next-line laststream/no-html-sink
     list.innerHTML = v.phones.length
       ? '<h3>' + tr('Téléphones appairés') + '</h3><ul>' + v.phones.map((p) =>
         '<li data-nav><span class="rm-dot' + (p.online ? ' is-on' : '') + '" aria-hidden="true"></span><span class="rm-name">' + esc(p.name) + '</span>' +
@@ -63,7 +60,6 @@ export function openRemoteDialog(opener: Element) {
     if (tg.closest('[data-rm-revoke-all]')) { revokeAll(); return; }
     if (tg.closest('[data-rm-unpair]')) { unpair(); }
   });
-  // Fenêtre fermée (bouton, Échap, retour) : plus de code affiché ni demandé.
   const watch = window.setInterval(() => {
     if (root.isConnected) return;
     clearInterval(watch);

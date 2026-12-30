@@ -36,7 +36,7 @@ def first_cert_sha256(path):
             signers, _ = lp(blocks[bid], 0)
             signer, _ = lp(signers, 0)
             signed, _ = lp(signer, 0)
-            _, off = lp(signed, 0)  # digests
+            _, off = lp(signed, 0)
             certs, _ = lp(signed, off)
             cert, _ = lp(certs, 0)
             return hashlib.sha256(cert).hexdigest()

@@ -1,4 +1,3 @@
-// LAST-162 : ••• et ✕ des cartes sont de vrais <button> nommés, atteignables au clavier ; leur clic n'ouvre pas la carte.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -47,7 +46,6 @@ describe('boutons ••• et ✕ de la carte « Reprendre »', () => {
     expect(remove().tagName).toBe('BUTTON');
     expect(remove().type).toBe('button');
     expect(remove().getAttribute('aria-label')).toBe('Retirer Dune de Reprendre');
-    // La carte puis ••• puis ✕ : ce que Tab parcourt dans l'ordre du document.
     const tabbable = Array.from(card().querySelectorAll<HTMLElement>('button, [tabindex]:not([tabindex="-1"])'));
     expect([card(), ...tabbable].map((e) => e.className.split(' ').find((c) => ['cont-card', 't-more', 't-remove'].includes(c)))).toEqual(['cont-card', 't-more', 't-remove']);
     expect(card().getAttribute('tabindex')).toBe('0');
@@ -105,7 +103,7 @@ describe('tuiles du catalogue', () => {
     expect(plain!.querySelector('button.t-more')!.getAttribute('aria-label')).toBe('Plus d’actions pour Sherlock');
     expect(plain!.querySelector('.t-remove')).toBeNull();
     expect(removable!.querySelector('button.t-remove')!.getAttribute('aria-label')).toBe('Retirer Sherlock de Reprendre');
-    expect(host.querySelectorAll('.card').length).toBe(2); // pas de <button> imbriqué qui casserait le balisage
+    expect(host.querySelectorAll('.card').length).toBe(2);
   });
 });
 
@@ -115,10 +113,9 @@ describe('navigation flèches / télécommande dans une rangée de cartes', () =
     const two = { key: 'movie:2', type: 'movie', id: 2, name: 'Arrival', year: 2016, poster: '/q.jpg', backdrop: '', overview: '' } as any;
     const host = document.getElementById('probe')!;
     host.innerHTML = '<div data-nav>' + tiles.posterCard(one, {}) + tiles.posterCard(two, { removable: true }) + '</div>';
-    // jsdom n'a pas de mise en page : tout élément compte comme visible pour la navigation.
     vi.spyOn(Element.prototype, 'getClientRects').mockReturnValue([{}] as unknown as DOMRectList);
     const row = host.querySelector<HTMLElement>('[data-nav]')!;
-    expect(row.querySelectorAll('.t-more, .t-remove').length).toBe(3); // les boutons sont bien là
+    expect(row.querySelectorAll('.t-more, .t-remove').length).toBe(3);
     const [a, b] = Array.from(row.querySelectorAll<HTMLElement>('.card'));
     const items = navItems(row);
     expect(items).toHaveLength(2);

@@ -1,51 +1,11 @@
 #!/usr/bin/env node
-/**
- * Alertes Sentry versionnées (LAST-124) : crée ou met à jour, pour le projet serveur et le projet web, trois alertes
- * (nouvelle issue, pic d'événements, événement DebridEgressBlockedError) avec le moteur « workflows » de Sentry.
- *
- * L'ancien endpoint `/api/0/projects/{org}/{project}/rules/` répond 404 sur de.sentry.io : les alertes sont désormais
- * des workflows d'organisation rattachés à des detectors (« monitors »). Endpoints utilisés :
- *   GET  /api/0/organizations/{org}/detectors/?project={slug}&type=issue_stream   detector « Issue Stream » du projet
- *   GET  /api/0/organizations/{org}/workflows/?project={slug}              alertes existantes (recherche par nom)
- *   POST /api/0/organizations/{org}/workflows/                             création
- *   PUT  /api/0/organizations/{org}/workflows/{id}/                        mise à jour
- *
- * Idempotent : un workflow de même nom rattaché au detector du projet est mis à jour (PUT), sinon créé (POST). Les noms
- * sont suffixés par le projet (alertes au niveau organisation). Les lectures de tous les projets sont faites et validées
- * avant la première écriture ; après un échec partiel, relancer le script répare (met à jour l'existant, crée le reste).
- * `--dry-run` affiche les requêtes (méthode, URL, corps) sans rien envoyer, sans jeton et sans réseau.
- * `--check` lit seulement (GET detectors + workflows) et affiche l'existant : valide le jeton et les droits.
- *
- * Scopes du jeton : `alerts:read` suffit pour --check ; `alerts:write` est requis pour appliquer.
- * (org:read / org:write / org:admin sont aussi acceptés par l'API.)
- *
- * Variables d'environnement :
- *   SENTRY_AUTH_TOKEN      jeton d'API Sentry (requis hors --dry-run) ; jamais affiché
- *   SENTRY_ORG             slug de l'organisation (ex. odykit)
- *   SENTRY_PROJECT_SERVER  slug du projet serveur (ex. laststream-server)
- *   SENTRY_PROJECT_WEB     slug du projet web (ex. laststream-web)
- *   SENTRY_API_URL         facultatif : https://sentry.io par défaut (ex. https://de.sentry.io)
- *
- * Exemple :
- *   SENTRY_AUTH_TOKEN=… SENTRY_ORG=odykit SENTRY_PROJECT_SERVER=laststream-server SENTRY_PROJECT_WEB=laststream-web \
- *   SENTRY_API_URL=https://de.sentry.io node scripts/sentry-alerts.mjs --check
- *
- * Documentation : docs/sentry-alerts.md.
- */
 
 const DEFAULT_API_URL = 'https://sentry.io';
 const SLUG = /^[a-z0-9][a-z0-9_-]*$/i;
-/** Hôtes autorisés en http (tests locaux uniquement) ; tout autre hôte exige https. */
 const LOCAL_HOSTS = new Set(['127.0.0.1', 'localhost']);
-/** Type de detector auquel Sentry rattache les alertes d'issue par défaut (« Issue Stream »), vérifié avec --check ; l'autre detector du projet est de type error. */
 const DETECTOR_TYPE = 'issue_stream';
 const MAX_ERROR_BODY = 500;
 
-/**
- * Action e-mail : propriétaires de l'issue (« Suggested Assignees »), repli sur tous les membres.
- * Forme documentée (Create an Alert for an Organization) : type `email`, config.targetType `issue_owners`,
- * data.fallthroughType `AllMembers`, targetIdentifier vide, integrationId nul.
- */
 const NOTIFY_OWNERS = {
   type: 'email',
   integrationId: null,
@@ -55,20 +15,8 @@ const NOTIFY_OWNERS = {
 };
 
 const condition = (type, comparison) => ({ type, comparison, conditionResult: true });
-/** Groupe de filtres unique : toutes les conditions doivent être vraies, puis notification. */
 const notifyWhen = (conditions) => [{ logicType: 'all', conditions, actions: [NOTIFY_OWNERS] }];
 
-/**
- * Alertes (corps de l'API des workflows, `detector_ids` ajouté à l'envoi). Aucune donnée personnelle.
- * Les alertes sont au niveau de l'organisation : le nom est suffixé par le projet.
- *
- * Certitude par champ :
- *  - name, enabled, detector_ids, config.frequency, triggers.logicType, action_filters[].logicType/actions : documentés.
- *  - first_seen_event (comparison: true) en déclencheur, event_attribute { attribute: 'exception.type', match: 'eq', value }
- *    et event_frequency_count { value, interval } en filtres : documentés.
- *  - every_event (comparison: true) en déclencheur : vu dans une alerte réelle (ODY-227). Le pic d'événements et
- *    DebridEgress l'utilisent avec une condition de filtre ; si l'API répond 400, le corps de l'erreur est affiché.
- */
 const DEBRID_ATTRIBUTE = { attribute: 'exception.type', match: 'eq', value: 'DebridEgressBlockedError' };
 const buildAlerts = (project) => [
   {
@@ -91,17 +39,14 @@ const buildAlerts = (project) => [
     config: { frequency: 5 },
     triggers: { logicType: 'any-short', conditions: [condition('every_event', true)] },
     action_filters: notifyWhen([condition('event_attribute', DEBRID_ATTRIBUTE)]),
-    /** Ne pas créer si une autre alerte du même detector filtre déjà exactement ce type d'exception (évite les doublons). */
     skipIfCovered: true,
   },
 ];
 
 class ConfigError extends Error {}
 
-/** Erreur d'API : message déjà prêt à afficher (statut, indice de scope, corps expurgé du jeton). */
 class ApiError extends Error {}
 
-/** Lit et valide la configuration. Le jeton n'est exigé que hors --dry-run. */
 function readConfig(env, dryRun) {
   const required = ['SENTRY_ORG', 'SENTRY_PROJECT_SERVER', 'SENTRY_PROJECT_WEB'];
   if (!dryRun) required.push('SENTRY_AUTH_TOKEN');
@@ -134,7 +79,6 @@ const workflowsUrl = (config, project) => `${orgBase(config)}/workflows/?project
 const workflowCollection = (config) => `${orgBase(config)}/workflows/`;
 const workflowItem = (config, id) => `${orgBase(config)}/workflows/${encodeURIComponent(String(id))}/`;
 
-/** Page suivante de l'en-tête Link, seulement si elle reste sur l'origine configurée (le jeton ne suit pas ailleurs). */
 function nextPageUrl(linkHeader, origin) {
   if (!linkHeader) return null;
   for (const part of linkHeader.split(/,\s*(?=<)/)) {
@@ -146,7 +90,6 @@ function nextPageUrl(linkHeader, origin) {
   return null;
 }
 
-/** Message d'erreur d'API : statut, indice de scope sur 401/403, corps tronqué et expurgé du jeton pour diagnostic. */
 function describeFailure(method, url, status, bodyText, token) {
   let message = `${method} ${url} : statut ${status}`;
   if (status === 401 || status === 403) {
@@ -158,7 +101,6 @@ function describeFailure(method, url, status, bodyText, token) {
   return body === '' ? message : `${message}\nRéponse : ${body}`;
 }
 
-/** Appel à l'API : renvoie { body, link }. */
 async function api(method, url, token, payload) {
   const res = await fetch(url, {
     method,
@@ -179,7 +121,6 @@ async function api(method, url, token, payload) {
   }
 }
 
-/** Tous les éléments d'une collection (pages suivies par l'en-tête Link). */
 async function listAll(config, url) {
   const items = [];
   let next = url;
@@ -195,10 +136,6 @@ async function listAll(config, url) {
 const detectorIdsOf = (workflow) => (Array.isArray(workflow.detectorIds) ? workflow.detectorIds.map(String) : []);
 const attachedTo = (workflow, detector) => detectorIdsOf(workflow).includes(String(detector.id));
 
-/**
- * Identifiant numérique du projet (pour départager les detectors si le filtre `project` du serveur est ignoré).
- * Au mieux : nécessite la lecture du projet ; null si indisponible.
- */
 async function resolveProjectId(config, project) {
   try {
     const { body } = await api('GET', `${config.origin}/api/0/projects/${encodeURIComponent(config.org)}/${encodeURIComponent(project)}/`, config.token);
@@ -209,17 +146,12 @@ async function resolveProjectId(config, project) {
   }
 }
 
-/**
- * Detectors « issue_stream » d'un projet. Les filtres `project` et `type` de l'API ne sont pas fiables : on refiltre côté
- * client sur le type, puis sur projectId si l'identifiant du projet est lisible.
- */
 async function listProjectDetectors(config, project) {
   const detectors = (await listAll(config, detectorsUrl(config, project))).filter((candidate) => candidate.type === DETECTOR_TYPE);
   const projectId = await resolveProjectId(config, project);
   return projectId === null ? detectors : detectors.filter((candidate) => candidate.projectId === undefined || String(candidate.projectId) === projectId);
 }
 
-/** Detector « Issue Stream » d'un projet ; erreur claire s'il n'existe pas ou s'il est ambigu. */
 async function findDetector(config, project) {
   const detectors = await listProjectDetectors(config, project);
   if (detectors.length === 0) {
@@ -237,7 +169,6 @@ async function findDetector(config, project) {
   return detectors[0];
 }
 
-/** Vrai si un groupe de filtres contient event_attribute exception.type == DebridEgressBlockedError. */
 function filtersCoverDebrid(actionFilters) {
   if (!Array.isArray(actionFilters)) return false;
   return actionFilters.some(
@@ -253,7 +184,6 @@ function filtersCoverDebrid(actionFilters) {
   );
 }
 
-/** Première alerte rattachée au detector qui filtre déjà DebridEgressBlockedError (détail lu par GET si la liste n'a pas les filtres). */
 async function findCoveringAlert(config, workflows, detector) {
   for (const workflow of workflows.filter((candidate) => attachedTo(candidate, detector))) {
     let filters = workflow.actionFilters;
@@ -283,10 +213,6 @@ async function check(config) {
   }
 }
 
-/**
- * Applique en deux phases : 1) lectures et validation pour tous les projets (detectors, alertes existantes, couverture) ;
- * 2) écritures. Une erreur en phase 1 n'écrit rien ; un échec en phase 2 est réparé en relançant le script (idempotent).
- */
 async function apply(config) {
   const plan = [];
   for (const project of config.projects) {

@@ -16,7 +16,6 @@ beforeAll(async () => {
     'https://api.themoviedb.org/3/person/1': () => json({ id: 1 }),
     'https://api.themoviedb.org/3/search/movie': () => json({ results: [{ id: 603, title: 'Matrix' }] }),
     'https://api.themoviedb.org/3/tv/1/broken': () => json({ error: 'x' }, 500),
-    // Refus passager : 429 au premier appel, puis la réponse.
     'https://api.themoviedb.org/3/movie/604': () => {
       flaky += 1;
       return flaky === 1 ? json({ status_message: 'rate limit' }, 429) : json({ id: 604, title: 'Matrix Reloaded' });
@@ -215,7 +214,6 @@ describe('lt/mdblist', () => {
         trakt: 86,
       },
       score: 84,
-      // Échéance du cache commun : le client et la fiche serveur s'y calent (même note partout).
       expiresAt: expect.any(Number),
     });
   });
@@ -226,7 +224,7 @@ describe('lt/mdblist', () => {
     const body = (await res.json()) as { ratings: Record<string, unknown>; score: unknown };
     expect(body.ratings.rottentomatoes).toBeNull();
     expect(body.ratings.rottentomatoes_audience).toBe(71);
-    expect(body.ratings.tmdb).toBeNull(); // 1 seul vote : écartée
+    expect(body.ratings.tmdb).toBeNull();
     expect(body.ratings.trakt).toBe(80);
     expect(body.score).toBeNull();
     expect(upstream.callsTo('https://api.mdblist.com/tmdb/show/1399').length).toBeGreaterThan(0);

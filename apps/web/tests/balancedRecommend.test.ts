@@ -1,5 +1,3 @@
-// Source « Recommandée » équilibrée (retour du 16/12) : une 4K légère (WEB-DL HEVC de quelques Go) plutôt que le REMUX
-// 4K de 70 Go que le score du serveur met en tête. REMUX et images disque restent choisissables à la main.
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { Stream } from '../src/data/stream';

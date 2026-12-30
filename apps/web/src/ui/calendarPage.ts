@@ -1,5 +1,3 @@
-/* Page Calendrier des suivis (#/calendar), chargée à la première ouverture (hors du démarrage). */
-// Styles du calendrier, chargés avec la page (hors démarrage).
 import '../styles/calendar.css';
 import { countdownText, isPlaceholderTitle } from './soon';
 import {
@@ -27,7 +25,6 @@ const DOW = ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'];
 const monthRange = (y: number, m: number) => [isoDate(y, m, 1), isoDate(y, m, new Date(y, m, 0).getDate())];
 
 
-// ---------- Page ----------
 const view = { y: 0, m: 0, mode: 'month', kinds: new Set<string>(CAL_KINDS.map((k) => k.key)), events: [] as CalEvent[], token: 0, sel: '', picked: false, loading: false };
 
 
@@ -37,7 +34,6 @@ function isEpWatched(e: CalEvent) {
   return userStore.isWatched(e.key, Number(m[1]), Number(m[3] || m[2]));
 }
 
-/** Sortie déjà vue (film ou épisode passé), d'après l'historique de visionnage. */
 function isSeen(e: CalEvent) {
   if (e.date >= todayStr()) return false;
   if (e.kind === 'movie') return userStore.isWatched(e.key);
@@ -47,7 +43,6 @@ function isSeen(e: CalEvent) {
 const visibleByDate = () => groupByDate(filterByKinds(view.events, view.kinds));
 const kindName = (k: string) => (CAL_KINDS.find((x) => x.key === k) as KindDef).name;
 
-/** Affiche (ou deux initiales sur un dégradé si elle manque ou ne charge pas : repli d'image d'events.js) ; coche si déjà vu. */
 function thumbHTML(e: CalEvent, seen: boolean) {
   const src = e.poster ? 'https://image.tmdb.org/t/p/w185' + e.poster : '';
   return '<span class="cal-th cal-k-' + kindOfEvent(e) + (seen ? ' is-seen' : '') + '" style="--h:' + hueOf(e.title) + '"><b aria-hidden="true">' + esc(initials(e.title)) + '</b>' +
@@ -79,14 +74,12 @@ function gridHTML() {
   return '<div class="cal-gridw" role="group" aria-label="' + MONTHS[view.m - 1] + ' ' + view.y + '" data-nav>' + head + '<div class="cal-cells">' + cells + '</div></div>';
 }
 
-/** Action principale d'une sortie : l'épisode lui-même, la fiche du titre, ou la diffusion TV. */
 function openAction(e: CalEvent) {
   if (e.kind === 'airing') return { attrs: 'data-showopen="' + esc(e.showId) + '"', text: tr('Voir la diffusion') };
   if (e.kind === 'episode' && e.season && e.episode) return { attrs: 'data-open="' + esc(e.key) + '" data-open-season="' + esc(e.season) + '" data-open-episode="' + esc(e.episode) + '"', text: tr('Ouvrir l’épisode') };
   return { attrs: 'data-open="' + esc(e.key) + '"', text: tr('Ouvrir la fiche') };
 }
 
-/** Carte d'une sortie. Panneau : bouton « Ouvrir… » ; agenda : toute la carte cliquable (bouton étendu), la cloche reste un bouton frère. */
 function cardHTML(e: CalEvent, agenda: boolean) {
   const today = todayStr();
   const k = kindOfEvent(e);
@@ -111,7 +104,6 @@ function cardHTML(e: CalEvent, agenda: boolean) {
     '</div></article>';
 }
 
-/** Panneau du jour sélectionné (à droite de la grille, dessous sur écran étroit). */
 function panelHTML() {
   const evs = visibleByDate().get(view.sel) || [];
   return '<div class="cal-ph"><h2>' + esc(dayTitle(view.sel)) + '</h2>' + (view.sel === todayStr() ? '<span class="cal-now">' + tr('Aujourd’hui') + '</span>' : '') + '</div>' +
@@ -161,7 +153,6 @@ function mainHTML() {
 
 const FOCUS_ATTRS = ['data-calkind', 'data-calmode', 'data-calstep', 'data-caltoday', 'data-caldate'];
 
-/** Ré-affiche les commandes et le corps en gardant le focus sur la même commande (le HTML est remplacé). */
 function rerender() {
   const wrap = root.querySelector('.cal-wrap');
   const tools = root.querySelector('#cal-tools');
@@ -170,8 +161,8 @@ function rerender() {
   const a = document.activeElement;
   const attr = a instanceof Element && wrap.contains(a) ? FOCUS_ATTRS.find((x) => a.hasAttribute(x)) : '';
   const again = attr ? '[' + attr + '="' + (a as Element).getAttribute(attr) + '"]' : '';
-  tools.innerHTML = toolsHTML(); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc
-  main.innerHTML = mainHTML(); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc
+  tools.innerHTML = toolsHTML(); // eslint-disable-line laststream/no-html-sink
+  main.innerHTML = mainHTML(); // eslint-disable-line laststream/no-html-sink
   const n = again && wrap.querySelector<HTMLElement>(again);
   if (n) n.focus({ preventScroll: true });
 }
@@ -191,7 +182,6 @@ async function loadMonth() {
   rerender();
 }
 
-/** Change de mois : sélection recalculée (aujourd'hui, sinon 1er jour avec une sortie une fois chargé), données rechargées. */
 function gotoMonth(y: number, m: number) {
   view.y = y;
   view.m = m;
@@ -201,7 +191,6 @@ function gotoMonth(y: number, m: number) {
   loadMonth();
 }
 
-/** Sélectionne un jour de la grille : met à jour les cellules et le panneau en place, sans recharger les données. */
 function selectDate(date: string, focus: boolean) {
   const same = date === view.sel;
   view.sel = date;
@@ -217,7 +206,7 @@ function selectDate(date: string, focus: boolean) {
     });
     const panel = body.querySelector('#cal-panel');
     if (panel) {
-      panel.innerHTML = panelHTML(); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc
+      panel.innerHTML = panelHTML(); // eslint-disable-line laststream/no-html-sink
       if (!focus && window.matchMedia && window.matchMedia('(max-width: 800px)').matches) panel.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
   }
@@ -238,7 +227,7 @@ export function showCalendar() {
     view.picked = false;
   }
   const empty = !userStore.getFollows().length && vfNothing();
-  root.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc
+  root.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink
     '<article class="svc-page cal-page" aria-labelledby="svc-title"><div class="cal-wrap"><header class="cal-top"><div class="cal-ttl">' +
     '<h1 id="svc-title" tabindex="-1">' + tr('Calendrier') + '</h1><p class="cal-sub">' + tr('Les sorties de ce que tu suis') + '</p></div>' +
     (empty ? '' : '<div class="cal-tools" id="cal-tools" data-nav></div>') + '</header>' +
@@ -279,8 +268,6 @@ root.addEventListener('click', (e) => {
   if (cell) selectDate(cell.dataset.caldate as string, false);
 });
 
-// Clavier sur la grille : flèches (±1 / ±7 jours), Home / End (semaine) déplacent la sélection et le focus.
-// Une flèche verticale qui sortirait du mois est laissée à la navigation spatiale globale (groupes `data-nav`, events.js).
 root.addEventListener('keydown', (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey || state.kind !== 'calendar') return;
   const cell = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-caldate]') : null;
@@ -294,5 +281,4 @@ root.addEventListener('keydown', (e) => {
   if (to !== from) selectDate(to, true);
 });
 
-// Attente de VF ajoutée, retirée ou trouvée : la page ouverte se met à jour.
 document.addEventListener(VF_CHANGED, () => { if (document.getElementById('cal-main')) loadMonth(); });

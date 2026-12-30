@@ -1,4 +1,3 @@
-/* Port du prototype (voir tools/port-prototype.mjs). */
 import { stopInfinite } from './infinite';
 import { followBtn } from './follows';
 import { ficheRateHTML } from './rate';
@@ -38,13 +37,10 @@ import { checkCinemaSources } from './cinemaSources';
 import type { FicheModel } from './ficheModel';
 import type { Json } from '../data/lt';
 
-/** Titre de la fiche (modèle complet). */
 type M = FicheModel;
-/** Ce que lisent les boutons principaux : la fiche ouverte. */
 type PrimaryModel = M;
 
 let ficheIO: IntersectionObserver | null = null;
-// ---------- Fiche : rendu ----------
 
 function metaLine(m: M) {
   const out = [];
@@ -60,7 +56,6 @@ function metaLine(m: M) {
     out.push('<li>' + fmtMin(m.minutes) + '</li>');
   }
   if (m.genres.length) out.push('<li>' + esc(m.genres.slice(0, 3).join(' · ')) + '</li>');
-  // « Fini vers 1 h 55 si tu lances maintenant » (LAST-1703), en fin de ligne ; tenu à jour par ficheEnds.js.
   if (m.type !== 'tv' && m.minutes) out.push('<li class="f-ends" data-ends-movie hidden>' + esc(movieEndsText(m)) + '</li>');
   return out.join('');
 }
@@ -79,7 +74,6 @@ function tabsFor(m: M) {
   return t;
 }
 
-// Prochain épisode à regarder, d'après les épisodes marqués « vus » (localStorage).
 export function nextToWatch(m: M) {
   if (m.type !== 'tv' || !m.seasons.length) return null;
   const seasons = m.seasons.filter((s) => s.season_number > 0);
@@ -89,7 +83,7 @@ export function nextToWatch(m: M) {
   let last: { s: number; e: number } | null = null;
   for (const s of list) {
     const air = (s as { air_date?: string }).air_date;
-    if (air && air > today) continue; // saison pas encore diffusée
+    if (air && air > today) continue;
     for (let e = 1; e <= (s.episode_count || 0); e++) {
       last = { s: s.season_number, e };
       if (!seen.has(s.season_number + ':' + e)) return { s: s.season_number, e, resume: seen.size > 0 };
@@ -112,7 +106,6 @@ function remindBtn(m: { key: string }, cls: string, extra?: string) {
   return '<button type="button" class="' + cls + '" data-remind aria-pressed="' + on + '"' + (extra || '') + '>' + (on ? ICON.check : ICON.bell) +
     '<span class="f-play-label">' + (on ? tr('Rappel activé') : tr('Me rappeler')) + '</span></button>';
 }
-/** Sans source qui l'ait (aucune source, ou titre absent de mes serveurs), rien ne serait lu : la bande-annonce prend la place de « Lecture » (désactivée s'il n'y en a pas). */
 function trailerPrimary(m: PrimaryModel, cls: string, extra?: string) {
   const label = '<span>' + tr('Bande-annonce') + '</span>';
   return m.trailer
@@ -137,7 +130,6 @@ function stickyBtn(m: PrimaryModel) {
 
 for (const ev of [SOURCE_PRESENCE_CHANGED, OWNED_CHANGED]) window.addEventListener(ev, () => refreshPrimaryBtn(state.model));
 
-/** Sources ajoutées ou retirées pendant que la fiche est ouverte : « Lecture » ou « Bande-annonce » suit. */
 function refreshPrimaryBtn(m: PrimaryModel | null) {
   if (!m || !detailEl || m.cinemaSince || isUnreleased(m)) return;
   const root = detailEl;
@@ -145,19 +137,18 @@ function refreshPrimaryBtn(m: PrimaryModel | null) {
     const el = root.querySelector(sel);
     if (!el) return;
     const tmp = document.createElement('div');
-    tmp.innerHTML = html; // eslint-disable-line laststream/no-html-sink -- playOrTrailer : textes passés par esc()
+    tmp.innerHTML = html; // eslint-disable-line laststream/no-html-sink
     const next = tmp.firstElementChild;
     if (next && el.outerHTML !== next.outerHTML) { if (el instanceof HTMLElement && next instanceof HTMLElement && el.tabIndex === 0) next.tabIndex = 0; el.replaceWith(next); }
   };
   const art = root.querySelector('article.fiche');
-  if (art) art.classList.toggle('is-unplayable', !playable(m)); // CSS : boutons « Télécharger » masqués
+  if (art) art.classList.toggle('is-unplayable', !playable(m));
   swap('#f-actions > [data-play], #f-actions > [data-ftrailer]', primaryBtn(m));
   swap('#f-sticky > [data-play], #f-sticky > [data-ftrailer]', stickyBtn(m));
-  syncReadyBadges(root); // badge « Prêt » remis sur les boutons recréés
+  syncReadyBadges(root);
   preparePlay(state.model as M);
 }
 
-/** Sous l'action principale : avancement de la reprise (film entamé, ou épisode à suivre entamé). */
 function resumeBarHTML(m: M) {
   const p = userStore.continueWatching().find((x) => x.key === m.key);
   if (!p || p.finished || p.suggested || !p.duration || !(p.position > 0)) return '';
@@ -172,18 +163,17 @@ function resumeBarHTML(m: M) {
 export function updatePlayLabel(m: M) {
   if (isUnreleased(m)) return;
   detailEl.querySelectorAll('.f-play-label').forEach((el) => { el.textContent = playText(m); });
-  // Lecteur refermé ou épisode fini : la reprise suit (LAST-500).
   const actions = detailEl.querySelector('#f-actions');
   if (!actions || m.cinemaSince) return;
   const old = actions.querySelector('.f-resume');
   const html = resumeBarHTML(m);
   if (old) {
-    // eslint-disable-next-line laststream/no-html-sink -- resumeBarHTML : pourcentage borné, temps restant passé par esc()
+    // eslint-disable-next-line laststream/no-html-sink
     if (html) old.outerHTML = html; else old.remove();
     return;
   }
   const primary = actions.querySelector(':scope > .btn-pill');
-  // eslint-disable-next-line laststream/no-html-sink -- resumeBarHTML : pourcentage borné, temps restant passé par esc()
+  // eslint-disable-next-line laststream/no-html-sink
   if (html && primary) primary.insertAdjacentHTML('afterend', html);
 }
 
@@ -222,19 +212,14 @@ export function ficheSkeleton(it: Json) {
 const fsec = (name: string, title: string, inner: string) =>
   '<section class="f-sec" id="f-p-' + name + '" aria-labelledby="f-p-' + name + '-h"><h2 class="f-sec-title" id="f-p-' + name + '-h">' + title + '</h2>' + inner + '</section>';
 
-/** « Watch party » du menu « … » : compte connecté, titre sorti. 'with' : feuille « Regarder avec… » (adulte : amis en salon, à inviter, soirée) ;
- * 'party' : boîte « Watch party » (les profils enfants n'y créent que des salons privés) ; null : hors compte, au cinéma ou pas encore sorti
- * (le menu garde alors l'entrée de socialItems, qui répond par un message pour un titre indisponible). */
 export const partyKind = (m: { key: string; releaseFR?: string | null; cinemaSince?: string | null }) => {
   if (!isServerMode() || isUnreleased(m) || m.cinemaSince) return null;
   return eveningsAvailable() ? 'with' : 'party';
 };
 
 
-/** « Avec qui ? » (maquette « Refonte Amis », 2026-12-12) : feuille des amis classés pour ce titre (watchWith.ts), ouverte par events.ts. */
 const withBtn = () => '<button type="button" class="btn-round f-with" data-fiche-with data-tip="' + tr('Avec qui ?') + '" aria-label="' + tr('Avec qui regarder ?') + '">' + ICON.users + '</button>';
 
-/** Menu « … » de la fiche : bande-annonce, bibliothèque, vu, sources, suivre, partage, watch party, « Ne plus proposer » (menu contextuel de l'app, voir ctxmenu.js). Les boutons ronds y sont rangés pour libérer la place. */
 const moreBtn = () =>
   '<button type="button" class="btn-round f-more" data-fiche-more aria-haspopup="menu" aria-expanded="false" data-tip="' + tr('Plus d’actions') + '" aria-label="' + tr('Plus d’actions') + '">' + ICON.dots + '</button>';
 
@@ -259,7 +244,6 @@ function ficheHTML(m: M) {
     (m.overview.length > 150 ? '<button type="button" class="link-btn" data-more>' + tr('Plus') + '</button>' : '') + '</div>' +
     '<div class="f-actions" id="f-actions" data-nav>' +
     primaryBtn(m) +
-    // Au cinéma ou pas encore sorti : la ligne de sortie le dit déjà, ni téléchargement ni note (LAST-500).
     (soon ? '' : resumeBarHTML(m) + ficheDownloadHTML(m, nextToWatch(m), '')) +
     laterButtonHTML(m.key) +
     (partyKind(m) === 'with' ? withBtn() : '') +
@@ -308,7 +292,6 @@ function ficheHTML(m: M) {
     stickyBtn(m) + '</div>';
 }
 
-/** Notes de chaque site (IMDb, Rotten Tomatoes…), remplies par fillRatings une fois reçues. */
 const notesSlot = () => '<div class="f-notes" id="f-notes" hidden><h3 class="f-sub">' + tr('Notes') + '</h3><dl class="f-infos"></dl></div>';
 
 function infosHTML(m: M) {
@@ -386,7 +369,6 @@ function setupSticky() {
   ficheIO.observe(actions);
 }
 
-/** Cible de lecture de la fiche, comme pour le bouton « Lecture » : le film, ou l'épisode à suivre d'une série. */
 function ficheRequest(m: M) {
   let season: number | null = null;
   let episode: number | null = null;
@@ -402,7 +384,6 @@ function preparePlay(m: M) {
   armFichePrelaunch(() => (state.model === m && detailEl.querySelector('#f-actions > [data-play]') ? { ...ficheRequest(m), model: m } : null));
 }
 
-/** Enchaînement bande-annonce → lecture : seulement pour un titre jouable (ni à venir, ni au cinéma) qui a une bande-annonce. */
 function trailerPlayFor(m: M, token: number) {
   if (!m.trailer || isUnreleased(m) || m.cinemaSince || !autoPlayOn() || !canPlayTitle(m.key, m.imdbId)) return null;
   return createTrailerPlay({
@@ -412,14 +393,12 @@ function trailerPlayFor(m: M, token: number) {
   });
 }
 
-/** « Précédemment » (LAST-1724) : seulement pour une série entamée ; l'encart se charge à la demande. */
 function fillPrev(m: M, token: number) {
   const n = nextToWatch(m);
   if (!n || !n.resume || userStore.isWatched(m.key, n.s, n.e) || !watchedBefore(m.key, n.s, n.e)) return;
   import('./previously').then((mod) => { if (token === state.token && state.model === m) mod.renderFichePrev(m, n); }).catch(() => undefined);
 }
 
-/** `target` ({ s, e }) : série ouverte sur la saison de cet épisode, épisode centré et mis en évidence. */
 export async function showFiche(type: string, id: string | number, target: { s: number; e: number } | null = null) {
   const key = type + ':' + id;
   teardownFiche();
@@ -428,7 +407,7 @@ export async function showFiche(type: string, id: string | number, target: { s: 
   state.ficheKey = key;
   state.ficheName = '';
   const it = state.byKey.get(key) || null;
-  detailEl.innerHTML = ficheSkeleton(it); // eslint-disable-line laststream/no-html-sink -- gabarits de la fiche, textes passés par esc()
+  detailEl.innerHTML = ficheSkeleton(it); // eslint-disable-line laststream/no-html-sink
   document.title = (it ? it.name + ' · ' : '') + 'Laststream';
   const shell = detailEl.querySelector('.fiche');
   if (shell) (shell as HTMLElement).focus({ preventScroll: true });
@@ -438,14 +417,14 @@ export async function showFiche(type: string, id: string | number, target: { s: 
     if (isKidProfile() && !kidAllows(m.certRaw, kidMaxAge() as number)) throw new Error(tr('profil enfant'));
   } catch (_) {
     if (token !== state.token) return;
-    detailEl.innerHTML = ficheError(type, id); // eslint-disable-line laststream/no-html-sink -- gabarits de la fiche, textes passés par esc()
+    detailEl.innerHTML = ficheError(type, id); // eslint-disable-line laststream/no-html-sink
     const err = detailEl.querySelector('.fiche');
     if (err) (err as HTMLElement).focus({ preventScroll: true });
     return;
   }
   if (token !== state.token) return;
   state.ficheName = m.name;
-  detailEl.innerHTML = ficheHTML(m); // eslint-disable-line laststream/no-html-sink -- gabarits de la fiche, textes passés par esc()
+  detailEl.innerHTML = ficheHTML(m); // eslint-disable-line laststream/no-html-sink
   document.title = tr('{name} · Laststream', { name: m.name });
   const h1 = detailEl.querySelector('#f-title');
   if (h1) (h1 as HTMLElement).focus({ preventScroll: true });

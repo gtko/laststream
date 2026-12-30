@@ -1,4 +1,3 @@
-// Liste déroulante avec recherche (pays et langue des chaînes TV) : filtre sans accents, ouverture, clavier, choix.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { closeSelect, filterOptions, fold, openSelect, searchSelectHTML, type SsOption } from '../src/ui/searchSelect';
 

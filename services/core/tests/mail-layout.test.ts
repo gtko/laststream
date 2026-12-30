@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { betaKeyEmail } from '../src/beta/mail.js';
 import { signupLinkEmail } from '../src/billing/mail.js';
 
-/** Gabarit commun des e-mails (LAST-1744) : logo hébergé en https, clé, date de fin, texte brut, échappement. */
 describe('e-mails au gabarit Laststream', () => {
   const link = 'https://app.laststream.app/?invite=LS-AAAA-BBBB-CCCC';
 

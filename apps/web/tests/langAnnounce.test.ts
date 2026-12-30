@@ -12,8 +12,8 @@ const learn = (over: Partial<LangPrefs> = {}): LangPrefs => ({ ...DEFAULT_LANG_P
 const ok = { audioUnknown: false, subsOff: false, extSettled: true };
 
 describe('annonce du mode apprentissage', () => {
-  const audio = [a('a1', 'eng'), a('a2', 'fre')]; // pas de japonais
-  const subs = [s('s1', 'fre')]; // pas de sous-titres japonais
+  const audio = [a('a1', 'eng'), a('a2', 'fre')];
+  const subs = [s('s1', 'fre')];
 
   it('attend les sous-titres externes avant de dire « pas de sous-titres »', () => {
     const pick = pickTracks(audio, subs, learn());

@@ -8,7 +8,6 @@ const JIKAN = 'https://api.jikan.moe/v4/anime';
 
 type Handlers = Record<string, Handler>;
 
-/** Série TMDB plate de deux saisons de deux épisodes, avec son identifiant IMDb. */
 const series = (id: number, imdb: string): Handlers => ({
   [`${TMDB}/tv/${id}`]: () =>
     json({
@@ -41,7 +40,6 @@ const series = (id: number, imdb: string): Handlers => ({
   ),
 });
 
-/** Fixtures : anime découpé par saison TMDB, anime long (fiche MAL unique), série non anime, panne Jikan. */
 const BY_SEASON = 'tt2000001';
 const LONG = 'tt2000002';
 const LIVE = 'tt2000003';
@@ -50,10 +48,8 @@ const THROTTLED = 'tt2000005';
 const TWO_COURS = 'tt2000006';
 const PARTIAL = 'tt2000007';
 
-/** Appels à la page 4 de la fiche limitée en débit : le premier reçoit un 429. */
 let throttledPage4 = 0;
 
-/** Page Jikan : épisodes `[numéro, filler, recap]`. */
 const jikanPage = (episodes: [number, boolean, boolean][], hasNext: boolean): Response =>
   json({
     pagination: { last_visible_page: 2, has_next_page: hasNext },
@@ -86,7 +82,6 @@ beforeAll(async () => {
         case THROTTLED:
           return json([{ myanimelist: 800, anilist: 5 }]);
         case TWO_COURS:
-          // Saison TMDB 1 en deux cours (deux fiches MAL) : ignorée ; saison 2 sur une seule fiche.
           return json([
             { myanimelist: 901, anilist: 6, 'themoviedb-season': 1 },
             { myanimelist: 902, anilist: 7, 'themoviedb-season': 1 },
@@ -102,14 +97,12 @@ beforeAll(async () => {
       }
     },
     [`${JIKAN}/501/episodes`]: () => jikanPage([[1, false, false], [2, true, false]], false),
-    // Un épisode à la fois filler et récap compte comme récap.
     [`${JIKAN}/502/episodes`]: () => jikanPage([[1, true, true], [2, false, false]], false),
     [`${JIKAN}/600/episodes`]: (call) =>
       call.url.searchParams.get('page') === '2'
         ? jikanPage([[3, true, false], [4, false, false]], false)
         : jikanPage([[1, false, false], [2, true, false]], true),
     [`${JIKAN}/700/episodes`]: () => json({ status: 500 }, 500),
-    // Une page par épisode ; la page 4 répond d'abord 429 (Retry-After 1 s, plafonné par les tests).
     [`${JIKAN}/800/episodes`]: (call) => {
       const page = Number(call.url.searchParams.get('page'));
       if (page === 4 && throttledPage4++ === 0) {
@@ -123,7 +116,6 @@ beforeAll(async () => {
     [`${JIKAN}/1001/episodes`]: () => json({ status: 500 }, 500),
     [`${JIKAN}/1002/episodes`]: () => jikanPage([[1, true, false]], false),
   });
-  // Pas d'attente réelle : pause entre pages nulle, nouvel essai d'un 429 plafonné à 5 ms.
   Object.assign(jikanTiming, { pageGapMs: 0, retryDefaultMs: 5, retryMaxMs: 5 });
   app = await startApp({ fetch: upstream.fetch, lookupHost: fakeLookup() });
 });

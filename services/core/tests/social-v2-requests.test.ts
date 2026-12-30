@@ -3,8 +3,6 @@ import type { SocialEvent } from '../src/user/social-v2-events.js';
 import { type RunningApp, startApp } from './lt-harness.js';
 import { as, type Cast, castOf, HOOK_TIMEOUT_MS, type Persona } from './social-v2-harness.js';
 
-/** Refus et annulation de demande : l'autre profil est prévenu pour retirer la demande de sa liste. */
-
 interface Emitted {
   pids: string[];
   event: SocialEvent;

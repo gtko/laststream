@@ -3,13 +3,6 @@ import { type RunningApp, startApp } from './lt-harness.js';
 import { bootstrapOwner, type Member } from './social-harness.js';
 import { type ErrorBody, createProfileVia, loginAs, PASSWORD, request } from './user-harness.js';
 
-/**
- * Durcissement des sessions verrouillées sur un profil invité (revue de sécurité de la partie A) : déconnexion de ce profil
- * seul, plafonds de sessions par (compte, profil), retrait de l'identifiant, passage en enfant, check anonyme réduit,
- * jeton mal formé refusé avant le mot de passe, et pas de PIN pour une session verrouillée. Le contrôle des salons
- * (/party) n'existe que sous Workers : voir tests-workers/party-locked.test.ts.
- */
-
 interface CheckBody {
   state: string;
   backdrops: string[];
@@ -19,19 +12,15 @@ interface CheckBody {
 }
 
 const HOUR = 3600 * 1000;
-/** Les tests de plafond enchaînent les connexions (chacune calcule un scrypt) : délai généreux. */
 const SLOW = 60_000;
 
 let app: RunningApp;
 let alice: Member;
-/** Profil « Marie » du compte (adulte, non principal) : cible de l'invitation et de la session verrouillée. */
 let marie: string;
-/** Session verrouillée sur Marie (créée par l'inscription via le lien du foyer). */
 let lockedToken: string;
 
 const HEADERS = (profile: string) => ({ 'x-profile-id': profile });
 
-/** Lien du foyer pour un profil du compte (créateur : `creator`, par défaut le profil principal d'Alice). */
 async function householdLink(profile: string, body: Record<string, unknown> = {}): Promise<{ id: string; token: string }> {
   const res = await request<{ id: string; token: string } | ErrorBody>(app, 'POST', `/user/profiles/${profile}/household-invite`, {
     token: alice.token,
@@ -42,7 +31,6 @@ async function householdLink(profile: string, body: Record<string, unknown> = {}
   return res.body as { id: string; token: string };
 }
 
-/** Consomme un lien du foyer : renvoie la session verrouillée (201). */
 const redeem = (token: string, login: string) =>
   request<{ token: string; profileId: string } | ErrorBody>(app, 'POST', '/user/household-invites/redeem', {
     body: { token, login, password: PASSWORD },
@@ -94,27 +82,21 @@ describe('plafond de sessions : 20 par compte (libres) et 20 par profil verrouil
   it('les sessions libres évincent la plus ancienne au-delà de 20, sans toucher aux sessions verrouillées', async () => {
     expect(await alive(alice.token)).toBe(true);
     for (let n = 0; n < 19; n += 1) await loginAs(app, 'alice');
-    // 20 sessions libres : toutes vivantes.
     expect(await alive(alice.token)).toBe(true);
     const newest = await loginAs(app, 'alice');
-    // 21 : la plus ancienne (celle de l'inscription de test) tombe, la plus récente vit, la verrouillée aussi.
     expect(await alive(alice.token)).toBe(false);
     expect(await alive(newest)).toBe(true);
     expect(await alive(lockedToken)).toBe(true);
   }, SLOW);
 
   it('les sessions verrouillées ont leur propre plafond, et une session libre n’en évince aucune', async () => {
-    // 1 verrouillée (lockedToken) + 19 : 20, toutes vivantes.
     for (let n = 0; n < 19; n += 1) await login('marie.hub');
     expect(await alive(lockedToken)).toBe(true);
-    // Vingt sessions libres ne touchent pas le plafond verrouillé.
     for (let n = 0; n < 20; n += 1) await loginAs(app, 'alice');
     expect(await alive(lockedToken)).toBe(true);
-    // Une vingt-et-unième verrouillée évince la plus ancienne verrouillée, et seulement elle.
     const newestLocked = (await login('marie.hub')).body as { token: string };
     expect(await alive(lockedToken)).toBe(false);
     expect(await alive(newestLocked.token)).toBe(true);
-    // La session libre de test tombe dès la 21e session libre (la sienne compte) : indépendant des verrouillées.
     expect(await alive(alice.token)).toBe(false);
   }, SLOW);
 });
@@ -137,7 +119,6 @@ describe('DELETE /user/profiles/:id/login', () => {
     expect(res.status).toBe(204);
     expect(await alive(lockedToken)).toBe(false);
     expect((await login('marie.hub')).status).toBe(401);
-    // Le profil reste dans le compte.
     const profiles = await request<{ profiles: { id: string }[] }>(app, 'GET', '/user/profiles', { token: alice.token });
     expect(profiles.body.profiles.map((p) => p.id)).toContain(marie);
 

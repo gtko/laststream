@@ -2,9 +2,6 @@ import { describe, expect, it, beforeEach } from 'vitest';
 import { NightRoute } from '../src/player/nightAudio';
 import { mpvNightAf, nightStored, routableSource, storeNight } from '../src/player/nightPref';
 
-/* Mode nuit (LAST-1683) : mémorisation, valeur envoyée à mpv, sources que Web Audio peut traiter sans couper le son,
- * branchement du compresseur. */
-
 class FakeNode {
   links = new Set<FakeNode>();
   constructor(readonly name: string) {}
@@ -60,12 +57,12 @@ describe('mode nuit', () => {
 
     route.set(true);
     expect([...from.links].map((n) => n.name).sort()).toEqual(['comp', 'probe']);
-    route.set(true); // sans effet
+    route.set(true);
     expect(ctx.created).toEqual(['comp', 'gain']);
 
     route.set(false);
     expect([...from.links].map((n) => n.name).sort()).toEqual(['out', 'probe']);
-    route.set(true); // chaîne réutilisée
+    route.set(true);
     expect(ctx.created).toEqual(['comp', 'gain']);
   });
 });

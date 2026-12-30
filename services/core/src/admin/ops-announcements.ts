@@ -7,17 +7,6 @@ import type { AdminRepo, UserBackend } from '../user/repo.js';
 import { nowIso, type Session } from '../user/session.js';
 import { parseWith, UserApiError } from '../user/validation.js';
 
-/**
- * Annonces (bandeau d'information) et boîte de contrôle : routes d'administration réservées au propriétaire. Les écritures
- * sur les annonces (POST, PUT, DELETE) exigent en plus une ré-authentification récente (élévation) et sont auditées ; la
- * boîte de contrôle n'exige que le propriétaire. Lecture publique GET /announcements : seuls les champs d'affichage des
- * annonces actives dans leur fenêtre. Montées par admin/api.ts (sous /admin) et app.ts (public).
- */
-
-/**
- * Ce que ces routes reprennent de admin/api.ts : contrôle du propriétaire, élévation (ré-authentification récente), journal
- * d'audit, dépôt d'administration.
- */
 export interface AdminOps {
   owner(c: Ctx): Promise<Session>;
   elevated(c: Ctx, session: Session): void;
@@ -29,7 +18,6 @@ const MAX_TITLE = 80;
 const MAX_MESSAGE = 500;
 const MAX_INBOX_KEY = 120;
 const LEVELS = ['info', 'warning'] as const;
-/** Date ISO 8601 : date seule (minuit UTC) ou date-heure avec fuseau explicite. Normalisée en UTC à l'écriture. */
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2}))?$/;
 
 const isoDate = z
@@ -39,7 +27,6 @@ const isoDate = z
   .refine((value) => !Number.isNaN(Date.parse(value)), 'date invalide')
   .transform((value) => new Date(value).toISOString());
 
-/** Fenêtre cohérente : une fin strictement postérieure au début, quand les deux bornes sont données. */
 function windowOk(startsAt: string | null | undefined, endsAt: string | null | undefined): boolean {
   if (startsAt === null || startsAt === undefined || endsAt === null || endsAt === undefined) return true;
   return Date.parse(endsAt) > Date.parse(startsAt);
@@ -70,22 +57,16 @@ const announcementPatchBody = z
   .refine((patch) => Object.keys(patch).length > 0, 'au_moins_un_champ');
 
 const announcementIdParam = z.string().uuid();
-/** Clé d'un élément de la boîte (« report:<id> », « quota:<accountId> »…) : 120 caractères au plus, sans contrôle. */
 const inboxKeyParam = z
   .string()
   .min(1)
   .max(MAX_INBOX_KEY)
   .regex(/^\P{Cc}+$/u, 'caractere_interdit');
 
-/** Vue publique d'une annonce : seuls les champs d'affichage (pas de dates, d'état ni d'horodatage). */
 function publicView(announcement: Announcement): Pick<Announcement, 'id' | 'title' | 'message' | 'level'> {
   return { id: announcement.id, title: announcement.title, message: announcement.message, level: announcement.level };
 }
 
-/**
- * Routes d'administration des annonces (propriétaire et élévation pour les écritures) et de la boîte de contrôle (propriétaire).
- * Chaque écriture est auditée.
- */
 export function registerAnnouncementAdminRoutes(router: App, ops: AdminOps): void {
   const store = (): AdminRepo => ops.admin();
 
@@ -115,7 +96,6 @@ export function registerAnnouncementAdminRoutes(router: App, ops: AdminOps): voi
     return sendJson(c, record, 201);
   });
 
-  /** Patch partiel : un champ absent garde sa valeur ; `startsAt` ou `endsAt` à null efface la borne. */
   router.put('/announcements/:id', async (c) => {
     const session = await ops.owner(c);
     ops.elevated(c, session);
@@ -150,7 +130,6 @@ export function registerAnnouncementAdminRoutes(router: App, ops: AdminOps): voi
     return sendEmpty(c, 204);
   });
 
-  /** Écarte un élément de la boîte de contrôle : il n'y revient que si sa clé change. */
   router.post('/inbox/:key/dismiss', async (c) => {
     const session = await ops.owner(c);
     const key = parseWith(inboxKeyParam, c.req.param('key'));
@@ -160,14 +139,9 @@ export function registerAnnouncementAdminRoutes(router: App, ops: AdminOps): voi
   });
 }
 
-/**
- * GET /announcements : route publique (sans authentification, hors /admin). Renvoie uniquement les annonces actives dont
- * la fenêtre contient l'instant présent, réduites à id, titre, message et niveau. Cache navigateur de 60 secondes.
- */
 export function registerPublicAnnouncementRoute(app: App, backend: UserBackend): void {
   app.get('/announcements', async (c) => {
     c.header('Cache-Control', 'public, max-age=60');
-    // Aucune base créée : une consultation publique ne doit pas ouvrir (ni créer) le fichier de données.
     if (backend.hasData?.() === false) return sendJson(c, { announcements: [] });
     const active = await backend.admin().listActiveAnnouncements(nowIso());
     return sendJson(c, { announcements: active.map(publicView) });

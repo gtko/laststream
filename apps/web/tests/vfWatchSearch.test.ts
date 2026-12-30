@@ -1,4 +1,3 @@
-// « Prévenir quand la VF sort » : la recherche réelle (lastAddon, puis addons interrogés depuis l'appareil sans clé).
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Stream } from '../src/data/stream';
 

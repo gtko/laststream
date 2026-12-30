@@ -1,12 +1,3 @@
-/**
- * Données utilisateur : bibliothèque, progression, « continuer à regarder », épisodes vus, suivis, notes, profils.
- * Toute l'interface passe par l'interface `UserStore`. Deux implémentations :
- * - `ServerUserStore` (serverUserStore.ts) : le compte lastAddon, installée par auth.ts une fois le profil choisi ;
- *   la connexion est obligatoire, c'est donc le cas normal.
- * - `LocalUserStore` (ci-dessous, localStorage) : repli quand le serveur est injoignable au démarrage, sur un serveur
- *   sans API /user, sur la page d'invitation anonyme et en mode démo. Elle sert aussi de cache local à l'adaptateur
- *   serveur pour les « vus », les suivis et les notes.
- */
 import { emitDataEvent } from './events';
 import { watchedTitlesFromSeen, type WatchedTitle } from './watchedHistory';
 import { t as tr } from '../i18n';
@@ -15,14 +6,12 @@ export interface LibraryEntry {
   id: number;
   type: 'movie' | 'tv';
   title: string;
-  /** Chemin d'affiche TMDB (ex. /abc.jpg). */
   poster: string;
   year?: string;
   addedAt: number;
 }
 
 export interface ProgressEntry {
-  /** Clé de titre : `movie:550` ou `tv:1399`. */
   key: string;
   type: 'movie' | 'tv';
   id: number;
@@ -31,32 +20,24 @@ export interface ProgressEntry {
   backdrop?: string;
   season?: number;
   episode?: number;
-  /** Position et durée en secondes. */
   position: number;
   duration: number;
   updatedAt: number;
-  /** Épisode terminé : la carte propose le suivant. */
   finished?: boolean;
-  /** Épisode suivant proposé par le serveur (season / episode désignent déjà cet épisode). */
   suggested?: boolean;
 }
 
 export interface Profile {
   id: string;
   name: string;
-  /** Champs du compte lastAddon (absents en mode local). */
   avatarColor?: string;
-  /** Avatar illustré (dicebear:<style>:<graine>, hero:<famille>:<graine> ou col:<colId>:<charId>), sinon initiale sur avatarColor. */
   avatar?: string | null;
   isKid?: boolean;
   kidMaxAge?: number | null;
   hasPin?: boolean;
   allowedCatalogs?: string[];
-  /** Profil administrateur du serveur (annoncé au compte propriétaire seulement). */
   isAdminProfile?: boolean;
-  /** Profil principal du compte : seul à gérer sources, extensions et clés (absent : serveur ancien, tout est permis). */
   isMainProfile?: boolean;
-  /** Date de création (ISO) ; absente en mode local. */
   createdAt?: string;
 }
 
@@ -65,31 +46,21 @@ export interface UserStore {
   inLibrary(key: string): boolean;
   addToLibrary(entry: Omit<LibraryEntry, 'addedAt'> & { addedAt?: number }): void;
   removeFromLibrary(key: string): void;
-  /** Ajoute ou retire ; renvoie vrai si le titre est maintenant dans la bibliothèque. */
   toggleLibrary(entry: Omit<LibraryEntry, 'addedAt'>): boolean;
 
-  /** « À regarder plus tard » : liste à part de la bibliothèque, synchronisée avec Trakt / Simkl. Même forme d'entrée. */
   getLater(): LibraryEntry[];
   inLater(key: string): boolean;
   removeFromLater(key: string): void;
-  /** Ajoute ou retire ; renvoie vrai si le titre est maintenant dans la liste. */
   toggleLater(entry: Omit<LibraryEntry, 'addedAt'>): boolean;
 
   getProgress(key: string, season?: number, episode?: number): ProgressEntry | null;
   setProgress(entry: Omit<ProgressEntry, 'updatedAt'>): void;
-  /** Charge la progression d'un titre depuis le serveur avant lecture (adaptateur serveur ; sans effet en local). */
   loadProgress?(key: string): Promise<void>;
-  /** Progression écrite sur un autre appareil du profil (trame temps réel) ; seul le mode serveur la reçoit. */
   applyRemoteProgress?(item: import('./ownSync').OwnProgress): boolean;
-  /** Titre retiré de « Reprendre la lecture » sur un autre appareil du profil. */
   hideRemoteContinue?(key: string): boolean;
-  /** Titres entamés (2 % à 95 %), le plus récent d'abord, un par titre ; les titres retirés par l'utilisateur sont exclus. */
   continueWatching(limit?: number): ProgressEntry[];
-  /** Enregistre l'affiche retrouvée d'un titre de la bibliothèque (chemin TMDB). */
   updateLibraryPoster?(key: string, posterPath: string): void;
-  /** Abonnement aux changements asynchrones de la bibliothèque (résolution des titres importés). */
   subscribe?(fn: () => void): void;
-  /** Retire un titre de « Reprendre la lecture » sans perdre la progression. Faux en cas d'échec (rien n'a changé). */
   hideContinue(key: string): Promise<boolean>;
   showContinue(key: string): Promise<void>;
 
@@ -97,32 +68,19 @@ export interface UserStore {
   isSeen(episodeKey: string): boolean;
   toggleSeen(episodeKey: string): boolean;
 
-  /** « Vu » d'un film (`movie:550`) ou d'un épisode (`tv:1399`, saison, épisode). */
   isWatched(key: string, season?: number, episode?: number): boolean;
-  /** Épisodes vus d'une série. */
   watchedEpisodes(key: string): WatchedRef[];
-  /**
-   * Marque films / épisodes comme vus ou non vus. Le cache change tout de suite (affichage optimiste) ;
-   * la promesse vaut false si le serveur a refusé, le cache est alors revenu à l'état précédent.
-   */
   setWatched(key: string, episodes: WatchedRef[] | null, watched: boolean): Promise<boolean>;
-  /** Charge l'état « vu » d'un titre depuis le serveur avant affichage (adaptateur serveur ; sans effet en local). */
   loadWatched?(key: string): Promise<void>;
-  /** Titres vus (films et séries) du profil, pour l'onglet « Vus » : historique du serveur s'il est chargé, sinon celui de ce téléphone. */
   watchedTitles(): WatchedTitle[];
-  /** Le titre vu, ou null s'il ne l'est plus (ou jamais). */
   watchedTitle(key: string): WatchedTitle | null;
 
-  /** Suivis (films, séries, personnes). Clés : `movie:1`, `tv:2`, `person:3`. */
   getFollows(type?: FollowEntry['type']): FollowEntry[];
   isFollowing(key: string): boolean;
-  /** Suit ou ne suit plus ; faux si le serveur a refusé (le cache est alors revenu à l'état précédent). */
   setFollow(entry: Omit<FollowEntry, 'addedAt'>, follow: boolean): Promise<boolean>;
 
-  /** Notes. */
   getRatings(): RatingEntry[];
   getRating(key: string): number | null;
-  /** `rating` null retire la note. */
   setRating(entry: Omit<RatingEntry, 'updatedAt' | 'rating'>, rating: number | null): Promise<boolean>;
 
   getProfiles(): Profile[];
@@ -130,17 +88,14 @@ export interface UserStore {
   setProfile(id: string): void;
 }
 
-/** Titre ou personne suivi (type `tv` pour une série). Indépendant de la bibliothèque. */
 export interface FollowEntry {
   type: 'movie' | 'tv' | 'person';
   id: number;
   title: string;
-  /** Affiche ou photo (chemin TMDB). */
   poster: string;
   addedAt: number;
 }
 
-/** Note de 0,5 à 5 (par demi-étoile). */
 export interface RatingEntry {
   type: 'movie' | 'tv';
   id: number;
@@ -159,7 +114,6 @@ export interface WatchedRef {
   episode: number;
 }
 
-/** Clé de stockage d'un « vu » : le film seul, ou titre + saison + épisode. */
 export const watchedKey = (key: string, season?: number, episode?: number): string =>
   season != null && episode != null ? `${key}:${season}:${episode}` : key;
 
@@ -189,11 +143,9 @@ function writeJson(storage: Storage | undefined, key: string, value: unknown): v
   try {
     storage?.setItem(key, JSON.stringify(value));
   } catch {
-    // Stockage indisponible : la donnée n'est pas conservée.
   }
 }
 
-/** Entrée de bibliothèque valide, ou null (migration de l'ancien format du prototype). */
 export function normalizeLibraryEntry(x: unknown): LibraryEntry | null {
   if (typeof x !== 'object' || x === null) return null;
   const r = x as Record<string, unknown>;
@@ -210,7 +162,6 @@ export function normalizeLibraryEntry(x: unknown): LibraryEntry | null {
 }
 
 export class LocalUserStore implements UserStore {
-  /** `storage` : stockage de remplacement (mode démo : en mémoire) ; par défaut le localStorage du navigateur. */
   constructor(private readonly storage?: Storage) {}
 
   private get ls(): Storage | undefined {
@@ -297,7 +248,7 @@ export class LocalUserStore implements UserStore {
     const map = this.progressMap();
     map[progressKey(entry.key, entry.season, entry.episode)] = { ...entry, updatedAt: Date.now() };
     writeJson(this.ls, PROGRESS_KEY, map);
-    this.unhide(entry.key); // une nouvelle lecture réaffiche le titre
+    this.unhide(entry.key);
     emitDataEvent({ kind: 'progress', key: entry.key });
   }
 
@@ -417,7 +368,6 @@ export class LocalUserStore implements UserStore {
     return this.watchedTitles().find((t) => t.key === key) ?? null;
   }
 
-  /** Remplace les « vus » d'un titre (utilisé par l'adaptateur serveur pour appliquer ou annuler un changement). */
   applyWatched(key: string, episodes: WatchedRef[] | null, watched: boolean): void {
     const set = new Set(this.getSeen());
     const keys = episodes ? episodes.map((e) => watchedKey(key, e.season, e.episode)) : [key];
@@ -455,14 +405,12 @@ export class LocalUserStore implements UserStore {
     try {
       this.ls?.setItem(PROFILE_CURRENT_KEY, id);
     } catch {
-      // Stockage indisponible.
     }
   }
 }
 
 let current: UserStore = new LocalUserStore();
 
-/** Installe l'implémentation active (auth.ts : serveur ou repli local ; demo.ts : mémoire). */
 export function setUserStore(store: UserStore): void {
   current = store;
 }

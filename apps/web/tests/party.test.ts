@@ -1,5 +1,3 @@
-// Watch party : synchronisation (fonctions pures), client de protocole (messages, reconnexion), contrôleur (lecture partagée),
-// choix de la version par empreinte, profils enfants.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PartyClient, BACKOFF_MS, CHAT_MEMORY_LINES, PARTY_RESUME_AHEAD_SEC, PARTY_WAIT_MAX_MS, PONG_TIMEOUT_MS, type SocketLike } from '../src/party/client';
 import { canBrowsePublicParties, canJoinRoom, partyVisibilityChoices, playerOf, requestOfRoom, lobbyBodyOf, roomBodyOf, socketUrl, type SessionAdapter } from '../src/party/bridge';
@@ -10,20 +8,19 @@ import { ClockEstimator, driftAction, estimateOffset, expectedPosition } from '.
 import type { PartyRoom } from '../src/data/socialApi';
 import { relayTurn, setRelayTurn } from '../src/relay/turnConfig';
 
-// ---------- Synchronisation ----------
 describe('horloge et position attendue', () => {
   it('position attendue : fixe en pause, avance avec l’horloge serveur en lecture', () => {
     expect(expectedPosition({ playing: false, pos: 120, at: 1000 }, 99999)).toBe(120);
     expect(expectedPosition({ playing: true, pos: 120, at: 1000 }, 4500)).toBeCloseTo(123.5);
-    expect(expectedPosition({ playing: true, pos: 10, at: 5000 }, 4000)).toBe(10); // horloge en retard : jamais en arrière
+    expect(expectedPosition({ playing: true, pos: 10, at: 5000 }, 4000)).toBe(10);
   });
 
   it('décalage d’horloge : milieu de l’aller-retour ; garde le plus petit aller-retour', () => {
     expect(estimateOffset(1000, 1100, 6050)).toBe(5000);
     const c = new ClockEstimator();
-    c.add(1000, 1400, 6300); // aller-retour 400 ms, offset 4900
-    c.add(2000, 2060, 7030); // aller-retour 60 ms, offset 5000
-    c.add(3000, 3300, 8100); // aller-retour 300 ms : ignoré
+    c.add(1000, 1400, 6300);
+    c.add(2000, 2060, 7030);
+    c.add(3000, 3300, 8100);
     expect(c.offset).toBe(5000);
     expect(c.rtt).toBe(60);
   });
@@ -56,7 +53,6 @@ describe('correction de dérive', () => {
   });
 });
 
-// ---------- Protocole ----------
 describe('messages', () => {
   it('lit les messages serveur connus, ignore le reste', () => {
     expect(parseServerMessage('{"t":"pong","c":1,"s":2}')).toEqual({ t: 'pong', c: 1, s: 2 });
@@ -70,7 +66,6 @@ describe('messages', () => {
   });
 });
 
-// ---------- Client (faux socket et minuteurs) ----------
 class FakeSocket implements SocketLike {
   sent: any[] = [];
   closed: number | undefined;
@@ -94,7 +89,6 @@ const welcome = (me: string, host: boolean, over: Record<string, unknown> = {}) 
   participants: [{ username: 'alice', host: true }, { username: 'bob', host: false }], chat: [{ id: 'm1', from: 'alice', text: 'hello', at: 1 }], ...over,
 });
 
-/** Minuteurs manuels : on avance le temps à la main. */
 function fakeTimers() {
   let now = 0;
   let next = 1;
@@ -141,13 +135,12 @@ describe('client du salon', () => {
     expect(client.participants).toHaveLength(2);
     expect(client.chat.map((l) => l.text)).toEqual(['hello']);
     expect(client.state).toMatchObject({ playing: false, pos: 0 });
-    // Rafale de pings : le serveur est 5000 ms en avance, aller-retour de 40 ms.
     timers.advance(10);
     const ping = sockets[0]!.sent.find((m) => m.t === 'ping');
     expect(ping).toBeTruthy();
     timers.advance(20);
     sockets[0]!.recv({ t: 'pong', c: ping.c, s: ping.c + 20 + 5000 });
-    expect(client.clock.offset).toBeCloseTo(5000 + 20 - 15, 5); // s - (t0 + t1) / 2 avec t1 = 30
+    expect(client.clock.offset).toBeCloseTo(5000 + 20 - 15, 5);
     expect(client.serverNow()).toBe(timers.now() + client.clock.offset);
   });
 
@@ -200,7 +193,7 @@ describe('client du salon', () => {
     const statuses: string[] = [];
     client.on('status', (s) => statuses.push(s));
     client.start(); await flush(); sockets[0]!.open(); sockets[0]!.recv(welcome('bob', false));
-    sockets[0]!.drop(1006); // coupure réseau
+    sockets[0]!.drop(1006);
     expect(client.status).toBe('reconnecting');
     expect(connects()).toBe(1);
     timers.advance(BACKOFF_MS[0] + 1);
@@ -230,7 +223,7 @@ describe('client du salon', () => {
       const wait = BACKOFF_MS[Math.min(i, BACKOFF_MS.length - 1)];
       timers.advance(wait! - 1);
       await flush();
-      expect(n).toBe(1 + i); // pas encore
+      expect(n).toBe(1 + i);
       timers.advance(2);
       await flush();
       expect(n).toBe(2 + i);
@@ -268,7 +261,7 @@ describe('client du salon', () => {
   it('une connexion muette (pas de pong) est relancée', async () => {
     const { client, sockets, flush, timers, connects } = setup();
     client.start(); await flush(); sockets[0]!.open(); sockets[0]!.recv(welcome('bob', false));
-    timers.advance(1); // premier ping parti, aucune réponse
+    timers.advance(1);
     timers.advance(PONG_TIMEOUT_MS + 1);
     expect(sockets[0]!.closed).toBeDefined();
     expect(client.status).toBe('reconnecting');
@@ -288,7 +281,6 @@ describe('client du salon', () => {
   });
 });
 
-// ---------- Contrôleur ----------
 class FakePlayer implements PlayerLike {
   t = 0; paused_ = true; rate_ = 1; buf = false; dur = 3600; canRate = true; isReady = true;
   calls: string[] = [];
@@ -310,11 +302,9 @@ async function room(host: boolean, state = { playing: false, pos: 0, at: 0 }) {
   s.client.start(); await s.flush(); s.sockets[0]!.open();
   s.sockets[0]!.recv(welcome(host ? 'alice' : 'bob', host, { state }));
   const ctl = new PartyController(s.client, () => now);
-  // Horloge serveur = horloge locale + 0 (offset nul) : `at` en ms locales.
   return { ...s, ctl, setNow: (n: number) => { now = n; }, getNow: () => now, sent: () => s.sockets[0]!.sent.filter((m) => m.t === 'ctl' || m.t === 'episode') };
 }
 
-/** Le salon diffuse un état (écho de la commande d'un participant, ou changement d'un autre), daté de maintenant. */
 function broadcast(r: { sockets: FakeSocket[]; getNow: () => number }, state: { playing: boolean; pos: number; rev: number }, by = 'alice'): void {
   r.sockets[0]!.recv({ t: 'state', state: { ...state, at: r.getNow() }, serverTime: r.getNow(), by });
 }
@@ -348,10 +338,10 @@ describe('client : refus définitif à la reconnexion, horloge', () => {
 
   it('horloge : un échantillon trop ancien est remplacé même par un aller-retour plus long', () => {
     const c = new ClockEstimator();
-    c.add(1000, 1010, 6005); // aller-retour 10 ms, décalage 5000
-    c.add(2000, 2100, 9050); // plus lent et récent : ignoré
+    c.add(1000, 1010, 6005);
+    c.add(2000, 2100, 9050);
     expect(c.offset).toBe(5000);
-    c.add(200_000, 200_100, 206_050); // l'ancien a plus de 2 min : remplacé (l'horloge locale a dérivé de 1 s)
+    c.add(200_000, 200_100, 206_050);
     expect(c.offset).toBe(6000);
   });
 });
@@ -362,7 +352,6 @@ describe('contrôleur : cas limites corrigés', () => {
     const p = new FakePlayer();
     p.paused_ = false; p.t = 600;
     r.ctl.tick(p);
-    // 5 s plus tard, un invité saute à 900 : l'état arrive juste avant le pas où le rapport de l'hôte serait parti.
     r.setNow(100_000 + HOST_SYNC_EVERY_MS + 100); p.t = 605.1;
     broadcast(r, { playing: true, pos: 900, rev: 1 }, 'bob');
     r.ctl.tick(p);
@@ -395,7 +384,6 @@ describe('contrôleur : cas limites corrigés', () => {
     r.setNow(101_200); r.ctl.tick(p);
     expect(r.sent()).toEqual([]);
     expect(p.calls).toEqual([]);
-    // Retour : le système relance la lecture ; rien n'est diffusé, le suivi recale sur le salon.
     hidden = false; p.paused_ = false; p.t = 10.6;
     r.setNow(105_000); r.ctl.tick(p);
     expect(r.sent()).toEqual([]);
@@ -420,7 +408,6 @@ describe('contrôleur : cas limites corrigés', () => {
     p.paused_ = false; p.t = 10; p.rate_ = 1.5;
     r.ctl.tick(p);
     expect(p.rate_).toBe(1);
-    // Retard de 1 s : vitesse corrective, puis sortie du salon.
     p.t = 10; r.setNow(101_000); r.ctl.tick(p);
     expect(p.rate_).toBe(1.05);
     r.ctl.release(p);
@@ -433,15 +420,15 @@ describe('contrôleur : l’hôte envoie aussi le rapport de position', () => {
     const r = await room(true);
     const p = new FakePlayer();
     p.paused_ = true;
-    r.ctl.tick(p); // première mesure : salon en pause, lecteur en pause -> rien
+    r.ctl.tick(p);
     expect(r.sent()).toEqual([]);
     p.paused_ = false; p.t = 3; r.setNow(100_100); r.ctl.tick(p);
     expect(r.sent().at(-1)).toMatchObject({ action: 'play', pos: 3 });
-    broadcast(r, { playing: true, pos: 3, rev: 1 }); // écho du salon
-    p.t = 3.6; r.setNow(100_700); r.ctl.tick(p); // le suivi prend l'écho en compte : les rapports peuvent partir
+    broadcast(r, { playing: true, pos: 3, rev: 1 });
+    p.t = 3.6; r.setNow(100_700); r.ctl.tick(p);
     p.t = 8; r.setNow(100_100 + HOST_SYNC_EVERY_MS + 100); r.ctl.tick(p);
     expect(r.sent().at(-1)).toMatchObject({ action: 'sync' });
-    p.t = 600; r.setNow(r.getNow() + 100); r.ctl.tick(p); // grand saut vers l'avant
+    p.t = 600; r.setNow(r.getNow() + 100); r.ctl.tick(p);
     expect(r.sent().at(-1)).toMatchObject({ action: 'seek', pos: 600 });
     broadcast(r, { playing: true, pos: 600, rev: 2 });
     p.paused_ = true; r.setNow(r.getNow() + 100); r.ctl.tick(p);
@@ -452,15 +439,15 @@ describe('contrôleur : l’hôte envoie aussi le rapport de position', () => {
     const r = await room(true, { playing: false, pos: 0, at: 0 });
     const p = new FakePlayer();
     p.paused_ = false; p.t = 42;
-    r.ctl.arm(); // lancement (ou création du salon)
+    r.ctl.arm();
     r.ctl.tick(p);
     expect(r.sent()).toEqual([{ t: 'ctl', action: 'play', pos: 42 }]);
   });
 
   it('reconnexion de l’hôte : l’état du salon fait foi, la pause d’un invité n’est pas défaite', async () => {
-    const r = await room(true, { playing: false, pos: 40, at: 100_000 }); // un invité a mis en pause
+    const r = await room(true, { playing: false, pos: 40, at: 100_000 });
     const p = new FakePlayer();
-    p.paused_ = false; p.t = 40; // le lecteur local de l'hôte tourne encore
+    p.paused_ = false; p.t = 40;
     r.ctl.tick(p);
     expect(r.sent()).toEqual([]);
     expect(p.calls).toEqual(['pause']);
@@ -475,7 +462,7 @@ describe('contrôleur : l’hôte envoie aussi le rapport de position', () => {
     r.ctl.tick(p);
     p.isReady = true; p.paused_ = false; p.t = 5;
     r.ctl.arm();
-    r.ctl.tick(p); // première mesure : envoie la lecture
+    r.ctl.tick(p);
     broadcast(r, { playing: true, pos: 5, rev: 1 });
     p.buf = true; p.t = 5; r.setNow(r.getNow() + 3000); r.ctl.tick(p);
     expect(r.sent().filter((m) => m.action === 'seek')).toEqual([]);
@@ -499,13 +486,13 @@ describe('contrôleur : l’invité pilote aussi, sans renvoyer ce qu’il appli
     const r = await room(false, { playing: true, pos: 100, at: 100_000 });
     const p = new FakePlayer();
     p.paused_ = false; p.t = 100;
-    r.ctl.tick(p); // en phase avec le salon : rien
+    r.ctl.tick(p);
     expect(r.sent()).toEqual([]);
-    p.paused_ = true; r.setNow(100_100); r.ctl.tick(p); // l'invité met en pause
+    p.paused_ = true; r.setNow(100_100); r.ctl.tick(p);
     expect(r.sent()).toEqual([{ t: 'ctl', action: 'pause', pos: 100 }]);
-    r.setNow(100_600); r.ctl.tick(p); // écho pas encore reçu : rien n'est défait
+    r.setNow(100_600); r.ctl.tick(p);
     expect(p.calls).toEqual([]);
-    broadcast(r, { playing: false, pos: 100, rev: 1 }, 'bob'); // écho du salon
+    broadcast(r, { playing: false, pos: 100, rev: 1 }, 'bob');
     r.setNow(101_200); r.ctl.tick(p);
     expect(p.calls).toEqual([]);
     expect(r.sent()).toHaveLength(1);
@@ -531,14 +518,14 @@ describe('contrôleur : l’invité pilote aussi, sans renvoyer ce qu’il appli
     const p = new FakePlayer();
     p.paused_ = false; p.t = 100;
     r.ctl.tick(p);
-    p.t = 400; r.setNow(100_100); r.ctl.tick(p); // l'invité saute en avant pendant la lecture
+    p.t = 400; r.setNow(100_100); r.ctl.tick(p);
     expect(r.sent()).toEqual([{ t: 'ctl', action: 'seek', pos: 400 }]);
     broadcast(r, { playing: true, pos: 400, rev: 1 }, 'bob');
-    r.setNow(100_300); r.ctl.tick(p); // au bon endroit (écart 0,2 s, sous le seuil de 0,3 s) : rien à faire
+    r.setNow(100_300); r.ctl.tick(p);
     expect(r.sent()).toHaveLength(1);
     expect(p.calls).toEqual([]);
     r.setNow(101_200);
-    broadcast(r, { playing: true, pos: 20, rev: 2 }, 'alice'); // saut de l'hôte reçu
+    broadcast(r, { playing: true, pos: 20, rev: 2 }, 'alice');
     r.ctl.tick(p);
     expect(p.calls).toEqual(['seek:20.0']);
     r.setNow(101_800); r.ctl.tick(p);
@@ -550,11 +537,11 @@ describe('contrôleur : l’invité pilote aussi, sans renvoyer ce qu’il appli
     const p = new FakePlayer();
     p.paused_ = false; p.t = 100;
     r.ctl.tick(p);
-    p.t = 200; r.setNow(100_100); r.ctl.tick(p); // premier saut : envoyé tout de suite
-    p.t = 300; r.setNow(100_200); r.ctl.tick(p); // suivants : retenus
+    p.t = 200; r.setNow(100_100); r.ctl.tick(p);
+    p.t = 300; r.setNow(100_200); r.ctl.tick(p);
     p.t = 400; r.setNow(100_300); r.ctl.tick(p);
     expect(r.sent()).toEqual([{ t: 'ctl', action: 'seek', pos: 200 }]);
-    p.t = 500; r.setNow(100_600); r.ctl.tick(p); // 500 ms après le premier envoi : la position la plus récente part
+    p.t = 500; r.setNow(100_600); r.ctl.tick(p);
     expect(r.sent()).toEqual([{ t: 'ctl', action: 'seek', pos: 200 }, { t: 'ctl', action: 'seek', pos: 500 }]);
   });
 
@@ -562,7 +549,7 @@ describe('contrôleur : l’invité pilote aussi, sans renvoyer ce qu’il appli
     const r = await room(false, { playing: true, pos: 100, at: 100_000 });
     const p = new FakePlayer();
     p.t = 0; p.paused_ = true;
-    r.setNow(102_000); // le salon est à 102 s
+    r.setNow(102_000);
     r.ctl.tick(p);
     expect(p.calls).toContain('play');
     expect(p.calls).toContain('seek:102.0');
@@ -572,11 +559,11 @@ describe('contrôleur : l’invité pilote aussi, sans renvoyer ce qu’il appli
     const r = await room(false, { playing: true, pos: 100, at: 100_000 });
     const p = new FakePlayer();
     p.paused_ = false;
-    r.setNow(101_000); // attendu 101 s
-    p.t = 100.2; // 0,8 s de retard
+    r.setNow(101_000);
+    p.t = 100.2;
     r.ctl.tick(p);
     expect(p.calls).toEqual(['rate:1.05']);
-    r.setNow(103_000); p.t = 102.9; // presque rattrapé (attendu 103)
+    r.setNow(103_000); p.t = 102.9;
     r.ctl.tick(p);
     expect(p.calls).toEqual(['rate:1.05', 'rate:1']);
     expect(p.rate_).toBe(1);
@@ -605,8 +592,8 @@ describe('contrôleur : l’invité pilote aussi, sans renvoyer ce qu’il appli
     p.canRate = false; p.paused_ = false; p.t = 99.7;
     r.setNow(100_000);
     r.ctl.tick(p);
-    expect(p.calls).toEqual([]); // 0,3 s : toléré
-    r.setNow(101_000); p.t = 99.7; // attendu 101 : 1,3 s de retard
+    expect(p.calls).toEqual([]);
+    r.setNow(101_000); p.t = 99.7;
     r.ctl.tick(p);
     expect(p.calls).toEqual(['seek:101.0']);
   });
@@ -617,27 +604,24 @@ describe('contrôleur : l’invité pilote aussi, sans renvoyer ce qu’il appli
     p.paused_ = false; p.t = 0;
     r.ctl.tick(p);
     expect(p.calls).toEqual(['seek:100.0']);
-    p.t = 0; r.setNow(r.getNow() + 600); r.ctl.tick(p); // trop tôt : le saut se termine
+    p.t = 0; r.setNow(r.getNow() + 600); r.ctl.tick(p);
     expect(p.calls).toHaveLength(1);
     p.buf = true; r.setNow(r.getNow() + 3000); r.ctl.tick(p);
     expect(p.calls).toHaveLength(1);
   });
 });
 
-// ---------- Empreinte et choix de version ----------
 describe('contrôleur : rechargement après une bascule de source', () => {
   it('lecteur en rechargement : rien n’est envoyé, même quand le nouveau moteur repart en pause à 0', async () => {
     const r = await room(true, { playing: true, pos: 300, at: 100_000 });
     const p = new FakePlayer();
     p.paused_ = false; p.t = 300;
-    r.ctl.tick(p); // première mesure : lecture à 300, rien à envoyer
+    r.ctl.tick(p);
     r.setNow(100_100); p.t = 300.1; r.ctl.tick(p);
     const before = r.sent().length;
 
-    // L'ancien moteur est détruit : le lecteur n'est plus prêt pendant le rechargement.
     p.isReady = false;
     r.setNow(100_200); r.ctl.tick(p);
-    // Le nouveau moteur démarre en pause à 0, avant que le salon ne lui impose la position.
     p.isReady = true; p.paused_ = true; p.t = 0;
     r.setNow(100_300); r.ctl.tick(p);
     r.setNow(100_400); r.ctl.tick(p);
@@ -674,7 +658,7 @@ describe('choix de la version par empreinte', () => {
     const near = src('severance s01e01 1080p web-dl ddp5 1 x264 ntb.mp4', 3_110_000_000);
     expect(pickByFingerprint([near], host)).toBe(near);
     const far = src('Autre.film.2020.mkv', 3_100_000_000);
-    expect(pickByFingerprint([far], host)).toBeNull(); // la taille seule ne suffit pas
+    expect(pickByFingerprint([far], host)).toBeNull();
     expect(pickByFingerprint([src('x.mkv', 1)], null)).toBeNull();
   });
 
@@ -692,7 +676,6 @@ describe('choix de la version par empreinte', () => {
   });
 });
 
-// ---------- Profils enfants et construction des salons ----------
 describe('profil enfant et lien du salon', () => {
   it('un enfant n’accède pas aux salons publics et ne crée que des salons privés', () => {
     expect(canBrowsePublicParties(true)).toBe(false);
@@ -720,7 +703,6 @@ describe('profil enfant et lien du salon', () => {
     const body = roomBodyOf(a, 'public', 'p1', 'fr');
     expect(body).toMatchObject({ profileId: 'p1', visibility: 'public', title: 'Severance', poster: '/s.jpg', language: 'fr', media: { type: 'series', tmdbId: 95396, season: 1, episode: 2 }, fingerprint: { fileName: 'S01E02.mkv', size: 123 } });
     expect(JSON.stringify(body)).not.toContain('debrid.example');
-    // le serveur refuse `null` sur imdbId, season et episode : champs inconnus omis
     expect(body.media).toEqual({ type: 'series', tmdbId: 95396, season: 1, episode: 2 });
     expect(JSON.stringify(body)).not.toMatch(/"(imdbId|season|episode)":null/);
     expect(roomBodyOf({ ...a, req: { ...a.req, type: 'movie' }, cur: {} } as unknown as SessionAdapter, 'private', 'p1', 'fr').media).toEqual({ type: 'movie', tmdbId: 95396 });
@@ -729,7 +711,6 @@ describe('profil enfant et lien du salon', () => {
   });
 });
 
-// ---------- Attente de tampon, chat et réactions (client, contrôleur) ----------
 describe('constantes d’attente (miroir du serveur)', () => {
   it('avance de reprise ≥ 10 s et délai maximal ≥ 45 s', () => {
     expect(PARTY_RESUME_AHEAD_SEC).toBeGreaterThanOrEqual(10);
@@ -838,7 +819,6 @@ describe('client : chat et réactions', () => {
   });
 });
 
-/** Moteur mpv : `pause()` part en IPC, mais l'état rapporté (propriété observée) ne suit qu'une observation plus tard. */
 function laggingMpv(clock: () => number, lagMs = 300) {
   const calls: string[] = [];
   let shown = false;
@@ -933,7 +913,6 @@ describe('client : TURN du welcome', () => {
   const TURN = { urls: ['turn:turn.example.test:3478?transport=udp', 'turns:turn.example.test:443?transport=tcp'], username: 'user-turn-1', credential: 'cred-turn-1' };
   afterEach(() => setRelayTurn(null));
 
-  /** Connexion et réception du welcome (avec ou sans `turn`). */
   async function receive(host: boolean, over: Record<string, unknown>) {
     const { client, sockets, flush } = setup(host ? 'alice' : 'bob', host);
     client.start();

@@ -1,11 +1,3 @@
-//! Serveurs de médias de l'utilisateur (LAST-1667) :
-//!  - `native-media-http` : requêtes vers Plex, Jellyfin ou Emby, sur le réseau local (http) ou à distance. Contrairement aux
-//!    ponts des débrideurs et des addons, les adresses privées sont permises : c'est le serveur que l'utilisateur a ajouté
-//!    lui-même. Méthodes, en-têtes et tailles restent limités ; rien n'est journalisé (ni adresse, ni jeton) ;
-//!  - dossiers de vidéos (disque, partage réseau monté, chemin `\\NAS\partage`) : choisis avec le sélecteur natif, enregistrés
-//!    dans `media_folders.json`, listés à la demande, et servis à mpv par un serveur local (127.0.0.1, jeton aléatoire tiré à
-//!    chaque lancement, lecture par plages). La page ne donne jamais de chemin : seulement l'identifiant d'un dossier choisi.
-
 use std::collections::HashMap;
 use std::fs::{self, File};
 use std::io::{self, BufRead, BufReader, Read, Seek, SeekFrom, Write};
@@ -21,8 +13,6 @@ use serde_json::{json, Value};
 
 use crate::laststream_app::native_http::{NativeHttpRequest, RESPONSE_HEADERS};
 
-// ---------- Pont HTTP ----------
-
 const ALLOWED_REQUEST_HEADERS: &[&str] = &[
     "accept",
     "content-type",
@@ -37,7 +27,6 @@ const MAX_REQUEST_BYTES: usize = 64 * 1024;
 const DEFAULT_TIMEOUT_MS: u64 = 20_000;
 const MAX_TIMEOUT_MS: u64 = 120_000;
 
-/// En-tête de requête transmis : liste fixe, plus les `X-Plex-*` (produit, identifiant d'appareil, jeton).
 pub fn header_allowed(name: &str) -> bool {
     let lower = name.to_ascii_lowercase();
     ALLOWED_REQUEST_HEADERS.contains(&lower.as_str())
@@ -46,7 +35,6 @@ pub fn header_allowed(name: &str) -> bool {
             && lower.chars().all(|c| c.is_ascii_alphanumeric() || c == '-'))
 }
 
-/// http(s) seulement, sans identifiants dans l'adresse.
 pub fn url_allowed(raw: &str) -> Option<url::Url> {
     let url = url::Url::parse(raw).ok()?;
     let ok = matches!(url.scheme(), "http" | "https")
@@ -60,7 +48,6 @@ fn error_reply(request_id: u64, code: &str) -> Value {
     json!({ "requestId": request_id, "error": code })
 }
 
-/// Exécute la requête (bloquant : à lancer dans un fil). Renvoie la charge du signal `native-http-response`.
 pub fn run_http(req: &NativeHttpRequest) -> Value {
     let Some(url) = url_allowed(&req.url) else {
         return error_reply(req.request_id, "host_not_allowed");
@@ -75,7 +62,6 @@ pub fn run_http(req: &NativeHttpRequest) -> Value {
         "GET" => reqwest::Method::GET,
         "POST" => reqwest::Method::POST,
         "HEAD" => reqwest::Method::HEAD,
-        // WebDAV (LAST-1677) : liste d'un dossier (Nextcloud, pCloud, NAS).
         "PROPFIND" => match reqwest::Method::from_bytes(b"PROPFIND") {
             Ok(m) => m,
             Err(_) => return error_reply(req.request_id, "method_not_allowed"),
@@ -94,7 +80,6 @@ pub fn run_http(req: &NativeHttpRequest) -> Value {
             attempt.follow()
         }
     });
-    // Plex en local répond souvent sur `*.plex.direct` (certificat valide) ; Jellyfin sur le réseau local, en http.
     let client = match reqwest::blocking::Client::builder()
         .timeout(timeout)
         .redirect(policy)
@@ -153,8 +138,6 @@ pub fn run_http(req: &NativeHttpRequest) -> Value {
     })
 }
 
-// ---------- Dossiers enregistrés ----------
-
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 pub struct Folder {
     pub id: String,
@@ -167,17 +150,14 @@ pub struct FolderRequest {
     pub request_id: u64,
     #[serde(default)]
     pub id: Option<String>,
-    /// `media-dav-set` : adresse du dossier WebDAV, identifiant et mot de passe (gardés en mémoire seulement).
     #[serde(default)]
     pub base: Option<String>,
     #[serde(default)]
     pub user: Option<String>,
     #[serde(default)]
     pub pass: Option<String>,
-    /// `media-dav-set` pour Kodi : chemin complet en un segment (voir `DavRemote::whole`).
     #[serde(default)]
     pub whole: Option<bool>,
-    /// `media-ftp-set` : hôte, port et dossier de départ du partage FTP.
     #[serde(default)]
     pub host: Option<String>,
     #[serde(default)]
@@ -228,7 +208,6 @@ fn folder_by_id(id: &str) -> Option<Folder> {
     load_folders().into_iter().find(|f| f.id == id)
 }
 
-/// Enregistre un dossier choisi par l'utilisateur ; le même chemin garde son identifiant.
 pub fn add_folder(path: &str) -> io::Result<Folder> {
     let _guard = folders_lock().lock().unwrap_or_else(|e| e.into_inner());
     let mut list = load_folders();
@@ -257,7 +236,6 @@ pub fn reply(request_id: u64, mut payload: Value) -> Value {
     payload
 }
 
-/// Nom affiché d'un dossier : son dernier élément (« Films »), le chemin entier à défaut.
 pub fn folder_name(path: &str) -> String {
     Path::new(path)
         .file_name()
@@ -267,8 +245,6 @@ pub fn folder_name(path: &str) -> String {
         .to_owned()
 }
 
-// ---------- Liste des vidéos ----------
-
 const VIDEO_EXTS: &[&str] = &[
     "mkv", "mp4", "m4v", "avi", "mov", "wmv", "ts", "m2ts", "mts", "webm", "mpg", "mpeg", "flv",
     "ogv", "divx",
@@ -277,7 +253,6 @@ const MAX_DEPTH: usize = 12;
 const MAX_VIDEOS: usize = 100_000;
 const MAX_NFO_BYTES: u64 = 256 * 1024;
 const MAX_NFO_TOTAL: usize = 24 * 1024 * 1024;
-/// Dossiers de service des NAS et des systèmes : jamais parcourus.
 const SKIPPED_DIRS: &[&str] = &[
     "@eadir",
     "#recycle",
@@ -300,7 +275,6 @@ pub fn is_video(path: &Path) -> bool {
     VIDEO_EXTS.contains(&ext_of(path).as_str())
 }
 
-/// Échantillons et bandes-annonces rangés à côté des films : ignorés.
 fn is_sample(name: &str) -> bool {
     let lower = name.to_ascii_lowercase();
     lower.contains("sample") || lower.ends_with("-trailer") || lower.contains(".trailer.")
@@ -325,7 +299,6 @@ pub struct Scan {
     nfo_total: usize,
 }
 
-/// Parcourt le dossier : vidéos (chemin relatif `p`, taille `s`) et contenu des .nfo (Kodi, Jellyfin, tinyMediaManager).
 pub fn scan_dir(root: &Path) -> io::Result<Scan> {
     if !root.is_dir() {
         return Err(io::Error::new(io::ErrorKind::NotFound, "folder not found"));
@@ -350,7 +323,6 @@ fn walk(root: &Path, dir: &Path, depth: usize, scan: &mut Scan) {
             continue;
         }
         let path = entry.path();
-        // Les liens symboliques ne sont pas suivis : un lien vers `/` ne fait pas lister tout le disque.
         let Ok(kind) = entry.file_type() else {
             continue;
         };
@@ -408,17 +380,10 @@ pub fn scan_reply(request: &FolderRequest) -> Value {
     }
 }
 
-// ---------- Partages WebDAV (LAST-1677) ----------
-//
-// Les fichiers d'un partage WebDAV (Nextcloud, pCloud, NAS) sont lus par le même serveur local : `/<jeton>/dav/<id>/<chemin>`
-// est relayé vers le partage avec l'en-tête d'authentification. Le mot de passe reste dans la page (stockage de l'appareil)
-// et dans la mémoire de l'app, jamais dans une adresse : mpv, le lecteur et les journaux ne voient que 127.0.0.1.
-
 #[derive(Clone)]
 pub struct DavRemote {
     pub base: url::Url,
     pub auth: String,
-    /// Kodi : le chemin complet du fichier (`smb://…`, `D:\\Films\\…`) tient en un seul segment encodé après `/vfs/`.
     pub whole: bool,
 }
 
@@ -427,7 +392,6 @@ fn dav_remotes() -> &'static Mutex<HashMap<String, DavRemote>> {
     REMOTES.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
-/// Enregistre (ou remplace) un partage. L'adresse se termine toujours par `/` : les chemins relatifs s'y ajoutent.
 pub fn set_dav(id: &str, base: &str, user: &str, pass: &str, whole: bool) -> bool {
     if id.is_empty()
         || id.len() > 64
@@ -468,8 +432,6 @@ pub fn set_dav(id: &str, base: &str, user: &str, pass: &str, whole: bool) -> boo
     true
 }
 
-/// `/<jeton>/dav/<id>/<chemin encodé>` → adresse du fichier sur le partage. Refuse le jeton faux, `..`, un partage inconnu
-/// et ce qui n'est pas une vidéo ; l'adresse obtenue reste toujours sous le dossier du partage.
 pub fn resolve_dav(
     target: &str,
     token: &str,
@@ -483,7 +445,6 @@ pub fn resolve_dav(
     let id = urlencoding::decode(segments.next()?).ok()?.into_owned();
     let remote = remotes.get(&id)?;
     if remote.whole {
-        // Un seul segment : le chemin du fichier tel que Kodi le connaît, encodé en entier.
         let raw = segments.next()?;
         if segments.next().is_some() {
             return None;
@@ -519,7 +480,6 @@ pub fn resolve_dav(
         .then(|| (url, remote.auth.clone()))
 }
 
-/// Relaie une lecture (GET ou HEAD, avec sa plage) vers le partage WebDAV.
 fn proxy_dav(
     writer: &mut TcpStream,
     method: &str,
@@ -578,8 +538,6 @@ fn proxy_dav(
     writer.flush()
 }
 
-// ---------- Serveur local des fichiers ----------
-
 struct FileServer {
     base: String,
 }
@@ -589,7 +547,6 @@ fn file_server() -> &'static Mutex<Option<FileServer>> {
     SERVER.get_or_init(|| Mutex::new(None))
 }
 
-/// Adresse du serveur local (`http://127.0.0.1:<port>/<jeton>`), démarré au premier appel.
 pub fn file_server_base() -> Option<String> {
     let mut guard = file_server().lock().unwrap_or_else(|e| e.into_inner());
     if let Some(server) = guard.as_ref() {
@@ -630,7 +587,6 @@ pub fn content_type(path: &Path) -> &'static str {
     }
 }
 
-/// Chemin de la requête → fichier du dossier. Refuse le jeton faux, `..`, les chemins absolus et ce qui n'est pas une vidéo.
 pub fn resolve_request(target: &str, token: &str, folders: &[Folder]) -> Option<PathBuf> {
     let path = target.split(['?', '#']).next()?;
     let mut segments = path.trim_start_matches('/').split('/');
@@ -657,13 +613,11 @@ pub fn resolve_request(target: &str, token: &str, folders: &[Folder]) -> Option<
     }
     let root = Path::new(&folder.path);
     let full = root.join(&rel);
-    // Un lien symbolique ne fait pas sortir du dossier choisi.
     let canon_root = fs::canonicalize(root).ok()?;
     let canon = fs::canonicalize(&full).ok()?;
     canon.starts_with(&canon_root).then_some(canon)
 }
 
-/// `bytes=a-b`, `bytes=a-`, `bytes=-n` → (début, fin incluse) ; None si invalide ou hors du fichier.
 pub fn parse_range(value: &str, len: u64) -> Option<(u64, u64)> {
     let spec = value.trim().strip_prefix("bytes=")?;
     let first = spec.split(',').next()?.trim();
@@ -733,7 +687,6 @@ fn serve(stream: TcpStream, token: &str) -> io::Result<()> {
             return Ok(());
         }
         if let Some((url, auth)) = dav {
-            // La taille de la réponse relayée n'est pas toujours connue : connexion fermée après chaque lecture.
             proxy_dav(&mut writer, &method, url, &auth, &headers, false)?;
             return Ok(());
         }

@@ -1,14 +1,8 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- messages JSON dynamiques du flux social */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { exports as workerExports } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 import { signTicket } from '../src/party/ticket.js';
 import { SECRET } from '../tests/harness-core.js';
-
-/**
- * Flux temps réel social contre le vrai Worker (src/worker.ts) : ticket POST /user/social/live-ticket, mise à niveau
- * GET /user/social/live (vérifiée par le Worker, acceptée par le Durable Object UserStoreDO avec l'API d'hibernation),
- * diffusion des écritures sociales (demande, amitié, message, lecture, présence, invisible) et règles de connexion.
- */
 
 const worker = (workerExports as unknown as { default: { fetch(input: string, init?: RequestInit): Promise<Response> } }).default;
 const ADMIN = 'admin-test-secret-with-more-than-32-chars';
@@ -32,7 +26,6 @@ async function api<T = Record<string, any>>(method: string, path: string, option
 }
 
 let accountSeq = 0;
-/** Compte neuf (invitation système) et son profil adulte, avec son pid et son handle (GET /user/social/me). */
 async function persona(prefix: string) {
   const name = `${prefix}${++accountSeq}x${Math.floor(Math.random() * 1e6)}`.toLowerCase().slice(0, 30);
   const invite = await api<{ code: string }>('POST', '/__admin/invite', { headers: { 'x-admin-secret': ADMIN } });
@@ -52,10 +45,8 @@ async function persona(prefix: string) {
 }
 type Persona = Awaited<ReturnType<typeof persona>>;
 
-/** Acteur : en-tête de profil et jeton, pour les routes v2. */
 const acting = (who: Persona) => ({ token: who.token, headers: { 'x-profile-id': who.profile } });
 
-/** Ticket de flux temps réel du profil agissant, puis mise à niveau WebSocket. */
 async function liveSocket(who: Persona): Promise<{ peer: Peer; status: number }> {
   const ticket = await api<{ wsPath: string }>('POST', '/user/social/live-ticket', acting(who));
   expect(ticket.status).toBe(200);
@@ -64,7 +55,6 @@ async function liveSocket(who: Persona): Promise<{ peer: Peer; status: number }>
   return { peer: new Peer(res.webSocket as any), status: 101 };
 }
 
-/** Socket de test : file des messages reçus et attente d'un message précis. */
 class Peer {
   readonly messages: any[] = [];
   closed: { code: number; reason: string } | undefined;
@@ -92,7 +82,6 @@ class Peer {
     this.ws.send(typeof message === 'string' ? message : JSON.stringify(message));
   }
 
-  /** Premier message (déjà reçu non consommé ou futur) vérifiant `match`. */
   next(match: (m: any) => boolean, timeoutMs = 4000): Promise<any> {
     const index = this.messages.findIndex(match);
     if (index >= 0) return Promise.resolve(this.messages.splice(index, 1)[0]);
@@ -129,7 +118,6 @@ class Peer {
     try {
       this.ws.close(1000, 'test');
     } catch {
-      // déjà fermée
     }
   }
 }
@@ -138,7 +126,6 @@ async function upgrade(path: string, headers: Record<string, string> = {}): Prom
   return await worker.fetch(`https://worker.test${path}`, { headers: { upgrade: 'websocket', 'cf-connecting-ip': nextIp(), ...headers } });
 }
 
-/** Chaque test crée plusieurs comptes (hachage scrypt à l'inscription) : délai élargi. */
 const TEST_TIMEOUT_MS = 60_000;
 
 const WATCHING = { type: 'movie', tmdbId: 603, title: 'Matrix', pos: 120, paused: false, at: Date.now() };
@@ -157,21 +144,18 @@ describe('flux temps réel social (WebSocket)', () => {
     aliceSocket.send({ t: 'ping' });
     expect(await aliceSocket.type('pong')).toEqual({ t: 'pong' });
 
-    // Demande : bob la reçoit, sans identifiant interne.
     const sent = await api('POST', '/user/social/requests', { ...acting(alice), body: { handle: bob.full } });
     expect(sent.status).toBe(201);
     const request = await bobSocket.type('request');
     expect(request.request.pid).toBe(alice.pid);
     expect(Object.keys(request.request).sort()).toEqual(['avatarColor', 'createdAt', 'handle', 'pid']);
 
-    // Acceptation : alice reçoit l'amitié, vue de bob.
     const accepted = await api('POST', `/user/social/requests/${alice.pid}/accept`, acting(bob));
     expect(accepted.status).toBe(200);
     const friend = await aliceSocket.type('friend');
     expect(friend.friend.pid).toBe(bob.pid);
     expect(friend.friend.household).toBe(false);
 
-    // Message : bob le reçoit ; lecture : alice reçoit l'accusé.
     const message = await api('POST', `/user/social/messages/${bob.pid}`, { ...acting(alice), body: { body: 'Salut' } });
     expect(message.status).toBe(201);
     const received = await bobSocket.type('message');
@@ -182,7 +166,6 @@ describe('flux temps réel social (WebSocket)', () => {
     expect(receipt.pid).toBe(bob.pid);
     expect(typeof receipt.at).toBe('number');
 
-    // Présence : bob en ligne avec son titre, puis invisible : alice ne voit plus ni statut ni titre.
     expect((await api('PUT', '/user/social/presence', { ...acting(bob), body: { watching: WATCHING } })).status).toBe(204);
     const online = await aliceSocket.next((m) => m.t === 'presence' && m.friend.pid === bob.pid && m.friend.status === 'online');
     expect(online.friend.watching.title).toBe('Matrix');
@@ -190,7 +173,6 @@ describe('flux temps réel social (WebSocket)', () => {
     const hidden = await aliceSocket.next((m) => m.t === 'presence' && m.friend.pid === bob.pid && m.friend.status === 'offline');
     expect(hidden.friend).not.toHaveProperty('watching');
 
-    // Amitié retirée : alice reçoit le retrait.
     expect((await api('DELETE', `/user/social/friends/${bob.pid}`, acting(alice))).status).toBe(204);
     expect(await bobSocket.type('unfriend')).toEqual({ t: 'unfriend', pid: alice.pid });
 
@@ -209,7 +191,6 @@ describe('flux temps réel social (WebSocket)', () => {
     expect((await phone.type('request')).request.pid).toBe(alice.pid);
     expect((await laptop.type('request')).request.pid).toBe(alice.pid);
 
-    // Toujours ouvertes : elles répondent encore aux pings.
     phone.send({ t: 'ping' });
     laptop.send({ t: 'ping' });
     expect(await phone.type('pong')).toEqual({ t: 'pong' });
@@ -226,7 +207,6 @@ describe('flux temps réel social (WebSocket)', () => {
     const bob = await persona('bob');
     const bobSockets: Peer[] = [];
     for (let i = 0; i < 5; i += 1) bobSockets.push((await liveSocket(bob)).peer);
-    // Sixième connexion : la plus ancienne (la première ouverte) est évincée.
     const sixth = (await liveSocket(bob)).peer;
     expect(await bobSockets[0].whenClosed()).toMatchObject({ code: 4000 });
 
@@ -249,7 +229,6 @@ describe('flux temps réel social (WebSocket)', () => {
 
     const other = await persona('carol');
     const flood = (await liveSocket(other)).peer;
-    // Trente trames acceptées par minute : la trente et unième ferme la connexion.
     for (let i = 0; i < 31; i += 1) flood.send({ t: 'ping' });
     expect(await flood.whenClosed()).toMatchObject({ code: 4008 });
 

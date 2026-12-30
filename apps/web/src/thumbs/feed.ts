@@ -1,7 +1,3 @@
-/* Pont entre la librairie et ThumbFeed (src/player/thumbfeed.ts) : mêmes tranches de 30 s, mêmes précharge et annulation,
- * mais l'image d'une tranche vient du cache client, sinon d'une image clé lue par plages puis décodée (WebCodecs).
- * `register` ouvre la source en lecture directe et vérifie que le format et le codec sont gérés ; refus = pas de miniatures (silencieux). */
-
 import { canDecode, decodeKeyframe, type CodecEnv } from './decode';
 import { openVideoIndex } from './index';
 import { directFetchRange, RangeAuthError, type FetchFn } from './direct';
@@ -10,16 +6,11 @@ import type { ByteSource, ByteSourceOptions } from './bytes';
 import type { VideoIndex } from './types';
 
 const LOCAL_SLICE_SECONDS = 30;
-/** Décodages simultanés : le décodeur matériel est partagé avec la lecture. */
 const LOCAL_MAX_PARALLEL = 2;
-/** Délai maximal d'attente d'un moment calme avant de lancer une tranche quand même. */
 export const IDLE_TIMEOUT_MS = 2000;
-/** Délai du repli setTimeout quand requestIdleCallback n'existe pas. */
 export const IDLE_FALLBACK_MS = 100;
-/** Re-vérification périodique tant que la lecture tamponne. */
 export const BUFFER_RECHECK_MS = 1000;
 
-/** Lance `run` au moment choisi ; renvoie l'annulation (sans effet si `run` a déjà été lancé). */
 export type ScheduleFn = (run: () => void) => () => void;
 
 interface IdleHost {
@@ -27,7 +18,6 @@ interface IdleHost {
   cancelIdleCallback?: (id: number) => void;
 }
 
-/** Planification par défaut : au repos du navigateur (requestIdleCallback, délai max IDLE_TIMEOUT_MS), repli setTimeout. */
 export const idleSchedule: ScheduleFn = (run) => {
   const host = globalThis as unknown as IdleHost;
   if (typeof host.requestIdleCallback === 'function') {
@@ -46,10 +36,6 @@ interface TurnOptions {
   recheckMs: number;
 }
 
-/**
- * Attend le créneau d'une tranche : tant que la lecture tamponne, on re-vérifie toutes les `recheckMs` ; puis `schedule` lance la suite.
- * Annulée par `signal` : rejet AbortError, et plus aucun timer ni callback en attente.
- */
 function waitTurn(signal: AbortSignal, o: TurnOptions): Promise<void> {
   return new Promise<void>((resolve, reject) => {
     if (signal.aborted) { reject(abortError()); return; }
@@ -90,24 +76,18 @@ function waitTurn(signal: AbortSignal, o: TurnOptions): Promise<void> {
 }
 
 interface LocalSource {
-  /** Lien débridé lu directement depuis l'appareil. */
   url: string;
 }
 
 export interface LocalFeedOptions {
-  /** Lien à lire pour la source courante. null : source refusée. */
   resolve(signal: AbortSignal): Promise<LocalSource | null>;
-  /** Identifiant stable de la source pour le cache (l'adresse de lecture, pas le lien débridé qui change). */
   sourceId: string;
   fetchFn: FetchFn;
   store?: ThumbStore;
   env?: CodecEnv;
   sliceSeconds?: number;
-  /** Réglages de lecture (taille du début de fichier gardé, plafond de plage) : tests. */
   source?: ByteSourceOptions;
-  /** Lance chaque tranche (lecture + décodage) au repos du navigateur. Défaut : requestIdleCallback, repli setTimeout. */
   schedule?: ScheduleFn;
-  /** Vrai tant que la lecture tamponne : aucune tranche ne démarre, re-vérification périodique. Défaut : jamais. */
   isBuffering?: () => boolean;
 }
 
@@ -116,7 +96,6 @@ export interface LocalFeed {
   imageUrl(key: string, index: number): string;
   fetchFn(url: string, init: { signal: AbortSignal }): Promise<Pick<Response, 'status' | 'blob' | 'json'>>;
   maxParallel: number;
-  /** Octets reçus et requêtes faites depuis l'ouverture de la source. */
   stats(): { requests: number; bytes: number; thumbs: number };
 }
 
@@ -167,13 +146,12 @@ export function makeLocalFeed(o: LocalFeedOptions): LocalFeed {
       const cached = await store.get(key).catch(() => undefined);
       if (cached !== undefined) return reply(200, cached);
       if (opened === null) return reply(404, { error: 'unknown_source' });
-      // Budget d'arrière-plan : la tranche attend que la lecture ne tamponne plus, puis un moment calme du navigateur.
       try {
         await waitTurn(signal, { isBuffering: o.isBuffering ?? (() => false), schedule: o.schedule ?? idleSchedule, recheckMs: BUFFER_RECHECK_MS });
       } catch {
         return reply(499);
       }
-      if (opened === null) return reply(404, { error: 'unknown_source' }); // source refermée pendant l'attente
+      if (opened === null) return reply(404, { error: 'unknown_source' });
       const { index: video } = opened;
       try {
         const duration = video.info.duration;
@@ -188,7 +166,6 @@ export function makeLocalFeed(o: LocalFeedOptions): LocalFeed {
         await store.set(key, blob).catch(() => undefined);
         return reply(200, blob);
       } catch (e) {
-        // Lien expiré ou refusé : ThumbFeed réenregistre la source une fois (réponse « unknown_source »).
         if (e instanceof RangeAuthError) { opened = null; return reply(404, { error: 'unknown_source' }); }
         throw e;
       }

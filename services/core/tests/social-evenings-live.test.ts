@@ -7,12 +7,6 @@ import { liveFrame } from '../src/user/social-v2-live.js';
 import { type RunningApp, startApp } from './lt-harness.js';
 import { as, type Acting, befriend, type Cast, castOf, type ErrorBodyV2, HOOK_TIMEOUT_MS, type Persona } from './social-v2-harness.js';
 
-/**
- * Soirées planifiées, lot L3 : trames temps réel (invitation, modification, réponse, ouverture), ouverture du salon, retrait des
- * soirées d'un profil bloqué ou retiré des amis, purge au passage en profil enfant. Chaque assertion « absent » a son témoin
- * « présent » dans le même test. Les rappels (tick, alarme) sont testés avec le store (social-evenings-store.test.ts).
- */
-
 const NOW_MS = Date.parse('2026-05-01T10:00:00.000Z');
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -22,7 +16,6 @@ const evening = (id: string): string => `${EVENINGS}/${id}`;
 
 type EveningReply = Evening & Partial<ErrorBodyV2>;
 
-/** Salons simulés : un salon existe de son `init` à son `close`. */
 function fakeParty(): { backend: PartyBackend; rooms: Map<string, RoomMeta> } {
   const rooms = new Map<string, RoomMeta>();
   const backend: PartyBackend = {
@@ -72,7 +65,6 @@ afterEach(async () => {
   await app.close();
 });
 
-/** Trames de soirée émises depuis le dernier `emitted.length = 0`, avec leurs destinataires triés. */
 function frames(type?: EveningEvent['type']): { pids: string[]; event: EveningEvent }[] {
   const out: { pids: string[]; event: EveningEvent }[] = [];
   for (const entry of emitted) {
@@ -98,7 +90,6 @@ describe('trames : invitation', () => {
     const created = await createEvening([cast.bob, cast.carol]);
     const invites = frames('evening_invite');
     expect(invites).toHaveLength(1);
-    // Absent : l'hôte n'est pas invité à sa propre soirée. Témoin : bob et carol le sont.
     expect(invites[0]?.pids).toEqual(sorted(cast.bob, cast.carol));
     expect(invites[0]?.pids).not.toContain(cast.alice.pid);
     expect(invites[0]?.event).toMatchObject({
@@ -188,7 +179,6 @@ describe('trames : modification, annulation, réponse', () => {
     expect((await respond(cast.bob, created.id, 'maybe')).status).toBe(204);
     const responses = frames('evening_response');
     expect(responses).toEqual([{ pids: [cast.alice.pid], event: { type: 'evening_response', eveningId: created.id, pid: cast.bob.pid, response: 'maybe' } }]);
-    // Témoin : alice (hôte) reçoit ; absents : bob (répondant) et carol (non).
     expect(responses[0]?.pids).not.toContain(cast.bob.pid);
     expect(responses[0]?.pids).not.toContain(cast.carol.pid);
   });
@@ -216,7 +206,6 @@ describe('trames : modification, annulation, réponse', () => {
 });
 
 describe('ouverture du salon (POST /open)', () => {
-  /** Soirée de bob et carol, ouverte aux participants dix minutes avant le début. */
   async function ready(): Promise<EveningReply> {
     const created = await createEvening([cast.bob, cast.carol]);
     vi.setSystemTime(START - 10 * MINUTE);
@@ -228,7 +217,6 @@ describe('ouverture du salon (POST /open)', () => {
     const created = await ready();
     expect((await respond(cast.carol, created.id, 'no')).status).toBe(204);
     emitted.length = 0;
-    // Avant : pas de salon dans le JSON, pour l'hôte comme pour l'invité.
     expect((await as<EveningReply>(app, cast.bob, 'GET', evening(created.id))).body.party).toBeUndefined();
 
     const opened = await as<EveningReply>(app, cast.alice, 'POST', `${evening(created.id)}/open`);
@@ -239,7 +227,6 @@ describe('ouverture du salon (POST /open)', () => {
     expect(party.rooms.size).toBe(1);
     expect(party.rooms.get(partyId ?? '')).toMatchObject({ title: 'Film du soir', visibility: 'private' });
 
-    // Après : l'invité voit le salon.
     expect((await as<EveningReply>(app, cast.bob, 'GET', evening(created.id))).body.party).toEqual({ partyId, title: 'Film du soir' });
     const open = frames('evening_open');
     expect(open).toEqual([{ pids: sorted(cast.alice, cast.bob), event: { type: 'evening_open', eveningId: created.id, party: { partyId, title: 'Film du soir' } } }]);
@@ -254,7 +241,6 @@ describe('ouverture du salon (POST /open)', () => {
     expect(frames('evening_open')).toEqual([]);
     const outsider = await as<ErrorBodyV2>(app, cast.alice2, 'POST', `${evening(created.id)}/open`);
     expect(outsider).toMatchObject({ status: 404, body: { error: 'evening_not_found' } });
-    // Témoin : l'hôte, lui, peut ouvrir.
     expect((await as(app, cast.alice, 'POST', `${evening(created.id)}/open`)).status).toBe(200);
   });
 
@@ -338,18 +324,15 @@ describe('blocage et retrait d ami', () => {
     const created = await createEvening([cast.bob, cast.carol]);
     emitted.length = 0;
     expect((await as(app, cast.bob, 'POST', `/user/social/blocks/${cast.alice.pid}`)).status).toBe(204);
-    // Absent pour bob, présent pour carol et alice.
     expect((await as<ErrorBodyV2>(app, cast.bob, 'GET', evening(created.id))).status).toBe(404);
     const detail = await as<EveningReply>(app, cast.alice, 'GET', evening(created.id));
     expect(detail.body.guests.map((guest) => guest.profile.pid).sort()).toEqual(sorted(cast.alice, cast.carol));
     expect((await as(app, cast.carol, 'GET', evening(created.id))).status).toBe(200);
-    // Bob apprend que la soirée disparaît ; alice, bloquée, ne reçoit aucune trame de soirée.
     const updates = frames('evening_update');
     expect(updates).toEqual([{ pids: [cast.bob.pid], event: { type: 'evening_update', eveningId: created.id, change: 'cancelled' } }]);
   });
 
   it('un blocage dans l autre sens retire aussi l hôte de la soirée de l invité', async () => {
-    // Bob héberge et invite alice ; alice bloque bob : elle quitte sa soirée.
     const res = await as<EveningReply>(app, cast.bob, 'POST', EVENINGS, {
       body: { title: 'Chez Bob', startsAt: START, tz: 'Europe/Paris', guests: [cast.alice.pid] },
     });
@@ -377,7 +360,6 @@ describe('blocage et retrait d ami', () => {
 
 describe('passage en profil enfant', () => {
   it('supprime les soirées hébergées et les invitations du profil, sans erreur (clé étrangère sur pid)', async () => {
-    // alice2 (même compte qu'alice) est amie de bob : elle héberge une soirée et est invitée à une autre.
     await befriend(app, cast.bob, cast.alice2);
     const hosted = await as<EveningReply>(app, cast.alice2, 'POST', EVENINGS, {
       body: { title: 'Chez Alice Deux', startsAt: START, tz: 'Europe/Paris', guests: [cast.bob.pid] },
@@ -392,7 +374,6 @@ describe('passage en profil enfant', () => {
     const toKid = await as(app, cast.alice, 'PATCH', `/user/profiles/${cast.alice2.profile}`, { body: { isKid: true } });
     expect(toKid.status).toBe(200);
 
-    // Absent : la soirée hébergée par le profil, et son invitation chez bob. Témoin : la soirée de bob existe toujours.
     expect((await as(app, cast.bob, 'GET', evening(hosted.body.id))).status).toBe(404);
     const stillThere = await as<EveningReply>(app, cast.bob, 'GET', evening(invited.body.id));
     expect(stillThere.status).toBe(200);

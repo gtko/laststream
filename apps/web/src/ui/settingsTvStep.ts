@@ -1,16 +1,7 @@
-/* Réglages à la télécommande : une liste déroulante ne s'ouvre pas avec les flèches d'une TV. Sur TV, chaque liste des
- * Réglages est doublée d'un bouton « ◀ valeur ▶ » : ← et → passent à la valeur voisine, OK à la suivante (en boucle).
- * La liste d'origine reste la source de vérité (elle reçoit l'événement `change`, comme si on l'avait utilisée). */
-
 const SELECTS = '.set-main select.set-input';
 
-/** Options qu'on peut choisir, dans l'ordre. */
 const choices = (sel: HTMLSelectElement) => Array.from(sel.options).filter((o) => !o.disabled);
 
-/**
- * Passe à la valeur voisine (`dir` : -1 ou +1). `wrap` : après la dernière, revient à la première. Émet `change` si la
- * valeur a bougé, et renvoie alors true.
- */
 export function stepSelect(sel: HTMLSelectElement, dir: -1 | 1, wrap = false): boolean {
   const opts = choices(sel);
   if (sel.disabled || opts.length < 2) return false;
@@ -26,7 +17,6 @@ export function stepSelect(sel: HTMLSelectElement, dir: -1 | 1, wrap = false): b
 
 const sourceOf = (btn: Element) => (btn.previousElementSibling instanceof HTMLSelectElement ? btn.previousElementSibling : null);
 
-/** Pose (ou remet à jour) le bouton « ◀ valeur ▶ » de chaque liste de `root`. */
 export function syncSteps(root: ParentNode): void {
   root.querySelectorAll<HTMLSelectElement>(SELECTS).forEach((sel) => {
     let btn = sel.nextElementSibling;
@@ -48,13 +38,12 @@ export function syncSteps(root: ParentNode): void {
   });
 }
 
-/** Branche les boutons de `root` (délégué : survit aux rendus). */
 export function bindSteps(root: HTMLElement): void {
   root.addEventListener('keydown', (e) => {
     const btn = e.target instanceof Element ? e.target.closest('[data-set-step]') : null;
     if (!btn || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
     e.preventDefault();
-    e.stopPropagation(); // sinon la navigation spatiale quitte la ligne
+    e.stopPropagation();
     const sel = sourceOf(btn);
     if (sel && stepSelect(sel, e.key === 'ArrowRight' ? 1 : -1)) syncSteps(root);
   });

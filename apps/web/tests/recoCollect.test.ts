@@ -1,4 +1,3 @@
-// Récolte des signaux de l'algorithme de recommandation : affiches vues, fiches ouvertes, listes, lectures, profil.
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const sent: any[] = [];
@@ -10,7 +9,6 @@ vi.mock('../src/data/userApi', async (orig) => ({
   },
 }));
 
-/** IntersectionObserver factice : les tests décident ce qui est visible. */
 let ioCallback: ((entries: Partial<IntersectionObserverEntry>[]) => void) | null = null;
 const observed: Element[] = [];
 class FakeIO {
@@ -36,7 +34,7 @@ beforeAll(() => {
   auth.profile = { id: 'p1' } as never;
   state.byKey.set('movie:7', { key: 'movie:7', genreIds: [18], originalLanguage: 'fr', year: '1995', originCountry: ['FR'] });
   collect.startRecoCollect();
-  collect.startRecoCollect(); // une seule fois
+  collect.startRecoCollect();
 });
 afterAll(() => { auth.status = 'local'; auth.profile = null; });
 beforeEach(async () => { await flushed(); location.hash = ''; });
@@ -74,7 +72,7 @@ describe('signaux', () => {
     try {
       document.body.innerHTML = '<div data-tile="movie:7"></div><div data-tile="movie:8"></div>';
       collect.watchTiles(document);
-      collect.watchTiles(document); // déjà suivies
+      collect.watchTiles(document);
       const [a, b] = observed.slice(-2) as HTMLElement[];
       expect(observed.filter((el) => el === a)).toHaveLength(1);
       ioCallback!([{ target: a, isIntersecting: true }, { target: b, isIntersecting: true }]);
@@ -93,7 +91,7 @@ describe('signaux', () => {
     userStore.addToLibrary(entry);
     userStore.toggleLater(entry);
     await userStore.setWatched('movie:7', null, true);
-    emitDataEvent({ kind: 'watched', key: 'movie:7' }); // déjà compté
+    emitDataEvent({ kind: 'watched', key: 'movie:7' });
     userStore.removeFromLibrary('movie:7');
     const events = await flushed();
     expect(events.map((e) => e.k)).toEqual(['list', 'later', 'finish']);

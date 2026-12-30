@@ -1,5 +1,3 @@
-// Accueil à chaud : « Reprendre la lecture » et « Ma bibliothèque » se redessinent sans rechargement quand les données
-// changent (progression, fin de lecture, vu, masqué, bibliothèque, synchro distante). Jsdom, aucun réseau réel.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -52,7 +50,6 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/** Écrit une progression comme le lecteur le fait (horodatée à `clock`). */
 function save(key: string, position: number, duration: number, ep?: { season: number; episode: number }) {
   const [type, id] = key.split(':');
   userStore.setProgress({ key, type: type as 'movie' | 'tv', id: Number(id), title: 'Titre ' + id, poster: '/p.jpg', backdrop: '/b.jpg', position, duration, ...ep });
@@ -70,11 +67,11 @@ describe('accueil à chaud : Reprendre la lecture', () => {
     expect(left('movie:551')).toContain('20:00 · 20 %');
     const untouched = card('movie:551');
 
-    clock = T0 + 3000; save('movie:550', 3000, 6000); // lecture de 550 : 50 %, elle passe en tête
+    clock = T0 + 3000; save('movie:550', 3000, 6000);
     expect(order()).toEqual(['movie:550', 'movie:551']);
     expect(left('movie:550')).toContain('50:00 · 50 %');
     expect(card('movie:550')!.querySelector<HTMLElement>('.progress span')!.getAttribute('style')).toContain('50%');
-    expect(card('movie:551')).toBe(untouched); // carte inchangée : même élément, pas de rechargement
+    expect(card('movie:551')).toBe(untouched);
   });
 
   it('fin de lecture : un film terminé sort de la rangée, un épisode terminé propose le suivant', () => {
@@ -84,10 +81,10 @@ describe('accueil à chaud : Reprendre la lecture', () => {
     expect(card('movie:552')).not.toBeNull();
     expect(card('tv:1399')!.querySelector('.cont-code')!.textContent).toBe('S1 · É3');
 
-    clock = T0 + 3000; save('movie:552', 5900, 6000); // 98 % : vu
+    clock = T0 + 3000; save('movie:552', 5900, 6000);
     expect(card('movie:552')).toBeNull();
 
-    clock = T0 + 4000; save('tv:1399', 2390, 2400, { season: 1, episode: 3 }); // épisode fini
+    clock = T0 + 4000; save('tv:1399', 2390, 2400, { season: 1, episode: 3 });
     expect(card('tv:1399')!.dataset.next).toBe('after');
     expect(card('tv:1399')!.querySelector('.cont-code')!.textContent).toMatch(/^À suivre : S1 · É3/);
   });
@@ -118,11 +115,11 @@ describe('accueil à chaud : Reprendre la lecture', () => {
     expect(left('movie:551')).toContain('20:00 · 20 %');
 
     player.open = true;
-    clock = T0 + 2000; save('movie:551', 3000, 6000); // sauvegarde périodique pendant la lecture
+    clock = T0 + 2000; save('movie:551', 3000, 6000);
     expect(left('movie:551')).toContain('20:00 · 20 %');
 
     player.open = false;
-    events.emitDataEvent({ kind: 'player' }); // le lecteur se ferme
+    events.emitDataEvent({ kind: 'player' });
     expect(left('movie:551')).toContain('50:00 · 50 %');
   });
 
@@ -135,7 +132,7 @@ describe('accueil à chaud : Reprendre la lecture', () => {
     card('movie:551')!.focus();
     expect(document.activeElement).toBe(card('movie:551'));
 
-    clock = T0 + 3000; save('movie:550', 3000, 6000); // 550 passe devant 551
+    clock = T0 + 3000; save('movie:550', 3000, 6000);
     expect(order()).toEqual(['movie:550', 'movie:551']);
     expect(document.activeElement).toBe(card('movie:551'));
     expect(document.querySelector<HTMLElement>('#cont-slot .row')!.scrollLeft).toBe(120);
@@ -146,7 +143,7 @@ describe('accueil à chaud : Reprendre la lecture', () => {
     home.renderContinue();
     expect(left('movie:551')).toContain('20:00 · 20 %');
     const raw = JSON.parse(localStorage.getItem('laststream.progress')!);
-    raw['movie:551'].position = 4200; // l'autre appareil a poursuivi la lecture
+    raw['movie:551'].position = 4200;
     localStorage.setItem('laststream.progress', JSON.stringify(raw));
     events.emitDataEvent({ kind: 'remote' });
     expect(left('movie:551')).toContain('1:10:00 · 70 %');

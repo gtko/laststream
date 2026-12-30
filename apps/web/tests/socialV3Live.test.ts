@@ -1,5 +1,3 @@
-// Canal temps réel du Social v3 : lecture des nouveaux événements (saisie, réactions, sondages, listes, demandes de
-// rejoindre, réponses, invitations, activité), rejet des formes incomplètes, et émission vers l'écouteur du canal.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSocialLive, parseLiveEvent, type LiveEvent, type LiveSocket } from '../src/data/socialLive';
 
@@ -54,8 +52,8 @@ describe('createSocialLive : événements v3 émis vers l’écouteur', () => {
     onclose: ((ev?: unknown) => void) | null = null;
     onerror: ((ev?: unknown) => void) | null = null;
     constructor(public url: string) {}
-    send(): void { /* sans effet */ }
-    close(): void { /* sans effet */ }
+    send(): void {}
+    close(): void {}
     open(): void { this.onopen?.(); }
     emit(data: unknown): void { this.onmessage?.({ data: JSON.stringify(data) }); }
   }

@@ -1,19 +1,3 @@
-// Tests visuels bloquants : le build de production (dist/) ouvert en mode démo (`?demo=1&clean=1`) dans Chromium headless,
-// catalogue factice, réseau coupé. Pour chaque écran de screens.mjs et chaque format (bureau, mobile, TV) :
-//  1. aucune erreur JavaScript ni console.error, aucune feuille CSS ou script de l'app en échec ;
-//  2. aucune feuille de style vide, aucune classe sans règle CSS (bloc « sans style »), pas de débordement horizontal ;
-//  3. axe-core (WCAG 2 A/AA, contraste compris) : aucune violation grave ou critique nouvelle ;
-//  4. capture comparée pixel à pixel à la référence tests/visual/<format>/<écran>.png (seuil MAX_DIFF_RATIO).
-// Les exceptions existantes (classes purement fonctionnelles, violations d'accessibilité déjà là) sont gelées dans
-// scripts/arch/baselines.json et ne peuvent que rétrécir (ratchet-shrink-only.mjs).
-//
-// Usage : npm run build:ci && npm run visual
-//   --only <écran>[,<écran>]   seulement ces écrans
-//   --update                   réécrit les références (à faire en CI, voir scripts/visual/accept.mjs)
-//   --update-baselines         réécrit les exceptions gelées (pour en RETIRER après correction)
-//   --self-test                autotest : les feuilles CSS de l'app chargées à la demande sont refusées, et le run doit
-//                              signaler des blocs sans style ou des textes collés (sinon le détecteur ne sert à rien)
-// Sortie : visual-out/ (captures, différences, rapport.md, index.html), publiée en artefact par la CI.
 import { createRequire } from 'node:module';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -30,9 +14,7 @@ const REPO = resolve(ROOT, '..', '..');
 const REFS = join(ROOT, 'tests', 'visual');
 const OUT = join(ROOT, 'visual-out');
 const BASELINES = join(REPO, 'scripts', 'arch', 'baselines.json');
-/** Part maximale de pixels différents (0,2 %) : un bloc sans style ou décalé dépasse largement, l'anticrénelage non. */
 const MAX_DIFF_RATIO = 0.002;
-/** Date figée : les rangées datées (sorties, calendrier, heure de fin) restent identiques d'un run à l'autre. */
 const FIXED_TIME = new Date('2026-06-15T18:30:00+02:00');
 const READY_TIMEOUT_MS = 30_000;
 const require = createRequire(import.meta.url);
@@ -44,7 +26,6 @@ const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1
 const UPDATE = flag('--update');
 const UPDATE_BASELINES = flag('--update-baselines');
 const SELF_TEST = flag('--self-test');
-/** Autotest : feuilles des Réglages refusées, comme la panne de production du 2026-12-08 (PR #217). */
 const BREAK_CSS = SELF_TEST ? /^\/assets\/settings-[\w-]+\.css$/ : null;
 const ONLY = new Set((opt('--only') ?? '').split(',').filter(Boolean));
 
@@ -53,7 +34,6 @@ if (!existsSync(join(ROOT, 'dist', 'index.html'))) {
   process.exit(2);
 }
 
-// ---------- Exceptions gelées ----------
 const baselines = JSON.parse(readFileSync(BASELINES, 'utf8'));
 const KEY_CLASSES = 'visual-unstyled-classes';
 const KEY_A11Y = 'visual-a11y-violations';
@@ -68,7 +48,6 @@ const seenTouch = new Set();
 const seenClasses = new Set();
 const seenA11y = new Set();
 
-// ---------- Préparation ----------
 rmSync(OUT, { recursive: true, force: true });
 for (const d of ['actual', 'diff', 'reference']) mkdirSync(join(OUT, d), { recursive: true });
 const clip = makeDemoClip(OUT);
@@ -78,7 +57,6 @@ const base = server.resolvedUrls.local[0].replace(/\/$/, '');
 const exe = process.env.VISUAL_CHROMIUM;
 const browser = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}) });
 
-/** Rend les captures stables : animations et transitions coupées, curseur de saisie masqué, hasard reproductible. */
 const STABLE_CSS = '*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important;caret-color:transparent!important;scroll-behavior:auto!important}';
 function seededRandom() {
   let s = 0x2f6b3c1d;
@@ -98,7 +76,6 @@ async function runStep(page, step) {
     await loc.click({ timeout: 10_000 });
   }
   if (step.expandAll) {
-    // Cartes repliables des Réglages (« Importer depuis une autre app », « Plus de réglages »…) : ouvertes pour capturer leur contenu.
     const toggles = page.locator(`${step.expandAll} :is(.si-toggle, .set-more-b)[aria-expanded="false"]`);
     for (let i = await toggles.count(); i > 0; i--) await toggles.first().click({ timeout: 5_000 }).catch(() => {});
   }
@@ -140,7 +117,6 @@ async function capture(context, screen, viewport) {
   page.on('console', (m) => {
     if (m.type() !== 'error') return;
     const text = m.text();
-    // Les ressources coupées volontairement (réseau factice) sont contrôlées plus bas, origine par origine.
     if (/^Failed to load resource/.test(text)) return;
     errors.push(`console.error : ${text.slice(0, 300)}`);
   });
@@ -154,11 +130,9 @@ async function capture(context, screen, viewport) {
   try {
     await page.clock.setFixedTime(FIXED_TIME);
     if (screen.storage) {
-      // En démo, localStorage est remplacé par un stockage en mémoire (src/demoBoot.ts) : les entrées sont posées dans ce
-      // stockage au moment où l'app l'installe (et dans le vrai, au cas où la démo ne démarre pas).
       await page.addInitScript((entries) => {
         const fill = (st) => { for (const [k, v] of Object.entries(entries)) st.setItem(k, v); };
-        try { fill(localStorage); } catch { /* stockage indisponible */ }
+        try { fill(localStorage); } catch {}
         const define = Object.defineProperty;
         Object.defineProperty = function (obj, key, desc) {
           const out = define.call(this, obj, key, desc);
@@ -210,8 +184,6 @@ async function capture(context, screen, viewport) {
       else if (r.compare.status === 'taille') r.problems.push(`taille de la capture changée : ${r.compare.detail}`);
       else if (r.compare.status === 'différente') r.problems.push(`capture différente de la référence : ${(r.compare.ratio * 100).toFixed(2)} % des pixels (max ${(MAX_DIFF_RATIO * 100).toFixed(1)} %)`);
     }
-    // Après la capture (le focus change l'écran) : chaque élément focalisable reçoit le focus au clavier. Anneau rogné :
-    // aucune exception, la PR est bloquée. Focus collé à un voisin : cas existants gelés (visual-focus-touch), à résorber.
     await page.keyboard.press('Tab');
     for (const issue of await page.evaluate(focusRingIssues, { scope })) {
       if (!issue.startsWith('focus collé')) { r.problems.push(issue); continue; }
@@ -233,7 +205,6 @@ async function capture(context, screen, viewport) {
 
 try {
   const shots = expectedShots().filter((s) => ONLY.size === 0 || ONLY.has(s.screen.id));
-  // Un contexte par format, en parallèle (trois fois plus rapide) ; les captures d'un format restent dans l'ordre.
   const perViewport = await Promise.all(Object.entries(VIEWPORTS).map(async ([name, device]) => {
     const mine = shots.filter((s) => s.viewport === name);
     if (mine.length === 0) return [];
@@ -255,7 +226,6 @@ try {
   await server.close();
 }
 
-// ---------- Exceptions gelées : exactes, comme les autres cliquets ----------
 const full = ONLY.size === 0;
 const global = [];
 if (full && UPDATE_BASELINES && !SELF_TEST) {
@@ -274,7 +244,6 @@ if (full && UPDATE_BASELINES && !SELF_TEST) {
   for (const l of frozenTouch) if (!seenTouch.has(l)) global.push(`focus collé « ${l} » corrigé : le retirer de ${KEY_TOUCH} (scripts/arch/baselines.json)`);
 }
 
-// ---------- Rapport ----------
 const failed = results.filter((r) => r.problems.length > 0);
 const lines = [
   `## Tests visuels : ${results.length - failed.length}/${results.length} captures conformes`,
@@ -289,7 +258,6 @@ const lines = [
 ];
 writeFileSync(join(OUT, 'rapport.md'), lines.join('\n'));
 writeFileSync(join(OUT, 'results.json'), JSON.stringify(results, null, 2));
-// Exceptions vues pendant ce run : accept.mjs les reporte dans baselines.json avec les références prises en CI.
 if (full && !SELF_TEST) {
   writeFileSync(join(OUT, 'exceptions-vues.json'), `${JSON.stringify({ [KEY_A11Y]: [...seenA11y].sort(), [KEY_LAYOUT]: [...seenLayout].sort(), [KEY_TOUCH]: [...seenTouch].sort(), [KEY_CLASSES]: [...seenClasses].sort() }, null, 2)}\n`);
 }
@@ -312,7 +280,6 @@ console.log(`\n${results.length - failed.length}/${results.length} captures conf
 for (const g of global) console.log(`ÉCHEC ${g}`);
 if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n', { flag: 'a' });
 if (SELF_TEST) {
-  // Le détecteur doit voir la panne par le rendu lui-même, pas seulement par la requête en échec.
   const seen = results.filter((r) => r.problems.some((p) => /classe sans aucune règle CSS|textes collés|boutons collés|chevauchement/.test(p)));
   console.log(`autotest : ${seen.length}/${results.length} captures signalent la page sans style`);
   if (seen.length !== results.length) process.exitCode = 1;

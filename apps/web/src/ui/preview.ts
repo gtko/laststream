@@ -1,4 +1,3 @@
-/* Port du prototype (voir tools/port-prototype.mjs). */
 import { silenceYoutubeIframes } from './ytSilence';
 import { getDetail } from './catalog';
 import { DWELL_MS, FICHE_IDLE_MS, REDUCE, STILL, YT_ORIGIN, ambientOn, isTvLite } from './constants';
@@ -12,9 +11,7 @@ import { fullTrailerAllowed, trailersAllowed } from '../player/playerState';
 import { state } from './state';
 import { t } from '../i18n';
 
-/** Bloc média qui peut recevoir un aperçu (`_visible` : moitié visible d'après l'observateur). */
 export type MediaEl = HTMLElement & { _visible?: boolean };
-/** Aperçu en cours (un seul à la fois, dans state.preview). */
 export interface Preview {
   media: MediaEl;
   wrap: HTMLElement;
@@ -32,18 +29,12 @@ export interface Preview {
 type YtMsg = { event?: string; info?: { playerState?: number } };
 
 let dwellIO: IntersectionObserver | null = null;
-// ---------- Aperçu vidéo muet (mise en avant de l'accueil) ----------
 export function postYT(iframe: HTMLIFrameElement | null | undefined, func: string, args?: unknown[]) {
   if (iframe && iframe.contentWindow) {
     iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), YT_ORIGIN);
   }
 }
 
-/**
- * Appelle `cb` quand la vidéo YouTube joue vraiment depuis `delayMs` (état 1 de l'API IFrame), une seule fois :
- * au démarrage et pendant le chargement, YouTube superpose titre, chaîne et boutons qu'on ne veut pas montrer.
- * Repli : `fallbackMs` après le chargement si l'iframe ne renvoie aucun état. Renvoie une fonction d'annulation.
- */
 export function whenPlaying(iframe: HTMLIFrameElement, cb: () => void, delayMs = 2600, fallbackMs = 6000) {
   let done = false;
   let timer: ReturnType<typeof setTimeout> | 0 = 0;
@@ -59,12 +50,10 @@ export function whenPlaying(iframe: HTMLIFrameElement, cb: () => void, delayMs =
   const fallback = setTimeout(fire, fallbackMs);
   const cleanup = () => { window.removeEventListener('message', onMsg); clearTimeout(timer); clearTimeout(fallback); };
   window.addEventListener('message', onMsg);
-  // Abonnement aux événements de l'API IFrame (infoDelivery.playerState).
-  try { iframe.contentWindow!.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), YT_ORIGIN); } catch (_) { /* iframe fermée */ }
+  try { iframe.contentWindow!.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), YT_ORIGIN); } catch (_) {}
   return () => { done = true; cleanup(); };
 }
 
-/** Appelle `cb` une seule fois quand la vidéo YouTube se termine (état 0 de l'API IFrame). Renvoie une fonction d'annulation. */
 export function whenEnded(iframe: HTMLIFrameElement, cb: () => void) {
   const onMsg = (e: MessageEvent) => {
     if (e.origin !== YT_ORIGIN || e.source !== iframe.contentWindow || typeof e.data !== 'string') return;
@@ -73,14 +62,13 @@ export function whenEnded(iframe: HTMLIFrameElement, cb: () => void) {
     if (d && d.info && d.info.playerState === 0) { window.removeEventListener('message', onMsg); cb(); }
   };
   window.addEventListener('message', onMsg);
-  try { iframe.contentWindow!.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), YT_ORIGIN); } catch (_) { /* iframe fermée */ }
+  try { iframe.contentWindow!.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), YT_ORIGIN); } catch (_) {}
   return () => window.removeEventListener('message', onMsg);
 }
 
-/** Bouton son (aperçu, fiche, survol) : icône haut-parleur barré quand muet, haut-parleur sinon. Même rendu partout. */
 export function paintSound(el: Element, muted: boolean) {
   const btn = el as HTMLElement;
-  btn.innerHTML = muted ? ICON.mute : ICON.sound; // eslint-disable-line laststream/no-html-sink -- icônes SVG statiques (icons.ts)
+  btn.innerHTML = muted ? ICON.mute : ICON.sound; // eslint-disable-line laststream/no-html-sink
   btn.setAttribute('aria-pressed', String(!muted));
   btn.setAttribute('aria-label', muted ? t('Activer le son') : t('Couper le son'));
   btn.dataset.tip = muted ? t('Activer le son') : t('Couper le son');
@@ -89,7 +77,6 @@ export function paintSound(el: Element, muted: boolean) {
 export function ytSrc(key: string, extra: string) {
   return YT_ORIGIN + '/embed/' + encodeURIComponent(key) + '?' + extra;
 }
-/** Aperçu muet en boucle, sans sous-titres (voir noCaptions). Sur TV : vq=medium (360p/480p) pour préserver la RAM et le GPU. */
 export const ambientSrc = (key: string, loop = true) =>
   ytSrc(key, 'autoplay=1&mute=1&controls=0&loop=' + (loop ? 1 : 0) + '&playlist=' + encodeURIComponent(key) +
     '&modestbranding=1&rel=0&playsinline=1&disablekb=1&iv_load_policy=3&cc_load_policy=0' +
@@ -97,12 +84,10 @@ export const ambientSrc = (key: string, loop = true) =>
     (typeof document !== 'undefined' && (document.documentElement.dataset.tvLite || document.documentElement.dataset.device === 'tv') ? '&vq=medium' : '') +
     '&origin=' + encodeURIComponent(location.origin));
 
-/* ---------- Pool unique et persistant d'iframe YouTube (Android TV : 1 seule iframe réutilisée via loadVideoById) ---------- */
 let pooledIframe: HTMLIFrameElement | null = null;
 let pooledReady = false;
 let pooledOnDestroy: (() => void) | null = null;
 
-/** Iframe du pool YouTube actuellement en vie (utile pour les diagnostics et tests). */
 export const getYoutubePoolIframe = (): HTMLIFrameElement | null => pooledIframe;
 
 export interface AcquireYoutubeOpts {
@@ -114,10 +99,6 @@ export interface AcquireYoutubeOpts {
   onDestroy?: () => void;
 }
 
-/**
- * Acquiert l'unique iframe YouTube réutilisable et la monte dans `host`.
- * Si elle existe déjà et est prête, bascule de vidéo via `loadVideoById` (`vq=medium`) sans recréer le lecteur YouTube.
- */
 export function acquireYoutubeIframe(host: HTMLElement, videoId: string, opts: AcquireYoutubeOpts): HTMLIFrameElement {
   if (pooledIframe) {
     const prevDestroy = pooledOnDestroy;
@@ -174,23 +155,21 @@ export function acquireYoutubeIframe(host: HTMLElement, videoId: string, opts: A
   return iframe;
 }
 
-/** Met immédiatement en pause l'iframe YouTube active (déplacement D-pad, perte de focus, arrière-plan). */
 export function pauseYoutubePool(): void {
   if (pooledIframe) {
-    try { postYT(pooledIframe, 'pauseVideo'); } catch (_) { /* iframe fermée */ }
+    try { postYT(pooledIframe, 'pauseVideo'); } catch (_) {}
   }
   if (state.preview?.iframe && state.preview.iframe !== pooledIframe) {
-    try { postYT(state.preview.iframe, 'pauseVideo'); } catch (_) { /* iframe fermée */ }
+    try { postYT(state.preview.iframe, 'pauseVideo'); } catch (_) {}
   }
 }
 
-/** Détruit immédiatement l'iframe YouTube du pool et libère sa mémoire (lancement lecteur vidéo, pression mémoire LMK). */
 export function destroyYoutubePool(): void {
   const prevDestroy = pooledOnDestroy;
   pooledOnDestroy = null;
   prevDestroy?.();
   if (pooledIframe) {
-    try { postYT(pooledIframe, 'stopVideo'); } catch (_) { /* iframe fermée */ }
+    try { postYT(pooledIframe, 'stopVideo'); } catch (_) {}
     pooledIframe.remove();
     pooledIframe = null;
   }
@@ -213,10 +192,6 @@ if (typeof window !== 'undefined') {
   });
 }
 
-/**
- * Mode cinéma du héros : son activé → seule la vidéo reste (logo réduit et Lecture en bas à gauche), la barre du haut
- * s'atténue. Sans effet hors du héros (fiche, survol, grille).
- */
 function setCinema(iframe: HTMLIFrameElement | null, on: boolean) {
   if (!iframe) return;
   const hero = iframe.closest('.hero');
@@ -226,28 +201,17 @@ function setCinema(iframe: HTMLIFrameElement | null, on: boolean) {
   if (state.preview && state.preview.iframe === iframe) fitPreview(state.preview);
 }
 
-/**
- * Son de l'aperçu (`on` : son activé). Jamais de sous-titres, même en VO (LAST-1716) : le module est retiré à chaque
- * changement, au cas où YouTube l'aurait chargé d'après les préférences du compte. `_vo` reste pour les appelants.
- */
 export function setPreviewSound(iframe: HTMLIFrameElement | null, on: boolean, _vo?: boolean) {
   postYT(iframe, on ? 'unMute' : 'mute');
   setCinema(iframe, on);
   postYT(iframe, 'unloadModule', ['captions']);
 }
 
-/**
- * Aucun sous-titre sur une bande-annonce (LAST-1716) : `cc_load_policy=0` ne suffit pas quand le compte YouTube impose
- * les sous-titres, on retire donc le module dès que la vidéo joue, à chaque lancement (y compris après un changement de
- * vidéo dans la même iframe). `once` : seulement au premier lancement de chaque vidéo, pour qu'une personne qui les active
- * elle-même avec les commandes les garde après une pause. L'écoute s'arrête d'elle-même quand l'iframe quitte la page.
- * Renvoie une fonction d'arrêt.
- */
 export function noCaptions(iframe: HTMLIFrameElement, once = false) {
   let done = false;
   const listen = () => {
     done = false;
-    try { iframe.contentWindow!.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), YT_ORIGIN); } catch (_) { /* iframe fermée */ }
+    try { iframe.contentWindow!.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), YT_ORIGIN); } catch (_) {}
   };
   const stop = () => { window.removeEventListener('message', onMsg); iframe.removeEventListener('load', listen); };
   const onMsg = (e: MessageEvent) => {
@@ -271,7 +235,7 @@ export function fitPreview(p: { media: Element; iframe: HTMLIFrameElement }) {
   const w0 = media.offsetWidth;
   const h0 = p.iframe.parentElement?.offsetHeight || media.offsetHeight;
   if (!w0 || !h0) return;
-  const k = 1.12; // léger débordement : masque les barres YouTube
+  const k = 1.12;
   const fill = Number(p.iframe.dataset.fill) || 0;
   let w = w0 * k;
   let h = (w * 9) / 16;
@@ -283,9 +247,6 @@ export function fitPreview(p: { media: Element; iframe: HTMLIFrameElement }) {
   s.width = w + 'px';
   s.height = h + 'px';
   s.left = (w0 - w) / 2 + 'px';
-  // Mise en avant muette (bloc au format 16:9) : centrée, les bandes noires des bandes-annonces au format cinéma se coupent
-  // à parts égales. Avec le son (mode cinéma) et ailleurs, ancrée en bas : les sous-titres (bas de l'image) restent
-  // visibles, le débordement se coupe en haut.
   const center = fill > 1 || media.classList.contains('hero-bg') && !media.closest('.is-cinema');
   s.top = (center ? (h0 - h) / 2 : h0 - h) + 'px';
 }
@@ -294,7 +255,7 @@ export function stopPreview() {
   const p = state.preview;
   if (!p) return;
   state.preview = null;
-  try { postYT(p.iframe, 'pauseVideo'); } catch (_) { /* déjà fermé */ }
+  try { postYT(p.iframe, 'pauseVideo'); } catch (_) {}
   setCinema(p.iframe, false);
   if (p.ro) p.ro.disconnect();
   if (p.unfade) p.unfade();
@@ -306,10 +267,6 @@ export function stopPreview() {
   p.btn.remove();
 }
 
-/**
- * Rien ne démarre : fiche ouverte, bandes-annonces coupées (profil, lecteur), ou aperçu des vignettes ouvert
- * (ui/tvPeek.ts, qui a sa propre bande-annonce : celle du bandeau ne démarre pas dessous).
- */
 const previewBlocked = () => state.inDetail || !trailersAllowed() || document.documentElement.classList.contains('tv-peek-on');
 
 function pairHero(p: Preview, key: string) {
@@ -324,7 +281,6 @@ export async function startPreview(media: MediaEl) {
   const d = await getDetail(item);
   if (!d || !d.trailer || !media.isConnected || media._visible === false || previewBlocked()) return;
   stopPreview();
-  // Carrousel de l'accueil : la bande-annonce ne boucle pas, sa fin fait passer au titre suivant (évènement « trailerend »).
   const carousel = !!media.closest('[data-hero]');
   const wrap = document.createElement('div');
   wrap.className = 'preview';
@@ -341,9 +297,7 @@ export async function startPreview(media: MediaEl) {
     if (state.preview !== p) return;
     postYT(iframe, 'mute');
     postYT(iframe, 'playVideo');
-    // Accueil : les textes de la diapositive s'estompent pendant la lecture effective (grille : rien à estomper).
     p.unfade = textFade(media.closest<HTMLElement>('.hero-slide'), iframe);
-    // Texte estompé : le logo rejoint « Lecture » (mêmes règles que la fiche).
     if (media.closest('.hero-slide')) p.unglide = quietGlide(media.closest('.hero-slide'), HERO_QUIET);
     if (carousel) {
       p.unend = whenEnded(iframe, () => {
@@ -365,8 +319,6 @@ export async function startPreview(media: MediaEl) {
   p.ro = ro;
   ro.observe(media);
   fitPreview(p);
-  // L'aperçu n'apparaît qu'une fois la lecture lancée : l'écran d'erreur de YouTube ne se voit jamais. Vidéo indisponible :
-  // candidate suivante ; plus aucune, l'aperçu disparaît (le visuel reste) et les boutons « Bande-annonce » aussi.
   p.unguard = guardAmbient(iframe, d, d.trailer, {
     srcFor: (k: string) => ambientSrc(k, !carousel),
     onReveal: () => { if (state.preview === p) requestAnimationFrame(() => wrap.classList.add('is-on')); },
@@ -388,7 +340,6 @@ export async function startPreview(media: MediaEl) {
   });
 }
 
-/* ---------- Fiche sur box Android TV : utilise le pool YouTube réutilisable (ON par défaut) ---------- */
 interface FichePooled {
   wrap: HTMLDivElement | null;
   ro: ResizeObserver | null;
@@ -400,7 +351,6 @@ interface FichePooled {
 }
 let fichePooled: FichePooled | null = null;
 
-/** Arrête l'aperçu YouTube de la fiche monté via le pool réutilisable. */
 export function stopFichePoolPreview(): void {
   if (!fichePooled) return;
   const cur = fichePooled;
@@ -414,10 +364,6 @@ export function stopFichePoolPreview(): void {
   cur.wrap?.remove();
 }
 
-/**
- * Fiche sur box Android TV (data-tv-lite) : bande-annonce YouTube active par défaut via l'unique iframe réutilisable
- * (`loadVideoById`, `vq=medium`, pause au D-pad, destruction immédiate au lancement lecteur / trim mémoire).
- */
 export function startFichePoolPreview(m: { trailer?: string; trailerVO?: boolean; trailers?: unknown }, auto: FichePooled['auto'] = null): void {
   stopFichePoolPreview();
   if (!m.trailer || REDUCE || STILL || !ambientOn() || !fullTrailerAllowed()) return;
@@ -479,7 +425,7 @@ export function cancelDwell() {
 
 export function scheduleDwell(el: MediaEl) {
   cancelDwell();
-  if (!trailersAllowed()) return; // lecteur plein écran : aucun aperçu ne démarre
+  if (!trailersAllowed()) return;
   state.dwell.el = el;
   state.dwell.timer = setTimeout(() => {
     state.dwell.timer = null;

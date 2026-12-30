@@ -7,7 +7,6 @@ afterEach(() => {
   globalThis.fetch = realFetch;
 });
 
-/** Liaison CORE de test : `handler(request)` ; sans handler, core est en panne (exception). Chaque appel est enregistré. */
 function coreBinding(handler) {
   const calls = [];
   return {
@@ -20,7 +19,6 @@ function coreBinding(handler) {
   };
 }
 
-/** Liaison CORE qui joue `steps` dans l'ordre : une erreur est levée, sinon { status, body } ; la dernière étape se répète. */
 function scriptedCore(...steps) {
   let n = 0;
   return coreBinding(() => {

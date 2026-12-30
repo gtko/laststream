@@ -1,4 +1,3 @@
-// Console d'administration : client (en-têtes, élévation puis réessai), métriques, pagination, purge, page de réinitialisation, message `removed`.
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { setActiveProfile, setSession } from '../src/data/session';
@@ -321,8 +320,8 @@ describe('message de salon `removed`', () => {
     onmessage: SocketLike['onmessage'] = null;
     onclose: SocketLike['onclose'] = null;
     onerror: SocketLike['onerror'] = null;
-    send() { /* ignoré */ }
-    close() { /* ignoré */ }
+    send() {}
+    close() {}
   }
 
   it('retire le message du chat et prévient les écouteurs', async () => {

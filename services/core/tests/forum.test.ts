@@ -5,8 +5,6 @@ import { type RunningApp, startApp } from './lt-harness.js';
 import { as, type Cast, castOf, HOOK_TIMEOUT_MS, type Persona } from './social-v2-harness.js';
 import { request } from './user-harness.js';
 
-/** Forum communautaire (LAST-1651) : lecture, écriture, réactions, signalements, modération, accès abonné. */
-
 interface Author {
   pid: string;
   handle?: { full: string };
@@ -62,7 +60,6 @@ let app: RunningApp;
 let cast: Cast;
 let rooms: Map<string, RoomMeta>;
 
-/** Salons simulés : un salon existe de son `init` à son `close`. */
 function fakeParty(): PartyBackend {
   return {
     room: (id) =>
@@ -87,7 +84,6 @@ beforeEach(async () => {
   rooms = new Map();
   app = await startApp({ extra: { party: fakeParty() } });
   cast = await castOf(app);
-  // Le forum n'existe que sur le service en ligne (Stripe configuré) ; accès libre pour tous pendant les tests.
   vi.stubEnv('STRIPE_SECRET_KEY', 'sk_test_fake');
   vi.stubEnv('STRIPE_PRICE_ID', 'price_test');
   vi.stubEnv('LASTADDON_BILLING_FREE_UNTIL', '2030-01-01T00:00:00.000Z');
@@ -243,16 +239,13 @@ describe('forum : modération', () => {
     await as(app, cast.alice, 'POST', `/user/forum/posts/${postId}/report`, { body: { reason: 'spam' } });
     const hiddenForMember = (await read(cast.carol, topic.id)).posts[0];
     expect(hiddenForMember).toMatchObject({ hidden: 'auto', body: '' });
-    // L'équipe voit encore le texte, et la file de modération.
     expect((await read(cast.alice, topic.id)).posts[0]?.body).toBe('Voici un lien douteux');
     expect((await as(app, cast.carol, 'GET', '/user/forum/mod/reports')).status).toBe(403);
     const queue = await as<{ reports: { postId: string; count: number; reasons: string[] }[] }>(app, cast.alice, 'GET', '/user/forum/mod/reports');
     expect(queue.body.reports).toEqual([expect.objectContaining({ postId, count: 3, reasons: expect.arrayContaining(['piracy', 'spam']) })]);
-    // Classé sans suite : rétabli.
     expect((await as(app, cast.alice, 'POST', `/user/forum/mod/reports/${postId}/dismiss`)).status).toBe(204);
     expect((await read(cast.carol, topic.id)).posts[0]?.hidden).toBe('');
     expect((await as<Home>(app, cast.alice, 'GET', '/user/forum')).body.openReports).toBe(0);
-    // Masqué par un modérateur.
     expect((await as(app, cast.alice, 'POST', `/user/forum/posts/${postId}/moderate`, { body: { hide: true } })).status).toBe(204);
     expect((await read(cast.carol, topic.id)).posts[0]?.hidden).toBe('mod');
   });
@@ -282,12 +275,9 @@ describe('forum : modération', () => {
     await read(cast.bob, topic.id);
     const refused = await as<ErrorBody>(app, cast.bob, 'POST', `/user/forum/topics/${topic.id}/posts`, { body: { body: 'coucou' } });
     expect(refused.body.error).toBe('forum_banned');
-    // Le propriétaire ne s'exclut pas.
     expect((await as(app, cast.alice, 'PUT', `/user/forum/mod/bans/${cast.alice.pid}`, { body: { days: 1 } })).status).toBe(403);
-    // Exclusion échue au bout de 7 jours.
     vi.setSystemTime(new Date(Date.parse(NOW) + 8 * 86_400_000));
     await reply(cast.bob, topic.id, 'De retour');
-    // Levée manuelle.
     await as(app, cast.alice, 'PUT', `/user/forum/mod/bans/${cast.bob.pid}`, { body: { days: null } });
     expect((await as<{ bans: unknown[] }>(app, cast.alice, 'GET', '/user/forum/mod/bans')).body.bans).toHaveLength(1);
     expect((await as(app, cast.alice, 'DELETE', `/user/forum/mod/bans/${cast.bob.pid}`)).status).toBe(204);
@@ -302,7 +292,6 @@ describe('forum : modération', () => {
     expect((await as<Home>(app, cast.carol, 'GET', '/user/forum')).body.me.role).toBe('mod');
     const topic = await newTopic(cast.bob);
     expect((await as(app, cast.carol, 'PATCH', `/user/forum/topics/${topic.id}`, { body: { locked: true } })).status).toBe(200);
-    // Un modérateur ne nomme personne et ne s'exclut pas entre pairs.
     expect((await as(app, cast.carol, 'POST', '/user/forum/mod/moderators', { body: { handle: cast.bob.full } })).status).toBe(403);
     expect((await as(app, cast.alice, 'DELETE', `/user/forum/mod/moderators/${cast.carol.pid}`)).status).toBe(204);
     expect((await as<Home>(app, cast.carol, 'GET', '/user/forum')).body.me.role).toBe('member');
@@ -341,7 +330,6 @@ describe('forum : accès abonné', () => {
     expect(me.body.community).toBe(true);
   });
 
-  /** Séance créée par alice (propriétaire) et un sujet libre de bob, avant la fin de l'accès offert. */
   async function seed(): Promise<{ watch: Topic; free: Topic }> {
     const created = await as<{ topic: Topic }>(app, cast.alice, 'POST', '/user/forum/topics', {
       body: { ...WATCH, startsAt: Date.parse(NOW) + 2 * 60 * 60 * 1000 },
@@ -402,7 +390,6 @@ describe('forum : accès abonné', () => {
     const firstPost = (await read(cast.alice, watch.id)).posts[0];
     await paidOnly('PUT', `/user/forum/posts/${firstPost?.id}/reactions`, { emoji: '👍', on: true });
 
-    // Ses profils restent lisibles (choix du profil qui écrit) ; le reste de l'app reste fermé sans abonnement.
     expect((await as(app, cast.carol, 'GET', '/user/profiles')).status).toBe(200);
     expect((await as<ErrorBody>(app, cast.carol, 'GET', '/user/social/me')).status).toBe(402);
   });
@@ -448,7 +435,6 @@ describe('forum : accueil vivant et watch parties', () => {
       [cast.alice.pid, 1],
       [cast.bob.pid, 1],
     ]);
-    // L'extrait masque un spoiler et retire le Markdown.
     at(4000);
     await reply(cast.bob, second.id, '||secret|| et **gras**');
     const again = await as<Home>(app, cast.bob, 'GET', '/user/forum');
@@ -487,7 +473,6 @@ describe('forum : accueil vivant et watch parties', () => {
     const off = await as<{ event: { going: number; mine: boolean } }>(app, cast.carol, 'PUT', `/user/forum/topics/${id}/rsvp`, { body: { on: false } });
     expect(off.body.event).toMatchObject({ going: 1, mine: false });
     expect((await as(app, cast.carol, 'PUT', `/user/forum/topics/${(await newTopic(cast.bob)).id}/rsvp`, { body: { on: true } })).status).toBe(404);
-    // Passé de plus de 3 h : la séance quitte l'accueil et n'accepte plus d'inscription.
     at(7 * HOUR);
     expect((await as<Home>(app, cast.carol, 'GET', '/user/forum')).body.pulse.events).toEqual([]);
     expect((await as<ErrorBody>(app, cast.carol, 'PUT', `/user/forum/topics/${id}/rsvp`, { body: { on: true } })).status).toBe(409);
@@ -553,7 +538,6 @@ describe('forum : feedbacks envoyés depuis l’app (LAST-1654)', () => {
     );
     expect(detail.posts[1]?.body).toBe('**Moi aussi.**\n\n_Envoyé depuis l’app · version 1.0.79 · Windows_');
     expect((detail as TopicDetail & { feedback?: unknown }).feedback).toEqual({ reporters: 2 });
-    // L'équipe voit les références Sentry, les plus récentes d'abord.
     const staff = await read(cast.alice, first.body.topic.id);
     expect((staff as TopicDetail & { feedback?: unknown }).feedback).toEqual({ reporters: 2, sentryEventIds: [EVENT_B, EVENT_A] });
   });

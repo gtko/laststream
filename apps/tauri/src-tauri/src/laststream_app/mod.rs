@@ -1,7 +1,3 @@
-//! Modules repris de l'ancienne coque Windows (IPC et liste blanche, ponts natifs, téléchargements, mise à jour signée,
-//! diagnostics, protocole du lecteur). Les chemins `crate::laststream_app::…` de ces fichiers se résolvent grâce au nom
-//! de ce module.
-
 pub mod addon_http;
 pub mod box_playlist;
 pub mod constants;

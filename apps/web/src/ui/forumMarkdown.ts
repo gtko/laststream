@@ -1,19 +1,14 @@
-/* Forum (LAST-1651) : rendu Markdown réduit, construit en nœuds DOM (jamais d'innerHTML sur un texte de membre).
- * Blocs : paragraphes, titres (#, ##, ###), citations (>), listes (- * 1.), blocs de code (```). En ligne : `code`, **gras**,
- * *italique* ou _italique_, ~~barré~~, ||spoiler|| (flouté, révélé au clic), [texte](https://…), liens nus https://…, et
- * mentions @Nom#TAG. Les liens ne sont que http(s), ouverts dans un nouvel onglet sans référent. */
-
 import { t } from '../i18n';
 const INLINE = new RegExp(
   [
-    '(`[^`\\n]+`)', // 1 code
-    '(\\*\\*[^*\\n]+?\\*\\*)', // 2 gras
-    '(~~[^~\\n]+?~~)', // 3 barré
-    '(\\|\\|[^|\\n]+?\\|\\|)', // 4 spoiler
-    '(\\[[^\\]\\n]{1,200}\\]\\(https?:\\/\\/[^\\s)]{1,2000}\\))', // 5 lien
-    '(https?:\\/\\/[^\\s<>"]{2,2000}[^\\s<>".,;:!?)\\]\'])', // 6 lien nu
-    '(\\*[^*\\n]+?\\*|\\b_[^_\\n]+?_\\b)', // 7 italique
-    '(@[\\p{L}\\p{N}_-][\\p{L}\\p{N} _-]{1,19}#[0-9A-Za-z]{4})', // 8 mention
+    '(`[^`\\n]+`)',
+    '(\\*\\*[^*\\n]+?\\*\\*)',
+    '(~~[^~\\n]+?~~)',
+    '(\\|\\|[^|\\n]+?\\|\\|)',
+    '(\\[[^\\]\\n]{1,200}\\]\\(https?:\\/\\/[^\\s)]{1,2000}\\))',
+    '(https?:\\/\\/[^\\s<>"]{2,2000}[^\\s<>".,;:!?)\\]\'])',
+    '(\\*[^*\\n]+?\\*|\\b_[^_\\n]+?_\\b)',
+    '(@[\\p{L}\\p{N}_-][\\p{L}\\p{N} _-]{1,19}#[0-9A-Za-z]{4})',
   ].join('|'),
   'gu',
 );
@@ -33,11 +28,9 @@ function link(href: string, text: string) {
   return a;
 }
 
-/** Ajoute à `parent` le texte `text` mis en forme (récursif pour gras, italique, barré, spoiler). */
 function renderInline(text: string, parent: HTMLElement, depth = 0): void {
   if (depth > 4) { parent.append(text); return; }
   let last = 0;
-  // Copie locale : l'appel récursif (gras, italique…) ne doit pas déplacer la position de cette boucle.
   const re = new RegExp(INLINE.source, INLINE.flags);
   let m: RegExpExecArray | null;
   while ((m = re.exec(text)) !== null) {
@@ -67,7 +60,6 @@ function renderInline(text: string, parent: HTMLElement, depth = 0): void {
   if (last < text.length) parent.append(text.slice(last));
 }
 
-/** Rend `src` (Markdown du forum) dans un nouvel élément `div.fm`. */
 export function renderMarkdown(src: unknown): HTMLDivElement {
   const root = el('div', 'fm');
   const lines = String(src || '').split('\n');
@@ -87,7 +79,7 @@ export function renderMarkdown(src: unknown): HTMLDivElement {
       const code: string[] = [];
       i++;
       while (i < lines.length && !lines[i].startsWith('```')) code.push(lines[i++]);
-      i++; // fermeture (ou fin du texte)
+      i++;
       const pre = el('pre', 'fm-pre');
       pre.append(el('code', null, code.join('\n')));
       root.append(pre);
@@ -133,7 +125,6 @@ export function renderMarkdown(src: unknown): HTMLDivElement {
   return root;
 }
 
-/** Citation d'un message pour le champ de réponse : « > @Nom#TAG a écrit : » puis le texte cité. */
 export function quoteOf(authorFull: string | null | undefined, body: unknown): string {
   const quoted = String(body || '').split('\n').slice(0, 20).map((l) => '> ' + l).join('\n');
   return t('> **{v}** a écrit :\n{quoted}', { v: (authorFull ? '@' + authorFull : t('Quelqu’un')), quoted }) + '\n\n';

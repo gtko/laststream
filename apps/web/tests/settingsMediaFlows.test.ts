@@ -1,6 +1,3 @@
-// Réglages > Sources, zone d'ajout des serveurs de médias : chaque connexion guidée (partage FTP / WebDAV / SMB, Nextcloud,
-// débrideur, Kodi, Jellyfin, Plex, lien direct) ajoute le serveur et lance sa lecture ; lignes : association à la main,
-// renommage, Échap. Les accès réseau et les lectures sont simulés.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';

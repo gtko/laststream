@@ -1,9 +1,3 @@
-/*
- * Calcul des modèles de personnages (LAST-1719) hors de la page : une inférence DINOv2 prend 200 à 400 ms en WebAssembly,
- * elle figerait l'interface et la vidéo si elle tournait sur le fil principal. La page prépare les pixels (characters.ts),
- * le travailleur exécute les modèles et renvoie les sorties brutes. La page lui transmet les octets des deux modèles
- * (téléchargés par characters.ts) : le travailleur ne touche pas au réseau.
- */
 import * as ort from 'onnxruntime-web/wasm';
 import wasmUrl from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?url';
 import glueUrl from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs?url';
@@ -39,7 +33,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
     const side = op === 'embed' ? EMB_SIZE : HEAD_SIZE;
     const out = await session.run({ [session.inputNames[0]]: new ort.Tensor('float32', data as Float32Array, [1, 3, side, side]) });
     const t = out[session.outputNames[0]];
-    const values = new Float32Array(t.data as Float32Array); // copie : la sortie peut être une vue sur la mémoire du moteur
+    const values = new Float32Array(t.data as Float32Array);
     (self as unknown as Worker).postMessage({ id, ok: true, out: values, dims: t.dims }, [values.buffer]);
   } catch (err) {
     self.postMessage({ id, ok: false, error: String(err && (err as Error).message || err) });

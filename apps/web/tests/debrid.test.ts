@@ -9,8 +9,6 @@ import { DebridManager, MemoryStatusStore, type KeyValueStore } from '../src/sou
 import { applyVerdicts, clientCopiesOf, isClientStream, playableStreams, toSourceViews } from '../src/sources/info';
 import type { Stream } from '../src/data/stream';
 
-/* Débrideurs sur l'appareil : tous les appels réseau sont simulés (aucune clé réelle, aucun appel à un vrai service). */
-
 const H1 = 'a1'.repeat(20);
 const H2 = 'b2'.repeat(20);
 const H3 = 'c3'.repeat(20);
@@ -95,7 +93,6 @@ describe('AllDebrid (réponses simulées)', () => {
     const found = await ad.checkCache([H1, H2, H3]);
     expect(found.get(H1)).toBe(true);
     expect(found.get(H2)).toBe(false);
-    // Ids renvoyés : H1=100 (créé par nous, prêt : supprimé aussi), H2=101 (déjà au compte : jamais supprimé), H3=102 (créé par nous : supprimé).
     const deleted = s.calls.filter((c) => c.url.pathname === '/v4/magnet/delete').map((c) => new URLSearchParams(c.body).get('id'));
     expect(deleted).toEqual(['100', '102']);
     expect(s.calls.every((c) => c.headers.Authorization === `Bearer ${KEY}` && c.url.hostname === 'api.alldebrid.com')).toBe(true);
@@ -261,7 +258,6 @@ describe('transport : navigateur puis pont natif', () => {
     expect(urls).toEqual(['https://cdn.example.com/films/yoroi.mkv']);
     await expect(range('http://cdn.example.com/f.mkv')).rejects.toMatchObject({ code: 'host_not_allowed' });
     await expect(range('https://192.168.1.10/f.mkv')).rejects.toMatchObject({ code: 'host_not_allowed' });
-    // Sans l'option, le comportement des miniatures ne change pas.
     await expect(createRangeFetch({ fetchHttp: netFail, nativeHttp: native })('https://cdn.example.com/f.mkv')).rejects.toMatchObject({ code: 'host_not_allowed' });
   });
   it('hôte public https : nom public seulement', () => {
@@ -348,10 +344,8 @@ describe('gestionnaire multi-fournisseurs', () => {
     expect(onSwitch).toHaveBeenCalledWith('alldebrid', 'torbox');
     expect(m.healthOf('alldebrid')).toMatchObject({ state: 'suspended', until });
     expect(m.available()).toEqual(['torbox']);
-    // Tant que l heure n est pas passée, AllDebrid n est plus appelé.
     await m.resolve([{ infoHash: H2 }]);
     expect(ad.resolveCalls).toBe(1);
-    // Après l heure indiquée, il redevient disponible.
     t = until + 1;
     expect(m.available()).toEqual(['alldebrid', 'torbox']);
   });

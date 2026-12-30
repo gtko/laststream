@@ -1,4 +1,3 @@
-/* Chapitres automatiques côté session : images de la vidéo, sous-titres, découpage, mémoire locale et saut de scène. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const tracks = vi.hoisted(() => ({ list: [] as Array<{ url: string; lang: string }> }));

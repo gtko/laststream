@@ -1,7 +1,3 @@
-/* « Chercher une réplique » dans le lecteur (LAST-1723) : panneau latéral, recherche floue dans les sous-titres (piste
- * affichée, sinon pistes lues pour l'occasion, langue voulue puis langue d'origine ou anglais), saut au bon moment.
- * Tout se passe sur l'appareil, sans service payant. Module chargé à la demande (premier clic ou touche D) : hors budget
- * de démarrage. */
 import '../styles/dialog-search.css';
 import { dialogClock, parseSubtitles } from '@laststream/protocol/dialog';
 import { wantedSubLang } from '../data/langPrefs';
@@ -18,18 +14,15 @@ import type { PlayerEngine, PlayerSession, PlayerUI } from './sessionTypes';
 import { unlockFeature } from '../data/features';
 
 type DialogState = NonNullable<PlayerSession['dialog']>;
-/** Piste de sous-titres lisible pour la recherche (piste du fichier ou externe). */
 type SubTrack = DialogTrack & { url: string; selected?: boolean };
 const ui = (): PlayerUI => S.ui as PlayerUI;
 
 const PANEL = 'dialog';
 const DEBOUNCE_MS = 140;
-/** Recul avant la réplique : on arrive juste avant qu'elle soit dite. */
 const LEAD_SEC = 1.5;
 
 const esc = (s: unknown): string => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** État de la recherche, propre à la session de lecture. */
 function stateOf(p: PlayerSession): DialogState {
   if (!p.dialog) p.dialog = { sources: [], loading: null, loadedFor: null, query: '', results: [] };
   return p.dialog;
@@ -49,7 +42,6 @@ async function fetchText(p: PlayerSession, track: SubTrack): Promise<string> {
   try { return await (await fetch(via)).text(); } catch (_) { return (await (await fetch(track.url)).text()); }
 }
 
-/** Sources de répliques : la piste affichée (calée), puis une ou deux pistes lues pour la recherche. */
 async function loadSources(p: PlayerSession): Promise<DialogSource[]> {
   const s = p.subs;
   const out: DialogSource[] = [];
@@ -57,7 +49,7 @@ async function loadSources(p: PlayerSession): Promise<DialogSource[]> {
   const shown = s.native ? s.nativeCues || [] : s.cues;
   const selected = s.selectedId ? subTracks().find((t) => t.id === s.selectedId) : null;
   if (shown && shown.length) out.push({ cues: shown, offset: s.offset + s.shift, rate: s.rate || 1, lang: (selected && selected.lang) || '' });
-  if (!s.external.length) { try { await ensureExternalSubs(false); } catch (_) { /* sans sous-titres externes : pistes du fichier seules */ } }
+  if (!s.external.length) { try { await ensureExternalSubs(false); } catch (_) {} }
   if (S.P !== p) return out;
   const wanted = [wantedSubLang(activeLangPrefs()), normalizeLang(getLocale()), originalLangOf(p), 'en'].map((l) => normalizeLang(l));
   const tracks = pickDialogTracks(subTracks(), wanted, out.map((o) => o.lang).filter(Boolean), out.length ? 1 : 2);
@@ -89,7 +81,7 @@ function openDialog(): void {
   if (!p || !p.view || !p.engine) return;
   const d = stateOf(p);
   const host = ui().mountPanel(PANEL, tr('Chercher une réplique')) as HTMLElement;
-  // eslint-disable-next-line laststream/no-html-sink -- textes fixes et saisie échappés par esc()
+  // eslint-disable-next-line laststream/no-html-sink
   host.innerHTML =
     '<div class="lp-dlg">' +
     '<form class="lp-dlg-form" data-dlg-form><input class="lp-search lp-dlg-input" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false"' +
@@ -144,7 +136,6 @@ async function runSearch(p: PlayerSession, raw: string): Promise<void> {
 function jump(p: PlayerSession, at: number): void {
   if (!Number.isFinite(at) || S.P !== p || !p.engine) return;
   const to = Math.max(0, at - LEAD_SEC);
-  // Import à l'exécution : sessionActions importe déjà ce module à la demande (pas de cycle au chargement).
   void import('./sessionActions').then((m) => {
     m.seekTo(to);
     ui().closePanel();
@@ -175,20 +166,13 @@ function render(p: PlayerSession): void {
   else if (!d.query) msg = tr('Tape une réplique, même approximative, ou quelques mots de la scène.');
   else if (!d.results.length) msg = tr('Aucune réplique trouvée. Essaie d’autres mots, ou dans la langue d’origine.');
   status.textContent = msg;
-  // eslint-disable-next-line laststream/no-html-sink -- textes des sous-titres échappés (hitHtml, highlightHtml)
+  // eslint-disable-next-line laststream/no-html-sink
   list.innerHTML = d.results.map((r) => hitHtml(r, many)).join('');
 }
 
-/** Recherche dans toute la copie : essais au plus, et attente entre deux (pistes du fichier et sous-titres externes encore en route). */
 const SEARCH_TRIES = 3;
 const SEARCH_RETRY_MS = 5000;
 
-/**
- * Scène culte (LAST-1728) : cherche la réplique dans les sous-titres de la copie lue et recale la scène (début, arrêt) si
- * le moment estimé depuis une autre copie était décalé. Sans réplique sûre, rien ne bouge. Moment inconnu (introuvable
- * dans les sous-titres en ligne) : la réplique est cherchée dans toute la copie ; retrouvée, on y saute ; sinon le film
- * continue depuis le début, avec un message.
- */
 export async function refineScene(p: PlayerSession): Promise<void> {
   const scene = sceneLaunchOf(p.launchOpts);
   if (!scene) return;
@@ -210,8 +194,6 @@ export async function refineScene(p: PlayerSession): Promise<void> {
   if (search) ui().toast(tr('Réplique retrouvée dans cette copie.'), 3000);
 }
 
-/** Moment de la réplique dans les sous-titres de la copie lue (null : introuvable ; undefined : session finie ou scène
- * abandonnée). Moment inconnu : plusieurs essais, les pistes du fichier et les sous-titres externes arrivant après coup. */
 async function sceneAtInCopy(p: PlayerSession, scene: SceneLaunch): Promise<number | null | undefined> {
   const tries = scene.at === null ? SEARCH_TRIES : 1;
   for (let i = 0; ; i++) {
@@ -221,6 +203,6 @@ async function sceneAtInCopy(p: PlayerSession, scene: SceneLaunch): Promise<numb
     if (at !== null || i >= tries - 1) return at;
     await new Promise((r) => setTimeout(r, SEARCH_RETRY_MS));
     if (S.P !== p || p.stopAt === undefined) return undefined;
-    stateOf(p).loadedFor = null; // relit les pistes : celles du fichier ont pu arriver entre-temps
+    stateOf(p).loadedFor = null;
   }
 }

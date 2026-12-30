@@ -1,5 +1,3 @@
-//! Boîtes natives : choix de dossier et messages d'erreur (Retry/Cancel), via tauri-plugin-dialog.
-
 use std::path::PathBuf;
 
 use tauri::{AppHandle, Runtime};
@@ -7,7 +5,6 @@ use tauri_plugin_dialog::{
     DialogExt, MessageDialogButtons, MessageDialogKind, MessageDialogResult,
 };
 
-/// Ok(None) si annulé ; erreur si le chemin choisi n'est pas de l'Unicode valide (même message que la coque Windows).
 pub fn pick_folder<R: Runtime>(
     app: &AppHandle<R>,
     title: &str,
@@ -31,8 +28,6 @@ pub fn pick_folder<R: Runtime>(
     }
 }
 
-/// Boîte « Réessayer / Quitter » ; vrai si l'utilisateur réessaie. Selon la plateforme, le bouton personnalisé
-/// revient en `Ok` ou en `Custom(libellé)` : les deux sont acceptés ; fermer la boîte vaut « Quitter ».
 pub fn retry<R: Runtime>(app: &AppHandle<R>, title: &str, message: &str) -> bool {
     const RETRY: &str = "Réessayer";
     let answer = app

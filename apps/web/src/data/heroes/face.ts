@@ -1,4 +1,3 @@
-/* Calques du visage : tête, oreilles, yeux, sourcils, bouche, masques, coiffures, barbes, accessoires. */
 import type { Ctx, HeadId, HairId } from './types';
 import { circ, f, ln, mirror, p } from './svg';
 import { darken, lighten, mix } from './util';
@@ -13,7 +12,6 @@ export const HEAD_PATHS: Record<HeadId, string> = {
 export function neckSvg(c: Ctx, color: string): string {
   return p(c, 'M56 68V90C60 95 68 95 72 90V68Z', color) +
     f('M64 68H72V90C70 92.5 67 94 64 94Z', darken(color, 0.16), 'opacity=".55"') +
-    // Ombre portée du menton sur le cou.
     f('M56 74C59 82 69 82 72 74V68H56Z', darken(color, 0.28), 'opacity=".55"');
 }
 
@@ -30,7 +28,6 @@ export function earsSvg(c: Ctx): string {
   return ear + mirror(ear);
 }
 
-/** Tête : peau, ombre plate côté droit, reflets, joues. */
 export function headSvg(c: Ctx): string {
   const d = HEAD_PATHS[c.head];
   let s = p(c, d, c.skin, 1.5);
@@ -48,7 +45,6 @@ export function headSvg(c: Ctx): string {
   return s;
 }
 
-/** Nez et bouche. */
 export function noseMouthSvg(c: Ctx): string {
   if (c.covered || c.mask === 'full') return '';
   const lip = mix(c.skin, '#5a1d22', 0.62);
@@ -92,7 +88,6 @@ function eyeShape(c: Ctx, maskedEye: boolean, led: boolean): string {
     `<path d="M-7 .6C-4 -5 4 -5 7 .6" fill="none" stroke="${c.ink}" stroke-width="1.6" stroke-linecap="round"/>`;
 }
 
-/** Yeux (et sourcils si le visage est à découvert). */
 export function eyesSvg(c: Ctx): string {
   if (c.covered || c.mask === 'visor' || c.mask === 'full') return '';
   const masked = c.mask !== 'none';
@@ -117,7 +112,6 @@ export function eyesSvg(c: Ctx): string {
   return s;
 }
 
-/** Masques : loup, demi-masque, cagoule intégrale, visière. */
 export function maskSvg(c: Ctx): string {
   const fill = c.maskC;
   const hi = lighten(fill, 0.35);
@@ -142,11 +136,9 @@ export function maskSvg(c: Ctx): string {
         ln('M47 46C52 43 58 43 62 46', darken(fill, 0.45), 1.4, 'opacity=".7"') + ln('M81 46C76 43 70 43 66 46', darken(fill, 0.45), 1.4, 'opacity=".7"') +
         p(c, 'M44 52C48 47 58 46 62 50L61 58C55 62 47 61 44 56Z', darken(fill, 0.5), 1.1) +
         p(c, 'M84 52C80 47 70 46 66 50L67 58C73 62 81 61 84 56Z', darken(fill, 0.5), 1.1) +
-        // Yeux en fente lumineuse dans la cagoule.
         eyeSlot(c, 53, 54, false) + eyeSlot(c, 75, 54, true);
     }
     case 'visor': {
-      // Visière enveloppante teintée avec barre lumineuse.
       const tint = c.neonColor;
       return p(c, 'M40 44.5C40 40.5 48 39.5 64 39.5C80 39.5 88 40.5 88 44.5L87.5 56C86.5 62.5 80 64.5 74 62.5C70 61 67.5 58.5 64 58.5C60.5 58.5 58 61 54 62.5C48 64.5 41.5 62.5 40.5 56Z', darken(tint, 0.62), 1.5) +
         f('M43 44.5C44 42.5 52 42 64 42C76 42 84 42.5 85 44.5C84 46 76 46.8 64 46.8C52 46.8 44 46 43 44.5Z', tint, 'opacity=".28"') +
@@ -172,7 +164,6 @@ function eyeSlot(c: Ctx, x: number, y: number, flip: boolean): string {
 
 const SHINE = (c: Ctx, d: string): string => ln(d, c.hairL, 1.4, 'opacity=".7"');
 
-/** Cheveux derrière la tête (et par-dessus le buste : longs, afro, queue de cheval). */
 export function hairBackSvg(c: Ctx): string {
   switch (c.hairStyle) {
     case 'long':
@@ -212,7 +203,6 @@ const HAIR_FRONT: Record<HairId, (c: Ctx) => string> = {
 
 export const hairFrontSvg = (c: Ctx): string => HAIR_FRONT[c.hairStyle](c);
 
-/** Barbes : bouc (méchants) ou grande barbe blanche (mages). */
 export function beardSvg(c: Ctx): string {
   if (c.beard === 'none' || c.covered || c.mask === 'full') return '';
   const col = c.beard === 'full' ? c.hair : c.hairD;
@@ -226,7 +216,6 @@ export function beardSvg(c: Ctx): string {
     ln('M56 82C58 88 61 91 64 93', lighten(col, 0.4), 1.1, 'opacity=".6"');
 }
 
-/** Accessoires : oreillette, cicatrice, lunettes, lunettes de soleil, boucle d'oreille. */
 export function accessorySvg(c: Ctx): string {
   switch (c.accessory) {
     case 'headset':

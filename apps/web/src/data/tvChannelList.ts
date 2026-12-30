@@ -1,5 +1,3 @@
-/* Panneau « Chaînes » du lecteur TV : puces de catégorie, recherche instantanée, favoris par profil, fenêtre de rendu.
- * Logique pure, testée. */
 import { normText } from './tvRank';
 import { t as tr } from '../i18n';
 
@@ -42,7 +40,6 @@ const RULES: Array<[ChipId, RegExp]> = [
 
 const isBox = (c: PanelChannel): boolean => !!(c.box || c.boxOnly || c.source === 'box');
 
-/** Puces auxquelles appartient une chaîne (hors « Toutes » et « Favoris », qui dépendent de l'utilisateur). */
 function chipsOf(c: PanelChannel): Set<ChipId> {
   const out = new Set<ChipId>();
   if (isBox(c)) out.add('box');
@@ -59,7 +56,6 @@ export interface ChannelQuery {
 
 const tokens = (q: string): string[] => String(q ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().split(/[^a-z0-9+]+/).map((t) => normText(t)).filter(Boolean);
 
-/** Rang d'une chaîne pour une recherche : 0 = numéro exact, 1 = nom qui commence par la saisie, 2 = contient, -1 = écartée. */
 function searchRank(c: PanelChannel, q: string): number {
   const toks = tokens(q);
   if (!toks.length) return 2;
@@ -71,7 +67,6 @@ function searchRank(c: PanelChannel, q: string): number {
   return name.startsWith(toks.join('')) || name.startsWith(toks[0] ?? '') ? 1 : 2;
 }
 
-/** Chaînes correspondant à la puce et à la recherche, dans l'ordre d'origine (la recherche remonte les meilleurs rangs). */
 export function filterChannels<T extends PanelChannel>(list: readonly T[], query: ChannelQuery): T[] {
   const rows: Array<{ c: T; i: number; r: number }> = [];
   list.forEach((c, i) => {
@@ -84,7 +79,6 @@ export function filterChannels<T extends PanelChannel>(list: readonly T[], query
   return rows.map((x) => x.c);
 }
 
-/** Puces à afficher avec leur effectif : « Toutes » et « Favoris » toujours, les autres seulement si elles contiennent des chaînes. */
 export function chipList(list: readonly PanelChannel[], favs: ReadonlySet<string>): Array<{ id: ChipId; label: string; count: number }> {
   const count = new Map<ChipId, number>();
   list.forEach((c) => chipsOf(c).forEach((id) => count.set(id, (count.get(id) ?? 0) + 1)));
@@ -94,37 +88,22 @@ export function chipList(list: readonly PanelChannel[], favs: ReadonlySet<string
   })).filter((k) => k.id === 'all' || k.id === 'fav' || k.count > 0);
 }
 
-// ---------- Favoris par profil ----------
-
 const FAV_KEY = 'ls_tv_fav';
 
-/** Clé de stockage des favoris : celle d'avant (sans profil) tant qu'aucun profil n'est actif, sinon une clé par profil. */
 export const favStorageKey = (profileId?: string | null): string => (profileId ? `${FAV_KEY}:${profileId}` : FAV_KEY);
 
-/** Ajoute ou retire un id ; renvoie la nouvelle liste (ordre d'ajout conservé) et si l'id est désormais favori. */
 export function toggleId(list: readonly string[], id: string): { list: string[]; on: boolean } {
   const i = list.indexOf(id);
   if (i >= 0) return { list: list.filter((x) => x !== id), on: false };
   return { list: list.concat(id), on: true };
 }
 
-/**
- * Un instantané de chaîne (favori, dernière chaîne) est jouable s'il porte une URL, une source de
- * rechange avec URL, ou une box. Sinon la chaîne n'existe plus (source retirée) et ne doit être
- * ni affichée ni comptée.
- */
 export function isPlayableSnapshot(c: unknown): boolean {
   if (!c || typeof c !== 'object') return false;
   const { url, box, alternatives } = c as { url?: unknown; box?: unknown; alternatives?: unknown };
   return !!url || !!box || (Array.isArray(alternatives) && alternatives.some((a) => !!a && !!(a as { url?: unknown }).url));
 }
 
-// ---------- Rendu fenêtré ----------
-
-/**
- * Lignes à dessiner pour une liste de hauteur fixe : celles visibles plus une marge. Hors navigateur (hauteur de vue
- * inconnue), une fenêtre de `fallbackRows` lignes depuis le haut.
- */
 export function windowRange(scrollTop: number, viewH: number, rowH: number, total: number, overscan = 6, fallbackRows = 14): { start: number; end: number } {
   if (total <= 0 || rowH <= 0) return { start: 0, end: 0 };
   const h = viewH > 0 ? viewH : fallbackRows * rowH;
@@ -134,7 +113,6 @@ export function windowRange(scrollTop: number, viewH: number, rowH: number, tota
   return { start, end };
 }
 
-/** Position de défilement qui centre la ligne `index` dans une vue de hauteur `viewH`. */
 export function centerScroll(index: number, rowH: number, viewH: number, total: number): number {
   const max = Math.max(0, total * rowH - viewH);
   return Math.min(max, Math.max(0, index * rowH - (viewH - rowH) / 2));

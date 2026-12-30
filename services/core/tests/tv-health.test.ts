@@ -4,7 +4,6 @@ import { applyHealth, checkStream, type HealthMap } from '../src/lt/tv-health.js
 
 type Route = () => Response;
 
-/** Réseau simulé : URL → réponse ; absent = 404. Les requêtes sont consignées (URL + en-tête Range). */
 function fakeFetch(routes: Record<string, Route | 'throw'>, calls: { url: string; range?: string }[] = []): typeof fetch {
   return ((input: string | URL | Request, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
@@ -47,7 +46,7 @@ describe('checkStream : manifeste puis segment', () => {
     expect(await check({ 'https://a.example/x.m3u8': () => new Response('x', { status: 503 }) })).toBe('down');
     expect(await check({ 'https://a.example/x.m3u8': html })).toBe('down');
     expect(await check({ 'https://a.example/x.m3u8': hls('#EXTM3U\n#EXT-X-TARGETDURATION:6\n') })).toBe('down');
-    expect(await check({ 'https://a.example/x.m3u8': hls(media) })).toBe('down'); // segment 404
+    expect(await check({ 'https://a.example/x.m3u8': hls(media) })).toBe('down');
     expect(await check({ 'https://a.example/x.m3u8': hls(media), 'https://a.example/seg1.ts': () => new Response(new Uint8Array()) })).toBe('down');
     expect(await check({ 'https://a.example/x.m3u8': hls(media), 'https://a.example/seg1.ts': html })).toBe('down');
     expect(await check({ 'https://a.example/x.m3u8': 'throw' })).toBe('down');
@@ -151,17 +150,16 @@ describe('applyHealth : retrait après échecs consécutifs, retour automatique'
       health = result.health;
       return { names: catalog.channels.map((c) => c.id), result, catalog };
     };
-    expect((await run(0)).names).toEqual(['Bonne', 'Morte']); // 1 échec
-    expect((await run(6)).names).toEqual(['Bonne', 'Morte']); // 2 échecs
+    expect((await run(0)).names).toEqual(['Bonne', 'Morte']);
+    expect((await run(6)).names).toEqual(['Bonne', 'Morte']);
     const third = await run(12);
-    expect(third.names).toEqual(['Bonne']); // 3 échecs : retirée
+    expect(third.names).toEqual(['Bonne']);
     expect(third.result).toMatchObject({ removed: 1, dead: 1 });
     expect(third.catalog.facets.total).toBe(1);
     expect(third.catalog.counts.iptvorg).toBe(1);
     expect(third.catalog.search).toEqual(['bonne']);
     expect(health?.[BAD]?.[0]).toBe(3);
 
-    // La chaîne retirée reste sondée : son flux revient, elle revient.
     const back = await run(18, { ...net, ...live(BAD) });
     expect(back.names).toEqual(['Bonne', 'Morte']);
     expect(health?.[BAD]?.[0]).toBe(0);
@@ -208,7 +206,7 @@ describe('applyHealth : retrait après échecs consécutifs, retour automatique'
     const net = live(GOOD);
     const catalog = catalogOf([channel('Bonne', GOOD, [alt(BAD)]), channel('Cassée', BAD, [alt(BACKUP)])]);
     const result = await applyHealth(catalog, { [BAD]: [3, 1] }, options({ ...net, ...live(BACKUP) }, 0, calls));
-    expect(calls.some((c) => c.url === BACKUP || c.url.endsWith('c.m3u8'))).toBe(true); // repli de la chaîne cassée
+    expect(calls.some((c) => c.url === BACKUP || c.url.endsWith('c.m3u8'))).toBe(true);
     expect(catalog.channels.map((c) => [c.id, c.url, c.alternatives.length])).toEqual([['Bonne', GOOD, 0], ['Cassée', BACKUP, 0]]);
     expect(result.health[BACKUP]?.[0]).toBe(0);
   });
@@ -242,7 +240,7 @@ describe('applyHealth : retrait après échecs consécutifs, retour automatique'
     const before: HealthMap = Object.fromEntries(urls.map((u) => [u, [0, 1] as [number, number]]));
     const result = await applyHealth(catalog, before, options(Object.fromEntries(urls.map((u) => [u, 'throw' as const])), 0));
     expect(result.tripped).toBe(true);
-    expect(result.health[urls[0] as string]?.[0]).toBe(0); // l'échec de ce passage n'est pas compté
+    expect(result.health[urls[0] as string]?.[0]).toBe(0);
   });
 
   it('premier passage sans état et catalogue à 60 % mort : pas de disjoncteur, un échec compté par flux mort', async () => {
@@ -262,7 +260,7 @@ describe('applyHealth : retrait après échecs consécutifs, retour automatique'
     const before: HealthMap = Object.fromEntries([...urls, ...backups].map((u) => [u, [2, 1] as [number, number]]));
     const result = await applyHealth(catalog, before, options({}, 0));
     expect(result.tripped).toBe(false);
-    expect(result.removed).toBe(30); // principaux au 3e échec, replis morts : plus aucun flux
+    expect(result.removed).toBe(30);
     expect(catalog.channels).toHaveLength(0);
   });
 
@@ -284,7 +282,6 @@ describe('applyHealth : dernier succès et rapport de passage', () => {
     ['Bonne', GOOD],
     ['Morte', BAD],
   ];
-  /** Un passage sur un catalogue (par défaut Bonne et Morte), avec l'état du passage précédent. */
   function runner(net: () => Net) {
     let health: HealthMap | undefined;
     return async (hour: number, spec: [string, string][] = PAIR) => {
@@ -332,7 +329,7 @@ describe('applyHealth : dernier succès et rapport de passage', () => {
     const run = runner(() => up);
     const first = await run(0);
     expect(first.health[GOOD]).toEqual([0, sec(0), sec(0)]);
-    expect(first.health[BAD]).toEqual([1, sec(0)]); // jamais réussi : pas de troisième valeur
+    expect(first.health[BAD]).toEqual([1, sec(0)]);
     up = { [GOOD]: () => new Response('panne', { status: 500 }) };
     const down = await run(6);
     expect(down.health[GOOD]).toEqual([1, sec(6), sec(0)]);
@@ -357,8 +354,8 @@ describe('applyHealth : dernier succès et rapport de passage', () => {
     let current: Net = {};
     const run = runner(() => current);
     const morte: [string, string][] = [['Morte', BAD]];
-    await run(0, morte); // 404 : échec
-    await run(6, morte); // 404 : échec
+    await run(0, morte);
+    await run(6, morte);
     current = { [BAD]: () => new Response('non', { status: 429 }) };
     const after = await run(12, morte);
     expect(after.health[BAD]).toEqual([2, sec(12)]);

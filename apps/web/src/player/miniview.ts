@@ -1,13 +1,9 @@
-/* Vue du mini-lecteur : le même élément #lsplayer (donc le même <video>, sans rechargement) devient une vignette fixe 16:9
- * en bas à droite (barre pleine largeur sous 640 px). Ici : boîte et position, glissement avec aimantation aux 4 coins,
- * contrôles de la vignette (lecture/pause, agrandir, fermer, progression) et accessibilité. La géométrie est dans mini.ts. */
 import { LI } from './icons';
 import { clampBox, holeClipFor, isBarLayout, miniLayout, snapCorner, type MiniLayout, type MiniState, type Rect } from './mini';
 import { t as tr } from '../i18n';
 
 const DRAG_THRESHOLD = 6;
 
-/** Crochets du lecteur : état mémorisé (coin), actions des boutons, et rectangle de l'image pour le moteur. */
 export interface MiniHooks {
   state: MiniState;
   action(act: string): void;
@@ -17,15 +13,11 @@ interface Drag { x: number; y: number; box: Rect; moved: boolean; id: number }
 
 const PLAIN_ROLE = { role: 'dialog', 'aria-modal': 'true', 'aria-label': tr('Lecteur vidéo') };
 
-/**
- * `h` : { state: MiniState, action(act), layout(video | null, layout) }. `layout` reçoit le rectangle de l'image (px de la
- * fenêtre) à chaque changement de position ou de taille, `null` quand le mini-lecteur est quitté.
- */
 export function createMiniView(root: HTMLElement, h: MiniHooks) {
   const bar = document.createElement('div');
   bar.className = 'lp-mini';
   bar.hidden = true;
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit fixe : icônes constantes et libellés traduits
+  // eslint-disable-next-line laststream/no-html-sink
   bar.innerHTML =
     '<button type="button" class="lp-mini-btn lp-mini-expand" data-act="expand" aria-label="' + tr('Agrandir le lecteur (I)') + '" title="' + tr('Agrandir (I)') + '">' + LI.expand + '</button>' +
     '<button type="button" class="lp-mini-btn lp-mini-close" data-act="close" aria-label="' + tr('Fermer le lecteur') + '" title="' + tr('Fermer') + '">' + LI.close + '</button>' +
@@ -54,11 +46,9 @@ export function createMiniView(root: HTMLElement, h: MiniHooks) {
     s.height = box.height + 'px';
     s.setProperty('--mini-h', box.height + 'px');
     root.classList.toggle('is-bar', layout.bar);
-    // Barre mobile + mpv : la barre est pleine, sauf le trou de l'image (mpv est dessous, la vignette doit rester transparente).
     s.clipPath = layout.bar && root.classList.contains('is-mpv') ? holeClipFor(layout.box, layout.video, 8) : '';
   }
 
-  /** Recalcule la boîte pour le coin choisi (ou la barre) et prévient le moteur. */
   function layout() {
     if (!active) return;
     const w = win();
@@ -83,7 +73,7 @@ export function createMiniView(root: HTMLElement, h: MiniHooks) {
     if (e.target instanceof Element && e.target.closest('button')) return;
     const r = root.getBoundingClientRect();
     drag = { x: e.clientX, y: e.clientY, box: { left: r.left, top: r.top, width: r.width, height: r.height }, moved: false, id: e.pointerId };
-    try { if (e.pointerId !== undefined) root.setPointerCapture(e.pointerId); } catch (_) { /* ignoré */ }
+    try { if (e.pointerId !== undefined) root.setPointerCapture(e.pointerId); } catch (_) {}
   }
   function onPointerMove(e: PointerEvent): void {
     if (!drag) return;
@@ -98,10 +88,9 @@ export function createMiniView(root: HTMLElement, h: MiniHooks) {
     if (!drag) return;
     const d = drag;
     drag = null;
-    try { if (d.id !== undefined) root.releasePointerCapture(d.id); } catch (_) { /* ignoré */ }
+    try { if (d.id !== undefined) root.releasePointerCapture(d.id); } catch (_) {}
     root.classList.remove('is-dragging');
     if (!d.moved) return;
-    // Aimantation : le coin le plus proche du centre de la vignette.
     justDragged = true;
     setTimeout(() => { justDragged = false; }, 0);
     const b = current ? current.box : d.box;
@@ -112,7 +101,6 @@ export function createMiniView(root: HTMLElement, h: MiniHooks) {
   root.addEventListener('pointermove', onPointerMove);
   root.addEventListener('pointerup', onPointerUp);
   root.addEventListener('pointercancel', onPointerUp);
-  // Un glissement ne doit pas se terminer en « clic = agrandir ».
   root.addEventListener('click', (e) => {
     if (!justDragged) return;
     justDragged = false;
@@ -154,7 +142,6 @@ export function createMiniView(root: HTMLElement, h: MiniHooks) {
       current = null;
       h.layout(null, null);
     },
-    /** Moteur mpv choisi ou quitté pendant le mini-lecteur : la découpe de la barre dépend de la classe `is-mpv`. */
     relayout: layout,
     setTitle(t: string, sub?: string): void {
       title = t || '';
@@ -162,7 +149,6 @@ export function createMiniView(root: HTMLElement, h: MiniHooks) {
       q('.lp-mini-sub').textContent = sub || '';
       if (active) setLabel();
     },
-    /** État du moteur : progression et icône lecture/pause. */
     update(st: { duration?: number; time: number; paused?: boolean } | null): void {
       if (!active || !st) return;
       const pct = st.duration ? Math.min(100, Math.max(0, (st.time / st.duration) * 100)) : 0;
@@ -170,7 +156,7 @@ export function createMiniView(root: HTMLElement, h: MiniHooks) {
       prog.setAttribute('aria-valuenow', String(Math.round(pct)));
       if (paused !== !!st.paused) {
         paused = !!st.paused;
-        // eslint-disable-next-line laststream/no-html-sink -- icône constante
+        // eslint-disable-next-line laststream/no-html-sink
         playBtn.innerHTML = paused ? LI.play : LI.pause;
         playBtn.setAttribute('aria-label', paused ? tr('Lecture') : tr('Pause'));
       }

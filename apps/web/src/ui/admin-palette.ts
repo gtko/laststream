@@ -1,7 +1,3 @@
-/* Palette de commandes de la console d'administration (Ctrl/Cmd+K, ou « / » hors champ de saisie).
- * Groupes : Comptes (recherche serveur, débounce 200 ms), Sections, Actions. Clavier : ↑↓ naviguent, Entrée exécute, Échap ferme.
- * Le focus reste dans la palette et revient à l'élément d'origine. Les actions sensibles passent toujours par confirmDialog ;
- * l'élévation (mot de passe) est demandée avant l'action quand elle l'exige, sinon adminAction la déclenche seul au besoin. */
 import '../styles/admin-palette.css';
 import {
   getCaches, getSettings, hasElevation, listAccounts, obtainElevation, purgeCache, putSettings, rerunTv, suspendAccount,
@@ -15,7 +11,6 @@ import { t as tr } from '../i18n';
 import type { AdminAccount } from '../data/adminApi';
 
 type ConfirmSpec = Parameters<typeof confirmDialog>[0];
-/** Action de la palette (voir defaultActions). */
 export interface PaletteAction {
   id: string;
   label: string;
@@ -35,7 +30,6 @@ type Ref =
   | { kind: 'action'; action: PaletteAction; target?: AdminAccount };
 type Entry = { key: string; label: string; hint: string; ref: Ref };
 type Section = { id: string; label: string; group?: string };
-/** Dépendances de la palette (toutes facultatives). */
 export interface PaletteDeps {
   sections?: Section[];
   go?: (id: string) => void;
@@ -53,7 +47,7 @@ const ICON = '<svg class="adm-pal-icon" viewBox="0 0 16 16" fill="none" stroke="
 const STATUS_MS = 2400;
 let seq = 0;
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
-let current: { id: string; focus: () => void; handle: { close: () => void } } | null = null; // { id, focus(), handle: { close } } : une seule palette ouverte à la fois
+let current: { id: string; focus: () => void; handle: { close: () => void } } | null = null;
 
 const el = (tag: string, attrs: Record<string, unknown> = {}, text?: string | null) => {
   const node = document.createElement(tag);
@@ -69,7 +63,6 @@ const el = (tag: string, attrs: Record<string, unknown> = {}, text?: string | nu
 const EDITABLE_TAGS = ['INPUT', 'TEXTAREA', 'SELECT'];
 const EDITABLE_ROLES = ['textbox', 'combobox'];
 
-/** Champ où l'on tape (saisie, liste, rôle textbox ou combobox, contenteditable) : « / » et Ctrl+K n'ouvrent pas la palette. */
 const isEditable = (target: EventTarget | null) => {
   const node = target as HTMLElement | null;
   if (!node || typeof node.getAttribute !== 'function') return false;
@@ -78,7 +71,6 @@ const isEditable = (target: EventTarget | null) => {
     EDITABLE_TAGS.includes(node.tagName) || EDITABLE_ROLES.includes(node.getAttribute('role') as string);
 };
 
-/** Message lisible d'une erreur : les codes techniques (snake_case) deviennent un message générique. */
 function messageOf(e: unknown) {
   const err = e as { code?: string; message?: unknown } | null;
   if (err && err.code === 'cancelled') return tr('Action annulée.');
@@ -86,16 +78,10 @@ function messageOf(e: unknown) {
   return m && !/^[a-z_]+$/.test(m) ? m : tr('Action impossible pour le moment.');
 }
 
-/** Recherche de comptes par défaut : listAccounts, limité à PALETTE_ACCOUNT_LIMIT. Le débounce est géré par la palette. */
 function searchAccountsDefault(q: string) {
   return listAccounts({ q, limit: PALETTE_ACCOUNT_LIMIT }).then((r) => r.accounts || []);
 }
 
-/**
- * Actions de la console. `forAccount` : une entrée par compte trouvé (« Suspendre <compte> »).
- * `children()` : sous-actions chargées à la demande (préfixes de cache), présentées à la place du parent une fois listées.
- * `run(target)` : appelé après confirmation (si `sensitive`) et élévation (si `elevated`).
- */
 export function defaultActions(ctx: { go?: (id: string) => void } = {}): PaletteAction[] {
   const go = ctx.go || (() => {});
   const setMaintenance = (enabled: boolean) => async () => {
@@ -189,12 +175,6 @@ export function defaultActions(ctx: { go?: (id: string) => void } = {}): Palette
   ];
 }
 
-/**
- * Ouvre la palette (une seule à la fois : un second appel ramène le focus sur celle déjà ouverte).
- * deps : { sections:[{id,label,group}], go(sectionId), openAccount(id), searchAccounts(q)->Promise<AdminAccount[]>,
- *   actions?, confirm?, elevate?, hasElevation?, notify? }. Par défaut : actions de la console, confirmDialog, obtainElevation.
- * Renvoie { close() }.
- */
 export function openPalette(deps: PaletteDeps = {}) {
   if (current) {
     current.focus();
@@ -218,7 +198,7 @@ export function openPalette(deps: PaletteDeps = {}) {
   const opener = document.activeElement as HTMLElement | null;
   const addedModal = !document.body.classList.contains('modal-open');
   const st = { query: '', accounts: [] as AdminAccount[], accountsError: '', searching: false, active: 0 };
-  const children = new Map<string, { status: 'loading' | 'ready' | 'error'; list: PaletteAction[] }>(); // id d'action -> { status: 'loading' | 'ready' | 'error', list }
+  const children = new Map<string, { status: 'loading' | 'ready' | 'error'; list: PaletteAction[] }>();
   let rows: { el: HTMLElement; entry: Entry }[] = [];
   let timer: ReturnType<typeof setTimeout> | undefined;
   let searchId = 0;
@@ -227,7 +207,7 @@ export function openPalette(deps: PaletteDeps = {}) {
   const layer = el('div', { class: 'adm-pal-layer' });
   const dialog = el('div', { class: 'adm-pal', role: 'dialog', 'aria-modal': 'true', 'aria-label': tr('Palette de commandes') });
   const head = el('div', { class: 'adm-pal-head' });
-  head.insertAdjacentHTML('beforeend', ICON); // eslint-disable-line laststream/no-html-sink -- icône SVG constante
+  head.insertAdjacentHTML('beforeend', ICON); // eslint-disable-line laststream/no-html-sink
   const input = el('input', {
     class: 'adm-pal-input', type: 'text', role: 'combobox', 'aria-label': tr('Commande'), 'aria-autocomplete': 'list',
     'aria-expanded': 'true', 'aria-controls': listId, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false',
@@ -428,7 +408,6 @@ export function openPalette(deps: PaletteDeps = {}) {
       e.stopPropagation();
       close();
     } else if (e.key === 'Tab') {
-      // Le champ est le seul élément focusable de la palette : le focus y reste.
       e.preventDefault();
       input.focus({ preventScroll: true });
     }
@@ -462,15 +441,10 @@ export function openPalette(deps: PaletteDeps = {}) {
   return current.handle;
 }
 
-/** Ferme la palette si elle est ouverte. */
 export function closePalette() {
   if (current) current.handle.close();
 }
 
-/**
- * Pose le raccourci global (Ctrl/Cmd+K, « / » hors champ) qui appelle `openFn`. `canOpen()` (facultatif) dit si la palette
- * peut s'ouvrir maintenant ; sinon la touche n'est pas interceptée. Renvoie la fonction qui retire l'écouteur.
- */
 export function installPaletteShortcuts(openFn: () => void, canOpen: () => boolean = () => true) {
   const onKeyDown = (e: KeyboardEvent) => {
     const inField = isEditable(e.target) || isEditable(document.activeElement);

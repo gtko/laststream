@@ -1,4 +1,3 @@
-// Machine d'états des téléchargements : transitions autorisées, interdites, copie et effacement de l'erreur.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { InvalidTransitionError, TRANSITIONS, canTransition, transition } from '../../src/downloads/state';
 import type { DownloadItem, DownloadState } from '../../src/downloads/types';

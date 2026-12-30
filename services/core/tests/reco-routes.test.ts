@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- corps JSON de tests */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { type AdminRig, inviteAndRegister, type Member, request, startAdmin } from './admin-harness.js';
 import { registerRecoAdminRoutes } from '../src/admin/ops-reco.js';
@@ -7,8 +7,6 @@ import { MAX_CANDIDATES, MAX_EVENTS } from '../src/user/reco/routes.js';
 import type { RecoRepo } from '../src/user/repo.js';
 import { UserApiError } from '../src/user/validation.js';
 import { createProfileVia } from './user-harness.js';
-
-/** Algorithme de recommandation : récolte des signaux, goût par profil, classement, suivi dans l'administration. */
 
 let rig: AdminRig;
 let owner: Member;

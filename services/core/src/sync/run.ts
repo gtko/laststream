@@ -1,9 +1,3 @@
-/**
- * Exécution d'une synchro Trakt ou Simkl pour un profil : jetons (rafraîchis au besoin), lecture des deux côtés, fusion
- * (merge.ts), écritures locales en une transaction, envois au service, nouvel instantané. Une synchro sans changement
- * d'un côté ni de l'autre (dernières activités du service et empreinte du profil identiques) s'arrête après deux lectures.
- */
-
 import { decryptJson, encryptJson } from '../config/codec.js';
 import { getServerServices, type ServerServicesEnv } from '../config/server-services.js';
 import type { UserRepo } from '../user/repo.js';
@@ -13,9 +7,7 @@ import { SimklClient } from './simkl.js';
 import { TraktClient } from './trakt.js';
 import type { SyncLinkRecord, SyncService, SyncTokens } from './types.js';
 
-/** Rafraîchir le jeton quand il expire dans moins d'une heure. */
 const REFRESH_MARGIN_MS = 3600_000;
-/** Bail d'une synchro : au-delà, une autre synchro peut repartir (synchro interrompue). */
 const RUN_LEASE_MS = 5 * 60_000;
 const sealPurpose = (service: SyncService, profileId: string): string => `sync-${service}:${profileId}`;
 
@@ -35,14 +27,12 @@ export function openTokens(sealed: string, service: SyncService, profileId: stri
   }
 }
 
-/** Client du service avec les identifiants de l'application, ou null si le propriétaire ne les a pas encore posés. */
 export async function syncProvider(service: SyncService, env: ServerServicesEnv, fetchFn: FetchFn): Promise<SyncProvider | null> {
   const keys = await getServerServices(env);
   if (service === 'trakt') {
     if (!keys.traktClientId || !keys.traktClientSecret) return null;
     return new TraktClient({ clientId: keys.traktClientId, clientSecret: keys.traktClientSecret }, fetchFn);
   }
-  // Simkl : le secret n'existe que pour une application de type « Server apps ».
   if (!keys.simklClientId) return null;
   return new SimklClient({ clientId: keys.simklClientId, clientSecret: keys.simklClientSecret ?? '' }, fetchFn);
 }
@@ -63,12 +53,10 @@ export interface SyncDeps {
   users: UserRepo;
   client: SyncProvider;
   secret: string;
-  /** Attente entre deux écritures (remplacée dans les tests). */
   sleep?: (ms: number) => Promise<void>;
   now?: () => number;
 }
 
-/** Jeton d'accès valide (rafraîchi et réenregistré si besoin). */
 export async function accessToken(link: SyncLinkRecord, deps: SyncDeps): Promise<string> {
   const tokens = openTokens(link.sealed, link.service, link.profileId, deps.secret);
   if (tokens === null) throw new SyncRunError('reconnect');
@@ -87,14 +75,12 @@ export async function accessToken(link: SyncLinkRecord, deps: SyncDeps): Promise
 }
 
 export interface SyncResult {
-  /** Rien n'a changé d'un côté ni de l'autre depuis la dernière synchro. */
   unchanged: boolean;
   counts: MergeCounts;
 }
 
 const defaultSleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Synchronise un profil avec son service. Lève SyncRunError (code lisible par le client). */
 export async function runSync(link: SyncLinkRecord, deps: SyncDeps, force = false): Promise<SyncResult> {
   const nowMs = deps.now?.() ?? Date.now();
   const nowIso = new Date(nowMs).toISOString();
@@ -117,7 +103,6 @@ export async function runSync(link: SyncLinkRecord, deps: SyncDeps, force = fals
     if (l.watched.length || l.libraryAdd.length || l.libraryRemove.length || l.progress.length) await users.applySyncWrites(link.profileId, l);
     await deps.client.push(token, plan.remote, remote, deps.sleep ?? defaultSleep);
     const pushed = plan.remote.history.movies.length + plan.remote.history.shows.length + plan.remote.listAdd.length + plan.remote.listRemove.length > 0;
-    // Nos propres envois changent les dernières activités : on les relit pour que la prochaine synchro puisse s'arrêter tôt.
     const after = pushed ? await deps.client.activity(token) : activity;
     const afterLocal = l.watched.length || l.libraryAdd.length || l.libraryRemove.length || l.progress.length ? localPrint(await users.syncLocalData(link.profileId)) : print;
     await users.patchSyncLink(

@@ -1,9 +1,3 @@
-/* Rétrospective de l'année (#/retro[/année], LAST-1691) et récap mensuel (#/retro/2026-11, LAST-1699) : écrans animés
- * plein écran façon « stories », puis une page de
- * synthèse avec l'image à partager. Calcul côté client (data/retro.ts) : les lectures de l'année du serveur et, pour les
- * titres les plus regardés, les fiches TMDB (cache partagé avec la page Statistiques). Module chargé à la demande.
- * L'image partagée ne contient ni nom de profil, ni date, ni heure : l'année, des chiffres, des titres et le profil cinéphile.
- * Profil enfant : page absente (le routeur refuse la route, comme les statistiques). */
 import '../styles/retro.css';
 import { isKidProfile } from '../data/auth';
 import { tmdb } from '../data/lt';
@@ -20,7 +14,6 @@ import { esc } from './util';
 import { t as tr, intlLocale } from '../i18n';
 import type { Json } from '../data/lt';
 
-/** Écrans ouverts de la rétrospective. */
 interface Stories {
   el: HTMLElement; r: Json; count: number; index: number; timer: number; startedAt: number; remaining: number;
   paused: boolean; raf: number; back: Element | null; held?: boolean;
@@ -28,9 +21,7 @@ interface Stories {
 
 const MONTHS = [tr('janvier'), tr('février'), tr('mars'), tr('avril'), tr('mai'), tr('juin'), tr('juillet'), tr('août'), tr('septembre'), tr('octobre'), tr('novembre'), tr('décembre')];
 const MONTH_LETTER = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
-/** Durée d'un écran avant le suivant (ms). */
 const SLIDE_MS = 7000;
-/** Épisodes affichés sur l'écran « plus grosse session » ; au-delà, « +n ». */
 const BINGE_CHIPS = 12;
 
 const storage = () => {
@@ -62,20 +53,12 @@ const reduceMotion = () => {
 };
 
 let runId = 0;
-/** Résultat affiché (page et écrans) : l'image à partager en est tirée. */
 let current: Json = null;
-/** Écrans ouverts : { el, index, timer, ... } ; null s'ils sont fermés. */
 let stories: Stories | null = null;
 
-/** « novembre 2026 » : mois et année d'un récap mensuel. */
 const monthLabel = (year: number, month: number) => tr('{month} {year}', { month: MONTHS[month - 1], year });
-/** Nom du mois avec une capitale (« Novembre ») : titres de la carte et du premier écran. */
 const capMonth = (month: number) => MONTHS[month - 1].charAt(0).toLocaleUpperCase(intlLocale()) + MONTHS[month - 1].slice(1);
 
-/**
- * Ouvre la rétrospective de `year` (par défaut celle de la saison : voir retroYearFor) pour le profil actif ; avec
- * `month` (1 à 12), le récap de ce mois-là.
- */
 export function showRetro(year?: number | string, month?: number | string) {
   if (isKidProfile()) return undefined;
   teardownFiche();
@@ -84,7 +67,7 @@ export function showRetro(year?: number | string, month?: number | string) {
   const y = Number(year) || retroYearFor(Date.now());
   const m = Number(month) >= 1 && Number(month) <= 12 ? Number(month) : null;
   document.title = m ? tr('Récap de {period} · Laststream', { period: monthLabel(y, m) }) : tr('Rétrospective {year} · Laststream', { year: y });
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local, textes dynamiques (noms, genres, profil) échappés par esc
+  // eslint-disable-next-line laststream/no-html-sink
   detailEl.innerHTML = topBar(false) +
     '<article class="svc-page retro-page" aria-labelledby="retro-title">' +
     '<header class="retro-head"><p class="svc-eyebrow">' + (m ? tr('Récap du mois') : tr('Rétrospective')) + '</p>' +
@@ -94,10 +77,6 @@ export function showRetro(year?: number | string, month?: number | string) {
   return load(y, m);
 }
 
-/**
- * Calcule la rétrospective (`month` : récap mensuel) du profil actif, sans rien afficher : la carte de l'accueil
- * (ui/recapCard.js) s'en sert. Lève si l'historique ne peut pas être lu.
- */
 export async function computeFor(year: number, month: number | null = null) {
   const profile = userStore.currentProfile();
   const items = (await getYearPlays(profile.id, year)).items;
@@ -106,7 +85,6 @@ export async function computeFor(year: number, month: number | null = null) {
   return computeRetro({ plays, metas, year, month });
 }
 
-/** Démontage (navigation ailleurs) : écrans fermés, calcul en cours abandonné. */
 export function teardownRetro() {
   runId++;
   closeStories();
@@ -129,7 +107,6 @@ async function load(year: number, month: number | null) {
   if (!current.empty) openStories(current);
 }
 
-/** Fiches TMDB des titres les plus regardés : cache des statistiques (avec affiche), sinon TMDB, 8 appels à la fois. */
 async function loadMetas(plays: Json[]) {
   const cache = readMetaCache(storage());
   const now = Date.now();
@@ -150,7 +127,6 @@ async function loadMetas(plays: Json[]) {
         metas.set(t.key, entry.meta);
         cache.set(t.key, entry);
       } catch {
-        // Fiche indisponible : le titre compte quand même dans les totaux, sans nom ni genre.
       }
     }
   };
@@ -168,13 +144,11 @@ function paintError(year: number, month: number | null) {
   body.querySelector('[data-retro-retry]')?.addEventListener('click', () => { void showRetro(year, month ?? undefined); });
 }
 
-// ---------- Page de synthèse ----------
-
 function paintPage(r: Json) {
   const body = detailEl.querySelector('#retro-body');
   if (!body) return;
   if (r.empty) {
-    // eslint-disable-next-line laststream/no-html-sink -- gabarit local, textes dynamiques (noms, genres, profil) échappés par esc
+    // eslint-disable-next-line laststream/no-html-sink
     body.innerHTML = '<div class="retro-empty"><p class="retro-empty-t">' + (r.month ? esc(tr('Rien à rembobiner pour {period}', { period: monthLabel(r.year, r.month) })) : tr('Rien à rembobiner pour {year}', { year: r.year })) + '</p>' +
       '<p>' + (r.month
         ? tr('Le récap compte les films et les épisodes lus dans Laststream ce mois-là. Les titres seulement marqués « vu » n’y figurent pas.')
@@ -182,7 +156,7 @@ function paintPage(r: Json) {
       '<a class="btn btn-ghost" href="#/" data-go>' + tr('Retour à l’accueil') + '</a></div>';
     return;
   }
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local, textes dynamiques (noms, genres, profil) échappés par esc
+  // eslint-disable-next-line laststream/no-html-sink
   body.innerHTML = '<div class="retro-summary">' + summaryCard(r) +
     '<div class="retro-actions">' +
     '<button type="button" class="btn btn-primary" data-retro-play>' + tr('Revoir la rétrospective') + '</button>' +
@@ -202,25 +176,18 @@ function footText(r: Json) {
   return parts.join(' ');
 }
 
-/**
- * Affiches de la carte : le film et la série de l'année d'abord, puis les suivants, trois au plus (avec affiche).
- * La première est au centre, les deux autres en éventail.
- */
 function cardPicks(r: Json) {
   const pool = [r.topMovies[0], r.topSeries[0], r.topMovies[1], r.topSeries[1], r.topMovies[2], r.topSeries[2]];
   return pool.filter((t) => t && t.poster).slice(0, 3);
 }
 
-/** Libellés « film / série de l'année » ou « du mois ». */
 const pickLabels = (r: Json) => (r.month ? [tr('Film du mois'), tr('Série du mois')] : [tr('Film de l’année'), tr('Série de l’année')]);
 
-/** Chiffre vedette de la carte : les heures, ou les minutes d'une année de moins d'une heure. */
 function heroTime(r: Json) {
   const m = r.totals.minutes;
   return m >= 60 ? [int(hours(m)), tr('heures devant l’écran')] : [int(m), tr('minutes devant l’écran')];
 }
 
-/** Ligne de chiffres sous les heures : films et épisodes (ceux qui existent). */
 function countsLine(r: Json) {
   const parts = [];
   if (r.totals.movies) parts.push(r.totals.movies === 1 ? tr('1 film') : tr('{n} films', { n: int(r.totals.movies) }));
@@ -228,10 +195,6 @@ function countsLine(r: Json) {
   return parts.join(' · ');
 }
 
-/**
- * Carte récapitulative (page et dernier écran) : la même composition que l'image partagée, à l'échelle de la carte
- * (tailles en unités de conteneur). Année, affiches en éventail, heures, profil cinéphile, film et série de l'année.
- */
 function summaryCard(r: Json) {
   const p = personaText(r.persona);
   const picks = cardPicks(r);
@@ -253,23 +216,15 @@ function summaryCard(r: Json) {
     '</section>';
 }
 
-// ---------- Carte de l'accueil (récap mensuel, ui/recapCard.js) ----------
-
-/** Titre de la notification et de la carte : « Ton récap de novembre est prêt ». */
 export function recapTitle(r: Json) {
   return tr('Ton récap de {month} est prêt', { month: MONTHS[r.month - 1] });
 }
 
-/** Ligne de chiffres : « 38 h · 4 films · 22 épisodes ». */
 export function recapLine(r: Json) {
   const [v, unit] = r.totals.minutes >= 60 ? [int(hours(r.totals.minutes)), tr('h')] : [int(r.totals.minutes), tr('min')];
   return [v + ' ' + unit, countsLine(r)].filter(Boolean).join(' · ');
 }
 
-/**
- * Grande carte en tête de l'accueil : affiches en éventail, mois, heures, profil cinéphile ; toute la carte ouvre le récap.
- * `offerNotify` : bouton « Me prévenir chaque mois » (navigateur qui sait notifier, question pas encore posée).
- */
 export function recapCardHTML(r: Json, ym: string, offerNotify: boolean) {
   const p = personaText(r.persona);
   const picks = cardPicks(r);
@@ -292,9 +247,6 @@ export function recapCardHTML(r: Json, ym: string, offerNotify: boolean) {
     '</section>';
 }
 
-// ---------- Écrans animés ----------
-
-/** Écrans de la rétrospective, dans l'ordre ; ceux sans données sont omis. */
 function buildSlides(r: Json) {
   const slides: { theme: string; html: string }[] = [];
   const add = (theme: string, html: string) => slides.push({ theme, html });
@@ -398,7 +350,7 @@ function openStories(r: Json) {
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
   el.setAttribute('aria-label', r.month ? tr('Récap de {period}', { period: monthLabel(r.year, r.month) }) : tr('Rétrospective {year}', { year: r.year }));
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local, textes dynamiques (noms, genres, profil) échappés par esc
+  // eslint-disable-next-line laststream/no-html-sink
   el.innerHTML = '<div class="rs-bg" aria-hidden="true"><i></i><i></i><i></i></div>' +
     '<div class="rs-progress" aria-hidden="true">' + slides.map(() => '<span><i></i></span>').join('') + '</div>' +
     '<button type="button" class="rs-x" data-rs-close aria-label="' + esc(tr('Fermer')) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
@@ -455,7 +407,6 @@ function go(i: number) {
   s.paused = false;
   s.el.classList.remove('is-paused');
   runCounters(slides[index]);
-  // Dernier écran : il reste affiché (boutons Partager / Terminer), sans minuterie.
   if (index === s.count - 1) { clearTimeout(s.timer); bars[index]?.classList.add('is-done'); return; }
   arm();
 }
@@ -490,7 +441,6 @@ function resume() {
   s.timer = window.setTimeout(() => go(s.index + 1), s.remaining);
 }
 
-/** Compteurs animés (`data-count`) de l'écran affiché : de 0 à la valeur en ~1,2 s. */
 function runCounters(slide: HTMLElement | undefined) {
   if (!slide || !stories) return;
   cancelAnimationFrame(stories.raf);
@@ -517,7 +467,6 @@ function onClick(e: Json) {
   if (target?.closest('[data-rs-prev]')) { go(s.index - 1); return; }
   if (target?.closest('[data-rs-next]')) { go(s.index + 1); return; }
   if (target?.closest('button, a')) return;
-  // Toucher ailleurs : tiers gauche = précédent, le reste = suivant (comme les stories). Un appui long a seulement mis en pause.
   if (s.held) { s.held = false; return; }
   const x = e.clientX / Math.max(1, window.innerWidth);
   go(x < 1 / 3 ? s.index - 1 : s.index + 1);
@@ -553,9 +502,6 @@ function onVisibility() {
   if (document.hidden) pause(); else if (stories && !stories.held) resume();
 }
 
-// ---------- Image à partager ----------
-
-/** Image à partager (voir drawShareImage) : partage du système si possible, sinon téléchargement. */
 async function shareImage(r: Json) {
   let blob: Blob;
   try {
@@ -585,7 +531,6 @@ async function shareImage(r: Json) {
   toast(tr('Image enregistrée : {name}', { name }));
 }
 
-/** Tronque `text` avec « … » pour tenir dans `max` pixels. */
 function fit(ctx: CanvasRenderingContext2D, text: string, max: number) {
   if (ctx.measureText(text).width <= max) return text;
   let s = text;
@@ -593,7 +538,6 @@ function fit(ctx: CanvasRenderingContext2D, text: string, max: number) {
   return s.trimEnd() + '…';
 }
 
-/** Coupe `text` en deux lignes au plus de `max` pixels (la seconde tronquée avec « … »). */
 function wrap2(ctx: CanvasRenderingContext2D, text: string, max: number) {
   if (ctx.measureText(text).width <= max) return [text];
   const words = text.split(' ');
@@ -604,10 +548,6 @@ function wrap2(ctx: CanvasRenderingContext2D, text: string, max: number) {
   return [first, fit(ctx, words.slice(i).join(' '), max)];
 }
 
-/**
- * Affiche TMDB pour le canevas (CORS anonyme, sinon le canevas serait « sali » et l'export refusé). `null` si elle ne
- * charge pas en 5 s : la carte dessine alors une tuile colorée à sa place.
- */
 function loadPoster(path: string | undefined) {
   if (!path) return Promise.resolve(null);
   return new Promise<HTMLImageElement | null>((resolve) => {
@@ -618,12 +558,10 @@ function loadPoster(path: string | undefined) {
     img.decoding = 'async';
     img.onload = () => done(img);
     img.onerror = () => done(null);
-    // Paramètre propre au canevas : une copie déjà en cache sans en-têtes CORS (balise <img>) ne doit pas être réutilisée.
     img.src = IMG('w500', path) + (IMG('w500', path).includes('?') ? '&' : '?') + 'cors=1';
   });
 }
 
-/** Dessine `img` en couvrant le rectangle (recadrage centré), comme object-fit: cover. */
 function drawCover(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number, w: number, h: number) {
   const k = Math.max(w / img.naturalWidth, h / img.naturalHeight);
   const sw = w / k;
@@ -631,10 +569,6 @@ function drawCover(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: numb
   ctx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, x, y, w, h);
 }
 
-/**
- * Image 1080 × 1920 : même composition que la carte (summaryCard). Fond tiré de l'affiche principale, année, affiches en
- * éventail, heures, profil cinéphile, film et série de l'année. Ni nom de profil, ni date, ni heure.
- */
 async function drawShareImage(r: Json) {
   const W = 1080;
   const H = 1920;
@@ -649,7 +583,6 @@ async function drawShareImage(r: Json) {
   const picks = cardPicks(r);
   const imgs = await Promise.all(picks.map((t) => loadPoster(t.poster)));
 
-  // Fond : affiche principale floue et assombrie, lueur chaude en haut à droite.
   ctx.fillStyle = '#0c0816';
   ctx.fillRect(0, 0, W, H);
   if (imgs[0]) {
@@ -685,7 +618,6 @@ async function drawShareImage(r: Json) {
   ctx.fillText(r.month ? fit(ctx, capMonth(r.month), inner) : String(r.year), X - 6, r.month ? 310 : 330);
   spacing(0);
 
-  // Affiches en éventail : la principale au centre, les deux autres inclinées derrière.
   const tile = (img: HTMLImageElement | null, t: Json, cx: number, top: number, w: number, angle: number) => {
     const h = w * 1.5;
     ctx.save();

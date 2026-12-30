@@ -1,15 +1,4 @@
 #!/usr/bin/env bash
-# Vérifie qu'un APK ou un AAB prend en charge les pages mémoire de 16 Ko : chaque segment LOAD des bibliothèques natives
-# 64 bits (arm64-v8a, x86_64) doit être aligné sur 16 Ko au moins.
-#
-# Pourquoi : Google Play refuse toute mise à jour d'une appli ciblant Android 15+ dont les .so 64 bits sont alignés sur
-# 4 Ko (« L'appli doit prendre en charge les tailles de page de mémoire de 16 ko », bloquant depuis le 1er nov. 2025), et
-# ces appareils ne chargent pas une telle bibliothèque. La v1.0.208 publiée sur Play avait la lib Rust alignée sur 4 Ko
-# (corrigé dans build.rs, PR #306) ; ce contrôle tourne sur l'AAB réellement envoyé à Play, pas seulement sur celui de la CI.
-#
-# Les bibliothèques sont compressées dans l'archive (jniLibs.useLegacyPackaging = true) : l'alignement zip ne compte pas.
-#
-# Usage : check-16k-pages.sh chemin/vers/app.aab|app.apk
 set -euo pipefail
 
 archive="${1:?usage: check-16k-pages.sh app.aab|app.apk}"

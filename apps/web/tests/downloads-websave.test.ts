@@ -1,5 +1,3 @@
-// Téléchargement web « Sur cet appareil » (LAST-498) : destination, nom de fichier, permission du dossier, écriture en flux,
-// blocage CORS (hébergeurs AllDebrid), onglet du navigateur. Aucun réseau : `fetch` et le dossier sont simulés.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { downloadDestination, registerDownloadPlatform, resetDownloadsForTests, resolveDeviceLink, type SourceChoice } from '../src/downloads/service';
 import { getWebDestination, setWebDestination } from '../src/downloads/settings';
@@ -9,7 +7,6 @@ import {
 } from '../src/downloads/webSave';
 import { HTTP_URL, httpStream, viewOf } from './downloads-fixtures';
 
-/** Dossier en mémoire : fichiers écrits, fichiers supprimés, permission réglable. */
 function fakeFolder(opts: { permission?: 'granted' | 'prompt' | 'denied'; grant?: 'granted' | 'denied'; writeFails?: boolean; existing?: string[] } = {}) {
   const files = new Map<string, number[]>((opts.existing ?? []).map((n) => [n, [9, 9]]));
   const removed: string[] = [];
@@ -55,7 +52,6 @@ const bodyOf = (...parts: number[][]): ReadableStream<Uint8Array> =>
     },
   });
 
-/** `fetch` simulé : réponse donnée, ou TypeError (ce que lève le navigateur quand CORS refuse la lecture). */
 const fetchOk = (status = 200, parts: number[][] = [[1, 2, 3], [4, 5]], length?: number): typeof fetch =>
   (async () => new Response(bodyOf(...parts), { status, headers: length ? { 'content-length': String(length) } : {} })) as unknown as typeof fetch;
 const fetchCors: typeof fetch = (async () => {

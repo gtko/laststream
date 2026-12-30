@@ -7,10 +7,6 @@ import java.net.Socket
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.concurrent.thread
 
-/**
- * Serveur HTTP/1.1 minimal pour les tests (java.base seulement : `com.sun.net.httpserver` n'est pas visible du compilateur
- * Kotlin d'Android). Une réponse par connexion (`Connection: close`).
- */
 class MiniServer {
     class Exchange(val path: String, private val requestHeaders: Map<String, String>, private val out: OutputStream) {
         val responseHeaders = LinkedHashMap<String, String>()
@@ -23,14 +19,12 @@ class MiniServer {
             out.write(sb.toString().toByteArray())
         }
 
-        /** Réponse avec `Content-Length`. */
         fun send(status: Int, body: ByteArray) {
             head(status, if (status == 204) "" else "Content-Length: ${body.size}\r\n")
             out.write(body)
             out.flush()
         }
 
-        /** Annonce `length` octets, en envoie `partial` puis garde la connexion ouverte `holdMs` (lecture bloquée côté client). */
         fun sendPartialThenHold(status: Int, length: Long, partial: ByteArray, holdMs: Long) {
             head(status, "Content-Length: $length\r\n")
             out.write(partial)
@@ -38,7 +32,6 @@ class MiniServer {
             Thread.sleep(holdMs)
         }
 
-        /** Réponse sans taille annoncée (chunked). */
         fun sendChunked(status: Int, body: ByteArray, chunk: Int = 64 * 1024) {
             head(status, "Transfer-Encoding: chunked\r\n")
             var i = 0

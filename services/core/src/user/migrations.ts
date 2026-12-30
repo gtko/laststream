@@ -3,19 +3,13 @@ import { PROFILE_SOCIAL_BACKFILL_SQL } from './social-backfill-sql.js';
 import { backfillProfileIdentities } from './social-handles.js';
 import type { SqlDb } from './sql.js';
 
-/** Migration versionnée. Les versions appliquées sont tracées dans `schema_migrations`. */
 export interface Migration {
   readonly version: number;
   readonly name: string;
   readonly sql: string;
-  /** Étape de données facultative, exécutée après `sql` dans la même transaction (ex. tirages aléatoires). */
   readonly run?: (db: SqlDb) => void;
 }
 
-/**
- * Schéma des données utilisateur. `title_ref` identifie un titre : `tmdb:<id>` quand l'identifiant TMDB est connu,
- * sinon `imdb:<tt…>` (import Stremio sans jeton TMDB). Les films ont season = episode = 0.
- */
 export const MIGRATIONS: readonly Migration[] = [
   {
     version: 1,
@@ -999,8 +993,6 @@ export const MIGRATIONS: readonly Migration[] = [
         received_at TEXT NOT NULL
       );
     `,
-    // Les quotas de billets ne sont pas touchés ici : la règle « 2 billets » est propre au service en ligne et se règle
-    // dans /admin (un serveur auto-hébergé garde ses réglages).
   },
   {
     version: 37,
@@ -1138,8 +1130,6 @@ export const MIGRATIONS: readonly Migration[] = [
   {
     version: 40,
     name: 'abonnement payé avant le compte : lien d inscription rattaché au paiement',
-    // Un visiteur sans compte paie sur Stripe ; le paiement crée un lien d'inscription (invites, sans parrain). Le compte
-    // créé avec ce lien reprend le client et l'abonnement Stripe (claimed_by).
     sql: `
       CREATE TABLE paid_signups (
         checkout_session_id TEXT PRIMARY KEY,
@@ -1293,10 +1283,6 @@ export const MIGRATIONS: readonly Migration[] = [
   ...LATER_MIGRATIONS,
 ];
 
-/**
- * Applique les migrations en attente, chacune dans sa propre transaction. Refuse une base plus récente que le code
- * (version inconnue) plutôt que de risquer une corruption.
- */
 export function migrate(db: SqlDb, migrations: readonly Migration[] = MIGRATIONS): void {
   db.exec(
     'CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at TEXT NOT NULL)',

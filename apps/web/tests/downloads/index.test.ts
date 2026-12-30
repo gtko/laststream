@@ -1,4 +1,3 @@
-// Index persisté des téléchargements : mémoire, IndexedDB simulée (jsdom n'en a pas), repli sans exception.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { IdbDownloadIndex, MemoryDownloadIndex, createDownloadIndex } from '../../src/downloads/index';
 import type { DownloadItem } from '../../src/downloads/types';
@@ -18,28 +17,18 @@ function item(id = 'tt1', overrides: Partial<DownloadItem> = {}): DownloadItem {
   };
 }
 
-/** Laisse passer les microtâches et les requêtes simulées. */
 const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 type Kind = 'put' | 'delete' | 'getAll';
 
 interface FakeOptions {
-  /** L'ouverture signale une erreur (IndexedDB refusée). */
   failOpen?: boolean;
-  /** L'accès à `indexedDB.open` lève une exception. */
   throwOpen?: boolean;
-  /** Requête qui échoue : la transaction avorte. Modifiable pendant le test. */
   failOn?: Kind;
-  /** Écriture dont la transaction avorte à la validation (ex. QuotaExceededError), sans effet. Modifiable pendant le test. */
   abortOn?: 'put' | 'delete';
-  /** Retient la validation (oncomplete) des transactions jusqu'à `releaseCommits()`. Modifiable pendant le test. */
   holdCommit?: boolean;
 }
 
-/**
- * IndexedDB minimale (open, transaction, objectStore, getAll, put et delete avec keyPath `id`), réponses asynchrones.
- * Une écriture ne prend effet qu'à la validation : une transaction avortée ne laisse rien en base.
- */
 function fakeIndexedDb(opts: FakeOptions = {}) {
   const data = new Map<string, DownloadItem>();
   const openCalls = { count: 0 };
@@ -72,7 +61,6 @@ function fakeIndexedDb(opts: FakeOptions = {}) {
       for (const w of writes) w.apply();
       tx.oncomplete?.();
     };
-    /** Requête simulée : succès ou échec (qui avorte la transaction) arrive en microtâche. */
     const request = <T>(kind: Kind, run: () => T) => {
       const r: { result?: T; error?: unknown; onsuccess?: () => void; onerror?: () => void } = {};
       queueMicrotask(() => {
@@ -85,7 +73,6 @@ function fakeIndexedDb(opts: FakeOptions = {}) {
         r.result = run();
         r.onsuccess?.();
         if (kind !== 'getAll') {
-          // La validation vient après la requête, comme dans IndexedDB : oncomplete n'arrive jamais avant onsuccess.
           if (opts.holdCommit) held.push(commit);
           else queueMicrotask(commit);
         }
@@ -144,9 +131,7 @@ function fakeIndexedDb(opts: FakeOptions = {}) {
     openCalls,
     opts,
     state,
-    /** Une autre fenêtre demande une version plus récente de la base. */
     versionChange: () => db.onversionchange?.(),
-    /** Valide les transactions retenues (`holdCommit`). */
     releaseCommits: () => {
       for (const commit of held.splice(0)) commit();
     },
@@ -264,7 +249,6 @@ describe('IdbDownloadIndex avec IndexedDB simulée', () => {
     idb.opts.failOn = 'put';
     await expect(idx.put(item('b'))).resolves.toBeUndefined();
 
-    // Après la panne, plus aucune écriture partagée : tout passe par la mémoire, et `a` (déjà connu) reste listé.
     idb.opts.failOn = undefined;
     await idx.put(item('c'));
     expect(idb.data.has('b')).toBe(false);
@@ -365,7 +349,7 @@ describe('IdbDownloadIndex avec IndexedDB simulée', () => {
     vi.stubGlobal('indexedDB', idb.factory);
     const idx = new IdbDownloadIndex();
     await idx.put(item('a'));
-    idb.data.set('x', item('x')); // écrit par une autre fenêtre
+    idb.data.set('x', item('x'));
     expect((await idx.all()).map((i) => i.id).sort()).toEqual(['a', 'x']);
 
     idb.opts.failOn = 'getAll';

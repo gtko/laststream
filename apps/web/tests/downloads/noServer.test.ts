@@ -1,5 +1,4 @@
 // @vitest-environment node
-// Hors ligne (ODY-198) : aucune requête au serveur Laststream, aucune fuite de lien débridé, aucun import de src/data ni du débrideur.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -18,7 +17,6 @@ const until = (fn: () => void | Promise<void>) => vi.waitFor(fn, { timeout: 5000
 
 const content = (n: number): Uint8Array => Uint8Array.from({ length: n }, (_, i) => (i * 17 + 3) % 251);
 
-/** Magasin en mémoire, avec la liste des identifiants ouverts. */
 function memoryStore(): DownloadStore & { files: Map<string, number[]> } {
   const files = new Map<string, number[]>();
   return {
@@ -41,10 +39,8 @@ function memoryStore(): DownloadStore & { files: Map<string, number[]> } {
           b.length = len;
         },
         async finalize() {
-          /* rien à faire en mémoire */
         },
         async close() {
-          /* rien à libérer en mémoire */
         },
       };
     },
@@ -60,7 +56,6 @@ function memoryStore(): DownloadStore & { files: Map<string, number[]> } {
   };
 }
 
-/** Hébergeur simulé : une seule URL valide (avec la clé), qui expire une fois pour forcer une re-résolution. */
 function fakeHost() {
   const file = content(SIZE);
   const urls: string[] = [];
@@ -109,7 +104,6 @@ describe('hors ligne : pas de serveur Laststream', () => {
     await until(() => expect(m.get(item.id)?.state).toBe('done'));
 
     expect(fetchSpy).not.toHaveBeenCalled();
-    // Chaque requête a visé l'hôte du lien résolu, et seulement lui.
     expect(host.urls.length).toBeGreaterThan(0);
     for (const u of host.urls) expect(new URL(u).hostname).toBe('cdn.example.test');
   });
@@ -151,7 +145,6 @@ describe('hors ligne : aucune fuite du lien débridé', () => {
     const ok = await m.enqueue({ metaId: 'tt0001', title: 'Film', source: SOURCE });
     await until(() => expect(m.get(ok.id)?.state).toBe('done'));
 
-    // Second cas : le transport échoue en levant un message qui contient le lien ; l'échec doit rester sans lien.
     const leakyIndex = new MemoryDownloadIndex();
     const leaky = new DownloadManager({
       resolver: { resolve: host.resolve },

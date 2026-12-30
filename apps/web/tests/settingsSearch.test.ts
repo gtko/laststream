@@ -1,4 +1,3 @@
-// Recherche dans les Réglages : filtre les lignes de tous les panneaux, ouvre le résultat choisi.
 import { describe, expect, it, vi } from 'vitest';
 
 import { bindSettingsSearch } from '../src/ui/settingsSearch';
@@ -49,8 +48,8 @@ describe('recherche dans les Réglages', () => {
     expect(key(input, 'Enter').defaultPrevented).toBe(true);
     expect(open).toHaveBeenLastCalledWith('playback', root.querySelectorAll('.set-row')[1]);
     expect(input.value).toBe('');
-    expect(key(input, 'Enter').defaultPrevented).toBe(false); // plus de résultat
-    expect(key(input, 'Escape').defaultPrevented).toBe(false); // champ vide : Échap garde son rôle habituel
+    expect(key(input, 'Enter').defaultPrevented).toBe(false);
+    expect(key(input, 'Escape').defaultPrevented).toBe(false);
     type(root, 'qualite');
     root.querySelectorAll<HTMLElement>('[data-set-hit]')[1]!.click();
     expect(open).toHaveBeenLastCalledWith('audio', root.querySelector('[data-cat="audio"] .set-row'));
@@ -59,7 +58,7 @@ describe('recherche dans les Réglages', () => {
     expect(input.value).toBe('');
     expect(hits(root)).toEqual([]);
     root.querySelector('[data-set-results]')!.remove();
-    type(root, 'sous'); // page en cours de rendu : rien à afficher, pas d'erreur
+    type(root, 'sous');
     root.remove();
   });
 });

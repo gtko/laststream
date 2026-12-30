@@ -1,7 +1,3 @@
-/* Téléphone télécommande (LAST-1690), côté téléphone : page légère ouverte par le QR code (#/telecommande/<id>.<clé>),
- * chargée à la place de l'application (boot.ts) : ni compte, ni accueil, ni lecteur. La clé du QR code (usage unique) est
- * échangée contre un jeton gardé sur ce téléphone, puis retirée de l'adresse. Les commandes partent par la WebSocket ; l'état
- * de lecture de l'écran revient par elle. Tous les textes venus de l'écran sont posés en textContent. */
 import { CLOSE, PHONE_KEY, deviceName, phoneRoute, readPair, writePair, type StoredPair } from './link';
 import { pageHTML, renderPlayer, renderTime, showSheet, showTab, stepVolume, type PlayerState, type Tab, type Track } from './phoneView';
 import { attachTouchpad } from './touchpad';
@@ -17,7 +13,7 @@ function mountPhone(): void {
   const route = phoneRoute(location.hash || '');
   document.title = t('Télécommande') + ' · Laststream';
   document.body.className = 'rp-body';
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit fixe, sans donnée externe (les textes de l'écran passent par textContent)
+  // eslint-disable-next-line laststream/no-html-sink
   document.body.innerHTML = pageHTML();
   const $ = <T extends Element = HTMLElement>(sel: string): T => document.querySelector(sel) as T;
   const statusEl = $('[data-status]');
@@ -45,7 +41,7 @@ function mountPhone(): void {
   function send(c: Command): void {
     if (ws && ws.readyState === WebSocket.OPEN) {
       ws.send(JSON.stringify({ t: 'cmd', c }));
-      try { navigator.vibrate?.(8); } catch (_) { /* vibreur absent */ }
+      try { navigator.vibrate?.(8); } catch (_) {}
     }
   }
 
@@ -71,8 +67,7 @@ function mountPhone(): void {
       stopWith(t('Pas de connexion. Vérifie le réseau puis scanne à nouveau.'));
       return false;
     } finally {
-      // La clé ne sert qu'une fois : elle sort de l'adresse (historique, partage de l'onglet).
-      try { history.replaceState(null, '', location.pathname + location.search + '#/telecommande/' + route.id); } catch (_) { /* adresse inchangée */ }
+      try { history.replaceState(null, '', location.pathname + location.search + '#/telecommande/' + route.id); } catch (_) {}
     }
   }
 
@@ -91,7 +86,6 @@ function mountPhone(): void {
     if (code === CLOSE.unauthorized || code === CLOSE.ended || code === CLOSE.revoked) {
       writePair(PHONE_KEY, null);
       pair = null;
-      // Jeton périmé mais QR code tout frais dans l'adresse : nouvel appairage.
       if (key && (await claim())) { connect(); return; }
       stopWith(code === CLOSE.revoked ? t('L’écran a déconnecté ce téléphone. Scanne à nouveau le QR code pour le piloter.')
         : t('Appairage expiré. Sur l’écran, ouvre Réglages › Lecture › Télécommande et scanne le QR code.'));
@@ -141,9 +135,7 @@ function mountPhone(): void {
       vol: Math.min(1, Math.max(0, Number(p.vol ?? 1))), muted: !!p.muted, audio: trackList(p.audio), subs: trackList(p.subs), canNext: !!p.canNext, canSkip: !!p.canSkip,
     } : null;
     receivedAt = Date.now();
-    // Un film démarre sur l'écran : les commandes de lecture passent devant ; il s'arrête : retour au pavé.
     if (player && !wasPlaying && tab !== 'type') tab = 'play';
-    // La TV demande un texte : l'onglet « Saisie » passe devant, puis le téléphone revient où il était.
     typing.apply(s.input);
     renderAll();
   }
@@ -155,7 +147,6 @@ function mountPhone(): void {
     tick();
   }
 
-  /** Ferme la feuille `name` si elle est ouverte (pistes alors que plus rien ne joue). */
   function showSheetIf(name: string): void {
     const open = root.querySelector<HTMLElement>('[data-sheet="' + name + '"]');
     if (open && !open.hidden) showSheet(root, null);
@@ -172,7 +163,6 @@ function mountPhone(): void {
   }
   window.setInterval(tick, 500);
 
-  // Commandes
   const SIMPLE: Record<string, Command> = {
     back: { a: 'back' }, home: { a: 'home' }, toggle: { a: 'toggle' }, rew: { a: 'seek', by: -10 }, fwd: { a: 'seek', by: 10 },
     next: { a: 'next' }, skip: { a: 'skip' }, stop: { a: 'stop' },
@@ -234,15 +224,12 @@ function mountPhone(): void {
     if (player) { player.time = Number(seek.value); receivedAt = Date.now(); }
     tick();
   });
-  // Écran du téléphone gardé allumé tant que la télécommande est ouverte (sinon il se verrouille entre deux appuis).
   let wake: { release(): Promise<void> } | null = null;
   const keepAwake = (): void => {
     const wl = (navigator as Navigator & { wakeLock?: { request(type: 'screen'): Promise<{ release(): Promise<void> }> } }).wakeLock;
     if (!wl || wake || document.visibilityState !== 'visible') return;
     wl.request('screen').then((w) => { wake = w; }, () => undefined);
   };
-  // Téléphone remis au premier plan : la connexion coupée en arrière-plan reprend tout de suite (le verrou d'écran, lui,
-  // est rendu par le navigateur dès que la page passe en arrière-plan).
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') { wake = null; return; }
     if (ws) keepAwake();
@@ -251,8 +238,7 @@ function mountPhone(): void {
 
   if (!route) { stopWith(t('Scanne le QR code affiché sur l’écran (Réglages › Lecture › Télécommande).')); return; }
   if (pair) {
-    // Déjà appairé : la clé du QR code reste inutilisée (l'écran la remplacera) et sort de l'adresse.
-    if (key) try { history.replaceState(null, '', location.pathname + location.search + '#/telecommande/' + route.id); } catch (_) { /* adresse inchangée */ }
+    if (key) try { history.replaceState(null, '', location.pathname + location.search + '#/telecommande/' + route.id); } catch (_) {}
     connect();
     return;
   }

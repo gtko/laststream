@@ -1,8 +1,3 @@
-// LAST-120 : aucun contenu non littéral ne doit atteindre innerHTML / outerHTML / insertAdjacentHTML sans échappement.
-// Partagé entre eslint.config.js (src/**/*.js, avec eslint-suppressions.json) et .oxlintrc.json (src/**/*.ts).
-
-/** Valeur sûre pour un puits HTML : littéraux, textes traduits t()/tc()/tn() sans paramètres (catalogues du dépôt, sans balise
- * ajoutée : vérifié par scripts/i18n.mjs check), leurs concaténations et alternatives. Tout le reste reste signalé. */
 const T_CALLEES = /^(t|tr|tx|tc|tn|tnx)$/;
 
 function isStaticHtml(n) {
@@ -19,7 +14,6 @@ function isStaticHtml(n) {
   }
 }
 
-// LAST-120 + LAST-1658 : même contrôle que l'ancien no-restricted-syntax, en acceptant les textes traduits statiques.
 export const htmlSinkRule = {
   meta: { type: 'problem', schema: [] },
   create(context) {

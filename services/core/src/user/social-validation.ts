@@ -3,9 +3,6 @@ import { isAllowedImageUrl } from './image-hosts.js';
 import { HIDDEN_KEY, MAX_INVITE_QUOTA, TICKET_MESSAGE_MAX, TICKET_PICKS_MAX } from './social-store.js';
 import { INVITE_CODE } from './validation.js';
 
-/** Schémas des routes sociales (parrainage, bibliothèque d'un ami, visibilité, titres masqués). */
-
-/** Pseudo exact (même format que l'inscription ; comparé en minuscules). */
 export const usernameParam = z
   .string()
   .trim()
@@ -16,13 +13,11 @@ export const inviteCodeQuery = z.object({ code: INVITE_CODE });
 export const inviteSentSchema = z.object({ sent: z.boolean() });
 export const inviteQuotaSchema = z.object({ quota: z.number().int().min(0).max(MAX_INVITE_QUOTA) });
 
-/** Affiche ou fond : vide, ou URL https sur un hôte d'image autorisé (voir image-hosts.ts). */
 const imageUrlOrEmpty = z
   .string()
   .max(2048)
   .refine((value) => value === '' || isAllowedImageUrl(value), 'image_host');
 
-/** Coup de cœur d'un billet : id, type et nom courts ; affiche et fond vides ou sur un hôte d'image autorisé. */
 const ticketPickSchema = z.object({
   id: z.string().trim().min(1).max(64),
   type: z.string().trim().min(1).max(20),
@@ -31,7 +26,6 @@ const ticketPickSchema = z.object({
   background: imageUrlOrEmpty.default(''),
 });
 
-/** Billet : message (280 caractères au plus, comptés en caractères et non en unités de code) et 3 coups de cœur au plus. Un champ absent reste inchangé. */
 export const inviteTicketSchema = z.object({
   message: z
     .string()
@@ -66,7 +60,6 @@ export const hiddenQuery = z.object({
 
 const hiddenKey = z.string().regex(HIDDEN_KEY);
 
-/** Écriture en lot (500 entrées au plus par appel). `addedAt` : millisecondes ; absent = maintenant. */
 export const hiddenWriteSchema = z.object({
   entries: z
     .array(

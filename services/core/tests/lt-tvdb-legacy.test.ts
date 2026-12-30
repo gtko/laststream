@@ -12,7 +12,6 @@ import {
   type UpstreamCall,
 } from './lt-harness.js';
 
-/** Clés factices : legacy (32 hexadécimaux), v4 personnelle, PIN, et deux clés qui échouent (refusée, panne). */
 const LEGACY = '0123456789abcdef0123456789abcdef';
 const LEGACY_EXPIRY = 'fedcba9876543210fedcba9876543210';
 const V4_KEY = 'v4-personal-key-0001';
@@ -25,7 +24,6 @@ const V4_LOGIN = `${V4_BASE}/login`;
 const V3_BASE = 'https://api.thetvdb.com';
 const V3_LOGIN = `${V3_BASE}/login`;
 
-/** Épisodes simulés sur deux pages (dates passées et futures fixes, indépendantes de l'horloge). */
 const EPISODES_PAGE_1 = [
   { airedSeason: 1, airedEpisodeNumber: 1, firstAired: '2011-04-17', episodeName: 'Pilote' },
   { airedSeason: 2, airedEpisodeNumber: 1, firstAired: '2012-04-01', episodeName: 'Suite' },
@@ -38,7 +36,6 @@ const EPISODES_PAGE_2 = [
   { airedSeason: 4, airedEpisodeNumber: 1, firstAired: '', episodeName: 'Sans date' },
 ];
 
-/** Forme attendue pour une clé legacy : saisons hors saison 0, prochain (futur le plus proche) et dernier épisode. */
 const V3_EXPECTED = {
   status: 'Continuing',
   seasonCount: 3,
@@ -46,7 +43,6 @@ const V3_EXPECTED = {
   nextAired: '2099-03-01',
   lastAired: '2012-06-03',
 };
-/** Forme attendue pour une clé v4 : identique à la réponse historique de la route. */
 const V4_EXPECTED = {
   status: 'Continuing',
   seasonCount: 2,
@@ -57,7 +53,6 @@ const V4_EXPECTED = {
 
 type Handlers = Record<string, Handler>;
 
-/** API v4 : endpoint « extended » d'une série, accessible avec le jeton émis par le login v4. */
 function v4Series(id: string): Handlers {
   return {
     [`${V4_BASE}/series/${id}/extended`]: (call) =>
@@ -79,7 +74,6 @@ function v4Series(id: string): Handlers {
   };
 }
 
-/** API v3 d'une série : statut, saisons diffusées (résumé) et épisodes paginés. Seul le jeton `bearer` est accepté. */
 function v3Series(id: string, bearer: string): Handlers {
   const base = `${V3_BASE}/series/${id}`;
   const guard = (call: UpstreamCall, body: () => Response): Response =>
@@ -101,7 +95,6 @@ let upstream: MockUpstream;
 let app: RunningApp;
 
 beforeAll(async () => {
-  // Le login v3 de la clé « expiry » renvoie d'abord un jeton déjà expiré côté amont, puis un jeton valide.
   let expiryLogins = 0;
   upstream = mockUpstream({
     [V4_LOGIN]: (call) => {
@@ -134,12 +127,10 @@ afterAll(async () => {
 
 const get = (config: string, id: string): Promise<Response> => fetch(`${app.baseUrl}/${config}/lt/tvdb/series/${id}`);
 
-/** Connexions faites avec une clé donnée sur l'URL de login indiquée. */
 function loginsWith(apiKey: string, loginUrl: string): UpstreamCall[] {
   return upstream.callsTo(loginUrl).filter((call) => (JSON.parse(call.body) as { apikey?: string }).apikey === apiKey);
 }
 
-/** Nombre d'appels émis vers l'API v3 (toutes routes confondues). */
 const v3Calls = (): number => upstream.calls.filter((call) => call.url.origin === V3_BASE).length;
 
 describe('lt/tvdb : clé v4 personnelle', () => {

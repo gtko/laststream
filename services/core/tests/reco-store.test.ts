@@ -3,8 +3,6 @@ import { openUserDb } from '../src/platform/node/user-db.js';
 import { RECO_MIGRATION } from '../src/user/reco/migration.js';
 import { RETENTION_DAYS, RecoStore } from '../src/user/reco/store.js';
 
-/** Store des recommandations : séries enchaînées, purge, rejet puis retour en grâce, goût effacé avec le temps. */
-
 const DAY = 86_400_000;
 const NOW = Date.UTC(2026, 11, 10, 20);
 

@@ -1,5 +1,3 @@
-// Migration .ts de ui/, lot 13 : parcours des modules migrés (services de streaming, calendrier des suivis,
-// calques de l'administration, commandes du lecteur natif de la TV en direct).
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';

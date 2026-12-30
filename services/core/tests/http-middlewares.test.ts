@@ -1,4 +1,3 @@
-// Middlewares HTTP (adaptateurs *middleware.ts) montés par app.ts, testés seuls sur une application minimale.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createMaintenanceGate } from '../src/admin/maintenance.js';
 import { newApp } from '../src/http/app-env.js';

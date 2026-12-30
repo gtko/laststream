@@ -1,4 +1,3 @@
-// Karaoké : le modèle est téléchargé par le fil de l'interface (seul à avoir le réseau) puis confié au travailleur.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const load = vi.fn();

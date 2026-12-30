@@ -1,4 +1,3 @@
-/* Espace Communauté : watch parties (salons actifs, fermeture forcée) et modération (messages de salon signalés). */
 import * as api from '../../data/adminApi';
 import { fmtAgo, fmtInt } from '../../data/adminModel';
 import { confirmDialog } from '../admin-dialog';
@@ -8,13 +7,10 @@ import { attempt, badge, empty, loaded, sectionHead, table } from './common';
 import { t } from '../../i18n';
 import type { PartyRoomRow, Report } from '../../data/adminApi';
 
-/** État de la console lu par ces sections. */
 interface CommunityState { rooms: { status: string; error?: unknown; value?: { rooms: PartyRoomRow[] } | null }; reports: { status: string }; repStatus: string }
 type ReportActionKind = 'delete' | 'suspend' | 'ignore';
-/** Contexte de section de la console. */
 interface CommunityCtx { S: CommunityState; refresh(quiet: boolean): void; fetch(key: string, fn: () => Promise<unknown>, quiet: boolean): Promise<unknown> }
 
-// ---------- Watch parties ----------
 function partiesHTML(S: CommunityState) {
   return sectionHead(t('Watch parties'), t('Salons ouverts en ce moment, privés compris.'), '<button type="button" class="btn btn-ghost btn-sm" data-adm-reload>' + t('Actualiser') + '</button>') +
     loaded(S.rooms, (r: { rooms: PartyRoomRow[] }) => (!r.rooms.length ? empty(t('Aucun salon actif.')) :
@@ -33,7 +29,6 @@ function bindParties(root: Element, ctx: CommunityCtx) {
   root.querySelectorAll<HTMLElement>('[data-adm-closeroom]').forEach((b) => b.addEventListener('click', () => closeRoom(ctx, b.dataset.admCloseroom as string, b.dataset.title as string)));
 }
 
-// ---------- Modération ----------
 const REPORT_TABS = [['open', t('À traiter')], ['deleted', t('Supprimés')], ['suspended', t('Auteur suspendu')], ['ignored', t('Ignorés')]];
 
 function moderationHTML(S: CommunityState) {
@@ -69,7 +64,6 @@ function bindModeration(root: Element, ctx: CommunityCtx) {
   }));
 }
 
-/** Liste des salons, puis nettoyage de l'annuaire en arrière-plan (salons terminés) : la lecture n'écrit pas. */
 export async function loadRooms() {
   const result = await api.listRooms();
   api.pruneRooms().catch(() => {});

@@ -1,7 +1,3 @@
-/* MP4 / ISO-BMFF : trouve le « moov » (au début ou en fin de fichier), lit la table des échantillons de la piste vidéo
- * (stsd, stts, ctts, stss, stsz, stsc, stco/co64, elst) et en déduit la table des images clés (instant, position, taille).
- * MP4 fragmentés (moof) et pistes chiffrées : non pris en charge (null, donc pas de miniatures). */
-
 import { ByteSource, Cursor } from './bytes';
 import { codecStringFor, type VideoCodec } from './codec';
 import type { KeyframeRef, VideoIndex, VideoInfo } from './types';
@@ -17,7 +13,6 @@ const i32 = (b: Uint8Array, p: number): number => (v(b, p) << 24) | (v(b, p + 1)
 const u64 = (b: Uint8Array, p: number): number => u32(b, p) * 4294967296 + u32(b, p + 4);
 const u16 = (b: Uint8Array, p: number): number => (v(b, p) << 8) | v(b, p + 1);
 
-/** Boîtes enfants dans [start, end) ; s'arrête sur une boîte tronquée ou malformée. */
 function* boxes(b: Uint8Array, start: number, end: number): Generator<Box> {
   let p = start;
   while (p + 8 <= end) {
@@ -49,14 +44,14 @@ interface Tables {
   timescale: number;
   duration: number;
   info: Omit<VideoInfo, 'duration'>;
-  stts: Uint32Array; // [count, delta]*
-  ctts: Int32Array | null; // [count, offset]*
+  stts: Uint32Array;
+  ctts: Int32Array | null;
   stss: Uint32Array | null;
   sampleCount: number;
   sampleSize: (i: number) => number;
   chunkOffsets: number[];
-  chunkFirstSample: number[]; // premier échantillon (0-based) de chaque chunk
-  mediaTime: number; // elst : premier media_time ≥ 0, en unités du média
+  chunkFirstSample: number[];
+  mediaTime: number;
 }
 
 const SAMPLE_ENTRIES: Record<string, VideoCodec> = { avc1: 'h264', avc3: 'h264', hvc1: 'hevc', hev1: 'hevc', av01: 'av1' };
@@ -151,7 +146,6 @@ function parseVideoTrack(b: Uint8Array, trak: Box): Tables | null {
   };
 }
 
-/** Table des images clés (instant de présentation en s, position, taille), triée par instant. */
 function buildKeyframes(t: Tables): { time: number; offset: number; size: number }[] {
   const sync: number[] = [];
   if (t.stss !== null) for (const n of t.stss) sync.push(n - 1);
@@ -177,7 +171,6 @@ function buildKeyframes(t: Tables): { time: number; offset: number; size: number
       }
       if (cEntry * 2 < t.ctts.length) cts = v(t.ctts, cEntry * 2 + 1);
     }
-    // Chunk contenant l'échantillon : dernier dont le premier échantillon est ≤ s (recherche dichotomique).
     let lo = 0, hi = t.chunkFirstSample.length - 1;
     while (lo < hi) {
       const mid = (lo + hi + 1) >> 1;
@@ -191,7 +184,6 @@ function buildKeyframes(t: Tables): { time: number; offset: number; size: number
   return out;
 }
 
-/** Image clé la plus proche de `time` (égalité : la plus ancienne). */
 export function nearest<T extends { time: number }>(list: readonly T[], time: number): T | null {
   if (list.length === 0) return null;
   let lo = 0, hi = list.length - 1;
@@ -205,7 +197,6 @@ export function nearest<T extends { time: number }>(list: readonly T[], time: nu
   return before !== null && time - before.time <= after.time - time ? before : after;
 }
 
-/** Lit le « moov » en le cherchant de boîte en boîte au premier niveau (un mdat de 80 Go se saute d'un coup). */
 async function readMoov(src: ByteSource, signal?: AbortSignal): Promise<Uint8Array | null> {
   const cursor = new Cursor(src, 2048);
   let off = 0;

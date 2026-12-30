@@ -1,5 +1,3 @@
-/* Bibliothèque partagée : visibilité (privée / amis) de chaque titre, et de toute la bibliothèque d'un coup.
- * Privée par défaut ; seuls les titres « amis » apparaissent dans la bibliothèque d'un ami (profils enfants : aucun partage). */
 import { isKidProfile, isServerMode } from '../data/auth';
 import { setAllVisibility, setItemVisibility } from '../data/socialApi';
 import { socialErrorText } from '../data/socialText';
@@ -12,7 +10,6 @@ import { state } from './state';
 import { esc } from './util';
 import { t as tr } from '../i18n';
 
-/** Clé de titre (`movie:550`) -> 'private' | 'friends'. Absent : privée. */
 type Vis = 'private' | 'friends';
 const vis = new Map<string, Vis>();
 let loaded = false;
@@ -22,7 +19,6 @@ export const visibilityOf = (key: string): Vis => vis.get(key) || 'private';
 const kindOf = (key: string) => (key.startsWith('tv:') ? 'series' : 'movie');
 const idOf = (key: string) => key.slice(key.indexOf(':') + 1);
 
-/** Lit la visibilité de chaque titre de la bibliothèque du profil actif. */
 export async function loadVisibility() {
   if (!sharingAvailable()) return false;
   try {
@@ -38,7 +34,6 @@ export async function loadVisibility() {
   return loaded;
 }
 
-/** Bouton œil en coin d'une affiche de la page Bibliothèque. */
 export function visButtonHTML(key: string) {
   if (!sharingAvailable()) return '';
   const shared = visibilityOf(key) === 'friends';
@@ -47,7 +42,6 @@ export function visButtonHTML(key: string) {
     (shared ? SET_ICON.eye : SET_ICON.eyeOff) + '</button>';
 }
 
-/** Commandes de partage global, sous les filtres de la page. */
 export function shareControlsHTML() {
   if (!sharingAvailable()) return '';
   return '<div class="pills" data-nav role="group" aria-label="' + tr('Partage avec mes amis') + '">' +
@@ -64,11 +58,10 @@ function paint(key: string) {
     b.setAttribute('aria-pressed', String(shared));
     b.setAttribute('aria-label', shared ? tr('Visible par tes amis (rendre privé)') : tr('Privé (partager avec mes amis)'));
     b.title = shared ? tr('Visible par tes amis') : tr('Privé');
-    b.innerHTML = shared ? SET_ICON.eye : SET_ICON.eyeOff; // eslint-disable-line laststream/no-html-sink -- icônes fixes
+    b.innerHTML = shared ? SET_ICON.eye : SET_ICON.eyeOff; // eslint-disable-line laststream/no-html-sink
   });
 }
 
-/** Bascule la visibilité d'un titre (optimiste, retour arrière si le serveur refuse). */
 export async function toggleVisibility(key: string) {
   const before = visibilityOf(key);
   const next: Vis = before === 'friends' ? 'private' : 'friends';
@@ -86,7 +79,6 @@ export async function toggleVisibility(key: string) {
   }
 }
 
-/** Change la visibilité de toute la bibliothèque (ou des films / séries seulement, selon le filtre de la page). */
 export async function setAll(visibility: Vis) {
   const type = state.libView.type === 'movie' ? 'movie' : state.libView.type === 'tv' ? 'series' : undefined;
   const scope = type === 'movie' ? tr('des films') : type === 'series' ? tr('des séries') : tr('de toute la bibliothèque');
@@ -116,4 +108,3 @@ export async function setAll(visibility: Vis) {
   const all = t.closest<HTMLElement>('[data-libshare]');
   if (all) { e.preventDefault(); runOnce('libshare-all', () => setAll(all.dataset.libshare as Vis), { el: all, cooldown: TOGGLE_COOLDOWN_MS }); }
 }, true);
-

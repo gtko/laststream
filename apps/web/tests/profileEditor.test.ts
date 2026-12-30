@@ -1,8 +1,4 @@
 // @vitest-environment jsdom
-/**
- * Édition d'un profil en page plein écran (ODY-142) : ouverture, état modifié et Enregistrer, Échap et confirmation de
- * sortie, création sans nom, code en 4 cases, suppression confirmée par la saisie du nom.
- */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SETTINGS_STORAGE_KEY, reloadSettings } from '../src/data/config';
 import { reloadSession } from '../src/data/session';
@@ -38,7 +34,6 @@ beforeEach(() => {
 });
 afterEach(async () => {
   (await import('../src/ui/auth-ui')).hidePad();
-  // Ferme la page restée ouverte (confirmations comprises) pour ne pas laisser d'écouteur clavier.
   for (let i = 0; i < 3 && $('.pfe-page'); i++) {
     $<HTMLElement>('[data-pfe-leave]')?.click();
     $<HTMLElement>('[data-pfe-delcancel]')?.click();
@@ -61,7 +56,6 @@ async function openEditor(p: Profile | null) {
   if (p) $<HTMLElement>(`[data-pf="${p.id}"]`)!.click();
   else $<HTMLElement>('[data-pf-add]')!.click();
   await tick();
-  // Profil avec code : le clavier PIN passe d'abord.
   if ($('.pin-keys')) {
     for (const d of '1234') $<HTMLElement>('[data-pin-key="' + d + '"]')!.click();
     await tick();
@@ -89,11 +83,9 @@ describe('page d’édition : ouverture', () => {
     expect($('[data-pfe-hero-name]')!.textContent).toBe('Bob');
     expect($('[data-pfe-hero] .pfe-art')!.textContent).toBe('B');
     expect($('[data-pfe-mini-me] .pfe-mini-name')!.textContent).toBe('Bob');
-    // Couleur : la coche suit le choix et l'aperçu prend la couleur.
     $<HTMLElement>('[data-pfe-color="#3b82f6"]')!.click();
     expect($('[data-pfe-color="#3b82f6"]')!.getAttribute('aria-pressed')).toBe('true');
     expect($<HTMLElement>('[data-pfe-hero] .pfe-art')!.style.background).toContain('rgb(59, 130, 246)');
-    // Zone de danger présente en modification.
     expect($('[data-pfe-delete]')).not.toBeNull();
   });
 
@@ -151,7 +143,6 @@ describe('page d’édition : création', () => {
     expect(saves().every((b) => b.textContent === 'Créer le profil' && b.disabled)).toBe(true);
     expect($('[data-pfe-name-help]')!.textContent).toBe('Donne un nom au profil pour pouvoir le créer.');
     expect($('[data-pfe-delete]')).toBeNull();
-    // Un envoi forcé sans nom n'appelle pas le serveur.
     $<HTMLFormElement>('.pf-editor')!.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
     await tick();
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
@@ -176,7 +167,6 @@ describe('page d’édition : code PIN en 4 cases', () => {
       boxes[i]!.dispatchEvent(new Event('input', { bubbles: true }));
       if (i < 3) expect(document.activeElement).toBe(boxes[i + 1]);
     });
-    // Les chiffres restent en mémoire : aucun champ caché ne porte le code.
     expect($('input[name="pin"], input[name="parental"], input[type="hidden"]')).toBeNull();
     expect(dirtyShown()).toBe(true);
     $<HTMLFormElement>('.pf-editor')!.requestSubmit(saves()[0]);
@@ -226,7 +216,6 @@ describe('page d’édition : Échap et confirmation de sortie', () => {
     expect($('[role="alertdialog"]')).toBeNull();
     expect($('.pf-editor')!.hasAttribute('inert')).toBe(false);
     expect(nameInput().value).toBe('Anaïs');
-    // Échap dans la confirmation la referme seulement.
     esc();
     esc();
     expect($('[role="alertdialog"]')).toBeNull();

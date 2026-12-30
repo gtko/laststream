@@ -5,7 +5,6 @@ import { RangeAuthError, openVideoIndex, type FetchRange } from '../src/thumbs';
 import { ByteSource, MAX_CHUNK } from '../src/thumbs/bytes';
 import { openMediabunnyIndex } from '../src/thumbs/mediabunny';
 
-/* mediabunny simulé : les lectures passent par CustomSource.read (end exclu), les paquets sont ceux de `fake.spec`. */
 interface Pkt { timestamp: number; key: boolean; data: Uint8Array }
 interface Spec {
   mime: string | null;
@@ -90,9 +89,7 @@ vi.mock('mediabunny', () => {
   return { ALL_FORMATS: [], CustomSource, EncodedPacketSink, Input };
 });
 
-/* Un avcC minimal (profil 100, niveau 31) : codec string attendue avc1.64001F. */
 const AVCC = new Uint8Array([1, 0x64, 0x00, 0x1f, 0xff, 0xe1, 0x00, 0x00]);
-/* Clés toutes les 2 s (0, 2, 4, 6) avec des images intermédiaires à 1, 3, 5 s. */
 const packets = (): Pkt[] => [0, 1, 2, 3, 4, 5, 6].map((t) => ({
   timestamp: t,
   key: t % 2 === 0,
@@ -106,7 +103,6 @@ const defaults = (): Spec => ({
 
 const SIZE = 10 * 1024 * 1024;
 
-/** Fichier factice de `size` octets (zéros sauf `prefix` au début), journalise les plages demandées (début, fin incluse). */
 function fileOf(size: number, opts: { total?: boolean; prefix?: Uint8Array; fail?: (start: number) => unknown } = {}): { fetchRange: FetchRange; log: [number, number][] } {
   const log: [number, number][] = [];
   const fetchRange: FetchRange = async (start, end) => {
@@ -121,7 +117,6 @@ function fileOf(size: number, opts: { total?: boolean; prefix?: Uint8Array; fail
   return { fetchRange, log };
 }
 
-/** Fichier servi tel quel (fixtures) : même logique que dans thumbs-demux.test.ts. */
 function served(file: Uint8Array): { fetchRange: FetchRange; log: [number, number][] } {
   const log: [number, number][] = [];
   const fetchRange: FetchRange = async (start, end) => {
@@ -183,12 +178,12 @@ describe('mediabunny simulé : index', () => {
     const at = async (t: number) => (await index.keyframeAt(t))?.timestamp ?? null;
     expect(await at(2.4)).toBe(2);
     expect(await at(3.1)).toBe(4);
-    expect(await at(3)).toBe(2); // à égale distance de 2 et 4 : la plus ancienne
+    expect(await at(3)).toBe(2);
     expect(await at(-1)).toBe(0);
     expect(await at(99)).toBe(6);
     const ref = (await index.keyframeAt(4.2))!;
-    expect(ref.size).toBe(6); // taille de l'échantillon connue dès l'index
-    expect(ref.offset).toBe(-1); // position dans le fichier inconnue avec mediabunny
+    expect(ref.size).toBe(6);
+    expect(ref.offset).toBe(-1);
   });
 
   it('readSample : octets exacts de l\'image clé ; null si l\'instant n\'est pas une image clé', async () => {
@@ -246,7 +241,6 @@ describe('mediabunny simulé : index', () => {
   });
 });
 
-/** Fichier de 1 Mo dont la première boîte (« free » de 256 Ko) fait sauter le parseur maison au-delà de l'en-tête lu : toute lecture là échoue via `fail`. */
 function boxFile(fail: (start: number) => unknown): { fetchRange: FetchRange; log: [number, number][] } {
   return fileOf(1 << 20, {
     prefix: new Uint8Array([0x00, 0x04, 0x00, 0x00, 0x66, 0x72, 0x65, 0x65]),

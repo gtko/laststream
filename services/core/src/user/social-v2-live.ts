@@ -15,46 +15,17 @@ import {
   normalizeWatching,
 } from './social-v2-store.js';
 
-/**
- * Flux temps réel social (contrat « WebSocket temps réel ») : traduction pure d'un événement social en trames JSON, et
- * lecture des trames client. Aucun accès aux données ici : les vues (amis, demandes) sont celles que l'émetteur a déjà
- * calculées pour son groupe de destinataires (drapeau « foyer » posé par social-v2-routes, statut invisible vu hors
- * ligne et sans titre par le store). Chaque forme ne reprend que les champs du contrat : aucun identifiant interne.
- */
-
-/** Chemin de la mise à niveau WebSocket, obtenu par POST /user/social/live-ticket. */
 export const SOCIAL_LIVE_PATH = '/user/social/live';
-/**
- * En-tête interne posé par le Worker après vérification du ticket (profil = pid vérifié). Le client ne peut pas le
- * forger : le Worker l'écrase toujours. Seul le Durable Object des données lit cet en-tête.
- */
 export const SOCIAL_LIVE_PID_HEADER = 'x-social-live-pid';
-/** En-têtes internes (écrasés par le Worker) : nonce et échéance (ms) du ticket, pour son usage unique. */
 export const SOCIAL_LIVE_NONCE_HEADER = 'x-social-live-nonce';
 export const SOCIAL_LIVE_EXP_HEADER = 'x-social-live-exp';
-/** Taille maximale d'une trame client, en caractères. Au-delà, la connexion est fermée (4013). */
 export const SOCIAL_LIVE_MAX_FRAME_CHARS = 1024;
-/** Code de fermeture d'une connexion remplacée : au-delà de SOCIAL_LIVE_MAX_PER_PID, la plus ancienne du profil est fermée. */
 export const SOCIAL_LIVE_REPLACED = 4000;
-/**
- * Connexions simultanées par profil (appareils ou onglets). La nouvelle connexion ferme la plus ancienne (4000) seulement
- * au-delà de ce nombre : deux onglets d'un même profil cohabitent sans se déconnecter mutuellement.
- */
 export const SOCIAL_LIVE_MAX_PER_PID = 5;
-/** Code de fermeture d'une connexion qui dépasse le débit de trames autorisé. */
 export const SOCIAL_LIVE_RATE_LIMITED = 4008;
-/**
- * Code de fermeture d'une trame client trop grande. Un code applicatif (4000-4999) : les codes standard comme 1009 ne
- * peuvent pas être envoyés par `WebSocket.close` dans l'exécution Workers.
- */
 export const SOCIAL_LIVE_FRAME_TOO_LARGE = 4013;
-/**
- * Code de fermeture d'une trame non texte (binaire). Applicatif lui aussi : 1003 (« données non acceptables ») est refusé
- * par workerd, qui n'admet que 1000 et 3000-4999 (voir le commentaire de 4013).
- */
 export const SOCIAL_LIVE_BINARY_FRAME = 4003;
 
-/** Trame sortante du contrat, telle qu'un client la reçoit. */
 export type LiveFrame =
   | { t: 'message'; message: MessageView }
   | { t: 'read'; pid: string; at: number }
@@ -74,10 +45,8 @@ export type LiveFrame =
   | { t: 'activity'; item: ActivityItem }
   | { t: 'progress'; item: OwnProgressView }
   | { t: 'continue_hidden'; type: 'movie' | 'series'; tmdbId: number }
-  /** Soirées : la trame est l'`EveningEvent` du protocole, discriminée par `type` (et non `t`). */
   | EveningEvent;
 
-/** Trame à remettre à un profil : sa destination et le texte JSON exact. */
 export interface LiveEnvelope {
   pid: string;
   frame: string;
@@ -91,7 +60,6 @@ function subjectOut(view: SubjectView): SubjectView {
   const out: SubjectView = { pid: view.pid, handle: handleOut(view.handle), avatarColor: view.avatarColor, status: view.status };
   if (view.avatar !== undefined) out.avatar = view.avatar;
   if (view.customStatus !== undefined) out.customStatus = { ...view.customStatus };
-  // Hors ligne (dont le mode invisible) : jamais de titre en cours.
   if (view.status !== 'offline' && view.watching !== undefined) out.watching = normalizeWatching(view.watching);
   if (view.lastSeen !== undefined) out.lastSeen = view.lastSeen;
   return out;
@@ -168,7 +136,6 @@ function noteOut(view: NoteView): NoteView {
   };
 }
 
-/** Progression du profil lui-même, champ par champ : aucun identifiant interne (titleRef, profil) ne passe. */
 function ownProgressOut(view: OwnProgressView): OwnProgressView {
   return {
     type: view.type,
@@ -182,7 +149,6 @@ function ownProgressOut(view: OwnProgressView): OwnProgressView {
   };
 }
 
-/** Trame de soirée champ par champ : aucun champ interne ne passe. */
 function eveningOut(event: EveningEvent): EveningEvent {
   switch (event.type) {
     case 'evening_invite': {
@@ -208,7 +174,6 @@ function eveningOut(event: EveningEvent): EveningEvent {
   }
 }
 
-/** Trame du contrat pour un événement (sans destinataire). */
 export function liveFrame(event: SocialEvent): LiveFrame {
   switch (event.t) {
     case 'message':
@@ -264,27 +229,18 @@ export function liveFrame(event: SocialEvent): LiveFrame {
   }
 }
 
-/**
- * Trames à remettre : une par profil de l'audience (sans doublon), toutes identiques. Audience vide : aucune trame.
- */
 export function liveEnvelopes(audience: readonly string[], event: SocialEvent): LiveEnvelope[] {
   if (audience.length === 0) return [];
   const frame = JSON.stringify(liveFrame(event));
   return [...new Set(audience)].map((pid) => ({ pid, frame }));
 }
 
-/** Trame de réponse au ping client. */
 export const LIVE_PONG_FRAME = JSON.stringify({ t: 'pong' });
 
-/** Vrai si la trame client dépasse la taille autorisée. */
 export function isOversizedLiveFrame(raw: string): boolean {
   return raw.length > SOCIAL_LIVE_MAX_FRAME_CHARS;
 }
 
-/**
- * Lit une trame client. Seul `{ "t": "ping" }` (exactement cette clé) est reconnu ; toute autre trame, mal formée ou non
- * objet, est ignorée (`undefined`).
- */
 export function parseLiveClientFrame(raw: string): 'ping' | undefined {
   if (isOversizedLiveFrame(raw)) return undefined;
   let value: unknown;

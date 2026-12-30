@@ -1,6 +1,3 @@
-// Supprimer après visionnage (ODY-234) : un téléchargement terminé est retiré quand son titre (film ou épisode) est marqué vu,
-// si le réglage est actif et hors profil enfant. Un téléchargement en cours ou en attente n'est jamais touché ; une erreur est
-// avalée. Le gestionnaire est simulé ; l'interrupteur est testé sur le module réel de l'interface.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';

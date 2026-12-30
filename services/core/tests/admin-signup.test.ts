@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- corps JSON de tests */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { afterEach, describe, expect, it } from 'vitest';
 import { inviteAndRegister, PASSWORD, request, startAdmin, type AdminRig } from './admin-harness.js';
 import { bootstrapOwner } from './social-harness.js';

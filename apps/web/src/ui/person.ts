@@ -1,4 +1,3 @@
-/* Port du prototype (voir tools/port-prototype.mjs). */
 import { infiniteList } from './infinite';
 import { followBtn } from './follows';
 import { setupWhy } from './why';
@@ -18,18 +17,15 @@ import { esc, fmtDate, fmtNum } from './util';
 import { t, tn } from '../i18n';
 import type { Json } from '../data/lt';
 
-/** Crédit d'une personnalité sur un titre (rôles, personnage, date, popularité, note). */
 export interface PersonEntry {
   it: Json; kinds: Set<string>; jobs: Set<string>; char: string; episodes: number; self: boolean; date: string;
   pop: number; votes: number; rating: number; backdrop: string; noise: boolean; kidGenre: boolean;
 }
-/** Filmographie complète affichée : crédits, filtre et tri choisis. */
 export interface PersonPage { entries: PersonEntry[]; filter: string; sort: string; limit: number }
 const root = detailEl as HTMLElement;
 
 const personCache = new Map<string, Promise<Json>>();
 const NOISE_GENRES = [10767, 10763];
-/** Votes minimum pour « Les mieux notés », taille minimale de cette rangée, et crédits sous lesquels on s'en tient aux rangées de base. */
 const TOP_VOTES = 100;
 const MIN_TOP_RATED = 4;
 const MIN_FOR_EXTRA_ROWS = 8;
@@ -44,7 +40,7 @@ function fetchPerson(id: string): Promise<Json> {
     const p = (async () => {
       const raw = await tmdb('person/' + id, { append_to_response: 'combined_credits,images,external_ids,tagged_images' });
       if (!raw.biography) {
-        try { raw.biography = (await tmdb('person/' + id, { language: 'en-US' })).biography || ''; } catch (_) { /* biographie absente */ }
+        try { raw.biography = (await tmdb('person/' + id, { language: 'en-US' })).biography || ''; } catch (_) {}
       }
       return raw;
     })();
@@ -170,26 +166,23 @@ export async function showPerson(id: string) {
   const token = state.token;
   state.kind = 'person';
   document.title = t('Personnalité · Laststream');
-  root.innerHTML = topBar(false) + '<article class="svc-page is-loading" aria-busy="true" tabindex="-1"><header class="svc-head"><span class="sk sk-title"></span></header></article>'; // eslint-disable-line laststream/no-html-sink -- données TMDB passées par esc(), textes fixes
+  root.innerHTML = topBar(false) + '<article class="svc-page is-loading" aria-busy="true" tabindex="-1"><header class="svc-head"><span class="sk sk-title"></span></header></article>'; // eslint-disable-line laststream/no-html-sink
   let raw: Json;
   try { raw = await fetchPerson(id); } catch (_) {
-    if (token === state.token) root.innerHTML = svcError(t('Cette fiche personne n’a pas pu être chargée.')); // eslint-disable-line laststream/no-html-sink -- données TMDB passées par esc(), textes fixes
+    if (token === state.token) root.innerHTML = svcError(t('Cette fiche personne n’a pas pu être chargée.')); // eslint-disable-line laststream/no-html-sink
     return;
   }
   if (token !== state.token) return;
-  // Profil enfant : seulement les titres aux genres jeunesse (la classification est vérifiée tuile par tuile).
   const entries = personEntries(raw).filter((e) => !isKidProfile() || e.kidGenre);
   const today = todayStr();
-  const real = entries.filter((e) => !e.noise && !e.self && e.date && e.date <= today); // seuls les titres déjà sortis
+  const real = entries.filter((e) => !e.noise && !e.self && e.date && e.date <= today);
   const known = real.slice().sort((a, b) => b.votes - a.votes).slice(0, 20);
-  // Rangées façon catalogue : populaires, plus récents (sorties à venir comprises), films, séries, mieux notés.
   const byPop = (a: PersonEntry, b: PersonEntry) => b.pop - a.pop;
   const popular = real.slice().sort(byPop).slice(0, 20);
   const recent = entries.filter((e) => !e.noise && !e.self && e.date).sort(byDateDesc).slice(0, 20);
   const films = real.filter((e) => e.kinds.has('Acteur') && e.it.type === 'movie').sort(byPop);
   const series = real.filter((e) => e.kinds.has('Acteur') && e.it.type === 'tv').sort(byPop);
   const topRated = real.filter((e) => e.votes >= TOP_VOTES).sort((a, b) => b.rating - a.rating).slice(0, 20);
-  // Peu de crédits : ces rangées répéteraient les mêmes affiches.
   const manyCredits = real.length >= MIN_FOR_EXTRA_ROWS;
   const crewRow = (k: string) => real.filter((e) => e.kinds.has(k)).sort(byDateDesc).slice(0, 20);
   const backdropC = entries.filter((e) => e.backdrop).sort((a, b) => b.pop - a.pop)[0];
@@ -220,7 +213,7 @@ export async function showPerson(id: string) {
   if (avg) stats.push(stat('★ ' + fmtNum(avg, 1), t('note moyenne des plus connus')));
   const bgSrc = backdropC ? IMG('w1280', backdropC.backdrop) : '';
 
-  root.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink -- données TMDB passées par esc(), textes fixes
+  root.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink
     '<article class="pp-page" aria-labelledby="pp-title"><header class="pp-head">' +
     '<div class="pp-bg' + (bgSrc ? '' : ' no-img') + '" aria-hidden="true">' + (bgSrc ? '<img src="' + esc(bgSrc) + '" alt="" decoding="async">' : '') + '</div><div class="pp-scrim" aria-hidden="true"></div>' +
     '<div class="pp-inner"><div class="pp-portrait' + (raw.profile_path ? '' : ' no-img') + '">' + (raw.profile_path ? '<img src="' + esc(IMG('w342', raw.profile_path)) + '" alt="' + esc(raw.name) + '">' : '<span aria-hidden="true">' + esc((raw.name || '?').slice(0, 1)) + '</span>') + '</div>' +
@@ -256,13 +249,12 @@ export async function showPerson(id: string) {
   renderFilmography();
   observeTiles(root);
   applyRestore();
-  // « En deux mots » (IA) : masqué en cas d'erreur
   if (known.length) {
     personWhy(raw.id).then((j) => {
       if (token !== state.token || !j.text) return;
       (root.querySelector('#pp-why-text') as HTMLElement).textContent = j.text;
       (root.querySelector('#pp-why') as HTMLElement).hidden = false;
       setupWhy(root.querySelector<HTMLElement>('#pp-why'));
-    }).catch(() => { /* carte masquée */ });
+    }).catch(() => {});
   }
 }

@@ -1,7 +1,6 @@
 import { isRecord } from '../sources/http.js';
 import { UserApiError } from './validation.js';
 
-/** Séparation de clé : les sources TV ne se déchiffrent pas avec la clé des configurations. */
 export const TV_SOURCES_PURPOSE = 'tv-sources';
 
 const MAX_TV_LISTS = 20;
@@ -26,12 +25,10 @@ function httpUrl(value: unknown, field: string, allowEmpty: boolean): string {
     const u = new URL(value);
     if (u.protocol === 'http:' || u.protocol === 'https:') return value;
   } catch {
-    /* URL invalide : rejet ci-dessous, sans recopier la valeur */
   }
   throw new UserApiError(400, 'invalid_body', [`${field}:url_http_attendue`]);
 }
 
-/** Valide la liste reçue (null = suppression). Les messages d'erreur ne contiennent jamais les URL. */
 export function parseTvSources(value: unknown): TvSource[] | null {
   if (value === null) return null;
   if (!Array.isArray(value)) throw new UserApiError(400, 'invalid_body', ['lists:tableau_attendu']);

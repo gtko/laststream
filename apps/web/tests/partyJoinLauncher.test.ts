@@ -1,5 +1,3 @@
-// Rejoindre un salon avant toute lecture (LAST-1615) : le lanceur du pont est posé au chargement du chargeur du lecteur,
-// et l'absence de lanceur ne se traduit plus par un retour silencieux (bouton figé sur « Connexion au salon… »).
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -18,8 +16,8 @@ class FakeWebSocket {
   static instances: FakeWebSocket[] = [];
   onopen: (() => void) | null = null; onmessage: unknown = null; onclose: unknown = null; onerror: unknown = null;
   constructor(public url: string) { FakeWebSocket.instances.push(this); }
-  send() { /* ignoré */ }
-  close() { /* ignoré */ }
+  send() {}
+  close() {}
 }
 
 beforeAll(async () => {
@@ -59,12 +57,11 @@ describe('lanceur du salon posé par le chargeur du lecteur', () => {
     const m = { isPlayerOpen: vi.fn(() => false), isPlayerFull: vi.fn(() => false), closePlayer: vi.fn(), leavePlayer: vi.fn(), playBest: vi.fn(async () => 'best'), playSource: vi.fn(async () => 'src') };
     vi.doMock(SESSION, () => m);
     const { partyBridge } = await import('../src/party/bridge');
-    partyBridge.launcher = null; // avant l'import du chargeur : rien ne doit l'avoir posé
+    partyBridge.launcher = null;
     await import('../src/player/sessionLoader');
     expect(partyBridge.launcher).not.toBeNull();
     expect(m.playBest).not.toHaveBeenCalled();
     const req = { type: 'movie', id: '550', name: 'Fight Club', season: null, episode: null, key: 'movie:550' };
-    // Toutes les options de salon doivent passer : en oublier une perdrait la langue ou le choix de source sans erreur.
     const opts = { resume: 'none', prefer: () => null, partyLang: 'fr', partyFingerprint: { fileName: 'a.mkv', size: 1, hash: null }, hostLabel: 'VF · 1080p', chosen: { id: 'v1' }, chosenLoaded: { views: [] } };
     await partyBridge.launcher!(req as never, opts as never);
     expect(m.playBest).toHaveBeenCalledTimes(1);
@@ -107,7 +104,6 @@ describe('sans lanceur : erreur explicite, pas de retour silencieux', () => {
 describe('annulation pendant le premier chargement du lecteur', () => {
   const ROOM2 = { ...ROOM, id: 'r2' };
 
-  /** Page neuve : modules réinitialisés, #detail recréé sans écouteurs, `import('./session')` retenu par `gate`. */
   async function freshJoinPage(gate: Promise<void>) {
     vi.resetModules();
     const m = { isPlayerOpen: vi.fn(() => false), isPlayerFull: vi.fn(() => false), closePlayer: vi.fn(), leavePlayer: vi.fn(), playBest: vi.fn(async () => undefined), playSource: vi.fn(async () => undefined) };
@@ -134,7 +130,7 @@ describe('annulation pendant le premier chargement du lecteur', () => {
     const gate = new Promise<void>((r) => { release = r; });
     const { partyBridge, m } = await freshJoinPage(gate);
     (detail().querySelector('[data-wp-join]') as HTMLButtonElement).click();
-    await tick(80); // le salon se connecte ; le lanceur attend le module du lecteur
+    await tick(80);
     expect(partyBridge.isActive()).toBe(true);
     window.dispatchEvent(new Event('popstate'));
     release();
@@ -166,7 +162,7 @@ describe('annulation pendant le premier chargement du lecteur', () => {
     (detail().querySelector('[data-wp-join]') as HTMLButtonElement).click();
     await tick(80);
     window.dispatchEvent(new Event('popstate'));
-    const second = partyBridge.joinAndPlay('r2', 'p1'); // second salon, rejoint avant l'arrivée du lecteur
+    const second = partyBridge.joinAndPlay('r2', 'p1');
     await tick(80);
     release();
     await second;

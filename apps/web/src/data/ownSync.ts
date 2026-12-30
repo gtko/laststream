@@ -1,8 +1,3 @@
-/* Reprise synchronisée entre les appareils d'un même profil : trames que le serveur envoie au profil lui-même sur la WebSocket
- * sociale (voir services/core/src/user/own-progress-live.ts). Elles ne concernent pas le social : socialLive les détourne ici
- * avant toute lecture sociale, et progressSync les applique au cache de l'utilisateur. Pur, sans navigateur. */
-
-/** Progression écrite sur un autre appareil du profil (forme de la réponse de PUT /profiles/:id/progress). */
 export interface OwnProgress {
   type: 'movie' | 'series';
   tmdbId: number;
@@ -33,11 +28,10 @@ function ownProgressOf(v: unknown): OwnProgress | null {
   };
 }
 
-/** Lit une trame (texte JSON ou objet) ; null si ce n'est pas une trame de synchro du profil bien formée. */
 export function parseOwnSync(data: unknown): OwnSyncEvent | null {
   let v: unknown = data;
   if (typeof data === 'string') {
-    if (!data.includes('"progress"') && !data.includes('"continue_hidden"')) return null; // les trames sociales passent sans JSON.parse de plus
+    if (!data.includes('"progress"') && !data.includes('"continue_hidden"')) return null;
     try { v = JSON.parse(data); } catch { return null; }
   }
   if (!isRec(v)) return null;
@@ -51,18 +45,16 @@ export function parseOwnSync(data: unknown): OwnSyncEvent | null {
 
 const listeners = new Set<(ev: OwnSyncEvent) => void>();
 
-/** S'abonne aux trames de synchro du profil ; renvoie la désinscription. */
 export function onOwnSync(fn: (ev: OwnSyncEvent) => void): () => void {
   listeners.add(fn);
   return () => { listeners.delete(fn); };
 }
 
-/** Distribue la trame si c'en est une de synchro du profil ; vrai dans ce cas (la lecture sociale l'ignore alors). */
 export function dispatchOwnSync(data: unknown): boolean {
   const ev = parseOwnSync(data);
   if (!ev) return false;
   listeners.forEach((fn) => {
-    try { fn(ev); } catch { /* un écouteur ne casse pas le canal */ }
+    try { fn(ev); } catch {}
   });
   return true;
 }

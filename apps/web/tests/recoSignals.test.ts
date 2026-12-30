@@ -1,4 +1,3 @@
-// Algorithme de recommandation, côté app : signaux envoyés par lots au serveur, classement des rangées, récolte.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const calls: Array<{ path: string; body: any; timeoutMs?: number }> = [];

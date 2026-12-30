@@ -2,9 +2,6 @@ import { describe, expect, it } from 'vitest';
 import type { R2Bucket } from '@cloudflare/workers-types';
 import { createR2MetaAdmin } from '../src/platform/workers/meta-blobs.js';
 
-/** Purge d'une fiche partagée (DELETE /admin/meta/:type/:id) : seuls les objets du préfixe fichePrefix sont supprimés. */
-
-/** Bucket R2 simulé : listage par préfixe, pages de `limit` clés avec curseur, suppression par lots. */
 class FakeBucket {
   readonly keys = new Set<string>();
   readonly deleteCalls: string[][] = [];
@@ -13,7 +10,6 @@ class FakeBucket {
     for (const key of keys) this.keys.add(key);
   }
 
-  /** Curseur fondé sur la dernière clé lue (comme R2) : supprimer entre deux pages ne décale pas la suite. */
   list(options: { prefix?: string; limit?: number; cursor?: string }): Promise<unknown> {
     const limit = options.limit ?? 1000;
     const after = options.cursor ?? '';
@@ -40,7 +36,6 @@ class FakeBucket {
 }
 
 const FICHE_MOVIE_123 = ['meta/v2/movie/123/base.json', 'meta/v2/movie/123/l10n/fr-FR.json', 'meta/v2/movie/123/l10n/en-US.json', 'meta/v2/movie/123/ratings.json'];
-/** Objets voisins : identifiants qui commencent par 123 ou par 12, autre type, ancienne clé v1 d'une autre fiche : jamais supprimés. */
 const NEIGHBOURS = [
   'meta/v2/movie/1234/base.json',
   'meta/v2/movie/1230/ratings.json',

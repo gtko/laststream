@@ -1,12 +1,9 @@
-// Anime numérotés d'après MyAnimeList : la structure du serveur affiche les saisons et numéros MAL, mais les sources, les
-// sous-titres et les segments de saut gardent la numérotation IMDb (`streamId`), complétée des identifiants MAL et Kitsu.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { altIdsOf, episodeIds, normalizeCanon } from '../src/data/series';
 import { fetchStreamsResult } from '../src/data/sources';
 import { clearCache } from '../src/data/transport';
 
-/** Saison TMDB 3 en deux cours : la fiche MAL 38524 (2e cours) est la saison affichée 4, épisode 1 = tt…:3:13. */
 const SERVER = {
   source: 'tvdb',
   numbering: 'mal',
@@ -54,7 +51,6 @@ describe('anime en numérotation MyAnimeList', () => {
   it('structure indisponible ou titre d’addon : identifiant calculé, sans identifiant d’anime', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 404 })));
     expect(await episodeIds({ id: '14291', season: 2, episode: 5 }, 'tt1')).toEqual({ streamId: 'tt1:2:5', season: 2, episode: 5, altIds: [] });
-    // Identifiant de flux d'un addon : pas de la forme tt:saison:épisode, saison et épisode de l'affichage gardés.
     expect(await episodeIds({ id: 'addon-x', season: 1, episode: 2, streamId: 'kitsu:99:2' }, 'tt1')).toEqual({ streamId: 'kitsu:99:2', season: 1, episode: 2, altIds: [] });
   });
 

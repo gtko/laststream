@@ -1,7 +1,3 @@
-/* « Ce soir ? » : en tête de #/choisir, un titre proposé tout de suite pour l'humeur choisie, avec Lire et Un autre.
- * La pile : d'abord les titres trouvés par l'IA (récents, proches des goûts du profil, data/pickAi.ts), puis buildDeck
- * (vus et masqués retirés, récents d'abord). Sans durée choisie, elle est déduite de l'heure (autoLength) pour ne pas
- * finir trop tard. Le titre affiché est complété par sa fiche TMDB (durée, genres) : heure de fin. */
 import { autoLength, buildDeck, type PickFilters, type PickTitle } from '../data/pick';
 import { clockAt, endsAt } from '../data/endTime';
 import { aiDeck, mergeDecks } from '../data/pickAi';
@@ -11,14 +7,12 @@ import { IMG } from './constants';
 import { ficheHash } from './ficheRoute';
 import { esc } from './util';
 
-/** Sélection telle que la garde pickSel.js (média en texte). */
 export interface LooseFilters { media: string; mood?: string; length?: string }
 
 const toFilters = (s: LooseFilters): PickFilters => ({
   media: s.media === 'tv' ? 'tv' : 'movie', ...(s.mood ? { mood: s.mood } : {}), ...(s.length ? { length: s.length } : {}),
 });
 
-/** Fiche réduite : durée (minutes, épisode pour une série) et genres. */
 export interface TonightDetail {
   minutes: number;
   genres: string[];
@@ -38,21 +32,15 @@ const readDetail = (raw: any, tv: boolean): TonightDetail => ({
 });
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
-/** Fiche TMDB d'un titre (durée, genres) ; vide en cas d'échec : la carte s'affiche sans heure de fin. */
 export const fetchDetail = (it: PickTitle): Promise<TonightDetail> =>
   tmdb<unknown>(it.type + '/' + it.id).then((raw) => readDetail(raw, it.type === 'tv'), () => ({ minutes: 0, genres: [] }));
 
-/** Filtres effectivement appliqués : la durée choisie, sinon celle de l'heure. */
 export function tonightFilters(f: PickFilters, now: Date): PickFilters {
   if (f.length) return f;
   const length = autoLength(f.media, now);
   return length ? { ...f, length } : f;
 }
 
-/**
- * Phrase sous les filtres quand la durée vient de l'heure. Honnête sur l'heure de fin : « finir avant minuit » seulement
- * s'il reste assez de temps pour un film de cette durée, sinon « un film court ».
- */
 export function tonightNote(sel: LooseFilters, now: Date): string {
   const f = toFilters(sel);
   const auto = f.length ? '' : autoLength(f.media, now);
@@ -66,7 +54,6 @@ export function tonightNote(sel: LooseFilters, now: Date): string {
 
 const duration = (min: number): string => (min >= 60 ? Math.floor(min / 60) + ' h ' + String(min % 60).padStart(2, '0') : min + ' min');
 
-/** Ligne d'infos : genres, durée, année, note, heure de fin (film). */
 export function metaLine(it: PickTitle, d: TonightDetail, now: Date): string {
   const parts = [...d.genres];
   if (d.minutes) parts.push(it.type === 'tv' ? t('{d} par épisode', { d: duration(d.minutes) }) : duration(d.minutes));
@@ -76,10 +63,8 @@ export function metaLine(it: PickTitle, d: TonightDetail, now: Date): string {
   return parts.join(' · ');
 }
 
-/** Tirage suivant montré en vignette : le titre et sa place dans la pile. */
 export interface TonightNext { it: PickTitle; at: number }
 
-/** Vignettes des tirages suivants : un clic (ou OK) les affiche en grand. */
 function nextHTML(list: readonly TonightNext[]): string {
   if (!list.length) return '';
   return '<div class="pk-tn-next"><p class="pk-tn-next-h">' + esc(t('Tirages suivants')) + '</p><div class="pk-tn-next-l" data-nav>' +
@@ -90,10 +75,6 @@ function nextHTML(list: readonly TonightNext[]): string {
     }).join('') + '</div></div>';
 }
 
-/**
- * Titre proposé en affiche plein écran (pur) : image de fond, titre, infos, Lire / Un autre / Fiche, et les tirages suivants.
- * `pos.n` : rang du tirage, à partir de 1 ; `pos.upcoming` : les tirages suivants. Le titre n'est pas un lien (la télécommande ne doit pas s'y arrêter).
- */
 export function cardHTML(it: PickTitle & { ai?: boolean }, d: TonightDetail, now: Date, pos: { n: number; upcoming?: readonly TonightNext[] }): string {
   const { n, upcoming = [] } = pos;
   const img = IMG('w1280', it.backdropPath) || IMG('w780', it.posterPath);
@@ -108,7 +89,6 @@ export function cardHTML(it: PickTitle & { ai?: boolean }, d: TonightDetail, now
     actionsHTML(fiche) + '</div>' + nextHTML(upcoming) + '</article>';
 }
 
-/** Boutons de l'affiche : Lire maintenant, Un autre, Fiche (`fiche` : adresse déjà échappée). */
 function actionsHTML(fiche: string): string {
   return '<div class="pk-tn-actions" data-nav><button type="button" class="btn btn-primary" data-tn-play>' + esc(t('Lire maintenant')) + '</button>' +
     '<button type="button" class="btn btn-ghost" data-tn-next>' + esc(t('Un autre')) + '</button>' +
@@ -116,11 +96,9 @@ function actionsHTML(fiche: string): string {
 }
 
 const loadingHTML = (): string => '<div class="pk-tn pk-tn-sk" aria-busy="true"><span class="sk pk-tn-media"></span><div class="pk-tn-body"><span class="sk sk-title"></span></div></div>';
-/** Nombre de tirages suivants montrés en vignettes. */
 const UPCOMING = 3;
 const emptyHTML = (): string => '<p class="row-msg" role="status">' + esc(t('Rien trouvé pour cette humeur. Essaie une autre durée ou « Surprends-moi ».')) + '</p>';
 
-/** Proposition en cours dans `host` : une pile par sélection, « Un autre » passe au titre suivant. */
 export class Tonight {
   private deck: PickTitle[] = [];
   private at = 0;
@@ -138,10 +116,9 @@ export class Tonight {
     });
   }
 
-  /** Nouvelle sélection (celle de pickSel.js : média en texte libre) : nouvelle pile, premier titre. */
   async start(sel: LooseFilters): Promise<void> {
     const my = ++this.run;
-    this.host.innerHTML = loadingHTML(); // eslint-disable-line laststream/no-html-sink -- gabarit fixe
+    this.host.innerHTML = loadingHTML(); // eslint-disable-line laststream/no-html-sink
     let deck: PickTitle[] = [];
     try { deck = await this.deps.deck(tonightFilters(toFilters(sel), this.deps.now())); } catch (_) { deck = []; }
     if (my !== this.run) return;
@@ -150,13 +127,11 @@ export class Tonight {
     await this.next(false);
   }
 
-  /** Titre suivant (retour au début en fin de pile). `focus` : le bouton « Un autre » garde le focus. */
   async next(focus: boolean): Promise<void> {
-    if (!this.deck.length) { this.host.innerHTML = emptyHTML(); return; } // eslint-disable-line laststream/no-html-sink -- gabarit fixe
+    if (!this.deck.length) { this.host.innerHTML = emptyHTML(); return; } // eslint-disable-line laststream/no-html-sink
     await this.show((this.at + 1) % this.deck.length, focus);
   }
 
-  /** Affiche le titre `at` de la pile (vignette choisie ou tirage suivant). */
   async show(at: number, focus = true): Promise<void> {
     const my = this.run;
     const it = this.deck[at];
@@ -170,16 +145,14 @@ export class Tonight {
       const x = this.deck[j];
       if (x) upcoming.push({ it: x, at: j });
     }
-    // eslint-disable-next-line laststream/no-html-sink -- textes TMDB échappés par esc
+    // eslint-disable-next-line laststream/no-html-sink
     this.host.innerHTML = cardHTML(it, d, this.deps.now(), { n: at + 1, upcoming });
     if (focus) (this.host.querySelector('[data-tn-next]') as HTMLElement | null)?.focus({ preventScroll: true });
   }
 
-  /** Page quittée : les réponses en retard sont ignorées. */
   stop(): void { this.run++; }
 }
 
-/** Pose « Ce soir ? » dans `#pk-tn` de `root` et propose un premier titre ; null sans emplacement. */
 export function mountTonight(root: ParentNode | null, sel: LooseFilters, deps: TonightDeps = liveDeps()): Tonight | null {
   const host = root?.querySelector('#pk-tn');
   if (!(host instanceof HTMLElement)) return null;
@@ -188,7 +161,6 @@ export function mountTonight(root: ParentNode | null, sel: LooseFilters, deps: T
   return tn;
 }
 
-/** Dépendances réelles (playTitle chargé à la demande pour ne pas tirer le menu contextuel avec la page). */
 export const liveDeps = (): TonightDeps => ({
   deck: async (f) => {
     const now = new Date();

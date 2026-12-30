@@ -1,4 +1,3 @@
-// « Qui est à l'écran ? » en mode TV (Android TV, TV LG, interface TV forcée) : proposé comme ailleurs, piloté à la télécommande.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -24,7 +23,6 @@ describe('mode TV', () => {
     localStorage.setItem('laststream.ui.tv', '1');
     const { isTvDevice } = await import('../src/ui/device');
     expect(isTvDevice()).toBe(true);
-    // Page de l'app (modale, barre…) : sessionWho tire des modules qui la lisent à l'import.
     const indexHtml = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
     document.body.innerHTML = indexHtml.slice(indexHtml.indexOf('<body>') + 6, indexHtml.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
     const { whoAvailable, whoOffered } = await import('../src/player/sessionWho');

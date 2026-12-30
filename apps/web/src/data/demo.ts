@@ -8,22 +8,10 @@ import { seedDemoContent } from './demoMedia';
 import { LocalUserStore, PROFILES_KEY, PROFILE_CURRENT_KEY, setUserStore, type Profile } from './userStore';
 import { t } from '../i18n';
 
-/*
- * Mode démo vitrine : navigation du catalogue en lecture seule, sans compte, pour les captures d'écran marketing.
- *  - activé par l'URL seulement (`?demo=1` ou `#/demo`, `clean=1` masque le bandeau) ; jamais enregistré : un rechargement
- *    sans ces paramètres retrouve la connexion normale ;
- *  - localStorage et sessionStorage sont remplacés par un stockage en mémoire dès le premier module (voir demoBoot.ts) :
- *    ni la session ni les préférences d'un vrai utilisateur ne sont lues ou modifiées ;
- *  - garde réseau en liste blanche : vers le serveur, seulement les GET du catalogue public (/lt/tmdb, meta, top10, tv/channels...)
- *    et les fichiers statiques de l'app ; flux, sources, comptes, profils, invitations, parties et écritures sont refusés ;
- *  - lecture limitée aux films libres de la démo (voir demoMedia.ts), sinon `DEMO_FREE_ONLY_MSG`.
- */
-
 export { detectDemo };
 export type { DemoFlags };
 
 export const isDemo = (): boolean => demoState.flags.on;
-/** Tests uniquement. */
 export function setDemoFlags(next: DemoFlags): void {
   demoState.flags = next;
 }
@@ -36,23 +24,11 @@ export const DEMO_PROFILES: [Profile, ...Profile[]] = [
   { id: 'demo-leo', name: t('Léo'), avatarColor: '#19c3a6', isKid: true, kidMaxAge: 10, isMainProfile: false },
 ];
 
-/**
- * Routes lt publiques du catalogue (les seules données autorisées vers le serveur ; `editorial` : collections de la semaine,
- * sans donnée personnelle ; `channels/feed|upcoming` : nouveautés publiques des chaînes YouTube / Twitch demandées).
- */
 const LT_READ = /^\/[^/]+\/lt\/(?:editorial|channels\/(?:feed|upcoming)|tmdb\/[^/]+(?:\/[^/]+)*|top10\/[^/]+|mdblist\/[^/]+\/[^/]+|tvdb\/series\/[^/]+|series\/[^/]+\/episodes|meta\/[^/]+\/[^/]+|health|tv\/(?:channels|facets|epg))$/;
-/** Interrupteurs de fonctions publics (GET /flags, sans donnée personnelle) : la démo montre les mêmes espaces que l'app publiée. */
 const FLAGS = /^\/flags$/;
-/** Données publiques autorisées vers le serveur : catalogue et interrupteurs. */
 const PUBLIC_READ = (path: string): boolean => LT_READ.test(path) || FLAGS.test(path);
-/**
- * Fichiers statiques de l'application (build) : racine, ou dossiers publics connus ; /demo/media : films libres de la démo ;
- * /models : modèles publics chargés à la demande (floutage des scènes sensibles, karaoké), sans donnée personnelle.
- */
 const STATIC = /^\/(?:(?:assets|app|badges|icons|models|demo\/media)\/[^/][^?#]*|[\w.-]+\.(?:js|mjs|css|png|svg|ico|webp|jpe?g|woff2?|json|webmanifest|map|html|txt|wasm)|)$/;
-/** Serveur de développement Vite (modules, HMR) : seulement avec `dev`. */
 const DEV_STATIC = /^\/(?:src|@vite|@fs|@id|@react-refresh|node_modules|__vite_ping)(?:\/|$)/;
-/** Chemins aux détours classiques (double barre, point-point, séparateurs encodés) : refusés vers le serveur. */
 const SNEAKY = /\/\/|\.\.|%2e|%2f|%5c|\\/i;
 
 const rawPath = (s: string): string => {
@@ -60,15 +36,10 @@ const rawPath = (s: string): string => {
   return m?.[1] ?? s.split(/[?#]/)[0] ?? s;
 };
 
-/**
- * Une requête peut-elle partir en mode démo ? Vers le serveur Laststream ou la page elle-même : liste blanche (GET d'une route
- * de catalogue, ou fichier statique de l'app), après normalisation par `URL` ; tout détour de chemin est refusé.
- * Ailleurs (images, polices, bandes-annonces) : GET seulement.
- */
 export function demoAllows(url: string, method: string, bases: readonly string[], dev = false): boolean {
   const verb = method.toUpperCase();
   if (verb !== 'GET' && verb !== 'HEAD') return false;
-  if (/^[/\\]{2}/.test(url)) return false; // adresse relative au protocole : jamais
+  if (/^[/\\]{2}/.test(url)) return false;
   let u: URL;
   try {
     u = new URL(url, typeof location === 'undefined' ? 'http://localhost' : location.href);
@@ -85,7 +56,6 @@ export function demoAllows(url: string, method: string, bases: readonly string[]
 type G = Record<string, any>;
 let uninstall: (() => void) | null = null;
 
-/** Rend fetch, XHR, sendBeacon et WebSocket d'origine (tests). */
 export function removeGuard(): void {
   uninstall?.();
   uninstall = null;
@@ -115,12 +85,12 @@ function installGuard(bases: readonly string[], dev: boolean): void {
       return realOpen.call(this, method, url, ...rest);
     };
   }
-  try { if (nav) nav.sendBeacon = () => false; } catch { /* propriété en lecture seule */ }
+  try { if (nav) nav.sendBeacon = () => false; } catch {}
   g.WebSocket = class { constructor() { throw new TypeError(t('Démo : connexion bloquée')); } };
   uninstall = () => {
     if (realFetch) g.fetch = realFetch;
     if (xhrProto) xhrProto.open = realOpen;
-    try { if (nav) nav.sendBeacon = realBeacon; } catch { /* rien */ }
+    try { if (nav) nav.sendBeacon = realBeacon; } catch {}
     g.WebSocket = realWs;
   };
 }
@@ -137,21 +107,13 @@ function paintBanner(): void {
   document.body.appendChild(el);
 }
 
-/** Après la garde réseau : interrupteurs relus et options de tournage de l'URL. */
 function applyDemoOptions(): void {
-  // Interrupteurs relus maintenant que le serveur est connu (au démarrage de main.js, la démo n'avait pas encore de serveur).
   void loadFlags();
-  // Tournage : `whoauto=0` coupe l'ouverture automatique de « Qui est à l'écran ? » à la pause (le bouton reste).
   if (new URLSearchParams(location.search).get('whoauto') === '0') {
-    try { globalThis.localStorage.setItem('laststream.player.whoAuto', '0'); } catch { /* stockage en mémoire */ }
+    try { globalThis.localStorage.setItem('laststream.player.whoAuto', '0'); } catch {}
   }
 }
 
-/**
- * Installe le mode démo (avant la connexion). Config publique générée à la volée (POST /config/encode, sans compte),
- * profils factices en mémoire, garde réseau. Renvoie faux si le serveur ne répond pas : les vrais stockages sont alors
- * rendus et l'appelant recharge la page sans mode démo (connexion normale).
- */
 export async function startDemo(): Promise<boolean> {
   const base = getServedOrigin() ?? PUBLIC_BASE;
   const dev = !!(import.meta as any).env?.DEV;
@@ -169,7 +131,6 @@ export async function startDemo(): Promise<boolean> {
   mem.setItem(PROFILES_KEY, JSON.stringify(DEMO_PROFILES));
   mem.setItem(PROFILE_CURRENT_KEY, wanted.id);
   setUserStore(new LocalUserStore(mem));
-  // Statut 'local' : aucune fonction de compte (amis, parties, invitations, synchronisation serveur) n'est proposée.
   auth.status = 'local';
   auth.username = '';
   auth.accountId = '';
@@ -178,9 +139,7 @@ export async function startDemo(): Promise<boolean> {
   auth.profile = wanted;
   installGuard([base, location.origin], dev && local);
   applyDemoOptions();
-  // Faux contenus (Reprendre, Ma liste, À regarder plus tard, notes) : 3 s au plus, l'accueil s'affiche même sans affiches.
   await Promise.race([seedDemoContent(mem).catch(() => undefined), new Promise((r) => setTimeout(r, 3000))]);
-  // `#/demo` n'est pas une route de l'application : le hash est vidé (`?demo=1` reste dans l'URL).
   if (/^#\/?demo/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   if (document.body) paintBanner(); else document.addEventListener('DOMContentLoaded', paintBanner, { once: true });
   return true;

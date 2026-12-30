@@ -1,6 +1,3 @@
-// Panneau hôte de la watch party, rendu hors de l'application avec des données factices (scripts/relay-e2e/party.mjs, capture
-// 07-hote-panneau.png) : participants, bandeau d'attente, lien d'invitation, avertissement de compatibilité et chat (HTML à
-// échapper). Seule l'état du salon est simulé : le panneau réel (src/ui/partypanel.ts) est celui de l'application.
 import '../../../src/styles/styles.css';
 import '../../../src/styles/app.css';
 import '../../../src/styles/social.css';
@@ -54,7 +51,6 @@ mountPartyPanel(root, { adapter: () => ({ ready: true, title: room.title }) });
 togglePartyPanel(true);
 bridge.emit();
 
-// Lien d'invitation : le bouton « Inviter » crée un lien factice (aucun jeton réel).
 async function showInviteLink(): Promise<void> {
   const btn = document.querySelector<HTMLButtonElement>('[data-wp-invite]');
   btn?.click();
@@ -72,7 +68,6 @@ void showInviteLink().then(() => {
     waitVisible: !(document.querySelector('[data-wp-wait]') as HTMLElement | null)?.hidden,
     inviteLink: (document.querySelector('[data-wp-invite-link]') as HTMLInputElement | null)?.value ?? '',
     chatText: document.querySelector('[data-wp-chat]')?.textContent ?? '',
-    // Balises actives dans le texte d'un message (le nom d'auteur en gras est du balisage attendu, hors de ce compte).
     chatTags: document.querySelectorAll('[data-wp-chat] span b, [data-wp-chat] span img').length,
   };
 });

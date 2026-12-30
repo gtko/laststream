@@ -1,5 +1,3 @@
-/* Espace Système : réglages du serveur et maintenance (enregistrement après confirmation), annonces (liste, formulaire, activation,
- * suppression), journal d’audit (filtre, pagination). */
 import * as api from '../../data/adminApi';
 import { fmtDateTime, toMs } from '../../data/adminModel';
 import { confirmDialog } from '../admin-dialog';
@@ -12,9 +10,7 @@ import { t as tr } from '../../i18n';
 import type { Announcement, AnnouncementInput, AnnouncementLevel, AuditEntry, BetaKeyRow, Settings } from '../../data/adminApi';
 import type { CursorPager } from '../../data/adminModel';
 
-/** Donnée d'une section : état de chargement, valeur, erreur. */
 type Slot<T> = { status: string; value: T | null; error: string };
-/** État de la console lu par ces sections. */
 interface SystemState {
   settings: Slot<Settings>;
   betaKeys: Slot<{ keys: BetaKeyRow[]; waiting: number }>;
@@ -24,21 +20,16 @@ interface SystemState {
   auditAction: string;
   auditPager: CursorPager;
 }
-/** Vue lue par le rendu : la console n'a ces données qu'une fois la section chargée. */
 type SystemView = Omit<SystemState, 'betaKeys' | 'announcements' | 'annEdit'> & Partial<Pick<SystemState, 'betaKeys' | 'announcements' | 'annEdit'>>;
-/** Contexte de section de la console (shell admin.js). */
 interface SystemCtx {
   S: SystemState;
   paint(): void; isCurrent(): boolean; refresh(quiet: boolean): void;
   fetch(key: string, fn: () => Promise<unknown>, quiet: boolean): unknown;
 }
-/** Valeurs brutes du formulaire d'annonce. */
 type AnnouncementRaw = { title?: unknown; message?: unknown; level?: unknown; startsAt?: unknown; endsAt?: unknown };
-/** loadInto attend un état fait uniquement de données chargées : la console y range aussi des réglages de vue. */
 const loadSlot = (ctx: SystemCtx, key: string, fn: () => unknown, quiet: boolean) => loadInto(ctx as unknown as Parameters<typeof loadInto>[0], key, fn, quiet);
 type FormEls = HTMLFormControlsCollection & Record<'quota' | 'betaKeyStock' | 'message' | 'title' | 'level' | 'startsAt' | 'endsAt' | 'action', HTMLInputElement>;
 
-// ---------- Réglages du serveur ----------
 function settingsHTML(S: SystemView) {
   return sectionHead(tr('Réglages et maintenance'), tr('Ces réglages s’appliquent à tout le serveur et à tous les comptes.')) +
     loaded(S.settings, (s: Settings) =>
@@ -53,7 +44,6 @@ function settingsHTML(S: SystemView) {
       '<p class="set-msg" id="adm-settings-msg" role="status"></p><div class="set-actions"><button type="submit" class="btn btn-primary">' + tr('Enregistrer') + '</button></div></form>');
 }
 
-/** Enregistre les réglages modifiés ; les changements sensibles (fermeture des inscriptions, maintenance) demandent confirmation. */
 async function saveSettings(ctx: SystemCtx, root: ParentNode, form: HTMLFormElement) {
   const f = { elements: form.elements as FormEls };
   const say = (t: string) => { const m = root.querySelector('#adm-settings-msg'); if (m) m.textContent = t; };
@@ -89,7 +79,6 @@ function bindSettings(root: ParentNode, ctx: SystemCtx) {
   if (form) form.addEventListener('submit', (e) => { e.preventDefault(); saveSettings(ctx, root, form); });
 }
 
-// ---------- Clés bêta ----------
 const BETA_STATUS: Record<string, [string, string]> = { active: [tr('Envoyée'), 'ok'], used: [tr('Activée'), 'ok'], expired: [tr('Expirée'), ''], revoked: [tr('Révoquée'), ''] };
 
 function betaKeysHTML(S: SystemView) {
@@ -117,13 +106,11 @@ function bindBetaKeys(root: ParentNode, ctx: SystemCtx) {
   root.querySelectorAll<HTMLElement>('[data-adm-betadel]').forEach((b) => b.addEventListener('click', () => removeBetaKey(ctx, b.dataset.admBetadel || '')));
 }
 
-// ---------- Annonces ----------
 const ANNOUNCEMENT_TITLE_MAX = 80;
 const ANNOUNCEMENT_MESSAGE_MAX = 500;
 const LEVEL_LABEL: Record<string, string> = { info: tr('Information'), warning: tr('Attention') };
 const STATE_BADGE: Record<string, [string, string]> = { active: [tr('Active'), 'ok'], planned: [tr('Planifiée'), ''], expired: [tr('Expirée'), ''], off: [tr('Désactivée'), ''] };
 
-/** État d'une annonce à l'instant `now` : désactivée (sans regarder les dates), planifiée, expirée ou active. */
 export function announcementState(a: Pick<Announcement, 'active' | 'startsAt' | 'endsAt'>, now = Date.now()) {
   if (!a.active) return 'off';
   const start = a.startsAt ? toMs(a.startsAt) : NaN;
@@ -133,7 +120,6 @@ export function announcementState(a: Pick<Announcement, 'active' | 'startsAt' | 
   return 'active';
 }
 
-/** Fenêtre d'affichage en clair : « Sans limite », « Dès … », « Jusqu’au … » ou « … → … ». */
 export function announcementWindow(a: Pick<Announcement, 'startsAt' | 'endsAt'>) {
   const s = a.startsAt ? fmtDateTime(a.startsAt) : null;
   const e = a.endsAt ? fmtDateTime(a.endsAt) : null;
@@ -143,7 +129,6 @@ export function announcementWindow(a: Pick<Announcement, 'startsAt' | 'endsAt'>)
   return tr('Sans limite');
 }
 
-/** Valeur d'un champ datetime-local (heure locale, sans fuseau) pour un instant ISO ; vide si absent. */
 export function toLocalInput(iso: string | null | undefined) {
   const t = iso ? toMs(iso) : NaN;
   if (!Number.isFinite(t)) return '';
@@ -152,7 +137,6 @@ export function toLocalInput(iso: string | null | undefined) {
   return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
 }
 
-/** Instant ISO (UTC) d'une valeur datetime-local ; null si vide, undefined si invalide. */
 export function fromLocalInput(value: unknown) {
   const v = String(value ?? '').trim();
   if (!v) return null;
@@ -160,7 +144,6 @@ export function fromLocalInput(value: unknown) {
   return Number.isFinite(t) ? new Date(t).toISOString() : undefined;
 }
 
-/** Contrôle du formulaire : `error` en français, ou `body` prêt pour l'API (titre et message rognés, dates en ISO ou null). */
 export function announcementInput(raw: AnnouncementRaw): { error: string | null; body: AnnouncementInput | null } {
   const title = String(raw.title ?? '').trim();
   const message = String(raw.message ?? '').trim();
@@ -268,7 +251,6 @@ function bindAnnouncements(root: ParentNode, ctx: SystemCtx) {
   if (form) form.addEventListener('submit', (e) => { e.preventDefault(); saveAnnouncement(ctx, root, form); });
 }
 
-// ---------- Journal d’audit ----------
 function detailText(d: unknown) {
   if (d == null || d === '') return '—';
   if (typeof d === 'string') return d;

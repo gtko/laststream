@@ -1,10 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
-/**
- * Jeton d'élévation : preuve récente (10 minutes) que le propriétaire a ressaisi son mot de passe, exigée pour les
- * actions destructrices. Jeton signé (HMAC), sans stockage : lié au compte ET à la session (empreinte), il cesse de
- * valoir à la déconnexion, à la rotation de session ou à la révocation des sessions.
- */
 export const ELEVATION_TTL_MS = 10 * 60_000;
 const PURPOSE = 'admin-elevation';
 
@@ -29,7 +24,6 @@ export function signElevation(claims: ElevationClaims, now: number, secret: stri
 
 export type ElevationVerdict = 'ok' | 'expired' | 'invalid';
 
-/** `expired` : jeton authentique mais périmé (le client doit redemander le mot de passe) ; `invalid` : absent, forgé ou d'une autre session. */
 export function verifyElevation(token: string | undefined, expected: ElevationClaims, now: number, secret: string): ElevationVerdict {
   if (token === undefined) return 'invalid';
   const dot = token.indexOf('.');

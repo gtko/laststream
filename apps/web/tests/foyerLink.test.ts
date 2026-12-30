@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { foyerLink, parseFoyerToken } from '../src/data/foyerLink';
 
-const TOKEN = 'aZ0_-'.repeat(8) + 'aZ0_'; // 44 caractères base64url, comme un jeton de 32 octets
+const TOKEN = 'aZ0_-'.repeat(8) + 'aZ0_';
 
 describe('foyerLink : lien d’invitation au foyer', () => {
   it('ajoute /#/foyer/<jeton> à l’origine', () => {

@@ -3,26 +3,17 @@ import { guessKind, initialRange, MARK_MIN, moveHandle, rangeValid, type MarkRan
 import type { MarkKind } from './skip';
 import { t as tr } from '../i18n';
 
-/* Marquage d'un segment sur la barre de progression : deux poignées à glisser (souris, tactile ou flèches) et un petit
- * popover (type, début / fin = lecture, Envoyer). Aucune logique réseau ici : l'envoi passe par `onSend`. */
-
 export interface MarkBarOpts {
   getTime: () => number;
   getDuration: () => number;
-  /** Envoie le segment ; résout à `true` quand il est enregistré (la barre se ferme). */
   onSend: (kind: MarkKind, start: number, end: number) => Promise<boolean>;
-  /** Pendant le glissement d'une poignée : cadre d'aperçu à l'instant `t`. */
   onScrub: (t: number) => void;
-  /** Poignée lâchée : la lecture saute à l'instant `t` pour montrer l'image. */
   onScrubEnd: (t: number) => void;
-  /** Fermeture (annulation, envoi réussi) ; `back` : redonner le focus au bouton d'ouverture. */
   onClose: (back: boolean) => void;
 }
 
 export interface MarkBar {
-  /** À placer à côté de `.lp-seek` (dans un parent positionné) : plage et poignées. */
   layer: HTMLElement;
-  /** À placer dans le lecteur : popover au-dessus de la barre. */
   pop: HTMLElement;
   open(time: number): void;
   close(back: boolean): void;
@@ -100,7 +91,6 @@ export function createMarkBar(opts: MarkBarOpts): MarkBar {
     fill.style.width = Math.max(0.3, pct(range.end) - pct(range.start)) + '%';
     hs.style.left = pct(range.start) + '%';
     he.style.left = pct(range.end) + '%';
-    // Bornes réelles : le début s'arrête 3 s avant la fin, et inversement.
     for (const [h, t, lo, hi] of [[hs, range.start, 0, range.end - MARK_MIN], [he, range.end, range.start + MARK_MIN, d]] as const) {
       h.setAttribute('aria-valuemin', String(Math.round(lo)));
       h.setAttribute('aria-valuemax', String(Math.round(hi)));

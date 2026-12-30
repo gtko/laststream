@@ -1,5 +1,3 @@
-// Favoris et « Reprendre la dernière chaîne » : un instantané sans URL, source de rechange ni box (ancien format) n'est
-// ni affiché, ni compté, ni repris. Une chaîne avec URL, source de rechange ou box reste exploitable.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -12,14 +10,11 @@ const live = (id: string, name: string) => ({
   id, name, logo: '', group: 'France', cat: 'Généraliste', source: 'freetv', fast: false,
   url: 'https://up.example/' + id.replace(/\W/g, '') + '.m3u8', sig: null, epgId: id, flaky: false, alternatives: [],
 });
-// Ancien format : chaîne d'une source retirée, sans URL, sans rechange et sans box.
 const OLD = { id: 'ancienne:1', name: 'Ancienne chaîne', logo: '', group: '', cat: '', source: 'retiree', fast: false, sig: null };
 
 beforeAll(async () => {
-  // tv.js lit des éléments du DOM à l'import (modale, détail) : on monte la page comme les autres tests TV.
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
-  // player.js d'abord : tv.js importe (par shows.js) player.js ; dans l'autre sens, playerEl n'est pas encore défini.
   await import('../src/ui/player');
   tvMod = await import('../src/ui/tv');
 });

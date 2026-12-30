@@ -1,5 +1,3 @@
-// Salon d'attente, section « Ma source » (LAST-1615, lot L6) : liste langue et qualité, choix explicite qui survit à la reconnexion,
-// recherche poursuivie, départ sans seconde recherche, source de l'hôte annoncée, focus clavier conservé.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -135,12 +133,10 @@ describe('salon d’attente : Ma source', () => {
     expect(c.sendReady).not.toHaveBeenCalledWith(false, null);
     expect(checked()).toEqual(['VO EN · 720p']);
     expect(mocks.loadSources).toHaveBeenCalledTimes(1);
-    // Le choix de l’hôte qui change ne retouche pas le choix explicite.
     c.participants[0].quality = 'VF · 1080p';
     c.emit('participants', c.participants);
     await vi.waitFor(() => expect(lobby()!.querySelector('.pl-src-host')!.textContent).toBe('Hôte : VF · 1080p'));
     expect(checked()).toEqual(['VO EN · 720p']);
-    // Nouveau titre ou épisode : le choix ne vaut plus.
     c.emit('media', { media: { type: 'movie', tmdbId: 1 } });
     await vi.waitFor(() => expect(mocks.loadSources).toHaveBeenCalledTimes(2));
     await vi.waitFor(() => expect(checked()).toEqual(['VF · 1080p']));
@@ -152,7 +148,7 @@ describe('salon d’attente : Ma source', () => {
     const c = fakeClient(false);
     await open(c);
     expect(labels()).toEqual(['VF · 1080p']);
-    expect(c.sendReady).toHaveBeenCalledWith(true, 'VF · 1080p'); // prêt dès la première source
+    expect(c.sendReady).toHaveBeenCalledWith(true, 'VF · 1080p');
     expect(lobby()!.querySelector('.pl-src-status')!.textContent).toContain('Recherche en cours');
     await vi.waitFor(() => expect(labels()).toEqual(['VF · 1080p', 'VO EN · 720p']), { timeout: 4500, interval: 100 });
     expect(mocks.pollSources).toHaveBeenCalledTimes(1);
@@ -189,7 +185,7 @@ describe('salon d’attente : Ma source', () => {
   });
 
   it('hôte : un autre fichier de même libellé que la présélection est annoncé au salon (LAST-1615)', async () => {
-    const SAME_1080 = stream(4, { score: 10 }); // « VF · 1080p » aussi, mais moins bien classé
+    const SAME_1080 = stream(4, { score: 10 });
     mocks.loadSources.mockResolvedValue(loadedOf([FR_1080, SAME_1080]));
     const c = fakeClient(true);
     await open(c);
@@ -221,15 +217,12 @@ describe('salon d’attente : Ma source', () => {
     first!.focus();
     first!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
     await vi.waitFor(() => expect(checked()).toEqual(['VF · 720p']));
-    // La ligne choisie garde sa place : le focus reste dessus.
     await vi.waitFor(() => expect(document.activeElement).toBe(radios()[1]));
     expect(radios()[1]!.tabIndex).toBe(0);
     expect(labels()).toEqual(['VF · 1080p', 'VF · 720p', 'VO EN · 720p']);
-    // Une flèche de plus atteint la 3e ligne (elle ne revient pas sur la première).
     (document.activeElement as HTMLElement).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
     await vi.waitFor(() => expect(checked()).toEqual(['VO EN · 720p']));
     await vi.waitFor(() => expect(document.activeElement).toBe(radios()[2]));
-    // Une mise à jour de l’hôte repeint l’écran : le focus reste sur la même source.
     c.participants[0].quality = 'VF · 1080p';
     c.emit('participants', c.participants);
     await vi.waitFor(() => expect(lobby()!.querySelector('.pl-src-host')).not.toBeNull());
@@ -269,7 +262,6 @@ describe('salon d’attente : Ma source', () => {
 });
 
 const clickLabel = (text: string) => radios().find((r) => r.querySelector('b')!.textContent === text)!.click();
-/** Vues du chargement dont les sources de `urls` ne passent pas dans le navigateur (son DTS / TrueHD). */
 const blockedLoaded = (streams: unknown[], urls: string[]) => {
   const l = loadedOf(streams);
   return { ...l, views: l.views.map((v) => (urls.includes(v.stream.url as string) ? { ...v, appAudio: 'unsupported' as const } : v)) };

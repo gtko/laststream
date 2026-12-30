@@ -1,5 +1,3 @@
-// LAST-507 : la reconnexion redemande un lien neuf au débrideur de l'appareil (mémo et lien partagé ignorés) ;
-// sans l'option `fresh`, la résolution reste celle d'avant.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -21,7 +19,6 @@ vi.mock('../src/player/server', async (importOriginal) => ({
   serverBase: () => 'http://localhost:7000',
 }));
 
-// Le module de lecture lit le DOM de l'interface au chargement : on monte le même squelette que les autres tests.
 const indexHtml = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
 document.body.innerHTML = indexHtml.slice(indexHtml.indexOf('<body>') + 6, indexHtml.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
 const { resolveMedia } = await import('../src/player/sessionPlay');

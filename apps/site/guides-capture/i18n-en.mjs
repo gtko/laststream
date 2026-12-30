@@ -1,14 +1,8 @@
-// Traduction anglaise de l'interface de l'app pour les captures des guides en anglais (capture-guides.mjs).
-// L'app n'existe qu'en français : ces textes remplacent, à l'affichage seulement, ceux visibles sur les captures.
-// Les titres du catalogue factice (films, chaînes, programmes) restent en français : leurs jaquettes portent ces titres.
-// Clés : texte français exact (espaces normalisées). Ajoute ici toute chaîne signalée « NON TRADUIT » par le script.
 export const EN_TEXT = {
-  // Barre de navigation et menu du compte
   'Accueil': 'Home', 'Séries': 'Series', 'Films': 'Movies', 'Direct': 'Live', 'Émissions TV': 'TV shows',
   'Documentaires': 'Documentaries', 'Ensemble': 'Together', 'Explorer': 'Explore', 'Mes favoris': 'My favourites',
   'Dessins animés': 'Cartoons', 'Statistiques': 'Statistics', 'Réglages': 'Settings', 'Changer de profil': 'Switch profile',
   'Se déconnecter': 'Sign out', 'Rechercher': 'Search', 'Profil': 'Profile',
-  // Accueil
   'Lecture': 'Play', 'Bande-annonce': 'Trailer', 'Plus d’infos': 'More info', 'Pour bien commencer': 'Getting started',
   'Tendance n°1 · Film': 'Trending #1 · Movie', 'Tendance n°1 · Série': 'Trending #1 · Series', 'Tous publics': 'All ages',
   'Aventure · Fantastique': 'Adventure · Fantasy', 'Drame · Sci-Fi & Fantastique': 'Drama · Sci-Fi & Fantasy',
@@ -19,7 +13,6 @@ export const EN_TEXT = {
     'In a Breton harbour, an investigation into a shipwreck stirs up the secrets of four families.',
   'Petit Renard quitte son terrier pour ramener une graine magique avant le premier hiver.':
     'Little Fox leaves his den to bring back a magic seed before the first winter.',
-  // Qui regarde ? / profils
   'Qui regarde ?': 'Who’s watching?', 'Gérer les profils': 'Manage profiles', 'Ajouter un profil': 'Add a profile',
   'Fermer': 'Close', 'Terminé': 'Done', 'Nouveau profil': 'New profile', 'Modifier le profil': 'Edit profile',
   'Modifications non enregistrées': 'Unsaved changes', 'Annuler': 'Cancel', 'Créer le profil': 'Create profile',
@@ -37,7 +30,6 @@ export const EN_TEXT = {
     'It protects leaving the kids profile: it is the main profile’s code. Choose it now (4 digits).',
   'Facultatif. Ces 4 chiffres seront demandés pour ouvrir ce profil.': 'Optional. These 4 digits will be asked to open this profile.',
   'Effacer': 'Delete',
-  // Réglages
   'Compte et apparence': 'Account and appearance', 'Langue': 'Language', 'Audio': 'Audio', 'Contenu': 'Content',
   'TV en direct': 'Live TV', 'Serveur': 'Server', 'Sources': 'Sources', 'Crédits': 'Credits',
   'Tes extensions Stremio, dans l’ordre où elles sont interrogées.': 'Your Stremio extensions, in the order they are queried.',
@@ -76,14 +68,12 @@ export const EN_TEXT = {
     'A browser cannot reach your box or most playlists: available in the Windows and Android apps.',
   'Disponible dans l’app sur le réseau de ta box': 'Available in the app on your box’s network',
   'Cinéma chinois': 'Chinese cinema', 'Classiques (avant 1980)': 'Classics (before 1980)',
-  // Genres et types (combinés avec « · » : chaque morceau est traduit)
   'Action': 'Action', 'Aventure': 'Adventure', 'Animation': 'Animation', 'Anime': 'Anime', 'Crime': 'Crime', 'Policier': 'Crime',
   'Documentaire': 'Documentary', 'Drame': 'Drama', 'Familial': 'Family', 'Enfants': 'Kids', 'Fantastique': 'Fantasy',
   'Histoire': 'History', 'Horreur': 'Horror', 'Mystère': 'Mystery', 'Romance': 'Romance', 'Science-fiction': 'Science fiction',
   'Guerre et politique': 'War & politics', 'Thriller': 'Thriller', 'Western': 'Western', 'Téléfilm': 'TV movie',
   'Feuilleton': 'Soap', 'Télénovelas': 'Telenovelas', 'Talk-show': 'Talk show', 'Téléréalité': 'Reality TV', 'K-drama': 'K-drama',
   'Bollywood (cinéma indien)': 'Bollywood (Indian cinema)', 'Film': 'Movie', 'Série': 'Series',
-  // Fiche, menus et accueil
   'Ajouter à ma bibliothèque': 'Add to my library', 'Ajouté à ta bibliothèque': 'Added to your library', 'Télécharger': 'Download',
   'Partager': 'Share', 'Proposer une watch party': 'Suggest a watch party', 'Regarder avec…': 'Watch with…', 'Suivre': 'Follow',
   'Noter…': 'Rate…', 'Marquer comme vu': 'Mark as watched', 'Ne plus proposer': 'Don’t suggest again',
@@ -94,7 +84,6 @@ export const EN_TEXT = {
   'cette semaine': 'this week', 'Collections': 'Collections', 'Découvrir': 'Discover', 'Calendrier': 'Calendar', 'Ma liste': 'My list',
   'Dans un village côtier, les habitants refusent de quitter la plage après la tombée de la nuit.':
     'In a coastal village, the locals refuse to leave the beach after nightfall.',
-  // Bibliothèque
   'Bibliothèque': 'Library', 'Tes films et séries Laststream': 'Your Laststream movies and series', 'Ma bibliothèque': 'My library',
   'Vus': 'Watched', 'Tout': 'All', 'Derniers ajouts': 'Recently added', 'Titre A→Z': 'Title A→Z',
   'Partager avec mes amis': 'Share with my friends', 'Tout garder privé': 'Keep everything private',
@@ -105,14 +94,12 @@ export const EN_TEXT = {
   'Visible par tes amis': 'Visible to your friends', 'Titre privé': 'Private title',
   'Privé (partager avec mes amis)': 'Private (share with my friends)', 'Visible par tes amis (rendre privé)': 'Visible to your friends (make private)',
   'Privé': 'Private',
-  // Amis
   'Amis': 'Friends', 'Messages': 'Messages', 'Activité': 'Activity', 'En ligne': 'Online', 'Demandes': 'Requests',
   'Chercher un ami ou ajouter Nom#TAG': 'Search for a friend or add Name#TAG', 'Chercher ou ajouter Nom#TAG': 'Search or add Name#TAG',
   'Ajouter un ami': 'Add a friend', 'demande envoyée': 'request sent', 'veut devenir ton ami': 'wants to be your friend',
   'Pas encore d’ami. Ajoute quelqu’un avec son Nom#TAG, ou invite-le ci-dessous.': 'No friends yet. Add someone with their Name#TAG, or invite them below.',
   'Inviter quelqu’un': 'Invite someone', 'Copier un lien': 'Copy a link', 'Absent': 'Away', 'Ne pas déranger': 'Do not disturb',
   'Invisible': 'Invisible', 'Hors ligne': 'Offline', 'Copier mon Nom#TAG': 'Copy my Name#TAG', 'Paramètres sociaux': 'Social settings',
-  // Watch party
   'Chacun lit avec son propre compte, au même moment.': 'Everyone plays with their own account, at the same time.',
   'Inviter': 'Invite', 'Planifier une soirée': 'Plan an evening', 'Ouvrir un salon pour ce titre': 'Open a room for this title',
   'Watch party': 'Watch party', 'Rejoindre avec un code': 'Join with a code', 'Créer un salon': 'Create a room', 'Film · chacun lit avec sa propre source': 'Movie · everyone plays their own source',
@@ -134,7 +121,6 @@ export const EN_TEXT = {
   'Message au salon': 'Message to the room', 'Écrire au salon…': 'Write to the room…', 'Copier': 'Copy',
   'sans compte : 4 places, 12 h': 'no account: 4 seats, 12 h', 'Invitation envoyée': 'Invitation sent', 'Lien copié': 'Link copied',
   'Salon de camille · privé': 'Camille’s room · private',
-  // Billets de parrainage
   'Mes billets de parrainage': 'My invitation tickets', 'Offrir ce billet': 'Give this ticket', 'Une place pour un ami': 'A seat for a friend',
   'Admis': 'Admit one', 'Disponible': 'Available', 'Envoyé, en attente': 'Sent, pending', 'Validé': 'Used', 'Révoqué': 'Revoked',
   'Invite tes proches avec un billet personnel : un mot et trois coups de cœur. Choisis un billet disponible pour le personnaliser. Chaque billet ne sert qu’une fois ; ton filleul pourra devenir ton ami en un clic.':
@@ -149,7 +135,6 @@ export const EN_TEXT = {
   'Les personnes invitées sur un de tes profils créent leur identifiant et ne se connectent que sur ce profil.':
     'People invited to one of your profiles create their login and can only sign in to that profile.',
   'Aucune invitation sur un profil ces 30 derniers jours.': 'No profile invitations in the last 30 days.',
-  // Réglages : compte, import
   'Profil et compte': 'Profile and account', 'Ton compte, ton profil actif et les données gardées dans ce navigateur.': 'Your account, your active profile and the data kept in this browser.',
   'Compte et profils': 'Account and profiles', 'Connecté en tant que': 'Signed in as', 'Profil actif': 'Active profile', 'Session': 'Session',
   'Données de ce navigateur': 'Data in this browser', 'Titres gardés pour le profil « Camille » dans ce navigateur.': 'Titles kept for the “Camille” profile in this browser.',
@@ -178,7 +163,6 @@ export const EN_TEXT = {
   'Mettre à jour automatiquement quand l’app est inactive': 'Update automatically when the app is idle',
   'Recharge l’interface après 5 minutes sans interaction, hors lecture et plein écran.': 'Reloads the interface after 5 minutes without interaction, except during playback and full screen.',
   'Thème': 'Theme', 'Thème et couleur d’accent de l’application.': 'The app’s theme and accent colour.',
-  // Réglages : lecture
   'Lancement des sources, connexion et enchaînement des épisodes.': 'Starting sources, connection and back-to-back episodes.',
   'Lancement': 'Start', 'Lancer la meilleure source': 'Start the best source', 'Démarre la lecture sans passer par la liste des sources.': 'Starts playback without going through the source list.',
   'Lancer automatiquement après la bande-annonce': 'Start automatically after the trailer',
@@ -206,7 +190,6 @@ export const EN_TEXT = {
     'Stops the browser deleting videos when space runs low. Safari and iOS may delete files after 7 days without a visit.',
   'Affiche à nouveau le choix de qualité et de langues.': 'Shows the quality and language choice again.', 'Redemander': 'Ask again',
   'Les vidéos dans cette langue passent en premier, puis l’anglais.': 'Videos in this language come first, then English.',
-  // Réglages : audio
   'Audio et sous-titres': 'Audio and subtitles', 'Langues de l’audio et des sous-titres, appliquées au début de chaque lecture sur ce profil.': 'Audio and subtitle languages, applied at the start of every playback on this profile.',
   'Langue audio': 'Audio language', 'Langue audio principale': 'Main audio language',
   'La piste utilisée en priorité. Dans cette langue, seuls les sous-titres forcés restent affichés.': 'The track used first. In this language, only forced subtitles stay on.',
@@ -222,19 +205,16 @@ export const EN_TEXT = {
   'Si la piste manque, les réglages généraux s’appliquent.': 'If the track is missing, the general settings apply.',
   'Seulement si l’audio n’est pas dans ma langue': 'Only if the audio isn’t in my language',
   'Désactivé, les sous-titres restent affichés même quand l’audio est dans ta langue.': 'When off, subtitles stay on even when the audio is in your language.',
-  // Réglages : accueil
   'Accueil et recommandations': 'Home and recommendations', 'Ce qui est proposé, ou non, sur l’accueil de ce profil.': 'What is suggested, or not, on this profile’s Home.',
   'Les films vus ou regardés à 90 % et les séries vues en entier ne sont plus proposés sur l’accueil. Ils restent dans la bibliothèque, la recherche et la fiche.':
     'Movies watched or played to 90% and series watched in full are no longer suggested on Home. They stay in the library, search and their page.',
   'Aucun titre masqué': 'No hidden titles', 'Titres masqués —': 'Hidden titles —', 'Gérer': 'Manage', 'Gérer les titres masqués': 'Manage hidden titles',
   'Genres à ne jamais proposer': 'Genres never to suggest', 'Les titres de ces genres sortent de l’accueil (films et séries).': 'Titles in these genres leave Home (movies and series).',
   'Aucun genre exclu': 'No genre excluded', 'Tout réinitialiser': 'Reset all',
-  // Fiche et sources
   'Résolution': 'Resolution', 'Cache uniquement ⚡': 'Cached only ⚡', 'Connexion': 'Connection', 'Mesurer ma connexion': 'Measure my connection',
   'Trier par': 'Sort by', 'Recommandé': 'Recommended', 'Qualité': 'Quality', 'Taille': 'Size', 'Débit': 'Bitrate',
   'Pas de VF disponible : meilleure VO': 'No French dub available: best original version', 'Lien direct': 'Direct link',
   'Débit inconnu': 'Unknown bitrate', 'Affichage': 'Display', 'VF': 'FR dub', 'VO': 'Original',
-  // TV en direct
   'Chaînes gratuites, FAST et ta playlist': 'Free channels, FAST and your playlist', 'Ma playlist': 'My playlist',
   'Pays': 'Country', 'Catégorie': 'Category', 'Source': 'Source', 'Recherche': 'Search', 'Fiable': 'Reliable',
   'Toutes les catégories': 'All categories', 'Toutes les sources': 'All sources', 'Nom de la chaîne': 'Channel name',
@@ -246,7 +226,6 @@ export const EN_TEXT = {
   'Le point sur la semaine : émission fictive de la playlist d’exemple (Laststream Info).': 'Le point sur la semaine: fictional show from the example playlist (Laststream Info).',
 };
 
-// [expression régulière (texte entier), remplacement] : textes avec une partie variable.
 export const EN_PATTERNS = [
   ['^(\\d+) ans$', '$1 years'],
   ['^(\\d+) titre\\(s\\)$', '$1 title(s)'],
@@ -279,7 +258,6 @@ export const EN_PATTERNS = [
   ['^Lancer dans (\\d+) s$', 'Start in $1 s'],
 ];
 
-// [sélecteur CSS, { texte français: traduction }] : sens propre à une zone de l'interface (prioritaire sur EN_TEXT).
 export const EN_CONTEXT = [
   ['.set-page, .set-nav', { 'Lecture': 'Playback' }],
 ];

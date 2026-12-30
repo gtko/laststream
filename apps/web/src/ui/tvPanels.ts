@@ -1,7 +1,3 @@
-/* Panneaux du lecteur TV, même langage visuel que ceux du lecteur des films : tiroir latéral translucide, titres de section,
- * lignes de 48 px, coche accent. « Audio et sous-titres » (tracksPanel) et « Chaînes » (channelsPanel : recherche, puces,
- * favoris, liste fenêtrée pour des centaines de chaînes, clavier et télécommande). Le DOM est dessiné ici ; les données
- * (chaînes, programmes, favoris, lecture) arrivent par `deps`, ce qui permet de l'essayer hors du lecteur. */
 import { centerScroll, chipList, filterChannels, windowRange } from '../data/tvChannelList';
 import type { ChipId, PanelChannel } from '../data/tvChannelList';
 import { ICON } from './icons';
@@ -11,15 +7,12 @@ import type { TrackOpt } from './tvControls';
 import { esc } from './util';
 import { t as tr } from '../i18n';
 
-/** Hauteur d'une ligne de la liste des chaînes (px à 15 px de police) : fixe, pour fenêtrer. */
 const ROW_H = 68;
 
 type TracksModel = ReturnType<typeof tracksModel>;
 type TrackRowView = TracksModel['audio'][number];
-/** Chaîne du panneau : celle du lecteur, avec son nom et le numéro de la box éventuelle. */
 export type PanelChan = Omit<PanelChannel, 'name' | 'box'> & { name: string; box?: { num?: number | string | null } | null };
 type NowNext = { cur?: { title: string; start: number; stop: number } | null } | null | undefined;
-/** Données et actions fournies par le lecteur. */
 export interface ChannelsDeps {
   channels(): PanelChan[];
   currentId(): string | null | undefined;
@@ -37,8 +30,6 @@ const shellHead = (title: string, sub: string | undefined, extra?: string) => '<
   (sub ? '<p class="pn-sub">' + esc(sub) + '</p>' : '') + '</div>' + (extra || '') +
   '<button type="button" class="lp-btn pn-x" data-pclose-panel aria-label="' + tr('Fermer') + '">' + LI.close + '</button></div>';
 
-// ---------- Audio et sous-titres ----------
-
 function optHTML(r: TrackRowView, kind: string) {
   return '<li><button type="button" class="tp-opt' + (r.selected ? ' is-on' : '') + '" role="radio" aria-checked="' + (r.selected ? 'true' : 'false') +
     '" data-pitem="' + kind + '" data-pid="' + esc(r.id) + '" tabindex="' + (r.selected ? '0' : '-1') + '">' +
@@ -53,7 +44,6 @@ function colHTML(...[id, title, rows, kind, empty]: [id: string, title: string, 
   return '<section class="tp-col" data-col="' + id + '"><h3 id="tp-h-' + id + '">' + esc(title) + '</h3>' + list + '</section>';
 }
 
-/** Contenu du panneau « Audio et sous-titres » : deux colonnes, puis la ligne « Qualité » s'il y a plusieurs niveaux. */
 function tracksHTML(model: TracksModel, channelName: string | undefined) {
   const q = model.quality.length
     ? '<section class="tp-quality" data-col="quality"><h3 id="tp-h-quality">' + tr('Qualité') + '</h3><div class="tp-chips" role="radiogroup" aria-labelledby="tp-h-quality">' +
@@ -67,10 +57,6 @@ function tracksHTML(model: TracksModel, channelName: string | undefined) {
     colHTML('sub', tr('Sous-titres'), model.subs, 'sub', tr('Aucun sous-titre sur cette chaîne.')) + '</div>' + q + '</div>';
 }
 
-/**
- * Dessine le panneau « Audio et sous-titres » dans `el` d'après les pistes lues ({audio, subs, levels} : options
- * `{id, label, selected}`). Conserve le focus sur l'entrée choisie quand le panneau est redessiné.
- */
 export function renderTracksPanel(el: HTMLElement, { audio, subs, levels, channelName }: TracksInput) {
   const ae = document.activeElement as HTMLElement;
   const focusedId = el.contains(ae) && ae.dataset ? ae.dataset.pitem + '|' + ae.dataset.pid : '';
@@ -78,7 +64,7 @@ export function renderTracksPanel(el: HTMLElement, { audio, subs, levels, channe
   const html = tracksHTML(model, channelName);
   if (el.dataset.html !== html) {
     el.dataset.html = html;
-    el.innerHTML = html; // eslint-disable-line laststream/no-html-sink -- HTML échappé par esc()
+    el.innerHTML = html; // eslint-disable-line laststream/no-html-sink
   }
   if (focusedId) {
     const [kind, id] = focusedId.split('|');
@@ -88,17 +74,12 @@ export function renderTracksPanel(el: HTMLElement, { audio, subs, levels, channe
   return model;
 }
 
-/** Donne le focus à la piste choisie de la colonne demandée (`audio`, `sub`, `quality`), sinon à la première entrée. */
 export function focusTracks(el: HTMLElement, col?: string) {
   const scope = el.querySelector('[data-col="' + (col || 'audio') + '"]') || el;
   const b = scope.querySelector<HTMLElement>('[aria-checked="true"]') || scope.querySelector<HTMLElement>('[data-pitem]') || el.querySelector<HTMLElement>('[data-pitem]');
   if (b) b.focus({ preventScroll: true });
 }
 
-/**
- * Clavier du panneau des pistes : haut et bas dans la colonne (puis vers la ligne Qualité), gauche et droite d'une colonne
- * à l'autre au même rang, ou entre niveaux de qualité. Renvoie true si la touche est traitée.
- */
 export function tracksKey(el: HTMLElement, e: KeyboardEvent) {
   const t = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-pitem]') : null;
   if (!t || !el.contains(t)) return false;
@@ -129,17 +110,8 @@ export function tracksKey(el: HTMLElement, e: KeyboardEvent) {
   }
 }
 
-// ---------- Chaînes ----------
-
 const progressOf = (nn: NowNext, now: number) => (nn && nn.cur ? Math.max(0, Math.min(100, Math.round(((now - nn.cur.start) / Math.max(1, nn.cur.stop - nn.cur.start)) * 100))) : 0);
 
-/**
- * Monte le panneau « Chaînes » dans `el`. `deps` :
- *  - channels() : chaînes zappables, dans l'ordre ; currentId() : id de la chaîne en cours ;
- *  - favs() : ids favoris ; toggleFav(id) ; logoHTML(c, cls) ; nowNext(c, nowSec) ; ensureEpg(list) -> Promise ;
- *  - onPick(channel) : l'utilisateur choisit une chaîne.
- * Renvoie { focusCurrent, key(e), refresh, dispose }.
- */
 export function mountChannelsPanel(el: HTMLElement, deps: ChannelsDeps) {
   let chip: ChipId = 'all';
   let q = '';
@@ -151,7 +123,7 @@ export function mountChannelsPanel(el: HTMLElement, deps: ChannelsDeps) {
   const favSet = () => new Set<string>(deps.favs());
 
   el.dataset.html = '';
-  el.innerHTML = shellHead(tr('Chaînes'), '', '<span class="cp-count" id="cp-count" aria-live="polite"></span>') + // eslint-disable-line laststream/no-html-sink -- textes échappés par esc()
+  el.innerHTML = shellHead(tr('Chaînes'), '', '<span class="cp-count" id="cp-count" aria-live="polite"></span>') + // eslint-disable-line laststream/no-html-sink
     '<div class="cp-tools"><label class="cp-search"><span class="sr-only">' + tr('Rechercher une chaîne') + '</span>' + ICON.search +
     '<input type="search" class="cp-q" placeholder="' + tr('Chaîne, numéro ou programme') + '" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-controls="cp-list"></label>' +
     '<div class="cp-chips" role="group" aria-label="' + tr('Catégories') + '"></div></div>' +
@@ -164,7 +136,6 @@ export function mountChannelsPanel(el: HTMLElement, deps: ChannelsDeps) {
   const emptyEl = el.querySelector<HTMLElement>('.cp-empty')!;
   const countEl = el.querySelector<HTMLElement>('#cp-count')!;
 
-  // La police du panneau grandit sur très grand écran : la hauteur des lignes suit.
   const rowH = () => {
     const fs = parseFloat(getComputedStyle(el).fontSize);
     return Math.round(ROW_H * (fs > 0 ? fs / 15 : 1));
@@ -174,7 +145,7 @@ export function mountChannelsPanel(el: HTMLElement, deps: ChannelsDeps) {
     const favs = favSet();
     const list = chipList(all, favs);
     if (!list.some((k) => k.id === chip)) chip = 'all';
-    chipsEl.innerHTML = list.map((k) => '<button type="button" class="cp-chip" data-chip="' + k.id + '" aria-pressed="' + (k.id === chip) + '">' + esc(k.label) + // eslint-disable-line laststream/no-html-sink -- textes échappés par esc()
+    chipsEl.innerHTML = list.map((k) => '<button type="button" class="cp-chip" data-chip="' + k.id + '" aria-pressed="' + (k.id === chip) + '">' + esc(k.label) + // eslint-disable-line laststream/no-html-sink
       (k.id === 'all' || k.id === 'fav' || k.count ? '<span>' + k.count + '</span>' : '') + '</button>').join('');
   }
 
@@ -217,7 +188,7 @@ export function mountChannelsPanel(el: HTMLElement, deps: ChannelsDeps) {
     spacer.style.height = shown.length * h + 'px';
     let html = '';
     for (let i = start; i < end; i += 1) html += rowHTML(shown[i]!, i, h, now, favs, curId);
-    spacer.innerHTML = html; // eslint-disable-line laststream/no-html-sink -- textes échappés par esc()
+    spacer.innerHTML = html; // eslint-disable-line laststream/no-html-sink
     if (focusFav != null) {
       const f = spacer.querySelector<HTMLElement>('.cp-row[data-i="' + focusFav + '"] .cp-fav');
       if (f) f.focus({ preventScroll: true });
@@ -225,7 +196,6 @@ export function mountChannelsPanel(el: HTMLElement, deps: ChannelsDeps) {
       const f = spacer.querySelector<HTMLElement>('.cp-main[data-i="' + focusI + '"]');
       if (f) f.focus({ preventScroll: true });
     }
-    // Programmes des lignes visibles : demandés une fois par chaîne, la liste est redessinée à leur arrivée.
     const need = shown.slice(start, end).filter((c) => !asked.has(c.id));
     if (need.length) {
       need.forEach((c) => asked.add(c.id));
@@ -322,7 +292,6 @@ export function mountChannelsPanel(el: HTMLElement, deps: ChannelsDeps) {
   return {
     focusCurrent,
     refresh: () => { drawChips(); refresh(true); },
-    /** Clavier : true = traité ici, false = laissé au navigateur (saisie, activation d'un bouton), null = au lecteur. */
     key(e: KeyboardEvent) {
       const t = e.target instanceof Element ? e.target : null;
       if (!t || !el.contains(t)) return null;
@@ -356,8 +325,6 @@ export function mountChannelsPanel(el: HTMLElement, deps: ChannelsDeps) {
       if (raf) cancelAnimationFrame(raf);
       listEl.removeEventListener('scroll', onScroll);
     },
-    /** Pour les essais : effectif et ids affichés. */
     ids: () => shown.map((c) => c.id),
   };
 }
-

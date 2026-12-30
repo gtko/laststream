@@ -1,14 +1,3 @@
-// Test headless des téléchargements web (ODY-199) dans Chromium : le vrai DownloadManager, le vrai stockage OPFS (puis le repli
-// IndexedDB) et le vrai transport `fetch`, face à un serveur local à plages (Range) qui fabrique les octets à la volée.
-// Scénarios, pour chaque stockage : téléchargement avec COUPURE RÉSEAU au milieu (mode hors ligne du navigateur) puis reprise ;
-// rechargement de la page (fichier toujours là, relu SANS réseau) ; rechargement EN PLEIN téléchargement (reprise au dernier segment) ;
-// limite d'espace (pause sans corruption, reprise après relèvement) ; quota du navigateur réellement dépassé (CDP, QuotaExceededError) ;
-// CORS fermé (échec immédiat, message clair, sans tentatives inutiles) ; en-têtes Content-Range non exposés par CORS.
-//
-// Usage : node scripts/web-downloads-e2e/web-downloads.mjs
-//   WEB_DL_MB=500 pour le fichier de 500 Mo du critère d'acceptation (défaut 48) ; WEB_DL_BROWSER=chrome pour Chrome au lieu du
-//   Chromium de Playwright ; WEB_DL_ONLY=opfs|indexeddb pour un seul stockage ; WEB_DL_DELAY=<ms> pour le délai par plage (défaut 80).
-// Les serveurs (Vite, médias) vivent dans ce processus et sont arrêtés à la fin ; le navigateur est headless.
 import { createServer as createHttp } from 'node:http';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,7 +17,6 @@ const check = (name, ok, detail = '') => {
   console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ` : ${detail}` : ''}`);
 };
 
-// ---- Serveur de médias : octets déterministes (même formule que harness/main.ts), Range, trois niveaux de CORS ----
 const byteAt = (i) => (Math.imul(i, 2654435761) >>> 24) & 255;
 const requests = [];
 const media = createHttp((req, res) => {
@@ -65,7 +53,7 @@ const browserName = process.env.WEB_DL_BROWSER ?? 'chromium';
 const browser = await chromium.launch({ headless: true, ...(browserName === 'chrome' ? { channel: 'chrome' } : {}) });
 
 async function open(backend) {
-  const context = await browser.newContext(); // profil neuf : stockage vide
+  const context = await browser.newContext();
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -85,7 +73,6 @@ try {
     const name = label(backend);
     console.log(`\n=== Stockage ${name} — fichier de ${sizeMb} Mo, morceaux de ${chunk / MB} Mo ===`);
 
-    // ---- 1. Coupure réseau au milieu, reprise, rechargement, lecture hors ligne ----
     {
       const { context, page, errors } = await open(backend);
       const info = await page.evaluate(() => window.__d.info());
@@ -106,7 +93,6 @@ try {
       const ranged = requests.filter((r) => r.mode === 'cors' && r.range && firstByte(r.range) > 0).length;
       check('le téléchargement a été fait par plages (Range)', ranged > 0, `${ranged} plages après la première`);
 
-      // Rechargement : le fichier est toujours là et se relit sans réseau.
       await page.reload();
       await page.waitForFunction(() => window.__d);
       await page.evaluate((n) => window.__d.resume('cors', n), total);
@@ -123,12 +109,11 @@ try {
       await context.close();
     }
 
-    // ---- 2. Rechargement EN PLEIN téléchargement : reprise au dernier segment, pas de zéro ----
     {
       const { context, page } = await open(backend);
       await page.evaluate((n) => window.__d.start('cors', n), total);
       await until(page, (n) => (window.__d.item()?.bytesDone ?? 0) > n, total * 0.4);
-      await page.reload(); // l'onglet « plante » : aucun close() du magasin
+      await page.reload();
       await page.waitForFunction(() => window.__d);
       const stored = await page.evaluate(() => window.__d.storedSize());
       check('onglet rechargé en plein téléchargement : les segments validés sont conservés', stored >= total * 0.4 - chunk && stored < total, `${stored} octets`);
@@ -143,7 +128,6 @@ try {
       await context.close();
     }
 
-    // ---- 3. Limite d'espace : pause sans corruption, reprise après relèvement ----
     {
       const { context, page } = await open(backend);
       const limit = Math.floor(total * 0.4);
@@ -161,7 +145,6 @@ try {
       await context.close();
     }
 
-    // ---- 4. Quota du navigateur réellement dépassé (QuotaExceededError) ----
     {
       const { context, page } = await open(backend);
       let cdp = null;
@@ -176,7 +159,6 @@ try {
         await page.evaluate((n) => window.__d.start('cors', n), total);
         await until(page, () => ['error', 'paused', 'done'].includes(window.__d.item()?.state));
         const err = await item(page);
-        // Chromium n'applique pas toujours le quota simulé aux écritures IndexedDB (contrôle différé) : sans erreur, on n'évalue pas.
         if (backend === 'indexeddb' && err.state === 'done') {
           console.log("SKIP quota navigateur : Chromium n'a pas appliqué le quota simulé à IndexedDB (couvert par les tests unitaires)");
         } else {
@@ -198,7 +180,6 @@ try {
       await context.close();
     }
 
-    // ---- 5. CORS fermé : échec immédiat avec un message clair ----
     {
       const { context, page } = await open(backend);
       const before = requests.length;
@@ -212,7 +193,6 @@ try {
       await context.close();
     }
 
-    // ---- 6. Content-Range non exposé par CORS : déduit de la plage, taille connue à la fin ----
     for (const [kind, n] of [['fin par morceau court', 5 * MB + 1234], ['fin par 416', 4 * MB]]) {
       const { context, page } = await open(backend);
       await page.evaluate((s) => window.__d.start('hidden', s), n);

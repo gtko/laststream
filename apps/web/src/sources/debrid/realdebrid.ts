@@ -1,9 +1,3 @@
-/* Fournisseur Real-Debrid (https://api.real-debrid.com/rest/1.0), appelé depuis l'appareil par le pont natif (aucun en-tête CORS).
- * Cache : l'endpoint instantAvailability est désactivé chez Real-Debrid depuis 2024 ; le statut « en cache » reste donc INCONNU
- * (checkCache renvoie une Map vide, jamais d'ajout de masse). Résolution : addMagnet → info (liste des fichiers) → selectFiles
- * (le fichier voulu seulement) → info jusqu'à « downloaded » → unrestrict/link. Un torrent qui ne devient pas prêt rapidement
- * (non caché) est supprimé du compte : pas de téléchargement à la demande, donc aucun abus. */
-
 import { pickFile, type FlatFile } from './files';
 import { jsonOf, type HttpFn, type HttpResponse } from './http';
 import { DebridError, normalizeHash, type AccountState, type DebridProvider, type FileHint, type ProviderStatus, type ResolvedLink } from './types';
@@ -59,7 +53,7 @@ export function createRealDebrid(o: RealDebridOptions): DebridProvider {
   }
 
   async function dropTorrent(id: string): Promise<void> {
-    try { await call('DELETE', `/torrents/delete/${encodeURIComponent(id)}`); } catch { /* best effort */ }
+    try { await call('DELETE', `/torrents/delete/${encodeURIComponent(id)}`); } catch {}
   }
 
   async function info(id: string, signal?: AbortSignal): Promise<Rec> {
@@ -72,7 +66,6 @@ export function createRealDebrid(o: RealDebridOptions): DebridProvider {
     id: 'realdebrid',
     label: t('Real-Debrid'),
 
-    // Statut inconnu : instantAvailability n'existe plus. Aucun appel.
     checkCache() {
       return Promise.resolve(new Map<string, boolean>());
     },
@@ -114,7 +107,6 @@ export function createRealDebrid(o: RealDebridOptions): DebridProvider {
         const chosen = selected.length ? pickFile(selected, hint) : pickFile(files, hint);
         const un = await call('POST', '/unrestrict/link', new URLSearchParams({ link }), signal);
         if (!isRec(un) || typeof un.download !== 'string' || !/^https:\/\//i.test(un.download)) throw new DebridError('invalid_response', 'transient');
-        // Un lien débloqué reste valable : le torrent n'a plus à rester au compte.
         void dropTorrent(id);
         return {
           url: un.download,
@@ -122,7 +114,6 @@ export function createRealDebrid(o: RealDebridOptions): DebridProvider {
           size: typeof un.filesize === 'number' ? un.filesize : chosen.size,
         };
       } catch (err) {
-        // Pas prêt (non caché) ou en erreur : le torrent ajouté n'est pas laissé au compte.
         if (err instanceof DebridError && (err.kind === 'content' || err.kind === 'transient')) await dropTorrent(id);
         throw err;
       }

@@ -1,5 +1,3 @@
-// Chromecast (LAST-347) : chargement du SDK Google Cast à la demande, disponibilité, envoi à la position voulue, suivi du téléviseur.
-// Le SDK est simulé : jsdom ne télécharge pas le script, le test appelle lui-même __onGCastApiAvailable.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const cap = vi.hoisted(() => ({ native: false }));
@@ -13,7 +11,6 @@ import { CAST_SDK_URL, CastError, castPossible, followRemote, loadCastSdk, remot
 const CHROME_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
 const w = globalThis as unknown as CastWindow & Record<string, unknown>;
 
-/** Faux SDK : CastContext, session, RemotePlayer et son contrôleur, chrome.cast.media. */
 function fakeSdk() {
   const ctxListeners: Array<(e: { castState?: string }) => void> = [];
   const remoteListeners = new Set<() => void>();
@@ -63,7 +60,6 @@ function fakeSdk() {
   };
 }
 
-/** SDK pas encore là : le script est ajouté, puis « chargé » à la main. */
 async function loadWith(sdk: () => ReturnType<typeof fakeSdk>, ok = true) {
   const pending = loadCastSdk();
   const script = document.head.querySelector('script[src="' + CAST_SDK_URL + '"]');
@@ -184,7 +180,7 @@ describe('followRemote : relevés du téléviseur', () => {
     const states: unknown[] = [];
     const ends: unknown[] = [];
     await followRemote((s) => states.push(s), (finished, last) => ends.push([finished, last]));
-    fake.emit({ playerState: 'BUFFERING' }); // durée encore inconnue : rien
+    fake.emit({ playerState: 'BUFFERING' });
     fake.emit({ playerState: 'PLAYING', currentTime: 1835, duration: 3000 });
     fake.emit({ currentTime: 1836, isPaused: true, playerState: 'PAUSED' });
     expect(states).toEqual([{ time: 1835, duration: 3000, paused: false }, { time: 1836, duration: 3000, paused: true }]);
@@ -197,7 +193,7 @@ describe('followRemote : relevés du téléviseur', () => {
     const { fake } = await loadWith(fakeSdk);
     const ends: boolean[] = [];
     await followRemote(() => undefined, (finished) => ends.push(finished));
-    fake.emit({ playerState: 'IDLE' }); // chargement : pas une fin
+    fake.emit({ playerState: 'IDLE' });
     fake.emit({ playerState: 'PLAYING', currentTime: 2990, duration: 3000 });
     fake.emit({ playerState: 'IDLE' });
     expect(ends).toEqual([true]);

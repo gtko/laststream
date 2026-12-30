@@ -1,4 +1,3 @@
-// Ossature commune (ui/shell.ts, ui/shellRoute.ts) : une seule barre d'onglets, qui reste en place d'une page à l'autre.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';

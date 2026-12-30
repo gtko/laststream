@@ -6,8 +6,6 @@ import { type RunningApp, startApp } from './lt-harness.js';
 import { bootstrapOwner, type Member } from './social-harness.js';
 import { loginAs, PASSWORD, request } from './user-harness.js';
 
-/** Clés d'invitation de la bêta (LAST-1712) : stock limité, une clé par adresse, captcha, e-mail, inscription. */
-
 interface Status {
   open: boolean;
   total: number;
@@ -22,7 +20,6 @@ let owner: Member;
 let sent: MailMessage[];
 let captchaCalls: URLSearchParams[];
 let mailFails: boolean;
-/** Réponses du DNS public (DNS over HTTPS) par domaine, et sorties Tor publiées. */
 let dns: Record<string, { Status: number; Answer?: { type: number; data: string }[] }>;
 let torExits: string[];
 
@@ -64,7 +61,6 @@ const keyOf = (m: MailMessage | undefined) => /LS(-[2-9A-Z]{4}){3}/.exec(m?.text
 beforeEach(async () => {
   vi.stubEnv('LASTADDON_BETA_KEYS', '3');
   vi.stubEnv('LASTADDON_PUBLIC_URL', 'https://app.example');
-  // Tous les tests passent par la même IP locale : les garde-fous « une clé par personne » ont leur propre bloc.
   vi.stubEnv('LASTADDON_BETA_GUARDS', 'off');
   await start();
 });
@@ -126,7 +122,6 @@ describe('stock', () => {
     expect(sent[0]?.text).toContain(`https://app.example/?invite=${key}`);
     expect(sent[0]?.html).toContain(key);
 
-    // Même boîte écrite autrement : pas de seconde clé, et pas de second e-mail dans les dix minutes.
     expect((await ask('camille+2@exemple.fr')).body).toEqual({ sent: true, remaining: 2 });
     expect(sent).toHaveLength(1);
     expect((await status()).remaining).toBe(2);
@@ -144,7 +139,6 @@ describe('stock', () => {
     const late = await ask('d@exemple.fr');
     expect(late.status).toBe(200);
     expect(late.body).toEqual({ sent: false, waitlisted: true, remaining: 0 });
-    // Redemander ne change rien (une seule place dans la liste, y compris sous une autre écriture de la même boîte).
     expect((await ask('D+bis@exemple.fr')).body).toEqual({ sent: false, waitlisted: true, remaining: 0 });
     expect(sent).toHaveLength(3);
     expect(await status()).toMatchObject({ open: true, remaining: 0 });
@@ -157,7 +151,6 @@ describe('stock', () => {
     await ask('f@exemple.fr');
     expect(sent).toHaveLength(3);
 
-    // Deux clés de plus : d et e sont servis, f attend encore, un nouveau venu passe derrière f.
     await admin('PUT', { betaKeyStock: 5 });
     await vi.waitFor(() => expect(sent).toHaveLength(5));
     expect(sent[3]?.to).toBe('d@exemple.fr');
@@ -166,11 +159,9 @@ describe('stock', () => {
     expect((await ask('g@exemple.fr')).body).toEqual({ sent: false, waitlisted: true, remaining: 0 });
     expect(await status()).toMatchObject({ total: 5, remaining: 0 });
 
-    // La clé reçue crée bien un compte.
     const reg = await request<{ token: string }>(app, 'POST', '/user/register', { body: { username: 'dora', password: PASSWORD, invite: keyOf(sent[3]) } });
     expect(reg.status).toBe(201);
 
-    // Une place de plus : c'est f qui la reçoit, pas g ; le compteur public reste à zéro tant que g attend.
     await admin('PUT', { betaKeyStock: 6 });
     await vi.waitFor(() => expect(sent).toHaveLength(6));
     expect(sent[5]?.to).toBe('f@exemple.fr');
@@ -210,7 +201,6 @@ describe('stock', () => {
     expect((await status()).remaining).toBe(3);
     const reg = await request<{ error: string }>(app, 'POST', '/user/register', { body: { username: 'camille', password: PASSWORD, invite: key } });
     expect(reg.status).toBe(410);
-    // La même adresse peut en redemander une : nouvelle clé, nouvel e-mail.
     expect((await ask('camille@exemple.fr')).body).toEqual({ sent: true, remaining: 2 });
     expect(keyOf(sent[1])).not.toBe(key);
   });
@@ -255,12 +245,10 @@ describe('inscription avec une clé', () => {
     await loginAs(app, 'camille');
 
     expect((await request(app, 'POST', '/user/register', { body: { username: 'autre', password: PASSWORD, invite: key } })).status).toBe(403);
-    // La clé utilisée reste comptée, et son adresse ne peut pas en obtenir une autre.
     expect((await status()).remaining).toBe(2);
     const again = await ask('camille@exemple.fr');
     expect(again.status).toBe(409);
     expect(again.body.error).toBe('beta_key_used');
-    // Sans clé, l'inscription reste fermée.
     expect((await request(app, 'POST', '/user/register', { body: { username: 'sansclef', password: PASSWORD } })).status).toBe(403);
   });
 });
@@ -284,7 +272,6 @@ describe('accès donné par la clé', () => {
 
 describe('une clé par personne (LAST-1745)', () => {
   const EDGE = 'secret-de-test-du-relais-0123456789';
-  /** Demande vue par le relais Cloudflare : IP, opérateur et pays du client, identifiant d'appareil et empreinte. */
   const from = (email: string, net: { ip?: string; asn?: number; org?: string; country?: string } = {}, extra: Record<string, unknown> = {}) =>
     request<{ sent?: boolean; waitlisted?: boolean; error?: string }>(app, 'POST', '/user/beta/keys', {
       body: { email, ...extra },
@@ -308,7 +295,6 @@ describe('une clé par personne (LAST-1745)', () => {
     const second = await from('b@exemple.fr');
     expect(second.status).toBe(409);
     expect(second.body.error).toBe('beta_already_claimed');
-    // Même /64 en IPv6 : même connexion.
     expect((await from('c@exemple.fr', { ip: '2001:db8:1:2::10' })).body.sent).toBe(true);
     expect((await from('d@exemple.fr', { ip: '2001:db8:1:2::99' })).status).toBe(409);
     vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 11 * 60_000 });
@@ -341,7 +327,6 @@ describe('une clé par personne (LAST-1745)', () => {
     expect((await request(app, 'DELETE', path, { token: owner.token, headers: { ...headers, 'x-admin-elevation': elevation } })).status).toBe(404);
     expect((await status()).remaining).toBe(10);
     expect((await request<{ keys: unknown[] }>(app, 'GET', '/admin/beta/keys', { token: owner.token, headers })).body.keys).toEqual([]);
-    // Plus aucune trace : même appareil, même connexion, une autre adresse passe.
     expect((await from('b@exemple.fr', { ip: '198.51.100.1' }, { device })).body.sent).toBe(true);
   });
 

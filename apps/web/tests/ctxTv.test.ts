@@ -1,4 +1,3 @@
-// Menu contextuel en mode TV : nom en tête, « Retour pour fermer » au pied, placé à côté de l'élément choisi.
 import { describe, expect, it } from 'vitest';
 import { placeBeside, tvFrame, tvHeading } from '../src/ui/ctxTv';
 import { state } from '../src/ui/state';
@@ -36,10 +35,10 @@ describe('menu en mode TV', () => {
     placeBeside(m, rect(100, 250));
     expect([m.style.left, m.style.top]).toEqual(['268px', '120px']);
     placeBeside(m, rect(800, 950));
-    expect(m.style.left).toBe('482px'); // 800 - 18 - 300 : à gauche
+    expect(m.style.left).toBe('482px');
     placeBeside(m, rect(100, 250, 600));
     expect(m.style.top).toBe(window.innerHeight - 400 - 8 + 'px');
     placeBeside(m, rect(10, window.innerWidth - 10));
-    expect(m.style.left).toBe('10px'); // ni à droite ni à gauche : sur l'élément, dans l'écran
+    expect(m.style.left).toBe('10px');
   });
 });

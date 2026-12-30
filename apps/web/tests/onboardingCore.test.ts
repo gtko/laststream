@@ -1,4 +1,3 @@
-// Parcours d'accueil « Premiers pas » : règles pures (étapes, affichage, lecture, envois une fois, relecture de l'état).
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import {

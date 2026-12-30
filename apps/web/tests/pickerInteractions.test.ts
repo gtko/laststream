@@ -1,4 +1,3 @@
-// Sélecteur de sources : puces (langue, origine, tri), choix d'une source, clavier / télécommande, fenêtre modale, échec du chargement.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

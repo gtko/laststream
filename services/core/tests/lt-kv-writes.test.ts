@@ -15,7 +15,6 @@ const TVDB4 = 'https://api4.thetvdb.com/v4';
 const MDB = 'https://api.mdblist.com';
 const TVDB_KEY = 'v4-tvdb-test-key-0001';
 
-/** KV en mémoire qui compte les lectures et les écritures. */
 interface CountingKv extends KvCache {
   readonly store: Map<string, string>;
   gets: number;
@@ -45,7 +44,6 @@ function countingKv(): CountingKv {
   return kv;
 }
 
-/** Mode Workers simulé : le niveau 2 existe (KV compté, partagé par tous les espaces de noms). */
 let restore: (() => void) | undefined;
 
 function installSharedKv(): CountingKv {
@@ -66,7 +64,6 @@ interface MemoryBlobs extends MetaBlobStore {
   puts: number;
 }
 
-/** Stockage R2 en mémoire qui compte les écritures (`put`). */
 function memoryBlobs(): MemoryBlobs {
   const store = new Map<string, MetaBlob>();
   const blobs: MemoryBlobs = {
@@ -82,7 +79,6 @@ function memoryBlobs(): MemoryBlobs {
   return blobs;
 }
 
-/** Contexte neuf (mémoire d'isolat vide) : l'application d'un nouvel isolat, avec ou sans R2. */
 function ctxWith(upstream: { fetch: typeof fetch }, extra: Partial<AppDeps> = {}) {
   return createLtContext({ secret: SECRET, allowPlain: false, fetch: upstream.fetch, lookupHost: fakeLookup(), ...extra } as unknown as AppDeps);
 }
@@ -136,7 +132,6 @@ describe('MDBList : notes en mémoire, aucune écriture KV', () => {
   });
 });
 
-/** Mock TVDB v4 : connexion, fiche de série et épisodes (ordre default, français). */
 function tvdbUpstream(extended: Handler = () => json({ data: { status: { name: 'Ended' }, seasons: [{ number: 1, type: { type: 'official' } }], nextAired: '', lastAired: '2020-01-08' } })) {
   return mockUpstream({
     [`${TVDB4}/login`]: () => json({ status: 'success', data: { token: 'v4-session' } }),

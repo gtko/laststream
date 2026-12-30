@@ -1,8 +1,6 @@
 import type { ExecutionContext, ScheduledController } from '@cloudflare/workers-types';
 import { describe, expect, it, vi } from 'vitest';
 
-/** Cron Trigger (src/worker.ts, scheduled) : le préchauffage des fiches ne bloque ni ne fait échouer TV ni les rangées. */
-
 const mocks = vi.hoisted(() => ({
   refreshTv: vi.fn((): Promise<undefined> => Promise.resolve(undefined)),
   refreshRows: vi.fn((): Promise<undefined> => Promise.resolve(undefined)),
@@ -24,7 +22,6 @@ vi.mock('../src/platform/workers/index.js', () => ({
 
 const { default: worker } = await import('../src/worker.js');
 
-/** Contexte d'exécution : collecte les travaux passés à waitUntil. */
 function executionContext(): { ctx: ExecutionContext; pending: Promise<unknown>[] } {
   const pending: Promise<unknown>[] = [];
   const ctx = {

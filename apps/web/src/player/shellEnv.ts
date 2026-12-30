@@ -12,7 +12,6 @@ export interface ShellWindow {
 
 const asShellWindow = (): ShellWindow => window as unknown as ShellWindow;
 
-/** WebView2 (laststream-shell-ng) ou Qt WebChannel (laststream-shell). */
 export function isShellEnvironment(win: ShellWindow = asShellWindow()): boolean {
   return typeof win.chrome?.webview?.postMessage === 'function' || (typeof win.qt !== 'undefined' && !!win.qt?.webChannelTransport);
 }

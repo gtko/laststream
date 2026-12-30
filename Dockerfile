@@ -1,8 +1,3 @@
-# Laststream auto-hébergé : interface web (apps/web) servie par le serveur Node (services/core), données en SQLite.
-#   docker compose up -d     puis ouvrir http://localhost:7000
-# Image construite depuis la racine du dépôt. Voir docs/auto-hebergement.md.
-
-# 1. Interface web (Vite) ----------------------------------------------------------------------------------------------
 FROM node:22-slim AS web
 COPY --from=oven/bun:1-slim /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /src
@@ -13,7 +8,6 @@ RUN bun install --frozen-lockfile --ignore-scripts
 COPY apps/web apps/web
 RUN cd apps/web && bun run build:ci
 
-# 2. Serveur (bundle mono-fichier esbuild) -----------------------------------------------------------------------------
 FROM node:22-slim AS core
 COPY --from=oven/bun:1-slim /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /src
@@ -24,7 +18,6 @@ RUN bun install --frozen-lockfile --ignore-scripts
 COPY services/core services/core
 RUN cd services/core && bun run bundle
 
-# 3. Image finale : Node seul, sans node_modules -----------------------------------------------------------------------
 FROM node:22-slim
 ENV NODE_ENV=production \
     PORT=7000 \

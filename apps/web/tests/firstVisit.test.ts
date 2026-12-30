@@ -1,4 +1,3 @@
-// Première visite : une adresse de serveur suffit pour afficher l'écran de connexion (la config est générée après).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getBase, getMode, PUBLIC_BASE, reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { auth, initAuth, offlineWithoutSession } from '../src/data/auth';
@@ -25,7 +24,6 @@ describe('première visite', () => {
     expect(auth.status).toBe('needs-login');
     expect(getBase()).toBe(PUBLIC_BASE);
     expect(getMode()).toBe('public');
-    // Premier appel au compte (les flags publics /flags partent en parallèle).
     expect(fetchMock.mock.calls.map((c) => String(c[0]))).toContain(PUBLIC_BASE + '/user/me');
     expect(fetchMock.mock.calls.map((c) => String(c[0])).filter((u) => !u.endsWith('/flags'))[0]).toBe(PUBLIC_BASE + '/user/me');
   });
@@ -44,7 +42,6 @@ describe('première visite', () => {
     expect(await initAuth()).toBe('needs-login');
     expect(auth.status).toBe('needs-login');
     expect(localStorage.getItem(LEGACY_LOCAL_MODE_KEY)).toBeNull();
-    // Premier appel au compte (les flags publics /flags partent en parallèle).
     expect(fetchMock.mock.calls.map((c) => String(c[0]))).toContain(PUBLIC_BASE + '/user/me');
     expect(fetchMock.mock.calls.map((c) => String(c[0])).filter((u) => !u.endsWith('/flags'))[0]).toBe(PUBLIC_BASE + '/user/me');
   });

@@ -1,4 +1,3 @@
-// Reprise synchronisée côté lecteur : envoi de la position en pause et proposition de rejoindre la position d'un autre appareil.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const calls = vi.hoisted(() => ({ save: vi.fn(), seek: vi.fn() }));
@@ -15,7 +14,6 @@ const item = (over: Partial<OwnProgress> = {}): OwnProgress => ({
 });
 const here = { key: 'tv:46296', season: 2, episode: 7, paused: true, time: 52 };
 
-/** Lecteur ouvert simulé : moteur (position, pause) et interface (toast). */
 function fakePlayer(st: { paused: boolean; time: number }, extra: Record<string, unknown> = {}) {
   const toast = vi.fn();
   S.ui = { toast } as never;

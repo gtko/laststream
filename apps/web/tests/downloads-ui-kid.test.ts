@@ -1,4 +1,3 @@
-// Profil enfant : la route #/downloads n'existe pas et aucun bouton de téléchargement n'est dessiné (ODY-204).
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';

@@ -1,18 +1,12 @@
-/* Mesure du niveau sonore dans la bande de la voix (WebAudio) pour caler automatiquement les sous-titres.
- * Le son passe par un graphe WebAudio : on ne l'active que sur demande, et pas sur un média d'une autre origine sans CORS
- * (le navigateur le rendrait muet). Les flux HLS (blob MSE) et les médias de la même origine conviennent. */
-
 import { t as tr } from '../i18n';
 import { attachMediaGraph, mediaGraphOf } from './nightPref';
 const SAMPLE_MS = 100;
 
-/** Échantillon de niveau sonore : instant de la vidéo (s) et niveau RMS dans la bande de la voix. */
 interface LevelSample { t: number; v: number }
 interface LevelGraph { ctx: AudioContext; an: AnalyserNode; buf: Float32Array<ArrayBuffer> }
 type ProbeVideo = HTMLVideoElement & { _lsLevelGraph?: LevelGraph };
 export type ProbeSupport = { ok: boolean; reason: string };
 export interface LevelProbe { ok: true; samples: LevelSample[]; start(): void; stop(): void; seconds(): number }
-/** AudioContext, préfixé sur les anciens Safari. */
 const AudioCtx = (): typeof AudioContext | undefined =>
   window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
 const MAX_SAMPLES = 24000;
@@ -23,14 +17,12 @@ function sameOriginOrBlob(src: string): boolean {
   try { return new URL(src, location.href).origin === location.origin; } catch (_) { return false; }
 }
 
-/** Le flux se prête-t-il à l'analyse (sans rien brancher) ? */
 export function levelProbeSupported(video: HTMLVideoElement): ProbeSupport {
   if (!AudioCtx()) return { ok: false, reason: tr('Ce navigateur n’a pas WebAudio.') };
   if (!sameOriginOrBlob(video.currentSrc || video.src)) return { ok: false, reason: tr('Disponible en lecture convertie (HLS) ; ce flux direct vient d’une autre origine.') };
   return { ok: true, reason: '' };
 }
 
-/** Renvoie { ok:false, reason } ou { ok:true, samples, start(), stop(), seconds() } (secondes de vidéo couvertes). */
 export function createLevelProbe(video: ProbeVideo): LevelProbe | { ok: false; reason: string } {
   const Ctx = AudioCtx();
   if (!Ctx) return { ok: false, reason: tr('Ce navigateur n’a pas WebAudio.') };
@@ -38,7 +30,6 @@ export function createLevelProbe(video: ProbeVideo): LevelProbe | { ok: false; r
   let graph: LevelGraph | undefined = video._lsLevelGraph;
   try {
     if (!graph) {
-      // Un seul graphe par élément, partagé avec le mode nuit (nightPref.ts) : il garde le son vers les enceintes.
       const media = mediaGraphOf(video) || attachMediaGraph(video, new Ctx());
       const ctx = media.ctx;
       const band = ctx.createBiquadFilter();
@@ -73,7 +64,6 @@ export function createLevelProbe(video: ProbeVideo): LevelProbe | { ok: false; r
       }, SAMPLE_MS);
     },
     stop() { clearInterval(timer); timer = undefined; },
-    /** Secondes de vidéo distinctes mesurées. */
     seconds() { return new Set(samples.map((s) => Math.floor(s.t))).size; },
   };
 }

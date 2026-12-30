@@ -1,5 +1,3 @@
-/* Saisie au clavier du téléphone en mode TV (ui/tvInput.ts, ui/tvInputPanel.ts) : panneau « Saisir » à droite, lisible
- * du canapé, et bandeau du bas quand un téléphone déjà connecté écrit dans le champ. */
 .tvin-root { position: fixed; inset: 0; z-index: 90; }
 .tvin-veil { position: absolute; inset: 0; background: rgba(var(--bg-rgb), 0.62); }
 .tvin {
@@ -34,7 +32,6 @@
 .tvin-row { display: flex; gap: 12px; margin-top: auto; }
 .tvin-row .btn { flex: 1; justify-content: center; }
 .tvin-tvkb { justify-content: center; }
-/* Bandeau du bas : un téléphone déjà connecté écrit dans le champ focalisé. */
 .tvin-banner {
   position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%); z-index: 80; max-width: 80vw;
   display: grid; gap: 2px; padding: 14px 22px; border-radius: 18px; pointer-events: none;

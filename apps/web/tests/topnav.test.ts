@@ -1,4 +1,3 @@
-// Barre du haut de l'accueil : liens, menu Explorer, menu du profil, clavier (flèches, Échap, focus), défilement, profil enfant.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -6,7 +5,6 @@ import { auth } from '../src/data/auth';
 import { userStore } from '../src/data/userStore';
 import { resetFlagsForTests } from '../src/data/flags';
 
-// Les modules d'interface lisent le gabarit de index.html à l'import : on le charge avant.
 let headerA: () => string;
 let headerKids: () => string;
 let syncTopbar: () => void;
@@ -26,7 +24,6 @@ const labels = (sel: string) => $$(sel).map((el) => (el.textContent ?? '').trim(
 const ADULT = { id: 'p1', name: 'Greg', avatarColor: '', isKid: false, kidMaxAge: null, hasPin: false, allowedCatalogs: [], isAdminProfile: true, createdAt: '2026-01-01T00:00:00Z' };
 const KID = { id: 'k1', name: 'Léo', avatarColor: '#19c3a6', isKid: true, kidMaxAge: 10, hasPin: false, allowedCatalogs: [], createdAt: '2026-01-01T00:00:00Z' };
 
-/** Session serveur simulée : profil actif et indicateur propriétaire. Sans profil : mode local. */
 function setAccount(profile: typeof ADULT | typeof KID | null, owner = false): void {
   auth.status = profile ? 'ready' : 'local';
   auth.profile = profile as unknown as typeof auth.profile;
@@ -53,7 +50,7 @@ describe('barre du haut : liens', () => {
   it('menu principal : Séries, Films, Scènes cultes, TV, Documentaires (le logo ramène à l’accueil)', () => {
     expect(labels('.topbar .nav > a')).toEqual(['Séries', 'Films', 'Scènes cultes', 'TV', 'Documentaires']);
     expect($$('.topbar .nav > a').map((a) => a.getAttribute('href'))).toEqual(['#/series', '#/films', '#/scenes', '#/tele', '#/documentaires']);
-    expect($('.topbar .nav > a.is-current')).toBeNull(); // accueil : aucune entrée active
+    expect($('.topbar .nav > a.is-current')).toBeNull();
     expect($('.brand').getAttribute('href')).toBe('#/');
   });
 
@@ -104,7 +101,7 @@ describe('barre du haut : liens', () => {
     expect(labels('.topbar .nav > a')).toEqual(['Séries', 'Films', 'Scènes cultes', 'TV', 'Documentaires', 'Ensemble']);
     expect($('.nav-ens').getAttribute('href')).toBe('#/ensemble');
     expect($('.nav-ens .nav-dot')).not.toBeNull();
-    expect($('.nav-ens').nextElementSibling!.classList.contains('nav-drop')).toBe(true); // Explorer vient juste après
+    expect($('.nav-ens').nextElementSibling!.classList.contains('nav-drop')).toBe(true);
     expect($('.nav-party')).toBeNull();
     expect($('.top-actions [href="#/parties"]')).toBeNull();
     expect(labels('#nav-explore .nav-pop-compact a')).toContain('Ensemble');
@@ -118,7 +115,6 @@ describe('barre du haut : liens', () => {
   });
 });
 
-/** Écran étroit : topnavFit a replié tous les liens, leur accès rapide est affiché en tête d'Explorer. */
 const narrow = () => $$('.nav-pop-compact, .nav-pop-compact li').forEach((el) => { el.hidden = false; });
 
 describe('menu Explorer : accessibilité', () => {
@@ -138,7 +134,7 @@ describe('menu Explorer : accessibilité', () => {
   it('Échap referme le menu et rend le focus au bouton', () => {
     narrow();
     const trigger = $('.nav-drop-btn');
-    click(trigger, 0); // ouverture au clavier : le focus entre dans le menu (accès rapide en tête, en écran étroit)
+    click(trigger, 0);
     expect(document.activeElement).toBe($('#nav-explore .nav-pop-compact a'));
     press(document.activeElement!, 'Escape');
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
@@ -149,7 +145,6 @@ describe('menu Explorer : accessibilité', () => {
   it('les flèches parcourent les entrées ; flèche bas sur le bouton ouvre le menu', () => {
     narrow();
     const trigger = $('.nav-drop-btn');
-    // Ordre affiché (sans CSS en jsdom) : les cinq entrées du menu principal en tête, puis Ma liste, Collections, Découvrir, Calendrier.
     trigger.focus();
     press(trigger, 'ArrowDown');
     expect($('#nav-explore').hidden).toBe(false);
@@ -161,7 +156,7 @@ describe('menu Explorer : accessibilité', () => {
     press(document.activeElement!, 'ArrowUp');
     expect(document.activeElement!.textContent).toContain('Films');
     press(document.activeElement!, 'ArrowUp');
-    press(document.activeElement!, 'ArrowUp'); // boucle : au-delà de la première entrée, on revient à la dernière
+    press(document.activeElement!, 'ArrowUp');
     expect(document.activeElement!.textContent).toContain('Calendrier');
   });
 
@@ -246,7 +241,7 @@ describe('profil enfant', () => {
     mount(headerKids());
     expect($('.topbar .nav > a.is-current').textContent).toBe('Accueil');
     expect($('.nav-ens')).toBeNull();
-    expect($('.nav-drop-btn')).toBeNull(); // pas de menu Explorer pour un enfant
+    expect($('.nav-drop-btn')).toBeNull();
     expect(labels('#nav-profile a, #nav-profile button')).toEqual(['Changer de profil']);
     expect($('#nav-profile .nav-pop-sub')!.textContent).toBe('Profil enfant');
   });

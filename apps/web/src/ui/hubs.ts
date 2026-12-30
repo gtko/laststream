@@ -1,6 +1,3 @@
-/* Pages du menu principal : Séries (#/series), Films (#/films) et Documentaires (#/documentaires).
- * Chacune est une suite de rangées du catalogue (HUBS dans data/rows.ts), chargées l'une après l'autre sous la barre du haut,
- * avec l'entrée de la page soulignée. Profil enfant : ces pages n'existent pas (voir parseRoute). */
 import { canAdmin, isServerMode } from '../data/auth';
 import { HUBS, type HubId } from '../data/rows';
 import { detailEl } from './dom';
@@ -15,15 +12,12 @@ import { t } from '../i18n';
 
 const root = detailEl as HTMLElement;
 
-/** Suffixe des ids des menus de cette barre : la barre de l'accueil (masquée) garde les siens. */
 const BAR_ID = '-hub';
 
-/** Barre du haut : logo, menu principal (entrée de la page soulignée), recherche, profil. */
 const topbarHTML = (id: string) =>
   '<header class="topbar">' + brand() + '<nav class="nav" aria-label="' + t('Principale') + '">' + mainNavHTML({ current: id, idSuffix: BAR_ID, social: socialAvailable() }) + '</nav>' +
   topActionsHTML({ social: socialAvailable(), server: isServerMode(), owner: canAdmin(), idSuffix: BAR_ID }) + '</header>';
 
-/** Affiche la page `id` ('films', 'series' ou 'documentaires'). */
 export async function showHub(id: string) {
   const hub = HUBS[id as HubId];
   if (!hub) return;
@@ -31,7 +25,7 @@ export async function showHub(id: string) {
   const token = state.token;
   state.kind = 'hub';
   document.title = t('{title} · Laststream', { title: hub.title });
-  root.innerHTML = '<div class="s-a hub-root">' + topbarHTML(id) + // eslint-disable-line laststream/no-html-sink -- titre passé par esc(), barres et textes fixes
+  root.innerHTML = '<div class="s-a hub-root">' + topbarHTML(id) + // eslint-disable-line laststream/no-html-sink
     '<article class="svc-page hub-page" aria-labelledby="hub-title" aria-busy="true">' +
     '<h1 class="hub-title" id="hub-title" tabindex="-1">' + esc(hub.title) + '</h1>' +
     '<div class="rows hub-rows" id="hub-rows"></div>' +

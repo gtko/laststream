@@ -1,5 +1,3 @@
-// « Qui est à l'écran ? » côté session : image en pause du lecteur natif Android (acteurs, dessin animé), casting élargi d'une
-// série avec noms latins, et ouverture du calque à la main avec ses actions (apprentissage, à regarder plus tard, casting, IA).
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PlayerSession } from '../src/player/sessionTypes';
 
@@ -103,7 +101,7 @@ describe('calque ouvert à la main', () => {
     const a = await handlers.askAi!({ image: 'data:' }) as { actor: { photo: string } };
     expect(a.actor.photo).toContain('/p.jpg');
     expect(h.whoAi.mock.calls[0]![0]).toMatchObject({ tmdbId: 9, type: 'movie', time: 12, cast: [{ id: 1, name: 'A', role: 'R' }] });
-    await who.toggleWho(); // deuxième appui : fermeture
+    await who.toggleWho();
     expect(who.isWhoOpen()).toBe(false);
   });
 });

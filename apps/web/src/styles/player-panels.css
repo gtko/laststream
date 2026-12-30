@@ -1,6 +1,3 @@
-/* Lecteur : chargeur d'ouverture, panneaux en verre sombre (audio et sous-titres, épisodes, réglages, infos, sources). */
-
-/* ---------- Chargeur : fond, logo, anneau et étapes ---------- */
 .lp-loading { background: transparent; padding: 0; }
 .lp-load-bg { position: absolute; inset: 0; background: var(--bg) center / cover no-repeat; filter: brightness(0.45) saturate(1.1); }
 .lp-load-bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(var(--bg-rgb), 0.35), rgba(var(--bg-rgb), 0.9)); }
@@ -14,7 +11,6 @@
 .lp-load-ep:empty { display: none; }
 .lp-steps { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 6px; }
 .lp-steps:empty { display: none; }
-/* Une étape = un segment de barre, son libellé dessous ; l'étape en cours brille et avance. */
 .lp-steps li { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 12px; font-weight: 700; line-height: 1.25; color: var(--dim); }
 .lp-steps li::before { content: ""; height: 5px; border-radius: 99px; background: rgba(var(--on-media-rgb), 0.16); }
 .lp-steps li > i, .lp-steps li > svg { display: none; }
@@ -36,7 +32,6 @@
 .lp.is-searching .lp-top { background: transparent; }
 .lp.is-searching::before, .lp.is-searching::after { opacity: 0; }
 
-/* ---------- Panneaux : glissent depuis la droite, la vidéo reste visible, légèrement assombrie ---------- */
 .lp.has-panel .lp-video { filter: brightness(0.55); transition: filter 0.3s; }
 .lp-panel {
   width: min(460px, 100%); background: rgba(var(--surface-rgb), 0.82); backdrop-filter: blur(26px) saturate(1.3); -webkit-backdrop-filter: blur(26px) saturate(1.3);
@@ -93,7 +88,6 @@
 .lp-kv dd { margin: 0; font-size: 14px; font-weight: 700; text-align: end; word-break: break-word; }
 .lp-speeds { display: flex; flex-wrap: wrap; gap: 8px; }
 
-/* Épisodes */
 .lp-eps-head { padding: 4px 22px 12px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line); }
 .lp-eps-logo { max-width: 220px; max-height: 56px; object-fit: contain; object-position: left center; }
 .lp-eps-title { margin: 0; font-family: var(--ff-title); font-weight: 600; font-size: 20px; }
@@ -105,8 +99,6 @@
 .lp-search { flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line-2); background: rgba(var(--on-media-rgb), 0.05); color: var(--text); font: inherit; font-size: 14px; }
 .lp-search:focus-visible { outline: var(--focus-ring-field); outline-offset: var(--focus-ring-offset); }
 .lp-eps { padding: 8px 12px; gap: 4px; --ep-still: 160px; }
-/* Ligne à hauteur stable : vignette 16:9 à gauche, titre sur une ligne, durée et date, synopsis sur 2 lignes au plus.
- * Le survol et le focus ne changent que le fond et le filet (aucune variation de taille, de police ni de contenu). */
 .lp-ep-row { position: relative; border-radius: 12px; transition: background-color 150ms ease, box-shadow 150ms ease; }
 .lp-ep-row:hover, .lp-ep-row:focus-within { background: rgba(var(--on-media-rgb), 0.1); box-shadow: inset 0 0 0 1px var(--accent); }
 .lp-ep-row.is-on { background: rgba(var(--on-media-rgb), 0.07); box-shadow: inset 0 0 0 2px var(--accent); }
@@ -117,16 +109,13 @@
 .lp-ep-still { position: relative; flex: none; width: var(--ep-still); aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: var(--surface-2); }
 .lp-ep-still img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .lp-ep-row.is-soon .lp-ep-still img { opacity: 0.45; }
-/* Repli : fond de la série flouté et assombri, sinon dégradé ; le numéro n’apparaît que dans ce cas. */
 .lp-ep-still.is-fb { background: linear-gradient(160deg, var(--surface-3), var(--surface-low)); }
 .lp-ep-still.is-fb img { filter: brightness(0.42) saturate(0.7) blur(3px); transform: scale(1.08); }
 .lp-ep-still:not(.is-fb) .lp-ep-num { display: none; }
 .lp-ep-part { font-size: 12px; font-weight: 800; color: var(--accent); white-space: nowrap; }
-/* Épisode filler ou récap d'anime : même pastille, en retrait plutôt qu'en accent. */
 .lp-ep-filler { color: var(--muted); }
 .lp-ep-num { position: absolute; z-index: 1; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; color: rgba(var(--on-media-rgb), 0.92); text-shadow: 0 2px 8px rgba(var(--shade-rgb), 0.6); pointer-events: none; }
 .lp-ep-now { position: absolute; z-index: 1; left: 6px; top: 6px; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 800; line-height: 1.3; background: var(--accent); color: var(--on-accent); }
-/* Pastille discrète sur la vignette : une seule ligne, fond sombre translucide, point coloré (ambre : à venir ; corail : aujourd’hui). */
 .lp-ep-soon { position: absolute; z-index: 1; left: 6px; bottom: 6px; max-width: calc(100% - 12px); display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 6px; border-radius: 999px; background: rgba(var(--bg-rgb), 0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); color: rgba(var(--on-media-rgb), 0.92); font-size: 11px; font-weight: 700; line-height: 1.4; white-space: nowrap; overflow: hidden; }
 .lp-ep-soon::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--warning); }
 .lp-ep-soon.is-today::before { background: var(--accent); }
@@ -141,13 +130,11 @@
 .lp-ep-row.is-open .lp-ep-syn { display: block; }
 .lp-ep-row.is-spoil:not(.is-open) .lp-ep-syn { filter: blur(4px); user-select: none; }
 .lp-ep-row.is-spoil:not(.is-open) .lp-ep-still img { filter: blur(12px) brightness(0.6); }
-/* Vu : rond plein sur la vignette, toujours visible. Non vu : contour, visible au survol ou au focus de la ligne. */
 .lp-ep-seen { position: absolute; z-index: 1; top: 14px; left: calc(8px + var(--ep-still) - 30px); width: 24px; height: 24px; padding: 0; display: grid; place-items: center; border: 2px solid rgba(var(--on-media-rgb), 0.85); border-radius: 50%; background: rgba(var(--bg-rgb), 0.55); color: var(--text); cursor: pointer; opacity: 0; transition: opacity 150ms ease; }
 .lp-ep-seen svg { width: 13px; height: 13px; }
 .lp-ep-seen.is-on { opacity: 1; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .lp-ep-row:hover .lp-ep-seen, .lp-ep-row:focus-within .lp-ep-seen, .lp-ep-seen:focus-visible { opacity: 1; }
 .lp-ep-seen:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
-/* Bouton « Plus » : chevron à la fin de la zone texte, hors du bouton de lecture (pas d'imbrication). */
 .lp-ep-more { position: absolute; z-index: 1; right: 8px; bottom: 8px; width: 26px; height: 26px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--dim); cursor: pointer; }
 .lp-ep-more svg { width: 16px; height: 16px; transition: transform 150ms ease; }
 .lp-ep-more:hover, .lp-ep-more:focus-visible { color: var(--text); background: rgba(var(--on-media-rgb), 0.12); outline: none; }
@@ -161,24 +148,21 @@
 .lp-eps-foot .lp-chip-icon svg { width: 16px; height: 16px; }
 @media (max-width: 360px) { .lp-eps-foot { padding-inline: 12px; } .lp-eps-foot .lp-chip { padding: 0 9px; font-size: 12px; } }
 
-/* Infos */
 .lp-info-t { margin: 0 0 4px; font-family: var(--ff-title); font-size: 24px; font-weight: 600; text-transform: none; letter-spacing: -0.01em; color: var(--text); }
 .lp-info-ep { margin: 0 0 6px; font-weight: 700; color: var(--soft); }
 .lp-info-rate { margin: 0 0 10px; font-weight: 800; color: var(--accent); }
 .lp-info-syn { margin: 0; line-height: 1.6; color: var(--soft); font-size: 15px; }
-.lp-people { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: var(--ring-room) max(6px, var(--ring-room)); margin-block: calc(-1 * var(--ring-room)) calc(6px - max(6px, var(--ring-room))); padding-inline: var(--ring-room) var(--ring-room); margin-inline: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); scroll-padding-inline: var(--ring-room); }
+.lp-people { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; padding-block: var(--ring-room) max(6px, var(--ring-room)); margin-block: calc(-1 * var(--ring-room)) calc(6px - max(6px, var(--ring-room))); padding-inline: var(--ring-room) var(--ring-room); margin-inline: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); scroll-padding-inline: var(--ring-room); }
 .lp-people-i { flex: none; width: 84px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; cursor: pointer; }
 .lp-people-i:hover b, .lp-people-i:focus-visible b { text-decoration: underline; }
 .lp-people-i img, .lp-people-i i { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: var(--surface-2); }
 .lp-people-i b { font-size: 12px; line-height: 1.2; }
 .lp-people-i em { font-style: normal; font-size: 11px; color: var(--dim); line-height: 1.2; }
 
-/* Bouton « Ce n'est pas l'intro » sous la pastille de saut */
 .lp-skipno { position: absolute; right: clamp(20px, 4vw, 64px); bottom: 98px; z-index: 5; min-height: 34px; padding: 0 12px; border-radius: 6px; background: rgba(var(--bg-rgb), 0.7); color: var(--muted); border: 1px solid rgba(var(--on-media-rgb), 0.25); font-size: 12.5px; font-weight: 700; cursor: pointer; }
 .lp-skipno[hidden] { display: none; }
 .lp-skipno:hover, .lp-skipno:focus-visible { color: var(--text); border-color: var(--accent); outline: none; }
 
-/* Mobile : feuille en bas de l'écran */
 @media (max-width: 700px) {
   .lp-panel, .lp-panel.is-wide, .lp-panel.is-eps, .lp-panel.is-host { top: auto; left: 0; right: 0; width: 100%; max-height: 82%; border-inline-start: 0; border-top: 1px solid rgba(var(--on-media-rgb), 0.12); border-radius: 22px 22px 0 0; box-shadow: 0 -20px 60px rgba(var(--shade-rgb), 0.55); animation: lp-rise 0.26s cubic-bezier(0.2, 0.8, 0.2, 1); }
   .lp-eps { --ep-still: 120px; }
@@ -187,7 +171,6 @@
 @keyframes lp-rise { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .lp-panel { animation: none; } .lp-lring, .lp-steps li.is-active i { animation-duration: 4s; } }
 
-/* Cadre d'aperçu de la barre : image au ratio de la vidéo, heure, nom du segment */
 .lp-hover { bottom: 30px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px; border-radius: 10px; background: rgba(var(--bg-rgb), 0.92); border: 1px solid var(--line-2); box-shadow: 0 10px 30px rgba(var(--shade-rgb), 0.5); text-align: center; }
 .lp-hover-c { max-width: 240px; max-height: 180px; border-radius: 7px; background: var(--shade); display: block; }
 .lp-hover-c[hidden] { display: none; }
@@ -197,9 +180,7 @@
 .lp-hover-s { font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent); padding: 0 6px 2px; }
 .lp-hover-s:empty { display: none; }
 @media (max-width: 700px) { .lp-hover-c { max-width: 160px; max-height: 120px; } }
-/* Panneau Épisodes en mode TV (télécommande) : pastilles de saison sur une rangée qui défile, cibles plus grandes,
- * focus bien visible (anneau + léger agrandissement), bouton Fermer masqué (Retour ferme le panneau). */
-.lp-eps-seasons { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 4px 2px; scroll-padding-inline: 24px;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(4px, var(--ring-room)) max(4px, var(--ring-room)); margin-block: calc(4px - max(4px, var(--ring-room))) calc(4px - max(4px, var(--ring-room))); padding-inline: max(2px, var(--ring-room)) max(2px, var(--ring-room)); margin-inline: calc(2px - max(2px, var(--ring-room))) calc(2px - max(2px, var(--ring-room))); scroll-padding-inline: var(--ring-room); }
+.lp-eps-seasons { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 4px 2px; scroll-padding-inline: 24px; padding-block: max(4px, var(--ring-room)) max(4px, var(--ring-room)); margin-block: calc(4px - max(4px, var(--ring-room))) calc(4px - max(4px, var(--ring-room))); padding-inline: max(2px, var(--ring-room)) max(2px, var(--ring-room)); margin-inline: calc(2px - max(2px, var(--ring-room))) calc(2px - max(2px, var(--ring-room))); scroll-padding-inline: var(--ring-room); }
 .lp-eps-seasons::-webkit-scrollbar { display: none; }
 .lp-eps-seasons .lp-chip { flex: none; }
 html[data-device="tv"] .lp-panel.is-eps .lp-panel-head [data-act="panel-close"] { display: none; }

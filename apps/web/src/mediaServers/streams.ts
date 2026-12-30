@@ -1,6 +1,3 @@
-/* Sources d'un titre sur les serveurs de l'utilisateur : fiche cherchée dans l'index de chaque serveur actif (TMDB, IMDb, TVDB),
- * épisodes lus à la demande (Plex, Jellyfin, Emby), puis chaque fichier devient une source comme celles des addons, en tête de
- * liste (fichier à soi, sans débrideur). Ne lève jamais : un serveur en panne n'empêche pas les autres sources. */
 import type { Lang, Resolution, Stream } from '../data/stream';
 import { normalizeDeviceStream } from '../sources/deviceFetch';
 import { folderBase, folderStreamUrl } from './folder';
@@ -17,15 +14,12 @@ import { epKey, KIND_LABEL, type IndexedTitle, type MediaFile, type MediaServer 
 
 export interface MediaRequest {
   type: 'movie' | 'tv';
-  /** Identifiant TMDB. */
   id: string;
   season?: number | null;
   episode?: number | null;
 }
 
-/** Au-dessus de tout score d'addon : les fichiers de l'utilisateur passent en tête, dans l'ordre de ses serveurs. */
 const OWN_SCORE = 5_000;
-/** Serveur rangé sous une extension : sous tout score d'addon, ses fichiers restent proposés en dernier. */
 const AFTER_SCORE = -5_000;
 const EPISODES_MS = 10 * 60_000;
 const LOOKUP_TIMEOUT_MS = 8_000;
@@ -58,7 +52,6 @@ function originName(server: MediaServer): string {
   return server.kind === 'folder' || server.name.toLowerCase().includes(kind.toLowerCase()) ? server.name : kind + ' · ' + server.name;
 }
 
-/** Fichier d'un serveur → source au format des addons (`laststream` complété avec ce que le serveur sait du fichier). */
 export function fileToStream(server: MediaServer, file: MediaFile, url: string, rank: number): Stream | null {
   const name = originName(server);
   const quality = file.height ? resOf(file.height) : '';
@@ -83,11 +76,9 @@ export function fileToStream(server: MediaServer, file: MediaFile, url: string, 
   info.score = (server.afterAddons ? AFTER_SCORE : OWN_SCORE) - rank * 10 + (Number(info.height) || 0) / 10;
   info.origins = [{ kind: 'addon', name }];
   info.provider = server.kind === 'debrid' ? debridLabel(server.debrid) : KIND_LABEL[server.kind];
-  // Fiche du serveur (Plex : ratingKey ; Jellyfin / Emby : identifiant de l'élément) : repères d'intro et de générique.
   const item = server.kind === 'plex' ? file.item : server.kind === 'jellyfin' || server.kind === 'emby' ? file.ref : undefined;
   const stream: Stream = { ...base, laststream: info, mediaServer: { kind: server.kind, id: server.id, ...(item ? { item } : {}) } };
   delete stream.viaDevice;
-  // Conteneur que le navigateur ne lit pas (MKV, AVI) : signalé comme pour les addons.
   if (file.container && !/^(mp4|m4v|mov|webm)$/i.test(file.container)) stream.behaviorHints = { ...stream.behaviorHints, notWebReady: true };
   return stream;
 }
@@ -110,7 +101,6 @@ async function forServer(server: MediaServer, rank: number, req: MediaRequest, i
   else if (req.season != null && req.episode != null) files = (await episodesOf(server, title))[epKey(req.season, req.episode)] ?? [];
   if (!files.length) return [];
   if (server.kind === 'debrid') {
-    // Lien débloqué à la demande : quelques fichiers au plus (versions d'un film, ou d'un épisode).
     const urls = await Promise.all(files.slice(0, MAX_DEBRID_FILES).map((f) => debridLink(server, f)));
     return files.slice(0, MAX_DEBRID_FILES).flatMap((f, i) => {
       const st = urls[i] ? fileToStream(server, f, urls[i], rank) : null;
@@ -126,9 +116,7 @@ async function forServer(server: MediaServer, rank: number, req: MediaRequest, i
   });
 }
 
-/** Sources du titre sur tous les serveurs actifs de l'appareil, dans l'ordre des serveurs. */
 export async function mediaServerStreams(req: MediaRequest, imdb?: string): Promise<Stream[]> {
-  // Première recherche de la session : index de plus de 12 h relus en arrière-plan (la recherche en cours garde l'ancien).
   if (!staleChecked) { staleChecked = true; setTimeout(() => { void refreshStale(); }, 5_000); }
   const servers = getServers().filter((x) => x.enabled);
   if (!servers.length) return [];
@@ -137,10 +125,6 @@ export async function mediaServerStreams(req: MediaRequest, imdb?: string): Prom
   return lists.flat();
 }
 
-/**
- * Réponses brutes du serveur de médias pour les repères d'intro et de générique d'un fichier (lues par player/fileMarkers.ts).
- * Rangé ici pour partager le module chargé à la demande des sources de serveurs. null : pas de serveur connu.
- */
 export async function mediaServerMarkers(ref: { kind?: string; id?: string; item?: string }, signal?: AbortSignal): Promise<{ kind: 'plex' | 'jellyfin' | 'emby'; segments?: unknown; item?: unknown } | null> {
   const server = ref.item && ref.id ? getServers().find((x) => x.id === ref.id) : undefined;
   if (!server || !ref.item) return null;

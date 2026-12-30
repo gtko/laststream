@@ -37,18 +37,9 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
-/**
- * mpv sous la page web (lecteur unifié, LAST-1755) : comme la coque PC, la vidéo est dessinée par mpv dans une surface placée
- * SOUS la WebView, rendue transparente pendant la lecture ; toute l'interface du lecteur est celle de la page. La page parle le
- * protocole de la coque PC (MpvProtocol) par le plugin `LaststreamMpv`.
- *
- * Fils : les appels de la page passent sur `calls` (dans l'ordre), les sous-titres externes sur `subs` (un `sub-add` réseau peut
- * durer), et toutes les émissions vers la page sur `out` (ordre garanti). La surface et la fenêtre se règlent sur le fil principal.
- */
 object MpvHost {
     private const val TAG = "LaststreamMpv"
 
-    /** Sortie vers la page : `signal(événement, charge)`. */
     fun interface Sink { fun signal(event: String, payload: Any?) }
 
     @Volatile var sink: Sink? = null
@@ -75,17 +66,13 @@ object MpvHost {
     private val subs = Handler(HandlerThread("mpv-subs").apply { start() }.looper)
     private val out = Handler(HandlerThread("mpv-out").apply { start() }.looper)
 
-    // ---------- État de lecture ----------
     private val observed = HashSet<String>()
     private val lastEmit = HashMap<String, Long>()
     private val trailing = HashMap<String, Any?>()
     private var issued = 0L
     private var latest = 0L
-    /** 0 : ouverture, 1 : fichier chargé, 2 : première image annoncée. */
     private var phase = 0
-    /** Fin de fichier déduite de l'état (libmpv 1.0.0 ne donne pas la raison de `end-file`). */
     @Volatile private var eofSeen = false
-    /** `stop` demandé par la page : la fin de fichier qui suit est un arrêt, pas une erreur (jusqu'au fichier suivant). */
     @Volatile private var stopping = false
     @Volatile private var lastPos = 0.0
     @Volatile private var lastDur = 0.0
@@ -95,16 +82,13 @@ object MpvHost {
     @Volatile private var fullscreen = false
     private var audioFocusHeld = false
 
-    /** libmpv se charge-t-il sur cet appareil ? (bibliothèques de l'APK, architecture prise en charge). */
     fun available(context: Context): Boolean = ensureLib(context) != null
 
-    /** La page et son activité : la surface se placera sous cette WebView. */
     fun attach(activity: AppCompatActivity, webView: WebView?) {
         this.activity = activity
         if (webView != null) this.webView = webView
     }
 
-    /** Préchauffe les certificats CA et libmpv sur un fil IO en arrière-plan dès le lancement de l'app (évite le gel au 1er Play). */
     @JvmStatic
     fun prewarm(context: Context) {
         if (!prewarmStarted.compareAndSet(false, true)) return
@@ -119,7 +103,6 @@ object MpvHost {
         }, "mpv-prewarm").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1 }.start()
     }
 
-    /** Active ou désactive la sortie `mediacodec_embed` (repli automatique sur `gpu` + `mediacodec` en cas de refus). */
     @JvmStatic
     fun setEmbedVo(enabled: Boolean) {
         embedVo = enabled
@@ -127,7 +110,6 @@ object MpvHost {
         calls.post { if (surfaceReady) applyVideoOutput(m) }
     }
 
-    /** Pression mémoire Android (LMK) : réduit immédiatement le tampon démuxeur mpv sur les appareils à petite mémoire. */
     @JvmStatic
     fun onTrimMemory(level: Int) {
         val m = lib ?: return
@@ -147,7 +129,6 @@ object MpvHost {
     private fun ensureLib(context: Context): MPVLib? {
         lib?.let { return it }
         if (failed) return null
-        // libmpv demande Android 8 (API 26) ; en dessous, la page garde l'ancien lecteur natif (libVLC).
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) { failed = true; return null }
         return try {
             val m = MPVLib.create(context.applicationContext) ?: run { failed = true; return null }
@@ -165,7 +146,6 @@ object MpvHost {
         }
     }
 
-    /** Mémoire de l'appareil (octets, 0 si inconnue) : plafonne le tampon de lecture demandé par la page. */
     @Volatile private var totalMem = 0L
 
     private fun readTotalMem(context: Context): Long = try {
@@ -193,7 +173,6 @@ object MpvHost {
             "screenshot-format" to "jpg", "screenshot-jpeg-quality" to "85",
             "sub-visibility" to "yes", "sub-auto" to "no",
         )
-        // Box Android TV (Mali-G31 MP2 / 4× Cortex-A55 / 2 Go) : rendu GPU minimal, sonde démuxeur rapide, pause tampon courte.
         if (tv) opts += MpvProtocol.TV_FAST_OPTIONS
         val ca = cachedCaPath ?: systemCaFile(context)?.also { cachedCaPath = it }
         if (ca != null) { opts += "tls-verify" to "yes"; opts += "tls-ca-file" to ca } else opts += "tls-verify" to "no"
@@ -202,7 +181,6 @@ object MpvHost {
         }
     }
 
-    /** Autorités de certification du système (PEM) réunies dans un fichier, pour les liens HTTPS lus par ffmpeg. */
     private fun systemCaFile(context: Context): String? = try {
         val dir = File("/system/etc/security/cacerts")
         val files = dir.listFiles()?.filter { it.isFile }.orEmpty()
@@ -222,9 +200,6 @@ object MpvHost {
         }
     } catch (t: Throwable) { Log.w(TAG, "certificats illisibles", t); null }
 
-    // ---------- Appels de la page ----------
-
-    /** Message brut `[méthode, paramètre]` de la page. */
     fun send(context: Context, raw: String) {
         val call = MpvProtocol.parse(raw)
         if (call == null) { Log.w(TAG, "appel refusé : ${raw.take(120)}"); return }
@@ -254,7 +229,6 @@ object MpvHost {
 
     private fun observe(m: MPVLib, name: String, kind: MpvProtocol.Kind) {
         if (!observed.add(name)) {
-            // Déjà suivi (nouvelle page, rechargement) : la valeur courante est renvoyée pour que la page parte d'un état juste.
             emitProp(name, read(m, name, kind), force = true)
             return
         }
@@ -309,13 +283,11 @@ object MpvHost {
         try {
             m.command(call.args.toTypedArray())
         } catch (t: Throwable) {
-            // libmpv antérieur à 0.38 : `loadfile <url> replace <options>`, sans l'index -1.
             val a = call.args
             if (a.size == 5 && a[3] == "-1") m.command(arrayOf(a[0], a[1], a[2], a[4])) else throw t
         }
     }
 
-    /** Image affichée, sans sous-titres : capture JPEG de mpv, décodée à la bonne taille (inSampleSize) pour éviter les pics RAM. */
     private fun frame(m: MPVLib, context: Context, id: Long, maxWidth: Int) {
         val payload = JSONObject().put("id", id)
         val capW = MpvProtocol.frameMaxWidth(maxWidth, totalMem)
@@ -345,8 +317,6 @@ object MpvHost {
         }
     }
 
-    // ---------- Évènements de mpv ----------
-
     private val observer = object : MPVLib.EventObserver {
         override fun eventProperty(property: String) = emitProp(property, null)
         override fun eventProperty(property: String, value: Long) = emitProp(property, value)
@@ -370,7 +340,6 @@ object MpvHost {
                     emit("mpv-event-video-ready", JSONObject().put("loadId", latest).put("ready", true))
                 }
                 MPVLib.MpvEvent.MPV_EVENT_IDLE -> { fileOpen = false; main.post { syncScreenOn() } }
-                // libmpv 1.0.0 ne transmet pas la raison de fin : déduite de l'état (voir MpvProtocol.endReasonOf).
                 MPVLib.MpvEvent.MPV_EVENT_END_FILE -> {
                     emit("mpv-event-ended", MpvProtocol.ended(if (stopping) 2 else MpvProtocol.endReasonOf(fileOpen, eofSeen, lastPos, lastDur)))
                     eofSeen = false
@@ -388,7 +357,6 @@ object MpvHost {
             synchronized(trailing) {
                 val last = lastEmit[name] ?: 0L
                 if (now - last < gap) {
-                    // Dernière valeur gardée et envoyée à la fin de l'intervalle : la page finit toujours sur la valeur juste.
                     val waiting = trailing.containsKey(name)
                     trailing[name] = value
                     if (!waiting) out.postDelayed({ flushTrailing(name) }, gap - (now - last))
@@ -414,14 +382,10 @@ object MpvHost {
         out.post { sink?.signal(event, payload) }
     }
 
-    /** Capacités annoncées à la page : mpv seul, avec capture d'image. */
     fun announce() {
         emit("player-capabilities", JSONObject().put("backends", org.json.JSONArray().put("mpv")).put("frame", true))
     }
 
-    // ---------- Surface sous la page ----------
-
-    /** Attend brièvement que la SurfaceView soit prête et attachée avant `loadfile` (évite une réinit VO/EGL en plein chargement). */
     private fun prepareSurfaceBeforeLoad(m: MPVLib) {
         main.removeCallbacks(hideSurfaceTask)
         if (surfaceReady && pendingSurface != null) {
@@ -449,7 +413,6 @@ object MpvHost {
         } catch (t: Throwable) { Log.w(TAG, "surface refusée", t) }
     }
 
-    /** Applique le VO/hwdec choisi (repli sûr sur `vo=gpu` + `mediacodec,mediacodec-copy` si `mediacodec_embed` échoue). */
     private fun applyVideoOutput(m: MPVLib) {
         val vo = MpvProtocol.videoOutput(embedVo)
         val hw = MpvProtocol.hwdecFor(embedVo)
@@ -470,7 +433,6 @@ object MpvHost {
         }
     }
 
-    /** Surface vidéo glissée sous la WebView, qui devient transparente (la page masque le reste pendant la lecture). */
     private fun ensureSurface() {
         main.removeCallbacks(hideSurfaceTask)
         val existing = surface
@@ -499,7 +461,6 @@ object MpvHost {
                 surfaceReady = false
                 pendingSurface = null
                 attachedSurface = null
-                // Synchrone : la surface ne doit plus servir quand cette méthode rend la main.
                 try {
                     m.setPropertyString("vo", "null")
                     m.setOptionString("force-window", "no")
@@ -518,7 +479,6 @@ object MpvHost {
         surface = sv
     }
 
-    /** Masque la SurfaceView et rend la WebView opaque après un arrêt (supprime la surcouche transparente permanente en navigation). */
     private fun hideSurface() {
         if (fileOpen) return
         surface?.visibility = View.GONE
@@ -529,8 +489,6 @@ object MpvHost {
         paused = true
         syncScreenOn()
         abandonAudioFocus()
-        // Court délai : `stop` suivi aussitôt d'un `loadfile` (changement de source / épisode suivant) garde la surface chaude ;
-        // un arrêt réel masque la SurfaceView et remet la WebView opaque.
         main.removeCallbacks(hideSurfaceTask)
         main.postDelayed(hideSurfaceTask, STOP_HIDE_DELAY_MS)
     }
@@ -543,14 +501,11 @@ object MpvHost {
         }
     }
 
-    /** Écran allumé pendant la lecture seulement. */
     private fun syncScreenOn() {
         val w = activity?.window ?: return
         if (!paused && fileOpen) w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else w.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
-
-    // ---------- Focus audio ----------
 
     private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
         if (change == AudioManager.AUDIOFOCUS_LOSS) audioFocusHeld = false
@@ -571,13 +526,10 @@ object MpvHost {
         audioFocusHeld = false
     }
 
-    /** Pause posée par le système (appel, autre app, arrière-plan) : la page la voit par `pause`. */
     private fun pauseNow() {
         val m = lib ?: return
         calls.post { try { m.setPropertyBoolean("pause", true) } catch (_: Throwable) {} }
     }
-
-    // ---------- Fenêtre : plein écran, image dans l'image, cycle de vie ----------
 
     private fun setFullscreen(on: Boolean) {
         val a = activity ?: return
@@ -586,7 +538,6 @@ object MpvHost {
         if (on) {
             c.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             c.hide(WindowInsetsCompat.Type.systemBars())
-            // Téléphone : la vidéo plein écran se regarde en paysage (les deux sens) ; une TV l'est déjà.
             if (!isTv(a)) a.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         } else {
             a.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
@@ -601,8 +552,6 @@ object MpvHost {
         c.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) ||
             (c.resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK) == Configuration.UI_MODE_TYPE_TELEVISION
 
-    // ---------- Mesures (recette sur appareil : `adb logcat -s LaststreamMpv`) ----------
-
     private const val STATS_EVERY_MS = 10_000L
     private val statsTick = object : Runnable {
         override fun run() {
@@ -613,12 +562,11 @@ object MpvHost {
                 Log.i(TAG, "stats hwdec=${p("hwdec-current")} codec=${p("video-codec")} size=${p("width")}x${p("height")} " +
                     "fps=${p("estimated-vf-fps")} drop=${p("frame-drop-count")} decdrop=${p("decoder-frame-drop-count")} " +
                     "cache=${p("demuxer-cache-time")}s buffering=${p("paused-for-cache")} speed=${p("cache-speed")}")
-            } catch (_: Throwable) { /* mesure seulement */ }
+            } catch (_: Throwable) {}
             calls.postDelayed(this, STATS_EVERY_MS)
         }
     }
 
-    /** Une ligne de mesures toutes les 10 s pendant la lecture (décodage matériel, images perdues, tampon). */
     private fun startStats() {
         calls.removeCallbacks(statsTick)
         calls.postDelayed(statsTick, STATS_EVERY_MS)
@@ -627,7 +575,6 @@ object MpvHost {
     private fun canPip(a: AppCompatActivity): Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && a.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
 
-    /** Image dans l'image du système, au format de la vidéo. */
     fun enterPip(): Boolean {
         val a = activity ?: return false
         if (!canPip(a) || !fileOpen || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
@@ -641,7 +588,6 @@ object MpvHost {
         } catch (t: Throwable) { Log.w(TAG, "image dans l'image refusée", t); false }
     }
 
-    /** L'utilisateur quitte l'app (bouton Accueil) : la lecture en cours continue en image dans l'image. Vrai si c'est le cas. */
     fun onUserLeaveHint(): Boolean = fileOpen && !paused && enterPip()
 
     fun onPipChanged(inPip: Boolean) {
@@ -649,7 +595,6 @@ object MpvHost {
         emit("win-pip-changed", JSONObject().put("pip", inPip))
     }
 
-    /** Activité arrêtée hors image dans l'image : la lecture se met en pause (comme l'ancien lecteur). */
     fun onHostStopped() {
         if (!pipActive && fileOpen) pauseNow()
     }
@@ -668,12 +613,11 @@ object MpvHost {
         activity = null
     }
 
-    /** Volume du système (geste vertical du lecteur) : `level` 0..1 ; renvoie le niveau appliqué. */
     fun setDeviceVolume(level: Double): Double {
         val am = activity?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return -1.0
         val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
         val idx = Math.round(level.coerceIn(0.0, 1.0) * max).toInt()
-        try { am.setStreamVolume(AudioManager.STREAM_MUSIC, idx, 0) } catch (_: Exception) { /* « Ne pas déranger » */ }
+        try { am.setStreamVolume(AudioManager.STREAM_MUSIC, idx, 0) } catch (_: Exception) {}
         return am.getStreamVolume(AudioManager.STREAM_MUSIC).toDouble() / max
     }
 
@@ -683,7 +627,6 @@ object MpvHost {
         return am.getStreamVolume(AudioManager.STREAM_MUSIC).toDouble() / max
     }
 
-    /** Luminosité de la fenêtre (geste vertical) : `level` 0..1, ou négatif pour revenir au réglage du système. */
     fun setBrightness(level: Double) {
         val a = activity ?: return
         val lp = a.window.attributes

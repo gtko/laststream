@@ -37,11 +37,11 @@ describe('karaoké : passages et affichage', () => {
   it('état des mots : passé, en cours, à venir', () => {
     const times = new Float32Array([0, 1, 1.2, 2, 3, 4]);
     const a = wordStates(times, 0.5);
-    expect(a[0]).toBeCloseTo(0.5 / 1.2); // le mot s'étire jusqu'au début du suivant
+    expect(a[0]).toBeCloseTo(0.5 / 1.2);
     expect(a.slice(1)).toEqual([0, 0]);
     const s = wordStates(times, 1.1);
-    expect(s[0]).toBeGreaterThan(0.9); // reste en cours jusqu'au mot suivant
-    expect(wordStates(times, 2.7)).toEqual([-1, -1, 0]); // fin étirée de 0,6 s au plus
+    expect(s[0]).toBeGreaterThan(0.9);
+    expect(wordStates(times, 2.7)).toEqual([-1, -1, 0]);
     expect(wordStates(times, 5)).toEqual([-1, -1, -1]);
   });
 });

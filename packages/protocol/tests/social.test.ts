@@ -73,7 +73,6 @@ const dmMessage: Message = {
   createdAt: 1_700_000_000_000,
 };
 
-/** Message de groupe : pas de `to`. */
 const groupMessage: MessageV3 = {
   id: 'm2',
   conv: 'g:grp1',
@@ -105,7 +104,6 @@ const group: GroupConversation = {
   group: { id: 'grp1', name: 'Soirée', ownerPid: 'p-me', members: [friend] },
 };
 
-/** Historique masqué à un ami : `hoursWatched` et `notes` absents. */
 const stats: ProfileStats = { friends: 3 };
 
 const profile: SocialProfile = {
@@ -292,10 +290,6 @@ const eveningEvents: EveningEvent[] = [
   { type: 'evening_open', eveningId: 'e1', party: { partyId: 'p1', title: 'Soirée Dune' } },
 ];
 
-/**
- * Identifiant de la soirée d'une trame. Compile seulement si chaque trame est traitée : une trame ajoutée ou retirée de
- * `EveningEvent` casse la compilation ici.
- */
 function eveningIdOf(event: EveningEvent): string {
   switch (event.type) {
     case 'evening_invite':
@@ -336,19 +330,19 @@ describe('formes de réponse (compilation et contrat)', () => {
 
 describe('écarts de forme refusés à la compilation', () => {
   it('HiddenItemDto.addedAt est un nombre (ms), pas une chaîne', () => {
-    // @ts-expect-error addedAt doit être un nombre
+    // @ts-expect-error
     const bad: HiddenItemDto = { key: 'movie:603', title: 'Matrix', poster: '/p.jpg', addedAt: '2026-10-23' };
     expect(bad.key).toBe('movie:603');
   });
 
   it('SocialPrefs.watchWith n\'a pas la valeur « sometimes »', () => {
-    // @ts-expect-error valeurs permises : 'open' | 'ask' | 'never'
+    // @ts-expect-error
     const badPrefs: SocialPrefs = { ...prefs, watchWith: 'sometimes' };
     expect(badPrefs.watchWith).toBe('sometimes');
   });
 
   it('une conversation de groupe n\'a pas de pid', () => {
-    // @ts-expect-error un groupe porte ses membres, pas un pid
+    // @ts-expect-error
     const badGroup: GroupConversation = { conv: 'g:grp1', unread: 0, group: group.group, pid: 'p-ana' };
     expect(badGroup.conv).toBe('g:grp1');
   });
@@ -363,25 +357,25 @@ describe('accueil social (formes de réponse et écarts refusés)', () => {
   });
 
   it('HomeFriend ne porte que l\'identité minimale, sans statut', () => {
-    // @ts-expect-error status n'appartient pas à HomeFriend
+    // @ts-expect-error
     const withStatus: HomeFriend = { pid: 'p-ana', handle, avatarColor: '#e11d48', status: 'online' };
     expect(withStatus.pid).toBe('p-ana');
   });
 
   it('HomeWatchingItem exige `live`', () => {
-    // @ts-expect-error live est requis
+    // @ts-expect-error
     const noLive: HomeWatchingItem = { friend: homeFriend, media: homeWatching.media, pos: 0, finished: false, updatedAt: 1 };
     expect(noLive.pos).toBe(0);
   });
 
   it('RecommendationInput exige `word`', () => {
-    // @ts-expect-error word est requis
+    // @ts-expect-error
     const noWord: RecommendationInput = { type: 'movie', tmdbId: 603, title: 'Matrix' };
     expect(noWord.tmdbId).toBe(603);
   });
 
   it('HomeMedia.type reste un genre connu', () => {
-    // @ts-expect-error genre inconnu
+    // @ts-expect-error
     const badMedia: HomeMedia = { type: 'anime', tmdbId: 1 };
     expect(badMedia.tmdbId).toBe(1);
   });
@@ -413,85 +407,85 @@ describe('soirées planifiées (formes de réponse et trames)', () => {
 
 describe('soirées planifiées : écarts de forme refusés à la compilation', () => {
   it('EveningResponseBody n\'accepte pas `pending`', () => {
-    // @ts-expect-error `pending` n'est pas une réponse envoyable
+    // @ts-expect-error
     const badBody: EveningResponseBody = { response: 'pending' };
     expect(badBody.response).toBe('pending');
   });
 
   it('EveningResponse se limite aux valeurs connues', () => {
-    // @ts-expect-error « later » n'est pas une réponse
+    // @ts-expect-error
     const badResponse: EveningResponse = 'later';
     expect(badResponse).toBe('later');
   });
 
   it('EveningRecurrence ne prend un intervalle que de 1 ou 2', () => {
-    // @ts-expect-error interval ne peut pas valoir 3
+    // @ts-expect-error
     const badRecurrence: EveningRecurrence = { freq: 'weekly', interval: 3 };
     expect(badRecurrence.freq).toBe('weekly');
   });
 
   it('Evening.startsAt est un nombre (ms UTC), pas une chaîne', () => {
-    // @ts-expect-error startsAt doit être un nombre
+    // @ts-expect-error
     const bad: Evening = { ...evening, startsAt: '2026-10-27T20:00:00Z' };
     expect(bad.id).toBe('e1');
   });
 
   it('Evening exige `tz` (fuseau IANA)', () => {
-    // @ts-expect-error tz est requis
+    // @ts-expect-error
     const noTz: Evening = { id: 'e3', title: 'Soirée', startsAt: 1, host: homeFriend, isHost: false, guests: [], status: 'scheduled', overridden: false };
     expect(noTz.id).toBe('e3');
   });
 
   it('Evening.status ne prend que `scheduled` ou `cancelled`', () => {
-    // @ts-expect-error statut inconnu
+    // @ts-expect-error
     const badStatus: Evening = { ...evening, status: 'draft' };
     expect(badStatus.status).toBe('draft');
   });
 
   it('UpdateEveningBody exige `scope`', () => {
-    // @ts-expect-error scope est requis
+    // @ts-expect-error
     const noScope: UpdateEveningBody = { title: 'Autre titre' };
     expect(noScope.title).toBe('Autre titre');
   });
 
   it('une trame evening_update ne porte que `updated` ou `cancelled`', () => {
-    // @ts-expect-error change inconnu
+    // @ts-expect-error
     const badChange: EveningEvent = { type: 'evening_update', eveningId: 'e1', change: 'moved' };
     expect(badChange.type).toBe('evening_update');
   });
 
   it('EveningPage exige `nextCursor` (`null` en fin de liste)', () => {
-    // @ts-expect-error nextCursor est requis
+    // @ts-expect-error
     const noCursor: EveningPage = { items: [] };
     expect(noCursor.items).toEqual([]);
   });
 
   it('EveningPage.nextCursor n\'accepte pas `undefined`', () => {
-    // @ts-expect-error undefined n'est pas une valeur de curseur : utiliser null
+    // @ts-expect-error
     const undefinedCursor: EveningPage = { items: [], nextCursor: undefined };
     expect(undefinedCursor.items).toEqual([]);
   });
 
   it('une trame evening_response n\'accepte pas `pending`', () => {
-    // @ts-expect-error `pending` n'est pas une réponse à une invitation
+    // @ts-expect-error
     const pendingFrame: EveningEvent = { type: 'evening_response', eveningId: 'e1', pid: 'p-ana', response: 'pending' };
     expect(pendingFrame.type).toBe('evening_response');
   });
 
   it('evening_invite exige `tz`', () => {
-    // @ts-expect-error tz est requis
+    // @ts-expect-error
     const noTzInvite: EveningEvent = { type: 'evening_invite', eveningId: 'e1', title: 'Soirée Dune', startsAt: 1, host: homeFriend };
     expect(noTzInvite.type).toBe('evening_invite');
   });
 
   it('evening_reminder exige `tz`', () => {
-    // @ts-expect-error tz est requis
+    // @ts-expect-error
     const noTzReminder: EveningEvent = { type: 'evening_reminder', eveningId: 'e1', title: 'Soirée Dune', startsAt: 1 };
     expect(noTzReminder.type).toBe('evening_reminder');
   });
 
   it('une trame de type inconnu est refusée', () => {
-    // @ts-expect-error type de trame inconnu
+    // @ts-expect-error
     const unknownFrame: EveningEvent = { type: 'evening_started', eveningId: 'e1' };
     expect(unknownFrame.type).toBe('evening_started');
   });

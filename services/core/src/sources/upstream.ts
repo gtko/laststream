@@ -12,16 +12,11 @@ import {
   type SourceTestResult,
 } from './http.js';
 
-/** Source amont : un autre addon Stremio, identifié par son URL de base ou celle de son manifest. */
 export interface UpstreamSource {
   name: string;
   url: string;
 }
 
-/**
- * Métadonnées publiques du manifest d'un addon amont, renvoyées par POST /config/test. Jamais l'URL source ni son
- * jeton : les textes et le logo sont épurés de ces secrets.
- */
 export interface UpstreamManifestInfo {
   name?: string;
   logo?: string;
@@ -31,16 +26,13 @@ export interface UpstreamManifestInfo {
   hasStream: boolean;
 }
 
-/** Résultat du test d'un addon amont. `manifest` n'est présent qu'en cas de succès. */
 export interface UpstreamTestResult extends SourceTestResult {
   manifest?: UpstreamManifestInfo;
 }
 
-/** Durée de vie du manifest en cache : une heure. Seuls les succès sont gardés. */
 const MANIFEST_CACHE_MS = 60 * 60 * 1000;
 const manifestCache = new LruCache<UpstreamManifestInfo>({ max: 64, ttlMs: MANIFEST_CACHE_MS, now: () => Date.now() });
 
-/** Cache négatif court : un manifest qui échoue n'est pas redemandé à chaque requête /stream. */
 const MANIFEST_FAILURE_CACHE_MS = 60 * 1000;
 interface ManifestFailure {
   message: string;
@@ -48,16 +40,11 @@ interface ManifestFailure {
 }
 const manifestFailures = new LruCache<ManifestFailure>({ max: 64, ttlMs: MANIFEST_FAILURE_CACHE_MS, now: () => Date.now() });
 
-/** Longueur maximale d'un texte du manifest, et nombre maximal de types. */
 const MAX_MANIFEST_TEXT = 300;
 const MAX_MANIFEST_TYPES = 20;
 const MAX_LOGO_LENGTH = 2048;
-/** Segment de chemin assez long pour être un jeton : seuls ceux-là sont masqués dans les textes du manifest. */
 const MIN_SECRET_SEGMENT = 8;
 
-/**
- * Chemin de base d'un addon amont, sans /manifest.json, sans slashes finaux ni doublés (le jeton intégré reste intact).
- */
 function addonPath(url: URL): string {
   return url.pathname
     .replace(/\/+$/, '')
@@ -74,14 +61,10 @@ function parseSourceUrl(sourceUrl: string): URL {
   }
 }
 
-/**
- * Identifiant dans le chemin : encodé, sauf les `:` des identifiants de série (tt1234567:1:2), comme le fait Stremio.
- */
 function encodeStreamId(id: string): string {
   return encodeURIComponent(id).replace(/%3A/gi, ':');
 }
 
-/** URL GET `{base}/stream/{type}/{id}.json` ; la query string de la source est conservée. */
 export function upstreamStreamUrl(sourceUrl: string, ref: ContentRef): string {
   const url = parseSourceUrl(sourceUrl);
   url.pathname = `${addonPath(url)}/stream/${ref.type}/${encodeStreamId(ref.id)}.json`;
@@ -96,7 +79,6 @@ function manifestUrl(sourceUrl: string): string {
   return url.toString();
 }
 
-/** Corps « error code: 1042 » (erreurs Cloudflare 10xx, ex. Worker vers Worker) : jamais la réponse d'un addon. */
 const CLOUDFLARE_ERROR_BODY = /^\s*error code:\s*10\d\d\b/i;
 
 function isJsonRecord(text: string): boolean {
@@ -107,11 +89,6 @@ function isJsonRecord(text: string): boolean {
   }
 }
 
-/**
- * Une réponse HTTP en échec vient-elle d'un blocage d'IP de serveur ou d'une panne passagère ? 401, 403, 429, 451, 5xx : oui.
- * 404 : oui, sauf si le corps est un JSON d'addon (ex. `{streams:[]}` = « rien pour ce titre », cas normal). Un corps
- * « error code: 10xx » ou une page de vérification est toujours un blocage, quel que soit le statut.
- */
 function isBlockingResponse(status: number, text: string): boolean {
   if (status === 401 || status === 403 || status === 429 || status === 451 || status >= 500) return true;
   if (CLOUDFLARE_ERROR_BODY.test(text) || looksLikeChallenge(text)) return true;
@@ -119,13 +96,11 @@ function isBlockingResponse(status: number, text: string): boolean {
   return false;
 }
 
-/** Page HTML de vérification Cloudflare (ou équivalent) au lieu du JSON de l'addon. */
 export function looksLikeChallenge(text: string): boolean {
   const head = text.slice(0, 4096);
   return /^\s*</.test(head) && /just a moment|cf-chl|cf-browser-verification|attention required|challenge-platform|cloudflare/i.test(head);
 }
 
-/** JSON du corps. `blocked` : un corps non JSON sur la route /stream vient d'une barrière (page HTML, « error code: 10xx »). */
 function parseJson(text: string, blocked = false): unknown {
   try {
     return JSON.parse(text);
@@ -142,7 +117,6 @@ function optionalNonNegativeNumber(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined;
 }
 
-/** Convertit un stream Stremio brut en RawStream. Les titres et langues ne sont pas parsés ici. */
 function toRawStream(raw: Record<string, unknown>, sourceName: string): RawStream {
   const hints = isRecord(raw.behaviorHints) ? raw.behaviorHints : undefined;
   const stream: RawStream = { sourceName, sourceKind: 'upstream' };
@@ -173,15 +147,11 @@ function toRawStream(raw: Record<string, unknown>, sourceName: string): RawStrea
   return stream;
 }
 
-/**
- * Charge le manifest d'un addon en arrière-plan (cache 1 h) pour que ses flux portent son nom et son logo. Échec ignoré.
- */
 export function warmUpstreamManifest(source: UpstreamSource, opts: HttpOptions = {}): void {
   const key = manifestCacheKey(source.url);
   if (manifestCache.get(key) === undefined && manifestFailures.get(key) === undefined) void loadManifest(source, opts).catch(() => undefined);
 }
 
-/** Provenance d'un flux de l'addon : nom et logo du manifest s'il est en cache, sinon le nom de la source. */
 function originOf(source: UpstreamSource, _opts: HttpOptions): { name: string; logo?: string } {
   const cached = manifestCache.get(manifestCacheKey(source.url));
   const origin: { name: string; logo?: string } = { name: cached?.name ?? source.name };
@@ -189,15 +159,10 @@ function originOf(source: UpstreamSource, _opts: HttpOptions): { name: string; l
   return origin;
 }
 
-/** Nom d'un addon amont pour l'appareil : celui de son manifest s'il est déjà en cache, sinon le nom de la source (« Addon amont » par défaut). */
 export function upstreamDisplayName(source: UpstreamSource): string {
   return manifestCache.get(manifestCacheKey(source.url))?.name || source.name;
 }
 
-/**
- * Interroge un addon Stremio amont pour un contenu et renvoie ses streams.
- * Lève une SourceError sûre (sans URL ni clé) en cas d'erreur HTTP, de JSON invalide ou de délai dépassé.
- */
 export async function fetchUpstream(
   source: UpstreamSource,
   ref: ContentRef,
@@ -205,7 +170,6 @@ export async function fetchUpstream(
 ): Promise<RawStream[]> {
   const { fetchFn, timeoutMs } = resolveOptions(opts);
   const started = Date.now();
-  // Santé de l'addon (par nom d'hôte seul, jamais le chemin qui porte le jeton).
   const host = hostOf(source.url);
   const measure = (outcome: UpstreamOutcome): void => {
     if (host !== undefined) metrics().upstream(host, outcome, Date.now() - started);
@@ -233,7 +197,6 @@ export async function fetchUpstream(
   }
 }
 
-/** Clé de cache : empreinte du chemin du manifest (le jeton n'est jamais gardé en clair). */
 function manifestCacheKey(sourceUrl: string): string {
   return createHash('sha256').update(manifestUrl(sourceUrl)).digest('hex');
 }
@@ -246,7 +209,6 @@ function safeDecode(segment: string): string {
   }
 }
 
-/** Segments de chemin de l'addon qui sont des jetons probables (à masquer dans les textes du manifest). */
 function secretSegments(sourceUrl: string): string[] {
   const segments = addonPath(parseSourceUrl(sourceUrl)).split('/').filter((segment) => segment.length >= MIN_SECRET_SEGMENT);
   return segments.flatMap((segment) => {
@@ -255,7 +217,6 @@ function secretSegments(sourceUrl: string): string[] {
   });
 }
 
-/** Texte du manifest épuré : secrets masqués, longueur bornée. Absent si vide ou non textuel. */
 function manifestText(value: unknown, secrets: readonly string[]): string | undefined {
   const text = optionalString(value)?.trim();
   if (text === undefined || text === '') return undefined;
@@ -263,7 +224,6 @@ function manifestText(value: unknown, secrets: readonly string[]): string | unde
   return clean.slice(0, MAX_MANIFEST_TEXT);
 }
 
-/** Logo du manifest : seulement une URL http(s) qui ne contient aucun secret de l'addon. */
 function manifestLogo(value: unknown, secrets: readonly string[]): string | undefined {
   const logo = optionalString(value)?.trim();
   if (logo === undefined || logo === '' || logo.length > MAX_LOGO_LENGTH) return undefined;
@@ -278,7 +238,6 @@ function manifestLogo(value: unknown, secrets: readonly string[]): string | unde
   return logo;
 }
 
-/** Métadonnées publiques d'un manifest valide. Le champ `resources` donne `hasStream` (ressource « stream »). */
 function manifestInfo(manifest: Record<string, unknown>, sourceUrl: string): UpstreamManifestInfo {
   const secrets = secretSegments(sourceUrl);
   const info: UpstreamManifestInfo = { types: [], hasStream: false };
@@ -304,7 +263,6 @@ function manifestInfo(manifest: Record<string, unknown>, sourceUrl: string): Ups
   return info;
 }
 
-/** Charge le manifest d'un addon (cache 1 h). Lève une SourceError brute ; l'appelant la préfixe par le nom. */
 async function loadManifest(source: UpstreamSource, opts: HttpOptions, fresh = false): Promise<UpstreamManifestInfo> {
   const key = manifestCacheKey(source.url);
   const cached = manifestCache.get(key);
@@ -329,10 +287,6 @@ async function loadManifest(source: UpstreamSource, opts: HttpOptions, fresh = f
   }
 }
 
-/**
- * Vérifie qu'un addon amont répond et expose un manifest (champ id ou resources). En cas de succès, renvoie aussi
- * ses métadonnées publiques (`manifest`). Échec : statut seulement, sans URL ni jeton. Ne lève jamais.
- */
 export async function testUpstream(source: UpstreamSource, opts: HttpOptions = {}): Promise<UpstreamTestResult> {
   try {
     return { ok: true, manifest: await loadManifest(source, opts, true) };
@@ -341,7 +295,6 @@ export async function testUpstream(source: UpstreamSource, opts: HttpOptions = {
   }
 }
 
-/** Vide le cache des manifests (tests). */
 export function clearUpstreamManifestCache(): void {
   manifestCache.clear();
   manifestFailures.clear();

@@ -1,12 +1,8 @@
-// Actions de l'utilisateur dans le lecteur (sessionActions) : boutons des panneaux, transport, plein écran et image dans l'image,
-// sélecteur de sources, marquage de segments, touches, données des panneaux et contexte du feedback. Session et interface
-// fabriquées à la main ; les modules voisins du lecteur sont simulés.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => {
   const calls: Record<string, ReturnType<typeof vi.fn>> = {};
   const base: Record<string, unknown> = {};
-  /** Interface du lecteur : chaque méthode est un vi.fn créé à la demande ; root, video et panel sont de vraies valeurs. */
   const ui = new Proxy(base, {
     get: (t, k: string) => (k in t ? t[k] : (calls[k] ??= vi.fn())),
     set: (t, k: string, v) => { t[k] = v; return true; },
@@ -450,7 +446,6 @@ describe('télécommande (mode TV)', () => {
   const rect = (el: Element, left: number, top: number, width = 40, height = 40) => {
     (el as HTMLElement).getBoundingClientRect = () => ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({}) });
   };
-  /** Lecteur avec une barre de progression et deux boutons, commandes masquées. */
   function tvPlayer() {
     document.documentElement.dataset.device = 'tv';
     const root = base.root as HTMLElement;

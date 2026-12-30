@@ -1,8 +1,3 @@
-/* Réglages > Sources > « TV et chaînes » : box et tuners trouvés tout seuls sur le réseau (Freebox, HDHomeRun, Fritz!Box),
- * chaînes gratuites incluses (Pluto TV, Samsung TV Plus, listes GitHub Free-TV et iptv-org), et un seul champ pour un abonnement IPTV (lien M3U ou compte
- * Xtream, guide des programmes retrouvé tout seul). Les playlists sont lues par l'appareil ; leur définition (nom, adresse,
- * guide) est synchronisée avec le compte, chiffrée côté serveur, et écrite par le seul profil principal. Les adresses ne
- * sont jamais affichées en clair (identifiants fréquents). La recherche sur le réseau, elle, reste propre à l'appareil. */
 import {
   BOX_MESSAGES, BoxError, type BoxList, channelsFromText, fetchBoxChannels, getBoxQuality, getBoxReach, maskUrl, newListId, QUALITY_KEYS,
   QUALITY_LABELS, type QualityKey, setBoxQuality, setBoxReach,
@@ -18,10 +13,8 @@ import { t as tr } from '../i18n';
 
 const detailEl = detailNode as HTMLElement;
 
-/** Écriture permise : hors compte serveur, ou profil principal (le serveur refuse les autres : `main_profile_required`). */
 const canEdit = (): boolean => !isServerMode() || isMainProfile();
 
-/** App Windows ou Android : seules à pouvoir joindre le réseau local. */
 function inApp(): boolean {
   const w = globalThis as { chrome?: { webview?: unknown }; Capacitor?: { isNativePlatform?: () => boolean } };
   return !!w.chrome?.webview || !!w.Capacitor?.isNativePlatform?.();
@@ -40,20 +33,16 @@ const BOX_DESC: Record<BoxModel, string> = {
   fritzbox: tr('Les chaînes du câble de ta Fritz!Box.'),
 };
 const FAST_NAME: Record<FastSource, string> = { pluto: 'Pluto TV', samsung: 'Samsung TV Plus', freetv: 'Free-TV (GitHub)', iptvorg: 'iptv-org (GitHub)' };
-/** Listes publiques tenues sur GitHub : on dit d'où viennent les chaînes. */
 const fastDesc = (id: FastSource): string =>
   id === 'freetv' ? tr('Chaînes publiques en clair, liste communautaire tenue sur GitHub.')
     : id === 'iptvorg' ? tr('Chaînes publiques du monde entier, liste communautaire tenue sur GitHub.')
       : tr('Chaînes gratuites, déjà incluses dans l’onglet TV.');
 
-/** Dernière recherche sur le réseau (mémoire de session). */
 const scan: { running: boolean; at: number; found: BoxFound[] } = { running: false, at: 0, found: [] };
 const RESCAN_MS = 60_000;
 
-/** Lecture d'une box : la Freebox a ses propres règles d'analyse (qualités, numéros). */
 const readBox = (c: BoxCandidate) => fetchBoxChannels(c.url, { list: c.listId, freebox: c.id === 'freebox' });
 
-/** Lance la recherche (une à la fois, au plus une par minute sauf demande explicite). */
 export async function scanNetwork(force = false, read = readBox): Promise<void> {
   if (scan.running || (!force && Date.now() - scan.at < RESCAN_MS)) return;
   scan.running = true;
@@ -124,7 +113,6 @@ const card = (title: string, desc: string, body: string): string =>
   '<div class="set-card"><div class="set-card-h"><div class="set-card-t"><h3>' + esc(title) + '</h3>' + (desc ? '<p>' + esc(desc) + '</p>' : '') + '</div></div>' +
   '<div class="set-card-b">' + body + '</div></div>';
 
-/** Ce qui change avec la recherche et les playlists : redessiné à chaque changement. */
 function dynamicHTML(): string {
   const lists = getLists();
   const edit = canEdit();
@@ -135,7 +123,6 @@ function dynamicHTML(): string {
     '<p class="set-msg" id="tv-box-msg" role="status"></p>';
 }
 
-/** Champ IPTV unique : statique, il garde ce que l'on tape pendant les actualisations. */
 function iptvHTML(): string {
   if (!canEdit()) return '';
   return card(tr('Ton abonnement IPTV'), tr('Colle ce que ton fournisseur t’a donné : un lien de playlist M3U ou ton compte Xtream (adresse avec username et password). Enregistré chiffré sur ton compte, jamais affiché.'),
@@ -163,15 +150,13 @@ const field = (sel: string): HTMLInputElement | null => detailEl.querySelector<H
 function paint(): void {
   const el = detailEl.querySelector('#tv-box-dyn');
   if (!el) return;
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local : noms et adresses masquées échappés par esc
+  // eslint-disable-next-line laststream/no-html-sink
   el.innerHTML = dynamicHTML();
-  // TV : la liste « Qualité préférée », apparue avec la box, reçoit son bouton « ◀ valeur ▶ » comme les autres.
   if (document.documentElement.dataset.device === 'tv') syncSteps(el);
 }
 
 window.addEventListener(BOX_CHANGED, paint);
 
-/** Ajoute une box trouvée : ses chaînes sont déjà lues, rien à retaper. */
 function pick(id: string): void {
   const c = BOX_CANDIDATES.find((x) => x.id === id);
   const found = scan.found.find((f) => f.id === id);
@@ -181,7 +166,6 @@ function pick(id: string): void {
   say(tr('{n} ajoutée(s) : elles sont dans l’onglet TV.', { n: plural(found.channels.length) }));
 }
 
-/** Dit, pendant la saisie, ce que l'on a compris du lien collé. */
 function describeInput(raw: string): void {
   const out = detailEl.querySelector('#tv-iptv-kind');
   if (!out) return;

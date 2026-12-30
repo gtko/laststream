@@ -1,5 +1,3 @@
-// Vidéos YouTube vues (data/videoSeen.ts) : format compact du réglage, coche par profil, synchro du compte,
-// import de l'historique Google Takeout (JSON et HTML).
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const api = vi.hoisted(() => ({ putSettings: vi.fn(async () => ({ settings: {} })), getSettings: vi.fn(async () => ({ settings: {} as Record<string, unknown> })) }));

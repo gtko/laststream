@@ -3,18 +3,15 @@ import { isRecord } from '../../../../sources/http.js';
 import { runProcess } from './proc.js';
 import type { MediaTools } from './tools.js';
 
-/** Segment trouvé (secondes depuis le début de l'épisode). */
 export interface Found {
   kind: AutoKind;
   start: number;
   end: number;
 }
 
-/** Confiance d'un segment tiré des chapitres du conteneur. */
 export const CHAPTER_CONFIDENCE = 0.95;
 const MIN_SEGMENT = 5;
 
-/** Minuscules, sans accents ni ponctuation (les caractères CJK sont conservés). */
 function normalize(title: string): string {
   return title
     .normalize('NFD')
@@ -34,10 +31,6 @@ const PREVIEW_PHRASES =
 const RECAP_PHRASES =
   /(^| )(recap|resume|previously|precedemment|precedemment dans|dans les episodes precedents|last time|summary)( |$)|前回|あらすじ/;
 
-/**
- * Type de segment d'un titre de chapitre (FR, EN, JA), ou 'bare' pour un « Générique » sans précision (intro en
- * début d'épisode, fin sinon), ou undefined (contenu, prologue, cold open : pas à sauter).
- */
 export function classifyChapterTitle(title: string): AutoKind | 'bare' | undefined {
   const text = normalize(title);
   if (text === '') return undefined;
@@ -55,7 +48,6 @@ interface Chapter {
   title: string;
 }
 
-/** Chapitres d'une sortie `ffprobe -show_chapters -of json`. */
 function parseChapters(json: unknown): Chapter[] {
   if (!isRecord(json) || !Array.isArray(json.chapters)) return [];
   const chapters: Chapter[] = [];
@@ -70,7 +62,6 @@ function parseChapters(json: unknown): Chapter[] {
   return chapters.sort((a, b) => a.start - b.start);
 }
 
-/** Segments à sauter déduits des chapitres : le premier de chaque type, au moins 5 s. */
 export function segmentsFromChapters(chapters: readonly Chapter[], duration: number): Found[] {
   const found: Found[] = [];
   const seen = new Set<AutoKind>();
@@ -85,7 +76,6 @@ export function segmentsFromChapters(chapters: readonly Chapter[], duration: num
   return found;
 }
 
-/** Chapitres d'un média (ffprobe lit seulement l'en-tête, via le relais local). */
 export async function probeChapters(tools: MediaTools, mediaUrl: string, timeoutMs = 45_000): Promise<Chapter[]> {
   const result = await runProcess(
     tools.ffprobe,

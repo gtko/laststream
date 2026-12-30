@@ -24,11 +24,10 @@ describe('télécommande : adresse du QR code', () => {
 
 describe('télécommande : navigation spatiale', () => {
   const box = (left: number, top: number, width = 100, height = 60) => ({ left, top, width, height });
-  // Deux rangées de trois cartes.
   const grid = [box(0, 0), box(120, 0), box(240, 0), box(0, 100), box(120, 100), box(240, 100)];
 
   it('droite et gauche restent dans la rangée', () => {
-    expect(pickNext(grid[0]!, grid.slice(1), 'right')).toBe(0); // grid[1]
+    expect(pickNext(grid[0]!, grid.slice(1), 'right')).toBe(0);
     expect(pickNext(grid[2]!, [grid[0]!, grid[1]!, grid[3]!], 'left')).toBe(1);
   });
 

@@ -7,35 +7,23 @@ import { APP_DOWNLOAD_URL } from '../appDownload';
 import { prepareWebAudio, type PrepareDeps, type PreparedAudio } from './prepare';
 import { t } from '../../i18n';
 
-/* Pilote le son de repli pour une lecture web directe : prépare le plan (CORS, codec), attache le moteur audio au moteur HTML,
- * affiche les notes (DTS, CORS) et propose une source au son lisible. Tout l'accès à l'interface passe par `WebAudioHost`
- * (injecté : testé sans DOM). */
-
 type AudioMode = 'app' | 'unsupported' | 'cors' | 'error' | null;
 
-/** Lien joint à la note persistante (page de téléchargement de l'app). */
 export interface SoundNoteLink { label: string; href: string }
 
-/** Source Dolby sans son : lien vers la page de téléchargement de l'app (affiché seulement en lecture web, voir `session.ts`). */
 export const DOLBY_LINK: SoundNoteLink = { label: t('Télécharger l’app'), href: APP_DOWNLOAD_URL };
 
 export interface WebAudioHost<V extends SourceLike = SourceLike> {
   video: VideoLike & { webkitAudioDecodedByteCount?: number };
   caps: Pick<MediaCaps, 'audioCodecs' | 'videoCodecs' | 'dolbyNative'>;
-  /** Le moteur de repli prend le relais du son (volume, muet, attente du son). */
   attach(engine: WebAudioFallback): void;
-  /** L'état du lecteur change (attente du son…) : l'interface se rafraîchit. */
   onChange(): void;
   toast(message: string, ms?: number, action?: { label: string; run: () => void }): void;
-  /** Sources classées du titre (sans torrent), et indice de celle en cours. */
   alternatives(): readonly V[];
   currentIndex(): number | null;
-  /** Codecs lus dans l'en-tête d'une autre source (plages), ou null. */
   probeView(view: V, signal: AbortSignal): Promise<FileCodecs | null>;
   describe(view: V): string;
   play(view: V): void;
-  /** Vrai quand la source en cours a été choisie automatiquement (pas à la main) et qu'aucune bascule « son » n'a encore eu
-   *  lieu pour ce titre : la source au son lisible est alors lancée d'office au lieu d'être seulement proposée. Absent : faux. */
   autoSwitch?(): boolean;
   setMode(mode: AudioMode, note: string, link?: SoundNoteLink): void;
 }
@@ -51,7 +39,6 @@ export interface WebAudioHandle {
   dispose(): void;
 }
 
-/** Délai de lecture réelle avant de conclure que le navigateur est muet, et période de vérification (ms). */
 const SILENCE_AFTER_S = 2.5;
 const WATCH_MS = 1000;
 
@@ -81,9 +68,7 @@ export async function startWebAudio<V extends SourceLike>(host: WebAudioHost<V>,
     host.toast(t('{note} · Source avec un son lisible : {view}', { note, view: host.describe(alt.view) }), 20_000, { label: t('Essayer'), run: () => host.play(alt.view) });
   };
 
-  /** Source Dolby (AC-3 / E-AC-3, d'après l'en-tête lu ou le nom) : vrai aussi quand le son n'a pas pu être lu. */
   const dolbySource = (): boolean => isAc3Family(prep?.codec ?? input.nameCodec ?? '');
-  /** Note persistante : la cause, et pour une source Dolby sans son, où l'ouvrir pour l'entendre. */
   const showNote = (mode: AudioMode, note: string): void => {
     if (dolbySource()) host.setMode(mode, note + ' · ' + DOLBY_HINT, DOLBY_LINK);
     else host.setMode(mode, note);
@@ -109,7 +94,6 @@ export async function startWebAudio<V extends SourceLike>(host: WebAudioHost<V>,
     video: host.video, url: input.url, caps: host.caps, web: true, hls: false, nameCodec: input.nameCodec,
     engineOptions: {
       onChange: () => host.onChange(),
-      // Le moteur a abandonné le son (aucun PCM à temps, flux coupé) : l'image reprend ; note persistante + autre source.
       onError: () => {
         if (stale()) return;
         current = { mode: 'stalled', note: NOTE_STALLED };
@@ -124,8 +108,6 @@ export async function startWebAudio<V extends SourceLike>(host: WebAudioHost<V>,
   apply(created.plan, created.engine);
 
   if (created.plan.mode === 'native') {
-    // Le navigateur annonce pouvoir lire la piste : on vérifie qu'il décode vraiment des octets (Chromium). Muet malgré tout :
-    // on reprend la décision en le tenant pour incapable.
     let playedFrom: number | null = null;
     watch = setInterval(() => {
       const v = host.video;

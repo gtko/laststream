@@ -14,7 +14,6 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/** KV en mémoire qui compte les écritures. L'expiration n'est pas simulée : le cache juge lui-même la fraîcheur. */
 function memoryKv() {
   const store = new Map<string, string>();
   const kv = {
@@ -34,7 +33,6 @@ function memoryKv() {
   return kv;
 }
 
-/** Instance dont le niveau 2 est ce KV (autre isolat : même store, niveau 1 neuf). */
 const withKv = (kv: KvCache, onEvent?: (event: CacheEvent, provider: CacheProvider | undefined) => void): TtlCache =>
   new TtlCache(100, 1e6, { kv: () => kv, ...(onEvent === undefined ? {} : { onEvent }) });
 
@@ -52,8 +50,8 @@ describe('TtlCache : stale-while-revalidate', () => {
     const load = async (): Promise<number> => (loads += 1);
 
     expect(await cache.get('k', TTL, load, { swr: true })).toBe(1);
-    vi.setSystemTime(Date.now() + TTL); // périmée, dans la fenêtre de service périmé
-    expect(await cache.get('k', TTL, load, { swr: true })).toBe(1); // servie sans attendre le rafraîchissement
+    vi.setSystemTime(Date.now() + TTL);
+    expect(await cache.get('k', TTL, load, { swr: true })).toBe(1);
 
     await Promise.all(background);
     expect(loads).toBe(2);
@@ -109,7 +107,6 @@ describe('TtlCache : échec de rafraîchissement et niveau 2', () => {
     vi.setSystemTime(1_000_000);
     const background: Promise<unknown>[] = [];
     const cache = new TtlCache(100, 1e6, { kv: () => undefined, background: (work) => background.push(work) });
-    // TTL de 10 min : la fenêtre de service périmé (10 min) dépasse le délai de 60 s à vérifier.
     const LONG = 10 * 60_000;
     await cache.get('k', LONG, async () => 'ancienne', { swr: true });
     vi.setSystemTime(Date.now() + LONG);
@@ -247,7 +244,6 @@ describe('TtlCache : niveau 2 (KV)', () => {
     await withKv(kv).get('k', TTL, async () => 'v', { provider: 'tmdb' });
     expect(kv.sets).toBe(1);
 
-    // Ce lecteur rate le KV à sa première lecture (l'autre instance n'avait pas encore écrit) : il charge, puis réécrit.
     let loads = 0;
     expect(await withKv(racyOnce(kv)).get('k', TTL, async () => ((loads += 1), 'v'), { provider: 'tmdb' })).toBe('v');
     expect(loads).toBe(1);
@@ -267,7 +263,7 @@ describe('TtlCache : niveau 2 (KV)', () => {
     vi.setSystemTime(1_000_000);
     const kv = memoryKv();
     await withKv(kv).get('k', TTL, async () => 'v', { provider: 'tmdb' });
-    vi.setSystemTime(Date.now() + TTL); // enregistrement périmé (sans SWR, il n'est plus servi)
+    vi.setSystemTime(Date.now() + TTL);
     await withKv(kv).get('k', TTL, async () => 'v', { provider: 'tmdb' });
     expect(kv.sets).toBe(2);
   });
@@ -316,7 +312,7 @@ describe('TtlCache : compteurs', () => {
       ['l1hit', 'openrouter'],
       ['l2hit', 'openrouter'],
       ['stale', 'openrouter'],
-      ['miss', 'openrouter'], // le rafraîchissement recharge depuis l'amont
+      ['miss', 'openrouter'],
     ]);
   });
 });

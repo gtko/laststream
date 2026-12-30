@@ -1,5 +1,3 @@
-// Avatars réels partout dans le social : la lettre colorée n'est qu'un repli. Rendu de la barre latérale (collection, Héros,
-// DiceBear), « moi » (serveur puis profil local), notes (puce du lecteur), amis à inviter, avatar de l'invité.
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { setUserStore, userStore } from '../src/data/userStore';

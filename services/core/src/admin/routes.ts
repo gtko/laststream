@@ -11,11 +11,9 @@ import {
   wipeAll,
 } from './data-migration.js';
 
-/** Préfixe de la route d'administration (migration des données). Absente tant que le secret ADMIN_SECRET n'est pas posé. */
 export const ADMIN_PREFIX = '/__admin/';
 const MAX_BODY_BYTES = 4 * 1024 * 1024;
 
-/** Opérations exécutées dans le Durable Object (voir UserStoreDO.admin). */
 export type AdminOperation =
   | { action: 'counts' }
   | { action: 'begin'; force: boolean }
@@ -65,12 +63,6 @@ function parseOperation(method: string, path: string, body: unknown): AdminOpera
   return undefined;
 }
 
-/**
- * Route d'administration : POST /__admin/invite (invitation « système » sans parrain, pour un compte de test) et
- * DELETE /__admin/invite/<code> (nettoyage) ; GET /__admin/counts (nombre de lignes et SHA-256 par table) et POST /__admin/import
- * ({action:'begin', force?} puis {action:'insert', table, columns, rows}). Authentifiée par l'en-tête `x-admin-secret`
- * (secret ADMIN_SECRET) ; 404 si le secret n'est pas posé. Pour la fermer après usage : `wrangler secret delete ADMIN_SECRET`.
- */
 export async function handleAdmin(
   request: Request,
   secret: string | undefined,

@@ -1,4 +1,3 @@
-// Lien de partage d'une ambiance : lecture de ?theme=, adresse nettoyée, ambiance ajoutée au profil.
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../src/ui/dom', () => ({ detailEl: null, toast: vi.fn() }));

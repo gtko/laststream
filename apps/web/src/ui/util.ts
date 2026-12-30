@@ -1,10 +1,8 @@
-/* Port du prototype (voir tools/port-prototype.mjs). */
 import { userStore } from '../data/userStore';
 import { t, intlLocale } from '../i18n';
 
 export { escapeHtml as esc } from '../data/format';
 
-/** Réécrit `el.innerHTML` en rendant le focus clavier au contrôle qui l'avait (retrouvé par data-ensh-friend, data-hsn-join, data-hsr-evening, data-ens-invite, data-wp-more, data-evening-act, data-fw-open, data-fw-join, data-fw-act, data-ww-pick ou href). */
 export function rewriteKeepingFocus(el: Element, html: string): void {
   const a = document.activeElement;
   let sel = '';
@@ -14,7 +12,7 @@ export function rewriteKeepingFocus(el: Element, html: string): void {
       if (v !== null) { sel = '[' + attr + (v ? '="' + v.replace(/["\\]/g, '\\$&') + '"' : '') + ']'; break; }
     }
   }
-  // eslint-disable-next-line laststream/no-html-sink -- données serveur échappées par esc dans chaque gabarit
+  // eslint-disable-next-line laststream/no-html-sink
   el.innerHTML = html;
   const next = sel ? el.querySelector(sel) : null;
   if (next) (next as HTMLElement).focus({ preventScroll: true });
@@ -45,7 +43,7 @@ export function store(key: string, value?: unknown): any {
       return v ? JSON.parse(v) : null;
     }
     localStorage.setItem(key, JSON.stringify(value));
-  } catch (_) { /* stockage indisponible */ }
+  } catch (_) {}
   return null;
 }
 export const names = (type: Intl.DisplayNamesType, code: string): string => {
@@ -57,15 +55,9 @@ export const names = (type: Intl.DisplayNamesType, code: string): string => {
 };
 export const getSeen = () => userStore.getSeen();
 
-/**
- * Copie un texte dans le presse-papiers. Repli par champ de texte temporaire quand l'API n'existe pas ou refuse (Safari hors
- * geste de l'utilisateur, WebView Android, page non sécurisée).
- * @param {string} text
- * @returns {Promise<boolean>} vrai si la copie a réussi
- */
 export async function copyToClipboard(text: string): Promise<boolean> {
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    try { await navigator.clipboard.writeText(text); return true; } catch { /* repli ci-dessous */ }
+    try { await navigator.clipboard.writeText(text); return true; } catch {}
   }
   const field = document.createElement('textarea');
   field.value = text;

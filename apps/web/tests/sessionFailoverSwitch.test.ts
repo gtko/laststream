@@ -1,4 +1,3 @@
-// Bascule de source (salon), course au démarrage et retour au streaming depuis un fichier téléchargé, avec un `S.P` simulé.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const playView = vi.fn();

@@ -18,7 +18,6 @@ import { mdblistFetch } from '../src/lt/providers.js';
 import { request, startAdmin } from './admin-harness.js';
 import { fakeLookup, json, SECRET } from './harness-core.js';
 
-/** 18 octobre 2026, midi UTC : jour D = minuit UTC du même jour. */
 const T0 = Date.UTC(2026, 9, 18, 12, 0, 0);
 const D = dayOf(T0);
 const iso = (day: number): string => new Date(day).toISOString().slice(0, 10);
@@ -36,7 +35,6 @@ const ZERO: ProviderCounts = {
   r2HitRate: null,
 };
 
-/** Totaux 30 jours d'un fournisseur, lus dans le service de mesure de la plateforme de test. */
 async function totalsOf(provider: ProviderName): Promise<ProviderCounts> {
   const service = metricsService();
   if (service === undefined) throw new Error('métriques absentes');
@@ -106,7 +104,6 @@ describe('rapport des compteurs par fournisseur', () => {
         { provider: 'cinemeta', calls: 0, l1Hits: 0, l2Hits: 0, stale: 0, coalesced: 0, r2Hits: 2, r2Misses: 2, notModified: 1, hitRate: null, r2HitRate: 0.5 },
       ],
     });
-    // Totaux : tmdb a 4 + 2 + 1 appels ; 6 lectures servies sur 13 lectures.
     expect(report.totals.map((entry) => entry.provider)).toEqual(['tmdb', 'cinemeta']);
     expect(report.totals[0]).toMatchObject({ calls: 7, hitRate: 0.462 });
     expect(report.totals[1]).toMatchObject({ calls: 0, r2Hits: 2, r2Misses: 2, notModified: 1, r2HitRate: 0.5 });

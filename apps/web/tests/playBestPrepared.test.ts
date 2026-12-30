@@ -1,5 +1,3 @@
-// Lancement anticipé : la lecture préparée avant le clic (prelaunch) démarre sans nouvelle recherche ni nouveau choix, avec les
-// étapes « Préparé d'avance » ; une préparation encore en cours est attendue. Lecture réelle, serveur et addon simulés (fetch).
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

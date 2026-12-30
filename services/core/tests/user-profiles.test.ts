@@ -42,7 +42,6 @@ async function createProfile(body: Record<string, unknown>, token = alice, mainT
   return createProfileVia<ProfileBody | ErrorBody>(app, token, body, mainToken);
 }
 
-/** Appel de gestion fait depuis le profil actor (X-Profile-Id) avec, éventuellement, son jeton de PIN. */
 function asProfile(actor: string, pinToken?: string, token = alice) {
   return { token, headers: { 'x-profile-id': actor, ...(pinToken ? { 'x-profile-token': pinToken } : {}) } };
 }
@@ -143,7 +142,6 @@ describe('profils : modification et suppression (profil principal seulement)', (
         expect(res.body).toEqual({ error: 'main_profile_required' });
       }
     }
-    // Sans X-Profile-Id, ou avec un profil inexistant : refusé aussi.
     expect((await request(app, 'POST', '/user/profiles', { token: alice, body: { name: 'Intrus' } })).status).toBe(403);
     expect((await request(app, 'DELETE', `/user/profiles/${jessica.id}`, asProfile('inconnu'))).status).toBe(403);
     const list = await request<{ profiles: ProfileBody[] }>(app, 'GET', '/user/profiles', { token: alice });

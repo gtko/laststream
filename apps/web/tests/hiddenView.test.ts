@@ -82,7 +82,7 @@ describe('tri', () => {
 
 describe('performance sur 5000 entrées', () => {
   it('filtre, tri et compteurs en moins de 50 ms (meilleur de 5 essais : robuste à la charge des runners CI)', () => {
-    hiddenView(BIG, { query: 'warm', sort: 'title', yearOf }); // amorce le cache de mise en forme
+    hiddenView(BIG, { query: 'warm', sort: 'title', yearOf });
     const runs: number[] = [];
     for (let r = 0; r < 5; r++) {
       const t0 = performance.now();

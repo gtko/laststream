@@ -5,10 +5,6 @@ import { avatarEl } from './notesView';
 import { formatClock } from './progress';
 import { t } from '../i18n';
 
-/* Interface du mode cinéma dans le lecteur : menu (interrupteur, durée, cases « Masquer »), indicateur discret
- * « Mode cinéma · N messages en attente » et résumé de fin. Aucune logique de store ici : la session branche les
- * rappels. Tout texte utilisateur passe par textContent. */
-
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] => {
   const node = document.createElement(tag);
   if (cls) node.className = cls;
@@ -20,16 +16,12 @@ interface CinemaModel {
   active: boolean;
   duration: CinemaDuration;
   hidden: readonly CinemaElement[];
-  /** « 1 h 33 restantes » pour la ligne « jusqu'à la fin de ce film ». */
   remaining: string;
 }
 
 export interface CinemaHandlers {
-  /** L'interrupteur change : démarrer ou arrêter. */
   onSwitch(on: boolean): void;
-  /** Une durée est choisie (hors mode actif : elle s'applique au démarrage). */
   onDuration(d: CinemaDuration): void;
-  /** Une case « Masquer » change. */
   onToggle(el: CinemaElement): void;
   onClose(): void;
 }
@@ -138,7 +130,6 @@ export function createCinemaMenu(h: CinemaHandlers): CinemaMenu {
   };
 }
 
-/** Indicateur discret en haut à droite ; `null` le retire. */
 export function createCinemaIndicator(): { el: HTMLElement; set(count: number | null): void } {
   const root = el('div', 'lp-cinema-ind');
   root.setAttribute('role', 'status');
@@ -157,7 +148,6 @@ export function createCinemaIndicator(): { el: HTMLElement; set(count: number | 
   };
 }
 
-/** Résumé de fin de mode : messages par ami, notes posées par les amis pendant ce film. */
 export function createCinemaSummary(onClose: () => void, onSeek: (pos: number) => void): { el: HTMLElement; show(s: MissedSummary): void; hide(): void; isOpen(): boolean } {
   const root = el('div', 'lp-cinema-sum');
   root.setAttribute('role', 'dialog');

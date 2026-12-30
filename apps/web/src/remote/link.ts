@@ -1,12 +1,6 @@
-/* Téléphone télécommande (LAST-1690) : adresse du QR code et mémoire locale des appairages. Hors du démarrage : boot.ts et
- * main.js testent l'adresse et SCREEN_KEY eux-mêmes, sans charger ce module. */
-
-/** Appairage de cet écran : { id, token } (jeton d'écran, valable tant que l'écran revient au moins une fois par mois). */
 export const SCREEN_KEY = 'laststream.remote.screen';
-/** Appairage de ce téléphone : { id, token, rid }. */
 export const PHONE_KEY = 'laststream.remote.phone';
 
-/** Nom montré sur l'écran pour ce téléphone (« iPhone », « Pixel 8 »…), tiré de l'agent utilisateur ; null : inconnu. */
 export function deviceName(ua: string): string | null {
   if (/iPhone/.test(ua)) return 'iPhone';
   if (/iPad/.test(ua)) return 'iPad';
@@ -17,13 +11,11 @@ export function deviceName(ua: string): string | null {
 
 const ROUTE = /^#\/telecommande\/([A-Za-z0-9_-]{22})(?:\.([A-Za-z0-9_-]{22}))?$/;
 
-/** Page du téléphone : #/telecommande/<appairage>[.<clé du QR code>]. */
 export function phoneRoute(hash: string): { id: string; key: string | null } | null {
   const m = ROUTE.exec(hash);
   return m ? { id: m[1] as string, key: m[2] ?? null } : null;
 }
 
-/** Adresse codée dans le QR code : l'interface web du serveur, sur la page du téléphone. */
 export const pairUrl = (base: string, id: string, key: string): string => base.replace(/\/+$/, '') + '/#/telecommande/' + id + '.' + key;
 
 export interface StoredPair { id: string; token: string; rid?: string }
@@ -41,8 +33,7 @@ export function writePair(key: string, pair: StoredPair | null): void {
   try {
     if (pair) localStorage.setItem(key, JSON.stringify(pair));
     else localStorage.removeItem(key);
-  } catch (_) { /* stockage indisponible : l'appairage vaut pour cette page */ }
+  } catch (_) {}
 }
 
-/** Codes de fermeture du serveur (voir services/core/src/remote/protocol.ts). */
 export const CLOSE = { unauthorized: 4001, revoked: 4003, flood: 4008, replaced: 4009, ended: 4010 } as const;

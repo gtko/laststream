@@ -1,4 +1,3 @@
-// Carte « Importer depuis une autre app » : avertissement Stremio avant la saisie, fichier lu sans réseau, aperçu, import, rapport.
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const tmdbMock = vi.fn();
@@ -41,7 +40,7 @@ describe('carte de migration', () => {
     expect(q('.mg-warn').textContent).toMatch(/Ni Laststream ni ton serveur ne les reçoivent/);
     click('[data-mg-ack]');
     expect(q('input[type=password]')).not.toBeNull();
-    expect(q<HTMLInputElement>('input[name=addons]').checked).toBe(false); // étape addons désactivée par défaut
+    expect(q<HTMLInputElement>('input[name=addons]').checked).toBe(false);
   });
 
   it('fichier Stremio : aperçu à cocher, import, rapport avec raisons', async () => {
@@ -56,13 +55,12 @@ describe('carte de migration', () => {
     Object.defineProperty(input, 'files', { value: [file] });
     q<HTMLFormElement>('#mg-file').requestSubmit();
     await settle();
-    expect(fetchSpy).not.toHaveBeenCalled(); // lecture du fichier : aucun envoi réseau
+    expect(fetchSpy).not.toHaveBeenCalled();
     expect(q('#mg-in').dataset.phase).toBe('preview');
     const cats = [...detail.querySelectorAll<HTMLInputElement>('[data-mg-cat]')];
     expect(cats.map((c) => [c.dataset.mgCat, c.checked])).toEqual([['library', true], ['watchlist', true]]);
     expect(q('[data-mg-run]').textContent).toBe('Importer 4 éléments');
     expect(q<HTMLInputElement>('[data-mg-addons-on]').checked).toBe(false);
-    // Décocher « À voir » : la liste n'est pas importée.
     cats[1]!.click();
     expect(q('[data-mg-run]').textContent).toBe('Importer 2 éléments');
     click('[data-mg-run]');
@@ -77,7 +75,6 @@ describe('carte de migration', () => {
     expect(userStore.inLibrary('movie:603')).toBe(true);
     expect(fetchSpy).not.toHaveBeenCalled();
     fetchSpy.mockRestore();
-    // Le rapport reste disponible après un nouveau rendu de la page.
     detail.innerHTML = renderCard();
     expect(q('#mg-sum').textContent).toMatch(/Dernier import : Stremio \(fichier\)/);
   });

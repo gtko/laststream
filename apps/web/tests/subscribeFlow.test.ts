@@ -1,6 +1,3 @@
-// Abonnement de soutien (src/ui/subscribe-ui.ts) : le chemin du paiement. Montant envoyé à Stripe selon le tarif choisi
-// (« Soutenir » ou prix libre « J'adore »), garde-fous de saisie, titulaire seul, essai, retour de Stripe, et résiliation
-// en deux temps dans les réglages. La version Google Play est couverte par subscribeStore.test.ts.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const api = vi.hoisted(() => ({
@@ -23,17 +20,14 @@ const billingState = (over: Billing = {}): Billing => ({ enabled: true, access: 
 const flush = async () => { for (let i = 0; i < 5; i++) await Promise.resolve(); };
 let reload: ReturnType<typeof vi.fn>;
 const realLocation = window.location;
-/** Écouteurs posés sur document par chaque copie du module : retirés après chaque test (vi.resetModules en crée une neuve). */
 let added: Array<[string, EventListenerOrEventListenerObject]> = [];
 const addListener = document.addEventListener.bind(document);
 
-/** Ni rechargement ni navigation réelle sous jsdom : l'app relancée ou la page Stripe ne sont pas l'objet de ces tests. */
 function stubLocation() {
   reload = vi.fn();
   vi.stubGlobal('location', { search: realLocation.search, pathname: realLocation.pathname, hash: realLocation.hash, href: realLocation.href, reload, assign: vi.fn() });
 }
 
-/** Modules neufs à chaque test : le choix du tarif et l'état lu sont gardés au niveau du module. */
 async function load(profiles: unknown[] = [MAIN], active: unknown = MAIN) {
   vi.resetModules();
   const auth = await import('../src/data/auth');
@@ -131,7 +125,7 @@ describe('écran « Activer ton accès » : montant envoyé au paiement', () => 
     typeAmount(root, value);
     expect(cta(root).disabled).toBe(true);
     expect(root.querySelector('[data-tier-amount]')!.getAttribute('aria-invalid')).toBe('true');
-    cta(root).click(); // un bouton désactivé ne reçoit pas le clic
+    cta(root).click();
     await flush();
     expect(api.billingCheckout).not.toHaveBeenCalled();
   });
@@ -250,7 +244,6 @@ describe('réglages : carte « Abonnement de soutien »', () => {
   });
 
   it('sans abonnement : souscription depuis la carte avec le montant « J’adore »', async () => {
-    // Prix visibles : flag « tarifs » actif, hors bêta (réponse de /flags gardée sur l'appareil, lue au chargement).
     localStorage.setItem('laststream.flags', JSON.stringify({ beta: false, tarifs: true }));
     const { slot } = await mountCard(billingState({ subscribed: false, reason: 'none' }));
     click(slot.querySelector('[data-tier-pick="100"]'));

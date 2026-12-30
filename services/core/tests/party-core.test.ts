@@ -55,7 +55,6 @@ type Fixture = ReturnType<typeof makeRoom>;
 function sent(effects: Effect[], to?: string): ServerMessage[] {
   return effects.flatMap((e) => (e.kind === 'send' && (to === undefined || e.to === to) ? [e.msg] : []));
 }
-/** Diffusions hors événements lisibles (`event`, testés à part par eventsOf) : les attentes existantes restent lisibles. */
 function broadcasts(effects: Effect[]): ServerMessage[] {
   return effects.flatMap((e) => (e.kind === 'broadcast' && e.msg.t !== 'event' ? [e.msg] : []));
 }
@@ -81,12 +80,10 @@ describe('synchronisation par horloge serveur', () => {
   it('position attendue : avance avec l’horloge serveur tant que ça joue, fixe à l’arrêt', () => {
     expect(expectedPosition(playing, T0 + 2500)).toBeCloseTo(102.5);
     expect(expectedPosition({ ...playing, playing: false }, T0 + 60_000)).toBe(100);
-    // Horloge légèrement en retard : jamais de position négative ni en arrière.
     expect(expectedPosition(playing, T0 - 500)).toBe(100);
   });
 
   it('estimation du décalage d’horloge à partir d’un ping / pong', () => {
-    // Le client est en retard de 1 s sur le serveur ; aller-retour de 200 ms.
     expect(estimateOffset(10_000, 10_200, 11_100)).toBe(1000);
   });
 
@@ -97,7 +94,6 @@ describe('synchronisation par horloge serveur', () => {
     expect(driftAction(99, 100, true)).toEqual({ kind: 'rate', rate: 1.05 });
     expect(driftAction(103, 100, true)).toEqual({ kind: 'seek', to: 100 });
     expect(driftAction(90, 100, true)).toEqual({ kind: 'seek', to: 100 });
-    // À l'arrêt, on se cale directement.
     expect(driftAction(100.5, 100, false)).toEqual({ kind: 'seek', to: 100 });
   });
 
@@ -158,10 +154,8 @@ describe('salon : rejoindre et contrôles', () => {
     expect(errors(fx.core.handle('a-bob', msg({ t: 'episode', season: 1, episode: 2 })))).toEqual(['not_host']);
     expect(errors(fx.core.handle('a-bob', msg({ t: 'ctl', action: 'sync', pos: 5 })))).toEqual(['not_host']);
     expect(fx.data.state).toEqual({ playing: false, pos: 0, at: T0, rev: 0 });
-    // L'invité met en lecture : diffusé à tous, y compris à l'hôte.
     const played = fx.core.handle('a-bob', msg({ t: 'ctl', action: 'play', pos: 5 }));
     expect(broadcasts(played)).toEqual([{ t: 'state', state: { playing: true, pos: 5, at: T0, rev: 1 }, serverTime: T0, by: 'bob' }]);
-    // Puis l'hôte met en pause, et l'invité saute : à chaque fois, rev croît et l'état est rediffusé.
     expect(broadcasts(fx.core.handle('a-host', msg({ t: 'ctl', action: 'pause', pos: 9 })))).toEqual([{ t: 'state', state: { playing: false, pos: 9, at: T0, rev: 2 }, serverTime: T0, by: 'host' }]);
     expect(broadcasts(fx.core.handle('a-bob', msg({ t: 'ctl', action: 'seek', pos: 50 })))).toEqual([{ t: 'state', state: { playing: false, pos: 50, at: T0, rev: 3 }, serverTime: T0, by: 'bob' }]);
   });
@@ -196,7 +190,6 @@ describe('salon : rejoindre et contrôles', () => {
     fx.core.handle('a-host', msg({ t: 'ctl', action: 'play', pos: 900 }));
     const fp = { fileName: 'Severance.S01E02.mkv', size: 2_000_000_000 };
     const effects = fx.core.handle('a-host', msg({ t: 'episode', season: 1, episode: 2, fingerprint: fp }));
-    // Envoyé par destinataire : l'hôte reçoit l'empreinte complète (un invité ne la reçoit pas, voir party-guest).
     expect(sent(effects, 'a-host').find((m) => m.t === 'media')).toMatchObject({
       t: 'media',
       media: { season: 1, episode: 2, tmdbId: 95396 },
@@ -216,7 +209,6 @@ describe('salon : rejoindre et contrôles', () => {
     const second = fx.member('a-bob');
     fx.core.join(second);
     expect(fx.core.members.size).toBe(3);
-    // L'ancienne connexion qui se ferme ne retire pas la nouvelle.
     expect(fx.core.leave('a-bob', 'ancienne-connexion')).toEqual([]);
     expect(fx.core.members.has('a-bob')).toBe(true);
     expect(broadcasts(fx.core.leave('a-bob', second.connId))).toEqual([{ t: 'leave', user: 'bob' }]);
@@ -303,7 +295,6 @@ describe('modération', () => {
     expect(filterChat('   \n\t ')).toEqual({ ok: false, reason: 'empty' });
     const long = filterChat('x'.repeat(2000));
     expect(long.ok && long.text.length).toBe(CHAT_MAX_CHARS);
-    // Un mot qui en contient un autre n'est pas masqué (« technique », « computer »).
     expect(filterChat('technique du computer en retard')).toEqual({ ok: true, text: 'technique du computer en retard' });
   });
 
@@ -316,7 +307,6 @@ describe('modération', () => {
       outcomes.push(effects.some((e) => e.kind === 'close') ? 'close' : errors(effects)[0] ?? 'ok');
     }
     expect(outcomes).toEqual(['ok', 'ok', 'ok', 'ok', 'ok', 'rate_limited', 'rate_limited', 'rate_limited', 'rate_limited', 'rate_limited', 'close']);
-    // Les autres participants ne sont pas affectés, et la fenêtre se vide avec le temps.
     expect(errors(fx.core.handle('a-host', msg({ t: 'chat', text: 'ok' })))).toEqual([]);
     fx.clock.now += 11_000;
     expect(errors(fx.core.handle('a-bob', msg({ t: 'chat', text: 'de nouveau' })))).toEqual([]);
@@ -368,7 +358,7 @@ describe('cycle de vie du salon', () => {
     fx.core.join({ ...fx.member('guest:g1', 'Lina'), guest: true });
     fx.core.leave('a-host', host.connId);
     fx.clock.now += HOST_GRACE_MS * 3;
-    fx.core.tick(); // referme au passage l'attente de tampon de l'invité
+    fx.core.tick();
     expect(fx.core.hostId).toBe('a-host');
     expect(fx.core.nextWake()).toBeGreaterThan(fx.clock.now);
   });
@@ -381,7 +371,6 @@ describe('cycle de vie du salon', () => {
     joined(fx, 'a-bob');
     expect(fx.core.nextWake()).toBe(entered + HOST_GRACE_MS);
     expect(fx.core.tick().effects).toEqual([]);
-    // L'hôte arrive dans la minute : il garde son rôle.
     fx.clock.now += 5000;
     joined(fx, 'a-host');
     fx.clock.now += HOST_GRACE_MS * 2;
@@ -476,7 +465,6 @@ describe('protocole et tickets', () => {
 describe('attente de tampon : lecture suspendue tant qu’un invité charge', () => {
   const buf = (ready: boolean) => msg({ t: 'buf', ready, ahead: ready ? 12 : 0 });
   const guest = (fx: Fixture, id: string, name: string): Member => ({ ...fx.member(`guest:${id}`, name), guest: true });
-  /** Salon dont l'hôte lit depuis 10 s (instant T0). */
   function playing(): Fixture {
     const fx = makeRoom();
     joined(fx, 'a-host');
@@ -505,13 +493,11 @@ describe('attente de tampon : lecture suspendue tant qu’un invité charge', ()
     const fx = playing();
     fx.clock.now += 5000;
     const effects = fx.core.join(guest(fx, 'lea', 'Léa'));
-    // Pause à 15 s (10 s + 5 s écoulées), rev 2 ; l'attente est diffusée avant l'arrivée du participant.
     expect(broadcasts(effects)).toEqual([
       { t: 'state', state: { playing: false, pos: 15, at: T0 + 5000, rev: 2 }, serverTime: T0 + 5000, by: 'Léa' },
       { t: 'wait', who: ['Léa'], since: T0 + 5000, maxMs: PARTY_WAIT_MAX_MS, resumeAhead: PARTY_RESUME_AHEAD_SEC },
       { t: 'join', participant: expect.objectContaining({ username: 'Léa', guest: true }) },
     ]);
-    // La bienvenue porte déjà l'état suspendu.
     expect(sent(effects, 'guest:lea')[0]).toMatchObject({ t: 'welcome', state: { playing: false, pos: 15, rev: 2 } });
   });
 
@@ -551,7 +537,6 @@ describe('attente de tampon : lecture suspendue tant qu’un invité charge', ()
       { t: 'wait', who: [], since: T0 + 5000, maxMs: PARTY_WAIT_MAX_MS, resumeAhead: PARTY_RESUME_AHEAD_SEC },
       { t: 'state', state: { playing: true, pos: 15, at: deadline, rev: 3 }, serverTime: deadline, by: 'host' },
     ]);
-    // Le réveil suivant ne concerne plus l'attente.
     expect(fx.core.nextWake()).toBe(fx.data.meta.createdAt + ROOM_MAX_AGE_MS);
   });
 
@@ -607,7 +592,6 @@ describe('attente de tampon : lecture suspendue tant qu’un invité charge', ()
       { t: 'state', state: { playing: false, pos: 17, at: T0 + 7000, rev: 3 }, serverTime: T0 + 7000, by: 'host' },
     ]);
     expect(fx.data.heldByWait).toBe(true);
-    // Un rapport de position de l'hôte dans la tolérance ne change rien à l'attente.
     expect(fx.core.handle('a-host', msg({ t: 'ctl', action: 'sync', pos: 17.2 }))).toEqual([]);
     fx.clock.now += 1000;
     expect(broadcasts(fx.core.handle('guest:lea', buf(true)))).toEqual([
@@ -795,7 +779,6 @@ describe('watch party enrichie (S4)', () => {
     expect(broadcasts(fx.core.handle('a-host', msg({ t: 'ctl', action: 'play', pos: 5 })))).toEqual([
       { t: 'state', state: { playing: true, pos: 5, at: T0, rev: 1 }, serverTime: T0, by: 'host' },
     ]);
-    // Contrôle libre rétabli : l'invité peut de nouveau mettre en pause.
     fx.core.handle('a-host', msg({ t: 'settings', control: 'all' }));
     expect(broadcasts(fx.core.handle('a-bob', msg({ t: 'ctl', action: 'pause', pos: 6 }))).map((m) => m.t)).toEqual(['state']);
   });
@@ -931,7 +914,6 @@ describe('watch party enrichie (S4)', () => {
     tie.core.handle('a-bob', msg({ t: 'vote', optionId: 'o1' }));
     tie.core.handle('a-tom', msg({ t: 'vote', optionId: 'o2' }));
     tie.core.handle('a-host', msg({ t: 'vote_close' }));
-    // Inception (o1) et Breaking Bad (o2) ont une voix chacun : la première proposée, Inception, l'emporte.
     expect(tie.data.meta.media).toMatchObject({ type: 'movie', tmdbId: 27205 });
   });
 
@@ -974,7 +956,6 @@ describe('watch party enrichie (S4)', () => {
     expect(eventsOf(fx.core.handle('a-host', msg({ t: 'ctl', action: 'pause', pos: 15 })))).toEqual([{ t: 'event', kind: 'pause', by: 'host', pos: 15 }]);
     expect(eventsOf(fx.core.handle('a-host', msg({ t: 'ctl', action: 'seek', pos: 4 })))).toEqual([{ t: 'event', kind: 'seek', by: 'host', pos: 4, delta: -11 }]);
     expect(eventsOf(fx.core.leave('a-bob', fx.core.members.get('a-bob')?.connId ?? ''))).toEqual([{ t: 'event', kind: 'leave', by: 'bob', pos: 4 }]);
-    // Une synchronisation de l'hôte ne produit aucun événement.
     expect(eventsOf(fx.core.handle('a-host', msg({ t: 'ctl', action: 'sync', pos: 40 })))).toEqual([]);
   });
 
@@ -1111,7 +1092,6 @@ describe('source de l’hôte : empreinte et langue du salon (LAST-1615)', () =>
     const fx = makeRoom();
     joined(fx, 'a-host', 'a-bob');
     for (const emoji of REACTIONS) {
-      // Fenêtre de débit des réactions (10 par 10 s) : on la laisse se vider entre deux emojis.
       fx.clock.now += 10_001;
       expect(broadcasts(fx.core.handle('a-bob', msg({ t: 'react', emoji, pos: null })))).toEqual([{ t: 'react', user: 'bob', by: 'bob', emoji, at: fx.clock.now, pos: null }]);
     }
@@ -1119,7 +1099,6 @@ describe('source de l’hôte : empreinte et langue du salon (LAST-1615)', () =>
 });
 
 describe('clés de participant par profil (LAST-183)', () => {
-  /** Salon récent : l'hôte est le profil `p1` du compte `acc` ; le sous-profil `p2` du même compte et un autre compte participent. */
   function profileRoom() {
     const fx = makeRoom();
     fx.data.meta.hostId = 'acc:p1';
@@ -1146,7 +1125,6 @@ describe('clés de participant par profil (LAST-183)', () => {
     const welcome = sent(fx.core.join(named(fx, 'acc:p2', 'alice · petit')), 'acc:p2').find((m) => m.t === 'welcome');
     expect(welcome).toMatchObject({ you: { username: 'alice · petit', host: false } });
     expect(fx.core.members.get('acc:p1')).toBeDefined();
-    // Seule la clé de l’hôte est hôte : le sous-profil ne modère pas.
     expect(errors(fx.core.handle('acc:p2', msg({ t: 'kick', user: 'alice' })))).toEqual(['not_host']);
   });
 
@@ -1195,7 +1173,6 @@ describe('clés de participant par profil (LAST-183)', () => {
       fx.core.join({ ...fx.member('guest:g1', 'alice'), guest: true });
       expect(fx.core.canJoin('alice-id', 'alice')).toBe('ok');
     }
-    // Salon ancien : le pseudo d'un autre compte n'est pas contrôlé (comportement inchangé).
     const old = makeRoom();
     old.core.join(old.member('a-bob', 'alice'));
     expect(old.core.canJoin('alice-id', 'alice')).toBe('ok');
@@ -1208,7 +1185,6 @@ describe('clés de participant par profil (LAST-183)', () => {
     expect(fx.core.canJoin('cat:p1', 'lea')).toBe('name_taken');
     expect(fx.core.canJoin('cat:p1', 'ALICE')).toBe('name_taken');
     expect(fx.core.canJoin('cat:p1', 'cat')).toBe('ok');
-    // Le même profil se reconnecte sous son pseudo sans conflit.
     expect(fx.core.canJoin('bob:p1', 'Léa')).toBe('ok');
   });
 

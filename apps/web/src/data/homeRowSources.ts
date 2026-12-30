@@ -1,9 +1,3 @@
-/*
- * Titres des rangées ajoutées à l'accueil (data/homeLayout.ts) : discover TMDB (genre, studio, règle), dossier du
- * catalogue de collections, phrase pour l'IA (/lt/describe, en cache sur le serveur), liste faite à la main ou importée.
- * Les titres sont rendus bruts (forme TMDB, `media_type` posé) : l'interface les filtre et les enregistre.
- * Aussi : lecture des exports CSV d'IMDb et de Letterboxd, résolus en titres TMDB.
- */
 import { api, postLt, tmdb, type Json } from './lt';
 import { folderById, loadCatalog } from './collections/catalog';
 import { newCtx, resolveUntil } from './collections/engine';
@@ -11,7 +5,6 @@ import type { RowSource } from './homeLayout';
 import { GENRE_OPTIONS } from './homeFilters';
 import { getLocale } from '../i18n';
 
-/** Titres demandés au plus pour une rangée (une rangée en montre une vingtaine). */
 const ROW_WANT = 24;
 const DESCRIBE_TIMEOUT_MS = 25_000;
 const PARALLEL = 6;
@@ -24,7 +17,6 @@ const withType = (list: unknown, type: 'movie' | 'tv' | null): RawTitle[] =>
     .map((r) => ({ ...r, id: r.id as number, media_type: (type ?? (r.media_type === 'tv' ? 'tv' : 'movie')) as 'movie' | 'tv' }))
     .filter((r) => r.media_type === 'movie' || r.media_type === 'tv');
 
-/** Exécute `fn` sur chaque élément, `PARALLEL` à la fois, dans l'ordre. */
 async function mapLimit<T, R>(list: T[], fn: (x: T) => Promise<R>): Promise<R[]> {
   const out: R[] = new Array<R>(list.length);
   let next = 0;
@@ -38,7 +30,6 @@ async function mapLimit<T, R>(list: T[], fn: (x: T) => Promise<R>): Promise<R[]>
   return out;
 }
 
-/** Fiches TMDB des clés `movie:603`, dans l'ordre ; une fiche introuvable est sautée. */
 export async function titlesOfKeys(keys: string[], want = ROW_WANT): Promise<RawTitle[]> {
   const picked = keys.slice(0, want);
   const got = await mapLimit(picked, async (k) => {
@@ -59,14 +50,12 @@ async function folderTitles(id: string): Promise<RawTitle[]> {
   return withType(res.items, null);
 }
 
-/** Clés `type:id` d'une liste publique importée (MDBList, Trakt, TMDB), servie et mise en cache par le serveur. */
 export async function importedKeys(url: string): Promise<{ keys: string[]; title: string; source: string }> {
   const j = await api('list-import', { url });
   const items: Array<{ type: string; id: number }> = Array.isArray(j?.items) ? j.items : [];
   return { keys: items.map((it) => it.type + ':' + it.id), title: typeof j?.title === 'string' ? j.title : '', source: String(j?.source ?? '') };
 }
 
-/** Titres d'une rangée ajoutée. Une source en panne rend une liste vide (la rangée ne s'affiche pas). */
 export async function fetchRowTitles(src: RowSource): Promise<RawTitle[]> {
   try {
     if (src.k === 'disc') return withType((await tmdb('discover/' + src.t, { include_adult: 'false', ...src.p }))?.results, src.t);
@@ -82,11 +71,8 @@ export async function fetchRowTitles(src: RowSource): Promise<RawTitle[]> {
   }
 }
 
-// ---------- Exports CSV (IMDb, Letterboxd) ----------
-
 export type CsvEntry = { imdb: string } | { title: string; year: number | null };
 
-/** Découpe une ligne CSV (guillemets doublés, virgules dans les champs). */
 export function csvCells(line: string): string[] {
   const out: string[] = [];
   let cur = '';
@@ -102,10 +88,6 @@ export function csvCells(line: string): string[] {
   return out.map((s) => s.trim());
 }
 
-/**
- * Lit un export CSV : IMDb (colonne `Const`, identifiants tt) ou Letterboxd (colonnes `Name` et `Year`). Les lignes
- * d'en-tête qui précèdent le tableau (export de liste Letterboxd) sont sautées. Null si le format est inconnu.
- */
 export function parseCsvList(text: string, max = 100): CsvEntry[] | null {
   const lines = text.replace(/^﻿/, '').split(/\r?\n/).filter((l) => l.trim());
   const head = lines.findIndex((l) => { const c = csvCells(l).map((x) => x.toLowerCase()); return c.includes('const') || (c.includes('name') && c.includes('year')); });
@@ -135,19 +117,14 @@ async function resolveEntry(e: CsvEntry): Promise<string | null> {
   return hit && typeof hit.id === 'number' ? 'movie:' + hit.id : null;
 }
 
-/** Clés TMDB des lignes d'un export CSV, dans l'ordre, sans doublon. */
 export async function resolveCsv(entries: CsvEntry[]): Promise<string[]> {
   const keys = await mapLimit(entries, resolveEntry);
   return [...new Set(keys.filter((k): k is string => k !== null))];
 }
 
-// ---------- Genres et règles ----------
-
-
 const MOVIE_GENRES = new Set([28, 12, 16, 35, 80, 99, 18, 10751, 14, 36, 27, 10402, 9648, 10749, 878, 10770, 53, 10752, 37]);
 const TV_GENRES = new Set([10759, 16, 35, 80, 99, 18, 10751, 10762, 9648, 10763, 10764, 10765, 10766, 10767, 10768, 37]);
 
-/** Genres TMDB proposés pour un type (libellé, identifiant), sans les catégories dérivées. */
 export function genreChoices(type: 'movie' | 'tv'): Array<{ label: string; id: number }> {
   const set = type === 'movie' ? MOVIE_GENRES : TV_GENRES;
   const out: Array<{ label: string; id: number }> = [];
@@ -163,14 +140,12 @@ export interface Rule {
   genre: number | null;
   from: number | null;
   to: number | null;
-  /** Note minimale sur 10 (0 = aucune). */
   rating: number;
   sort: 'popularity' | 'rating' | 'recent';
 }
 
 const SORTS: Record<Rule['sort'], string> = { popularity: 'popularity.desc', rating: 'vote_average.desc', recent: 'date' };
 
-/** Paramètres discover d'une règle (genre, années, note, ordre). */
 export function ruleParams(r: Rule): Record<string, string> {
   const date = r.type === 'tv' ? 'first_air_date' : 'primary_release_date';
   const p: Record<string, string> = { sort_by: r.sort === 'recent' ? date + '.desc' : SORTS[r.sort] };
@@ -178,7 +153,6 @@ export function ruleParams(r: Rule): Record<string, string> {
   if (r.from !== null) p[date + '.gte'] = r.from + '-01-01';
   if (r.to !== null) p[date + '.lte'] = r.to + '-12-31';
   if (r.rating > 0) p['vote_average.gte'] = String(r.rating);
-  // Un classement par note a besoin d'un minimum de votes, sinon il remonte des fiches confidentielles.
   if (r.rating > 0 || r.sort === 'rating') p['vote_count.gte'] = r.type === 'tv' ? '100' : '200';
   return p;
 }

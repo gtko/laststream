@@ -33,7 +33,6 @@ import {
 } from './helpers.mjs';
 
 test('assertExactRatchet: passes on exact match, fails on new violation, fails on stale baseline', () => {
-  // Exact match passes
   assert.doesNotThrow(() => {
     assertExactRatchet({
       label: 'exact',
@@ -42,7 +41,6 @@ test('assertExactRatchet: passes on exact match, fails on new violation, fails o
     });
   });
 
-  // New violation MUST fail
   assert.throws(
     () => {
       assertExactRatchet({
@@ -58,7 +56,6 @@ test('assertExactRatchet: passes on exact match, fails on new violation, fails o
     },
   );
 
-  // Stale baseline entry (debt paid down) MUST fail to force ratchet shrinkage
   assert.throws(
     () => {
       assertExactRatchet({
@@ -74,7 +71,6 @@ test('assertExactRatchet: passes on exact match, fails on new violation, fails o
     },
   );
 
-  // Both new and stale reported together
   const res = evaluateRatchet({ actual: ['a.ts', 'x.ts'], baseline: ['a.ts', 'old.ts'] });
   assert.equal(res.ok, false);
   assert.deepEqual(res.unexpected, ['x.ts']);
@@ -82,7 +78,6 @@ test('assertExactRatchet: passes on exact match, fails on new violation, fails o
 });
 
 test('hasProcessEnvUsage: detects real usage and ignores comments and strings', () => {
-  // Clean: only in comments or strings
   assert.equal(
     hasProcessEnvUsage(`
       // process.env.SECRET
@@ -95,7 +90,6 @@ test('hasProcessEnvUsage: detects real usage and ignores comments and strings', 
     false,
   );
 
-  // Violations
   assert.equal(hasProcessEnvUsage('const k = process.env.API_KEY;'), true);
   assert.equal(hasProcessEnvUsage('const k = process . env["API_KEY"];'), true);
   assert.equal(
@@ -175,7 +169,6 @@ test('resolveRelativeImport: resolves TS/JS extensions and index files', () => {
 });
 
 test('findTarjanSCCs & findInterDomainSCCs: detects synthetic multi-node and inter-domain cycles, ignores DAGs and intra-domain cycles', () => {
-  // Pure DAG -> 0 SCCs
   const dag = new Map([
     ['a/1.ts', ['b/1.ts']],
     ['b/1.ts', ['c/1.ts']],
@@ -183,9 +176,6 @@ test('findTarjanSCCs & findInterDomainSCCs: detects synthetic multi-node and int
   ]);
   assert.deepEqual(findTarjanSCCs(dag), []);
 
-  // Synthetic graph with:
-  // - 1 intra-domain cycle (data/a.ts <-> data/b.ts)
-  // - 1 inter-domain 3-node cycle (party/a.ts -> relay/b.ts -> player/c.ts -> party/a.ts)
   const cyclic = new Map([
     ['data/a.ts', ['data/b.ts']],
     ['data/b.ts', ['data/a.ts']],
@@ -395,12 +385,9 @@ test('findRatchetLoosening: a moved file (git mv) keeps its entries under its ne
   };
   const moved = { list: ['src/a.ts :: minuterie', 'src/engine/ab.ts :: minuterie'], sizes: { 'src/a.ts': 900 }, 'mutation-score-floors': { 'src/a.ts': 70 } };
   assert.deepEqual(findRatchetLoosening(before, moved, renames), []);
-  // Sans le renommage, le déplacement ressemble à un ajout + un plancher perdu.
   assert.ok(findRatchetLoosening(before, moved).length > 0);
-  // Le renommage ne masque ni un plafond relevé ni un plancher abandonné.
   assert.deepEqual(findRatchetLoosening(before, { ...moved, sizes: { 'src/a.ts': 901 } }, renames), ['sizes: src/a.ts 900 -> 901']);
   assert.deepEqual(findRatchetLoosening(before, { ...moved, 'mutation-score-floors': {} }, renames), ['mutation-score-floors: - src/a.ts']);
-  // « src/engine/ab.ts » ne commence pas par « src/engine/a.ts » suivi d'une espace : intact.
   assert.deepEqual(applyRenames(before, renames).list, ['src/a.ts :: minuterie', 'src/engine/ab.ts :: minuterie']);
 });
 

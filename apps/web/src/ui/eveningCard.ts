@@ -1,6 +1,3 @@
-/* Carte d'une soirée planifiée (LAST-199) : titre, date et heure locales (Intl), hôte, invités avec pastille de réponse, rendez-vous
- * récurrent, statut annulée, réponses Je viens / Peut-être / Refuser, ouverture du salon (hôte) et lien Rejoindre. Pure : rend du
- * HTML à partir d'une soirée du protocole, tout texte dynamique passe par esc. */
 import { eveningDay, friendName } from '../data/homeSocial';
 import { avatarHTML } from './socialFmt';
 import { esc } from './util';
@@ -8,22 +5,17 @@ import { t, intlLocale } from '../i18n';
 import type { Evening, EveningGuest, EveningRecurrence } from '@laststream/protocol/social';
 import '../styles/evenings.css';
 
-/** Fenêtre d'ouverture du salon par l'hôte : de T-15 min à T+2 h (miroir du serveur). */
 const OPEN_BEFORE_MS = 15 * 60 * 1000;
 const OPEN_AFTER_MS = 2 * 3600 * 1000;
-/** Invités montrés sur la carte ; les suivants sont comptés. */
 const GUESTS_SHOWN = 6;
 
 const TIME = new Intl.DateTimeFormat(intlLocale(), { hour: '2-digit', minute: '2-digit' });
 const DATE = new Intl.DateTimeFormat(intlLocale(), { weekday: 'short', day: 'numeric', month: 'short' });
 const WEEKDAY = new Intl.DateTimeFormat(intlLocale(), { weekday: 'long' });
 
-/** [glyphe de la pastille, libellé] de chaque réponse. */
 const RESP: Record<string, [string, string]> = { yes: ['✓', 'vient'], maybe: ['?', t('peut-être')], no: ['×', t('ne vient pas')], pending: ['…', t('n’a pas répondu')] };
-/** Boutons de réponse : [réponse, libellé]. */
 const ANSWERS: [string, string][] = [['yes', t('Je viens')], ['maybe', t('Peut-être')], ['no', t('Refuser')]];
 
-/** Libellé du jour : « Ce soir », « Demain », puis « ven. 30 oct. » (le jour d'une soirée passée n'est jamais « Ce soir »). */
 export function dayLabel(ts: number, now = Date.now()) {
   const d = new Date(ts);
   const today = new Date(now);
@@ -37,18 +29,15 @@ export function dayLabel(ts: number, now = Date.now()) {
 
 export const timeLabel = (ts: number) => TIME.format(new Date(ts));
 
-/** « Chaque dimanche », « Un dimanche sur deux » ; chaîne vide pour une soirée ponctuelle. */
 export function recurrenceLabel(r: EveningRecurrence | null | undefined, startsAt: number) {
   if (!r || r.freq !== 'weekly') return '';
   const day = WEEKDAY.format(new Date(startsAt));
   return r.interval === 2 ? t('Un {day} sur deux', { day }) : t('Chaque {day}', { day });
 }
 
-/** L'hôte peut ouvrir le salon : soirée maintenue, sans salon, entre T-15 min et T+2 h. */
 export const canOpenRoom = (e: Evening, now = Date.now()) =>
   e.isHost && e.status === 'scheduled' && !e.party && now >= e.startsAt - OPEN_BEFORE_MS && now <= e.startsAt + OPEN_AFTER_MS;
 
-/** Un invité peut répondre tant que la soirée est maintenue et n'a pas commencé. */
 export const canAnswer = (e: Evening, now = Date.now()) => !e.isHost && e.status === 'scheduled' && now < e.startsAt;
 
 function guestsHTML(e: Evening) {
@@ -63,7 +52,6 @@ function guestsHTML(e: Evening) {
   return '<ul class="ev-guests" aria-label="' + t('Invités') + '">' + shown + (more > 0 ? '<li class="ev-more">+' + more + '<span class="sr-only"> ' + t('autres invités') + '</span></li>' : '') + '</ul>';
 }
 
-/** Modifier / annuler / arrêter (hôte) ou quitter (invité) : seulement tant que la soirée est maintenue et n'a pas commencé. */
 function manageHTML(e: Evening, id: string, now: number, dis: string) {
   if (e.status !== 'scheduled' || now >= e.startsAt) return '';
   const series = !!(e.recurrence || e.seriesId);
@@ -81,10 +69,6 @@ const summary = (e: Evening) => {
   return sub + (list.length ? ' ' + t('· {yes} sur {length} invité{v} confirmé', { yes, length: list.length, v: (list.length > 1 ? 's' : '') }) + (yes > 1 ? 's' : '') : '');
 };
 
-/**
- * Carte d'une soirée. `busy` : une action est en cours sur cette carte (boutons inertes, `aria-disabled`). Une invitation reçue
- * (sans réponse de ma part) est mise en avant.
- */
 export function eveningCardHTML(e: Evening, o: { now?: number; busy?: boolean } = {}) {
   const now = o.now ?? Date.now();
   const id = esc(e.id);

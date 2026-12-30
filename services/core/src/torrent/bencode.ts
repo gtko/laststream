@@ -1,10 +1,7 @@
 import { createHash } from 'node:crypto';
 
-/** Taille maximale d'un fichier .torrent accepté, en octets. */
 export const MAX_TORRENT_BYTES = 5 * 1024 * 1024;
-/** Profondeur maximale d'imbrication des listes et dictionnaires. */
 const MAX_DEPTH = 32;
-/** Nombre maximal de fichiers d'un torrent multi-fichiers. */
 export const MAX_FILES = 20_000;
 
 const MAX_INTEGER_CHARS = 20;
@@ -12,17 +9,14 @@ const MAX_LENGTH_DIGITS = 10;
 const MAX_NAME_CHARS = 1_024;
 const INTEGER_PATTERN = /^-?(0|[1-9][0-9]*)$/;
 const LENGTH_PATTERN = /^(0|[1-9][0-9]*)$/;
-const TAG_INTEGER = 0x69; // i
-const TAG_LIST = 0x6c; // l
-const TAG_DICT = 0x64; // d
-const TAG_END = 0x65; // e
-const TAG_COLON = 0x3a; // :
+const TAG_INTEGER = 0x69;
+const TAG_LIST = 0x6c;
+const TAG_DICT = 0x64;
+const TAG_END = 0x65;
+const TAG_COLON = 0x3a;
 
 export type TorrentErrorCode = 'malformed' | 'too_deep' | 'too_large' | 'too_many_files';
 
-/**
- * Erreur typée de lecture d'un .torrent. Le message est constant : jamais de contenu du fichier, jamais d'URL.
- */
 export class TorrentFormatError extends Error {
   readonly code: TorrentErrorCode;
 
@@ -33,19 +27,15 @@ export class TorrentFormatError extends Error {
   }
 }
 
-/** Fichier d'un torrent : position (ordre du .torrent), chemin relatif UTF-8 et taille en octets. */
 export interface TorrentFile {
   idx: number;
   path: string;
   size: number;
 }
 
-/** Données utiles d'un .torrent. L'URL d'annonce (announce, announce-list) n'est jamais retournée : elle porte la passkey. */
 export interface TorrentInfo {
-  /** SHA-1 des octets bruts du dictionnaire info, en hexadécimal minuscule (40 caractères). */
   infoHash: string;
   name: string;
-  /** Vrai si info.private vaut 1. */
   private: boolean;
   files: TorrentFile[];
   totalSize: number;
@@ -67,14 +57,9 @@ function checkDepth(depth: number): void {
   if (depth > MAX_DEPTH) throw new TorrentFormatError('too_deep', 'imbrication trop profonde');
 }
 
-/**
- * Lecteur bencode sur des octets. Il mémorise l'étendue exacte (offsets) du dictionnaire `info` de la racine :
- * le hash doit porter sur ces octets bruts, jamais sur une réécriture (ordre des clés, entiers, etc.).
- */
 class Reader {
   private readonly buf: Buffer;
   private pos = 0;
-  /** Octets bruts de la valeur de la clé « info » du dictionnaire racine. */
   infoSpan: Span | undefined = undefined;
 
   constructor(buf: Buffer) {
@@ -85,7 +70,6 @@ class Reader {
     return this.pos;
   }
 
-  /** Lit une valeur ; `depth` est son niveau d'imbrication (la racine vaut 1). */
   value(depth: number): BencodeValue {
     const tag = this.peek();
     if (tag === TAG_INTEGER) return this.integer();
@@ -155,7 +139,6 @@ class Reader {
     while (this.peek() !== TAG_END) {
       const tag = this.peek();
       if (tag < 0x30 || tag > 0x39) throw malformed('clé de dictionnaire invalide');
-      // Clés en latin1 : une correspondance octet pour caractère, donc injective (aucune collision silencieuse).
       const key = this.bytes().toString('latin1');
       if (entries.has(key)) throw malformed('clé dupliquée');
       const valueStart = this.pos;
@@ -168,7 +151,6 @@ class Reader {
   }
 }
 
-/** Texte UTF-8 nettoyé : sans caractères de contrôle, borné en longueur. */
 function cleanText(bytes: Buffer): string {
   const text = new TextDecoder('utf-8').decode(bytes);
   const printable = [...text].filter((char) => {
@@ -182,7 +164,6 @@ function textOf(value: BencodeValue | undefined): string | undefined {
   return Buffer.isBuffer(value) ? cleanText(value) : undefined;
 }
 
-/** Entrée de la liste `files` : taille et chemin (path.utf-8 de préférence à path). Segments . et .. ignorés. */
 function fileOf(entry: BencodeValue, idx: number): TorrentFile {
   if (!(entry instanceof Map)) throw malformed('entrée de fichier invalide');
   const size = entry.get('length');
@@ -219,11 +200,6 @@ function describeInfo(info: BencodeDict, infoHash: string): TorrentInfo {
   return { infoHash, name, private: isPrivate, files, totalSize };
 }
 
-/**
- * Lit un fichier .torrent (octets) : infoHash = SHA-1 des octets bruts du dictionnaire info, nom, drapeau privé,
- * liste des fichiers. Lève TorrentFormatError (code typé, message constant) si le contenu est invalide, trop
- * volumineux ou trop profond. Les clés non triées sont tolérées ; les clés dupliquées et les données en trop non.
- */
 export function parseTorrent(input: Uint8Array): TorrentInfo {
   if (input.byteLength > MAX_TORRENT_BYTES) throw new TorrentFormatError('too_large', 'torrent trop volumineux');
   const buf = Buffer.isBuffer(input) ? input : Buffer.from(input.buffer, input.byteOffset, input.byteLength);

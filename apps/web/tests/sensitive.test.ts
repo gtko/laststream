@@ -19,7 +19,7 @@ describe('floutage : calculs', () => {
 
   it('score par catégorie sur le vecteur normalisé, seuil propre à chaque tête', () => {
     const heads = { nudity: head([10, 0], 0), suggestive: head([0, 10], 0), blood: head([-10, 0], 0), monster: head([0, 0], 0, 0.9) } as Heads;
-    const s = scoreEmbedding([3, 0], heads); // normalisé : [1, 0]
+    const s = scoreEmbedding([3, 0], heads);
     expect(s.nudity).toBeGreaterThan(0.99);
     expect(s.suggestive).toBeCloseTo(0.5, 5);
     expect(s.blood).toBeLessThan(0.01);

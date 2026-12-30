@@ -1,5 +1,3 @@
-// Mouvement de l'interface (ui/motion) : appui à la souris, au doigt et au clavier (enfoncement + onde), apparition des
-// blocs et des images, transitions d'écran et barre de progression. jsdom n'anime rien : Element.animate est simulé.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -12,8 +10,8 @@ const observed: Element[] = [];
 class FakeIO {
   constructor(cb: (entries: { isIntersecting: boolean; target: Element }[]) => void) { ioCallback = cb; }
   observe(el: Element) { observed.push(el); }
-  unobserve() { /* rien */ }
-  disconnect() { /* rien */ }
+  unobserve() {}
+  disconnect() {}
 }
 
 let motion: typeof import('../src/ui/motion');
@@ -36,7 +34,6 @@ function box(el: HTMLElement, w = 120, h = 40) {
   return el;
 }
 
-/** Termine toutes les animations en attente (onfinish), plusieurs fois pour les chaînes fin → fondu. */
 function finishAll() {
   for (let i = 0; i < 3; i++) for (const a of anims.slice()) { const f = a.onfinish; a.onfinish = null; f?.(); }
 }
@@ -70,7 +67,6 @@ describe('mouvement de l’interface', () => {
     document.body.append(b);
     ptr('pointerdown', b);
     expect(b.querySelector('.m-ripples .m-ripple')).not.toBeNull();
-    // Un second appui relâche le premier.
     ptr('pointerdown', b, { id: 2 });
     ptr('pointerup', b, { id: 2 });
     await wait(300);
@@ -89,17 +85,14 @@ describe('mouvement de l’interface', () => {
     media.append(abs);
     card.append(media);
     document.body.append(card);
-    // Jaquette avec un enfant positionné : pas d'onde, l'enfoncement reste.
     ptr('pointerdown', card, { kind: 'touch', id: 5 });
     expect(card.querySelector('.m-ripples')).toBeNull();
     ptr('pointerup', card, { kind: 'touch', id: 5 });
     expect(card.querySelector('.m-ripples')).toBeNull();
     abs.remove();
-    // Tap plus long que l'attente : l'onde part pendant l'appui.
     ptr('pointerdown', card, { kind: 'touch', id: 6 });
     await wait(90);
     expect(media.querySelector('.m-ripple')).not.toBeNull();
-    // Glissement franc du doigt : relâché sans attendre ; un autre pointeur est ignoré.
     ptr('pointermove', card, { kind: 'touch', id: 9, x: 80 });
     ptr('pointermove', card, { kind: 'touch', id: 6, x: 80 });
     ptr('pointerup', card, { kind: 'touch', id: 6 });
@@ -112,7 +105,6 @@ describe('mouvement de l’interface', () => {
     document.body.append(b);
     b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     expect(b.querySelector('.m-ripple')).not.toBeNull();
-    // Bouton désactivé et petit élément : rien.
     const off = box(document.createElement('button'), 4, 4) as HTMLButtonElement;
     off.disabled = true;
     document.body.append(off);
@@ -167,7 +159,6 @@ describe('mouvement de l’interface', () => {
     motion.returnView(view);
     expect(pre.classList.contains('m-pre')).toBe(false);
     motion.returnView(null);
-    // Juste après un retour, les blocs ajoutés s'affichent tels quels.
     const late = document.createElement('section');
     late.className = 'row-section';
     document.body.append(late);
@@ -198,7 +189,6 @@ describe('mouvement de l’interface', () => {
     end();
     finishAll();
     expect(bar.classList.contains('is-on')).toBe(false);
-    // Chargement rapide : la barre n'apparaît pas.
     motion.navProgress()();
     await wait(160);
     expect(bar.classList.contains('is-on')).toBe(false);

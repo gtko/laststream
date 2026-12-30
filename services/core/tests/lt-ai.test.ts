@@ -3,7 +3,6 @@ import { askedCount, chunkLetter, fakeLookup, json, KEYS, mockUpstream, type Moc
 
 const OPENROUTER = 'https://openrouter.ai/api/v1/chat/completions';
 
-/** Réponse simulée d'OpenRouter, pilotée par test. Reçoit le corps de la requête. */
 let reply: (payload: { model: string; messages: { role: string; content: string }[]; response_format?: unknown }) => unknown = () => '';
 let status = 200;
 
@@ -21,7 +20,6 @@ beforeAll(async () => {
     'https://api.themoviedb.org/3/search/movie': (call) => {
       const query = call.url.searchParams.get('query');
       if (query === 'Dune') return json({ results: [{ id: 438631, title: 'Dune', poster_path: '/dune.jpg' }] });
-      // « Film A001 » / « Film B002 » : résultats génériques (id stable, année 2000) pour les tests de volume.
       if (query?.startsWith('Film ')) {
         return json({ results: [{ id: query.charCodeAt(5) * 1000 + Number(query.slice(6)), title: query, release_date: '2000-01-01', poster_path: '/f.jpg' }] });
       }
@@ -29,7 +27,6 @@ beforeAll(async () => {
     },
     'https://api.themoviedb.org/3/search/tv': (call) => {
       if (call.url.searchParams.get('query') === 'Severance') {
-        // Pas d'affiche : repli sur le premier résultat.
         return json({ results: [{ id: 95396, name: 'Severance', poster_path: null }] });
       }
       return json({ results: [] });
@@ -133,10 +130,6 @@ describe('lt/recommend', () => {
   });
 });
 
-/**
- * Réponse compacte { t, y, k, r } : le nombre demandé dans le prompt, titres « Film X### » numérotés dans l'ordre, X étant
- * la lettre du lot (A pour le premier angle, B pour le deuxième…).
- */
 const compactReply = (payload: { messages: { content: string }[] }): unknown => {
   const system = payload.messages[0]?.content ?? '';
   const letter = chunkLetter(system);
@@ -148,7 +141,6 @@ const compactReply = (payload: { messages: { content: string }[] }): unknown => 
 const openrouterCalls = (): number => upstream.callsTo(OPENROUTER).length;
 
 describe('lt/recommend : volume, exclusions, notes', () => {
-  // Application dédiée : POST /lt est limité à 30 par minute et par IP, et le reste du fichier en consomme déjà.
   let volume: RunningApp;
   beforeAll(async () => {
     volume = await startApp({ fetch: upstream.fetch, lookupHost: fakeLookup() });
@@ -189,7 +181,6 @@ describe('lt/recommend : volume, exclusions, notes', () => {
     expect(titles).toHaveLength(10);
     expect(titles.every((title) => title.startsWith('Film A'))).toBe(true);
     expect(openrouterCalls() - before).toBe(2);
-    // Lot incomplet : gardé 5 min comme un lot vide (pas 24 h) ; dans l'intervalle, servi sans nouvel appel.
     await post('recommend', { history: [{ title: 'Lot partiel', type: 'movie' }], count: 10 });
     expect(openrouterCalls() - before).toBe(2);
   });
@@ -258,7 +249,6 @@ describe('lt/recommend : volume, exclusions, notes', () => {
     reply = compactReply;
     const base = { history: [{ title: 'Cache notes' }] };
     const first = openrouterCalls();
-    // 50 titres par défaut : 65 demandés, en 4 lots.
     await post('recommend', { ...base, ratings: [{ title: 'Dune', year: 2021, type: 'movie', rating: 5 }] });
     expect(openrouterCalls() - first).toBe(4);
     await post('recommend', { ...base, ratings: [{ title: 'Dune', year: 2021, type: 'movie', rating: 5 }] });
