@@ -1,16 +1,11 @@
 name: native-ci
 
 # App native Kotlin (apps/native) : tests, APK Android / Android TV, app de bureau.
-# Les 10 concepts de l'app native (job « concepts ») relisent aussi les scripts de scripts/arch et les types TypeScript de
-# l'API (apps/web/src/data/userApi.ts, test de dérive des DTO).
+# ARCHIVÉE le 30/12/2026 : ne tourne plus toute seule, ni sur les PR ni sur main. Le code reste dans le dépôt ; pour vérifier
+# qu'il compile encore : gh workflow run native-ci.yml --repo gtko/laststream --ref main
+# Reprise : voir apps/native/README.md (déclencheurs pull_request / push à remettre).
 on:
-  pull_request:
-    # « labeled » : poser perf-budget-relax relance le contrôle, qui lit les étiquettes dans l'événement reçu.
-    types: [opened, synchronize, reopened, labeled]
-    paths: ['apps/native/**', '.github/workflows/native-ci.yml', 'scripts/arch/**', 'apps/web/src/data/userApi.ts']
-  push:
-    branches: [main]
-    paths: ['apps/native/**', '.github/workflows/native-ci.yml', 'scripts/arch/**', 'apps/web/src/data/userApi.ts']
+  workflow_dispatch:
 
 permissions:
   contents: read
