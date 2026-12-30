@@ -6,7 +6,7 @@ import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 import { preview } from 'vite';
 import { installNetwork, makeDemoClip } from './network.mjs';
-import { brokenStylesheets, focusRingIssues, horizontalOverflow, layoutIssues, settle, unstyledClasses } from './page-checks.mjs';
+import { brokenStylesheets, focusRingIssues, horizontalOverflow, layoutIssues, settle, stylesheetsLoaded, unstyledClasses } from './page-checks.mjs';
 import { A11Y_AS, SCREENS, VIEWPORTS, expectedShots } from './screens.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..', '..');
@@ -147,6 +147,7 @@ async function capture(context, screen, viewport) {
     await page.addStyleTag({ content: STABLE_CSS });
     for (const step of screen.steps ?? []) await runStep(page, step);
     await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
+    await page.waitForFunction(stylesheetsLoaded, undefined, { timeout: 10_000 }).catch(() => {});
     await page.evaluate(settle);
 
     const scope = screen.shot ?? 'body';

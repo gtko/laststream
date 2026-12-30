@@ -789,7 +789,7 @@ describe('écran #/downloads façon Steam (LAST-1697)', () => {
     expect(hero.textContent).toContain('Torrentio');
     expect(hero.textContent).toContain('Film.1080p.mkv');
     expect(hero.querySelector('[data-dl-stat="start"]')?.textContent).toMatch(/aujourd’hui à|hier à/);
-    expect(hero.querySelector('[data-dl-stat="where"]')?.textContent).toBe('Stockage du navigateur (hors connexion)');
+    expect(detail().querySelector('[data-dl-space] [data-dl-where]')?.textContent).toBe('Stockage du navigateur (hors connexion)');
     expect(hero.querySelector('[data-dl-graph] svg')).not.toBeNull();
     expect(hero.querySelector('[data-dl-act="pause"]')).not.toBeNull();
   });
@@ -819,6 +819,24 @@ describe('écran #/downloads façon Steam (LAST-1697)', () => {
     const free = detail().querySelector('[data-dl-space-free]') as HTMLElement;
     expect(free.hidden).toBe(false);
     expect(free.textContent).toBe('5 Go libres sur le disque');
+  });
+
+  it('« Tout mettre en pause » n’apparaît qu’à partir de deux téléchargements dans la file', async () => {
+    h.s.items = [item('movie:1', 'running'), item('movie:2', 'done')];
+    await open();
+    expect(detail().querySelector('[data-dl-act="pause-all"]')).toBeNull();
+    h.s.listener!([item('movie:1', 'running'), item('movie:2', 'pending')]);
+    expect(detail().querySelector('[data-dl-act="pause-all"]')).not.toBeNull();
+    h.s.listener!([item('movie:1', 'paused'), item('movie:2', 'paused')]);
+    expect(detail().querySelector('[data-dl-act="resume-all"]')).not.toBeNull();
+  });
+
+  it('sans limite d’espace, la jauge compare l’espace utilisé au disque', async () => {
+    h.s.space = { used: 1024 ** 3, limit: null, ratio: null, warn: false, full: false, available: 3 * 1024 ** 3 };
+    h.s.items = [item('movie:4', 'done')];
+    await open();
+    await flush();
+    expect(detail().querySelector('[data-dl-space-bar]')!.getAttribute('aria-valuenow')).toBe('25');
   });
 
   it('navigateur : une erreur affiche le message propre au web', async () => {
