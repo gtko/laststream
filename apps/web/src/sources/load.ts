@@ -151,6 +151,8 @@ function ownOnly(own: readonly Stream[], imdb: string): LoadedSources {
   return { imdb, views: withWebPlayback(toSourceViews(sortStreams([...own])), inShell() ? null : browserCaps(), { appAudio: false }), pending: [] };
 }
 
+export const pendingSources = (req: Pick<SourceRequest, 'type' | 'id' | 'season' | 'episode'>): Promise<LoadedSources> | null => inflight.get(requestKey(req))?.promise ?? null;
+
 async function fetchSources(req: SourceRequest, retry: boolean): Promise<LoadedSources> {
   let imdb = req.imdb;
   if (!imdb) {
@@ -193,10 +195,12 @@ async function fetchSources(req: SourceRequest, retry: boolean): Promise<LoadedS
   const streams = yet ? [] : sortStreams(playableStreams(all, clientOk));
   // Web sans serveur de streaming : le son AC-3 / E-AC-3 est décodé par l'app (moteur audio de repli), le DTS ne l'est pas.
   let views = withWebPlayback(toSourceViews(streams), inShell() ? null : browserCaps(), { appAudio: false });
+  const pending = [...res.pending, ...(device?.pending ?? [])];
+  if (req.type === 'tv') void import('../data/dubAvail').then((m) => m.noteRequest(req, all, clientOk && !pending.length)).catch(() => undefined);
   if (clientOk) views = await annotateClientViews(views, { onlyCached: res.onlyCached });
   return {
     imdb, views,
-    pending: [...res.pending, ...(device?.pending ?? [])],
+    pending,
     notice: res.notice,
     ...(yet ? { notYetDigital: true, ...(res.digitalDate !== undefined ? { digitalDate: res.digitalDate } : {}) } : {}),
     ...(device ? { deviceVersion: device.version, serverCount: res.streams.length, serverPending: res.pending } : {}),
