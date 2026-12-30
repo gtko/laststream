@@ -29,7 +29,6 @@ import { renderLater, renderLibrary } from './library';
 import { keepRowState } from './rows';
 import { cancelDwell, setupPreviews, stopPreview } from './preview';
 import { creditsLinkHTML } from './credits';
-import { renderFeatured, renderHomeCollections } from './collections';
 import { renderServices } from './services';
 import { mainNavHTML, syncTopbar, topActionsHTML } from './topnav';
 import { socialAvailable } from './socialButton';
@@ -299,7 +298,7 @@ function readyGhost(id: string, title?: string) {
 }
 
 function renderLists() {
-  void renderHomeCollections().then((ok) => (ok || state.status !== 'ready' ? undefined : renderServices())).finally(() => { settleBlock('svc'); settleBlock('col'); });
+  void import('./collections').then((m) => m.renderHomeCollections()).catch(() => false).then((ok) => (ok || state.status !== 'ready' ? undefined : renderServices())).finally(() => { settleBlock('svc'); settleBlock('col'); });
   renderLibrary();
   settleBlock('lib');
   renderLater();
@@ -424,7 +423,7 @@ export function renderHome() {
   hydrateContinue(document.getElementById('cont-slot'));
   void refreshHome(true); // ouverture de l'accueil : la rangée reflète le compte sans attendre le prochain tour (60 s)
   renderAI();
-  if (!state.data.kids) void renderFeatured().finally(() => settleBlock('feat'));
+  if (!state.data.kids) void import('./collections').then((m) => m.renderFeatured()).catch(() => false).finally(() => settleBlock('feat'));
   void renderLive().finally(() => settleBlock('live'));
   if (!state.data.kids) { void import('./calendar').then((m) => m.renderFollowRow()).catch(() => undefined).finally(() => settleBlock('follow')); renderTvRows(); void import('./cloud-promo').then((m) => m.renderCloudPromo(), () => {}); void import('./homeEditorial').then((m) => m.mountHomeEditorial(), () => ['ed', 'wk', 'up'].forEach(settleBlock)); void import('./homeScenes').then((m) => m.mountHomeScenes(), () => settleBlock('scenes')); void import('./recapCard').then((m) => m.mountRecapCard(), () => {}); void import('./onboarding').then((m) => m.mountOnboarding(), () => {}); void import('./featureHome').then((m) => m.mountFeatureHome(), () => {}); void import('./homeCustom').then((m) => m.mountHomeCustom({ rerender: renderHome, onScreen: homeOnScreen }), () => {}); if (channelsOn()) mountChan(); }
   observeTiles(app);
