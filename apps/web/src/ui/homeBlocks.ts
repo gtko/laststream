@@ -9,6 +9,7 @@ import { t as tr } from '../i18n';
 export interface HomeAvail {
   social: boolean;
   channels: boolean;
+  ghost?: (id: string, title?: string) => string;
 }
 
 /** Rangées de l'application proposées sur cet accueil (amis et chaînes selon le compte et les réglages). */
@@ -37,8 +38,8 @@ export const editEntryHTML = (): string =>
  */
 export function arrangeHome(slots: Record<string, string>, avail: HomeAvail, promo: string, layout: HomeLayout = getLayout()): string {
   const ids = visibleOrder(layout, availableBlocks(avail));
-  const custom = new Set(layout.rows.map((r) => r.id));
-  const parts = ids.map((id) => wrap(id, custom.has(id) ? customSlot(id) : (slots[id] ?? '')));
+  const custom = new Map(layout.rows.map((r) => [r.id, r.title]));
+  const parts = ids.map((id) => wrap(id, (custom.has(id) ? customSlot(id) : (slots[id] ?? '')) + (avail.ghost?.(id, custom.get(id)) ?? '')));
   parts.splice(Math.min(PROMO_AFTER, parts.length), 0, promo);
   return parts.join('') + editEntryHTML();
 }
