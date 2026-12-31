@@ -379,7 +379,7 @@ body.modal-open { overflow: hidden; }
   .s-a { --hero-h: clamp(420px, 66svh, 600px); }
   .s-a .hero { border-radius: 24px; background: var(--surface); }
   .s-a .hero-slide { justify-content: flex-end; padding: 56.25vw 16px 16px; }
-  .s-a .hero-bg .preview, .s-a .hero-bg .f-video { bottom: auto; height: 56.25vw; }
+  .s-a .hero-bg .preview, .s-a .hero-bg .f-video { bottom: auto; height: 62vw; }
   .s-a .scrim {
     background: linear-gradient(0deg, rgba(var(--bg-rgb), 0.96) 0%, rgba(var(--bg-rgb), 0.82) 30%, rgba(var(--bg-rgb), 0.35) 55%, rgba(var(--bg-rgb), 0) 75%);
   }
