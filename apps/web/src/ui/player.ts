@@ -287,6 +287,7 @@ function tryStream(c: Json, token: number) {
           levelLoadingMaxRetry: 6,
           fragLoadingMaxRetry: 6,
           maxBufferLength: 20,
+          backBufferLength: 20,
         });
         tv.hls = h;
         let net = 0;

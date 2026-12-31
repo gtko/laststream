@@ -1,0 +1,10 @@
+[data-lite] :is(.card, .card .card-media > img, .ct, .up-card, .soon-card, .cast, .vid, .pp-photo, .hc, .row-arrow, .btn, .pill, .icon-btn, .f-round, .ls-tint-layer) { transition: none; }
+[data-lite] :is(.card, .card-media, .ct, .hero, .hero-slide, .modal, .ctxmenu, .hc, .toast, .topbar) { box-shadow: none; }
+[data-lite] :is(.hero, .f-first) :is(h1, h2, p, li, span) { text-shadow: none; }
+[data-lite] :is(.fiche .f-info > *, .hub-title, .svc-title, .row-section, .modal, .modal-backdrop, .ctxmenu, .ctx-scrim, .sh, .sh-veil, .nav-pop) { animation: none !important; }
+[data-lite]:not([data-device="tv"]) .card:hover .card-media > img { transform: none; }
+[data-lite] :is(.onb-dev, .onb-spot-ring, .st-void-pin, .fj-row, .fj-arch, .fj-sweep, .fj-banner-img, .fj-sand, .fj-wob, .rf-shine, .rf-backdrop-img, .rf-beam, .rf-dust, .rf-ticket, .rs-bg i, .ss-live, .fo-live-tag, .fo-ev-when, .pk-live-dot, .tk-shine, .hsr-live i, .ps-dot),
+[data-lite] :is(.onb-spot-ring, .st-void-pin)::after,
+[data-lite] :is(.fo-live-tag, .fo-ev-when)::before { animation: none !important; }
+[data-lite] #tv-peek .tp-bg img { animation: none !important; }
+[data-lite] .ls-tint-host { display: none; }

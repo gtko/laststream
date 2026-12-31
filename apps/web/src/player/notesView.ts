@@ -152,6 +152,7 @@ export function createReactPanel(opts: { onPick: (kind: NoteKind, body: string, 
   let also: string | null = null;
   const alsoBox = el('input');
   alsoBox.type = 'checkbox';
+  alsoBox.className = 'lp-react-box';
   alsoBox.checked = true;
   const pick = (kind: NoteKind, body: string): void => {
     if (also && alsoBox.checked) opts.onPick(kind, body, also);

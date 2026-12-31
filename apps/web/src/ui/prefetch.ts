@@ -1,6 +1,7 @@
 import { detailEl } from './dom';
 import { fetchFull } from './ficheModel';
 import { isFastScrolling } from './focusSettle';
+import { isLite } from './perf';
 import { state } from './state';
 import { warmTint } from './tint';
 
@@ -83,7 +84,7 @@ function arm(target: EventTarget | null, ms: number) {
   timer = window.setTimeout(() => {
     timer = 0;
     armedFor = null;
-    if (isFastScrolling()) return;
+    if (isFastScrolling() || isLite()) return;
     if (key) warmTitle(key); else warmRoute(hash);
   }, ms);
 }

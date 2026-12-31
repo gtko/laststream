@@ -220,7 +220,7 @@
 .fo-evpanel-main .fo-dim { margin: 0; }
 .fo-attendees { display: flex; align-items: center; gap: 10px; }
 .fo-stack { display: flex; }
-.fo-stack > * + * { margin-inline-start: -8px; }
+.fo-stack > :not(:first-child) { margin-inline-start: -8px; }
 .fo-stack > * { box-shadow: 0 0 0 2px var(--surface); }
 .fo-when { margin: 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 12px; }
 .fo-when[hidden] { display: none; }

@@ -1,9 +1,11 @@
 @property --bg { syntax: '<color>'; inherits: true; initial-value: #0b0b0c; }
 @property --ls-glow { syntax: '<color>'; inherits: true; initial-value: rgba(0, 0, 0, 0); }
 
-:root { --ls-glow: rgba(var(--shade-rgb), 0); transition: --bg 0.9s ease, --ls-glow 0.9s ease; }
-html[data-tv-lite] { transition: none; }
-@media (prefers-reduced-motion: reduce) { :root { transition: none; } }
+:root { --ls-glow: rgba(var(--shade-rgb), 0); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-tv-lite], [data-lite]) :is(#detail, .f-panels, .sf-body), html:not([data-tv-lite], [data-lite]), html:not([data-tv-lite], [data-lite]) > body { transition: background-color 0.9s ease; }
+  html:not([data-tv-lite], [data-lite]) .f-scrim, html:not([data-tv-lite], [data-lite]) .f-scrim::after, html:not([data-tv-lite], [data-lite]) .s-a .hero::after { transition: --bg 0.9s ease, --ls-glow 0.9s ease; }
+}
 
 .ls-tint-host { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .ls-tint-layer {

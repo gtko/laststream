@@ -55,6 +55,7 @@ import './ui/focusRing';
 void import('./ui/motion').catch(() => undefined);
 void import('./ui/scrollbars').catch(() => undefined);
 void import('./ui/rowFocus').catch(() => undefined);
+import { onPerfApply, perfMode } from './ui/perf';
 import './ui/rows';
 import './ui/ctxmenu';
 import './ui/hover';
@@ -159,6 +160,7 @@ if (!demoMode) void import('./ui/recoCollect').then((m) => m.startRecoCollect(),
 if (!demoMode) void import('./ui/onboardingTrack').then((m) => m.startOnboardingTrack(), () => {});
 void import('./ui/featureTrack').then((m) => m.startFeatureTrack(), () => {});
 startAndroidBack();
+onPerfApply(() => { void import('./ui/lite').then((m) => m.syncLite(perfMode() === 'auto'), () => {}); });
 try { if (!joinPage && !demoMode && localStorage.getItem('laststream.remote.screen')) import('./remote/screen').then((m) => m.resume(), () => {}); } catch (_) {}
 state.curHash = location.hash || '';
 const first = parseRoute();

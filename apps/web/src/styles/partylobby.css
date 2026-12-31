@@ -359,8 +359,8 @@ body.has-party-lobby { overflow: hidden; }
 .pld-seg-o span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 44px; padding: 4px 8px; border-radius: 7px; color: var(--muted); text-align: center; }
 .pld-seg-o b { font-size: 13px; font-weight: 700; }
 .pld-seg-o i { font-style: normal; font-size: 11px; color: var(--dim); }
-.pld-seg-o input:checked + span { background: var(--pl-chip-on); color: var(--text); }
-.pld-seg-o input:focus-visible + span { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
+.pld-seg-o input[name]:checked + span { background: var(--pl-chip-on); color: var(--text); }
+.pld-seg-o input[name]:focus-visible + span { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
 .pld-sec { display: flex; flex-direction: column; gap: 8px; }
 .pld-friends { list-style: none; margin: 0; padding: 3px; max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
 .pld-friend { position: relative; display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--pl-chip); cursor: pointer; }
@@ -370,8 +370,8 @@ body.has-party-lobby { overflow: hidden; }
 .pld-friend-t span { font-size: 12px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pld-friend input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .pld-check { flex: none; width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--line-3); display: grid; place-items: center; }
-.pld-friend input:checked ~ .pld-check { background: var(--accent); border-color: var(--accent); }
-.pld-friend input:checked ~ .pld-check::after { content: ''; width: 10px; height: 6px; border: solid var(--on-accent); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg) translate(1px, -1px); }
+.pld-friend input[name]:checked ~ .pld-check { background: var(--accent); border-color: var(--accent); }
+.pld-friend input[name]:checked ~ .pld-check::after { content: ''; width: 10px; height: 6px; border: solid var(--on-accent); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg) translate(1px, -1px); }
 .pld-friend:has(input:checked) { border-color: var(--accent); }
 .pld-friend:has(input:focus-visible) { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
 .pld-actions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
@@ -414,8 +414,8 @@ body.has-party-lobby { overflow: hidden; }
 .wp-vopt span { display: flex; flex-direction: column; gap: 2px; height: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line-2); background: var(--surface); }
 .wp-vopt b { font-size: 14px; color: var(--text); }
 .wp-vopt i { font-style: normal; font-size: 12px; color: var(--dim); }
-.wp-vopt input:checked + span { border-color: var(--accent); background: var(--surface); }
-.wp-vopt input:focus-visible + span { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
+.wp-vopt input[name]:checked + span { border-color: var(--accent); background: var(--surface); }
+.wp-vopt input[name]:focus-visible + span { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
 .wp-btn { min-height: 36px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 10px; background: transparent; color: var(--soft); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .wp-btn:hover { border-color: var(--line-3); color: var(--text); }
 .wp-btn.is-pri { border-color: transparent; background: var(--accent); color: var(--on-accent); font-weight: 800; }

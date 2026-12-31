@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { applyPerfMode, deviceIsModest, imgSize, isLite, liteWanted, perfMode, setPerfMode } from '../src/ui/perf';
+import { applyPerfMode, deviceIsModest, imgSize, isLite, liteWanted, markSlowDevice, onPerfApply, perfMode, setPerfMode } from '../src/ui/perf';
 import { IMG, ambientOn } from '../src/ui/constants';
 
 afterEach(() => { localStorage.clear(); history.replaceState(null, '', '/'); applyPerfMode(); });
@@ -46,7 +46,9 @@ describe('tailles d’images', () => {
     expect(imgSize('w1280', true, 1920)).toBe('w780');
     expect(imgSize('w780', true)).toBe('w500');
     expect(imgSize('w500', true)).toBe('w342');
-    expect(imgSize('w342', true)).toBe('w342');
+    expect(imgSize('w342', true, 1920, 2)).toBe('w342');
+    expect(imgSize('w342', true, 1920, 1)).toBe('w185');
+    expect(imgSize('w342', false, 1920, 1)).toBe('w342');
     expect(imgSize('h632', true)).toBe('h632');
     expect(imgSize('w780', false)).toBe('w780');
   });
@@ -68,5 +70,30 @@ describe('effets', () => {
     setPerfMode('full');
     localStorage.removeItem('laststream.ambient');
     expect(ambientOn()).toBe(true);
+  });
+});
+
+describe('appareil vu en difficulté', () => {
+  const strong = { deviceMemory: 8, hardwareConcurrency: 8 };
+  it('retenu en automatique, oublié quand la personne choisit l’interface complète', () => {
+    expect(deviceIsModest(strong)).toBe(false);
+    markSlowDevice();
+    expect(deviceIsModest(strong)).toBe(true);
+    expect(isLite()).toBe(true);
+    setPerfMode('full');
+    expect(isLite()).toBe(false);
+    setPerfMode('auto');
+    expect(deviceIsModest(strong)).toBe(false);
+  });
+  it('oublié après un mois', () => {
+    localStorage.setItem('laststream.perf.slow', String(Date.now() - 1));
+    expect(deviceIsModest(strong)).toBe(false);
+  });
+  it('prévient à chaque changement de mode', () => {
+    let calls = 0;
+    onPerfApply(() => { calls++; });
+    setPerfMode('lite');
+    expect(calls).toBe(2);
+    onPerfApply(() => {});
   });
 });

@@ -9,15 +9,20 @@ const isTv = () => document.documentElement.dataset.device === 'tv';
 let rowsRaf = 0;
 const pendingRoots = new Set<ParentNode>();
 
-function updateArrows(wrap: Element) {
+const setHidden = (el: HTMLElement | null, hidden: boolean) => { if (el && el.hidden !== hidden) el.hidden = hidden; };
+
+function measureArrows(wrap: Element): (() => void) | null {
   const r = wrap.querySelector(ROW_SEL);
-  if (!r) return;
+  if (!r) return null;
   const max = r.scrollWidth - r.clientWidth;
-  const prev = wrap.querySelector<HTMLElement>('.row-arrow.prev');
-  const next = wrap.querySelector<HTMLElement>('.row-arrow.next');
-  if (prev) prev.hidden = max <= 2 || r.scrollLeft <= 2;
-  if (next) next.hidden = max <= 2 || r.scrollLeft >= max - 2;
+  const left = r.scrollLeft;
+  return () => {
+    setHidden(wrap.querySelector<HTMLElement>('.row-arrow.prev'), max <= 2 || left <= 2);
+    setHidden(wrap.querySelector<HTMLElement>('.row-arrow.next'), max <= 2 || left >= max - 2);
+  };
 }
+
+function updateArrows(wrap: Element) { measureArrows(wrap)?.(); }
 
 function restoreRowScroll(row: HTMLElement | null, left: number, railX: number) {
   if (!row) return;
@@ -42,10 +47,10 @@ export function keepRowState(slot: Element, change: () => void, attr: string) {
   if (back) back.focus({ preventScroll: true });
 }
 
-function decorateOne(r: HTMLElement) {
-  if (r.dataset.rw || !r.parentNode) return;
+function decorateOne(r: HTMLElement): HTMLElement | null {
+  if (r.dataset.rw || !r.parentNode) return null;
   r.dataset.rw = '1';
-  if (isTv()) return;
+  if (isTv()) return null;
   const wrap = document.createElement('div');
   wrap.className = 'row-wrap';
   r.parentNode.insertBefore(wrap, r);
@@ -55,7 +60,7 @@ function decorateOne(r: HTMLElement) {
     '<button type="button" class="row-arrow next" tabindex="-1" aria-label="' + t('Faire défiler vers la droite') + '" hidden>' + ICON.chev + '</button>');
   r.addEventListener('scroll', () => updateArrows(wrap), { passive: true });
   wrap.addEventListener('mouseenter', () => updateArrows(wrap));
-  updateArrows(wrap);
+  return wrap;
 }
 
 function flushDecorate() {
@@ -63,10 +68,13 @@ function flushDecorate() {
   if (isTv()) { pendingRoots.clear(); return; }
   const roots = Array.from(pendingRoots);
   pendingRoots.clear();
+  const wraps: HTMLElement[] = [];
+  const decorate = (r: HTMLElement) => { const wrap = decorateOne(r); if (wrap) wraps.push(wrap); };
   for (const root of roots) {
-    if (root instanceof HTMLElement && root.matches(ROW_SEL)) decorateOne(root);
-    root.querySelectorAll<HTMLElement>(ROW_SEL).forEach(decorateOne);
+    if (root instanceof HTMLElement && root.matches(ROW_SEL)) decorate(root);
+    root.querySelectorAll<HTMLElement>(ROW_SEL).forEach(decorate);
   }
+  wraps.map(measureArrows).forEach((paint) => paint?.());
 }
 
 function observeRows() {

@@ -23,7 +23,7 @@
 .dl-hero-t { max-width: 100%; margin-top: 8px; font-family: var(--ff-title); font-size: clamp(32px, 3.2vw, 56px); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; overflow-wrap: anywhere; text-wrap: balance; }
 .dl-hero-t span { color: var(--muted); font-size: 0.55em; font-weight: 600; letter-spacing: 0; white-space: nowrap; }
 .dl-facts { display: flex; flex-wrap: wrap; margin-top: 12px; font-size: 15px; font-weight: 500; color: var(--text); }
-.dl-facts span + span::before { content: '·'; margin-inline: 8px; color: var(--muted); }
+.dl-facts span:not(:first-child)::before { content: '·'; margin-inline: 8px; color: var(--muted); }
 .dl-file { max-width: 100%; margin-top: 4px; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dl-hero-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 .dl-hero-acts .btn:focus-visible, .dl-reveal:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }

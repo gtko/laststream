@@ -106,7 +106,7 @@ describe('gardes CSS 60 i/s Mali-G31 MP2 (data-tv-lite & data-device="tv")', () 
     const css = readCss('styles/motion.css');
     expect(css).toContain('[data-tv-lite] *, [data-tv-lite] ::before, [data-tv-lite] ::after { backdrop-filter: none !important;');
     expect(css).toContain('[data-device="tv"] .card:focus-visible .card-media { outline-offset: 0; box-shadow: none; }');
-    expect(css).toContain('[data-tv-lite] .f-panels { background: var(--bg); }');
+    expect(css).toContain(':is([data-tv-lite], [data-lite]) .f-panels { background: var(--bg); }');
     expect(css).toContain('filter: none !important;');
     expect(css).not.toContain(':has(:focus-visible)');
   });
@@ -130,7 +130,7 @@ describe('gardes CSS 60 i/s Mali-G31 MP2 (data-tv-lite & data-device="tv")', () 
 
   it('tint.css, collections.css, app.css, tvHub.css, player.css : overrides Mali-G31 et content-visibility lecteur', () => {
     const tint = readCss('styles/tint.css');
-    expect(tint).toContain('html[data-tv-lite] { transition: none; }');
+    expect(tint).toContain('html:not([data-tv-lite], [data-lite]) .f-scrim');
     expect(tint).toContain('.ls-tint-layer');
 
     const col = readCss('styles/collections.css');
