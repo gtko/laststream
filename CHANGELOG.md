@@ -1,5 +1,24 @@
 # Changelog
 
+## v1.0.264 – 2026-12-31
+
+- Fiche : les boutons restent sur une seule ligne (#462) — @gtko
+- Moins de RAM et de CPU, animations plus fluides, mode économie renforcé (#461) — @gtko
+- Bande-annonce sur téléphone : fondu au lieu d'une coupure nette (#460) — @gtko
+- Label « VF » : ne plus prendre « Multi-Subs » pour un doublage (#459) — @gtko
+- Application : plus d'écran noir à l'ouverture après une mise en ligne (#458) — @gtko
+- Accueil web : les lignes à l'écran se chargent en premier (#457) — @gtko
+- Web et bureau : page Téléchargements refaite, pleine largeur et sans doublons (#456) — @gtko
+- Web et bureau : l'affiche s'agrandit en plein écran à l'ouverture d'une fiche, et l'inverse au retour (#455) — @gtko
+- Accueil : logo et boutons alignés, bande-annonce sans bandes noires (#454) — @gtko
+- Interdire les commentaires dans le code (contrôle bloquant + retrait de l'existant) (#453) — @gtko
+- Accueil web : toutes les lignes visibles dès l'ouverture (#452) — @gtko
+- Fiche série : petit label sur les épisodes disponibles dans la langue principale (#451) — @gtko
+- Web et bureau : grande carte vidéo au survol d'une affiche (#450) — @gtko
+- App Kotlin archivée : plus construite ni publiée, code conservé (#449) — @gtko
+- Fiche : la lecture se prépare dès l'ouverture, sans survoler « Lecture » (#448) — @gtko
+- Web et bureau : retirer le trait fixe sous le bouton Retour (#447) — @gtko
+
 ## v1.0.263 – 2026-12-30
 
 - App web et Tauri : même ossature sur mobile, tablette, bureau et TV (#446) — @gtko
