@@ -17,6 +17,7 @@ import { row, section, topBar } from './fragments';
 import { ghostRegistry, settleRegistry } from './homeGhost';
 import { pickRow, type Spot } from './registryOrder';
 import { loadServices } from './services';
+import { isLite } from './perf';
 import { state } from './state';
 import { observeTiles, posterCard, tileCard, topCard } from './tiles';
 import { esc } from './util';
@@ -32,10 +33,11 @@ type Source = { key: string; type: string; id: string | number; title: string };
 type RowRes = { title: string; raw?: number; items: Item[] };
 
 const AHEAD_PX = 1400;
-const aheadPx = () => Math.max(AHEAD_PX, window.innerHeight * 2);
+const aheadPx = () => (isLite() ? window.innerHeight : Math.max(AHEAD_PX, window.innerHeight * 2));
 const WARM = 3;
 const AT_ONCE = 4;
 const AT_ONCE_SEEN = 8;
+const AT_ONCE_LITE = 2;
 const SCROLL_REST_MS = 80;
 const SCROLL_MAX_WAIT_MS = 240;
 
@@ -269,7 +271,7 @@ function nextRow(): Def | null {
   const pick = pickRow(spots(), window.innerHeight, aheadPx());
   if (!pick) return null;
   if (!reg.held) return reg.running ? null : reg.queue.shift();
-  const limit = pick.seen ? AT_ONCE_SEEN : AT_ONCE;
+  const limit = isLite() ? AT_ONCE_LITE : pick.seen ? AT_ONCE_SEEN : AT_ONCE;
   return reg.running - reg.slow < limit ? reg.queue.splice(pick.index, 1)[0] : null;
 }
 

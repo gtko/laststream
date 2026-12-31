@@ -212,7 +212,7 @@ export function sensitiveCard(): string {
 const langOptions = (value: string, extra: Choices): string => extra.concat(LANG_CHOICES).map(([c, l]) => '<option value="' + c + '"' + (c === value ? ' selected' : '') + '>' + esc(l) + '</option>').join('');
 const langSelect = (pref: string, value: string, extra: Choices, disabled = false) => (id: string): string => '<select class="set-input" id="' + id + '" data-set-pref="' + pref + '"' + (disabled ? ' disabled' : '') + '>' + langOptions(value, extra) + '</select>';
 
-const BUFFER_CHOICES: Choices = [['standard', tr('Standard')], ['large', tr('Grand')], ['max', tr('Maximum')]];
+const BUFFER_CHOICES: Choices = [['light', tr('Léger')], ['standard', tr('Standard')], ['large', tr('Grand')], ['max', tr('Maximum')]];
 
 export function audioPanel(): string {
   const lp = getLangPrefs();

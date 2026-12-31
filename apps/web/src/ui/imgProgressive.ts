@@ -1,3 +1,5 @@
+import { isLite } from './perf';
+
 const TMDB = /^(https:\/\/image\.tmdb\.org\/t\/p\/)(w\d+|original)(\/[^?#]+\.jpe?g)$/i;
 const SMALL = 'w92';
 const TINY = new Set(['w45', 'w92', 'w154']);
@@ -15,7 +17,7 @@ function done(img: HTMLImageElement): void {
 
 export function progressive(img: HTMLImageElement): void {
   const src = img.getAttribute('src') || '';
-  const lo = placeholderFor(src);
+  const lo = isLite() ? '' : placeholderFor(src);
   if (!lo || (img.complete && img.naturalWidth > 0)) { if (img.classList.contains('lqip')) done(img); return; }
   img.classList.add('lqip');
   img.style.backgroundImage = 'url("' + lo + '")';

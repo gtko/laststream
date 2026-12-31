@@ -10137,7 +10137,8 @@
   "src/ui/previously.ts"
  ],
  "Léger": [
-  "src/data/pick.ts"
+  "src/data/pick.ts",
+  "src/ui/settingsPanels.ts"
  ],
  "Léo": [
   "src/data/demo.ts"
@@ -10936,6 +10937,9 @@
  ],
  "Mode économie": [
   "src/ui/settingsPanels.ts"
+ ],
+ "Mode économie activé : cet appareil avait du mal à suivre. Tu peux le changer dans Réglages, Cet appareil.": [
+  "src/ui/frameWatch.ts"
  ],
  "Mode élevé ·": [
   "src/ui/admin/shell.ts"

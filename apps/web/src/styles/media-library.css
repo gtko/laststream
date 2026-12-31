@@ -24,7 +24,7 @@
 :is(#ms-dyn, #set-sources) .ms-peek { display: flex; align-items: flex-start; gap: 12px; margin-top: 8px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); border-inline-start: 3px solid var(--ms-c, var(--accent)); }
 :is(#ms-dyn, #set-sources) .ms-peek > div { flex: 1; min-width: 0; }
 :is(#ms-dyn, #set-sources) .ms-peek p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--soft); }
-:is(#ms-dyn, #set-sources) .ms-peek p + p { margin-top: 4px; }
+:is(#ms-dyn, #set-sources) .ms-peek p:not(:first-child) { margin-top: 4px; }
 :is(#ms-dyn, #set-sources) .ms-peek strong { color: var(--text); }
 :is(#ms-dyn, #set-sources) .ms-none { padding-top: 12px; }
 :is(#ms-dyn, #set-sources) .ms-ic { flex: none; width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center; color: var(--ms-c, var(--accent)); background: var(--text-hi); box-shadow: inset 0 0 0 1px rgba(var(--shade-rgb), .08); }

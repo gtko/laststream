@@ -8,7 +8,7 @@
 .key-legend.is-on { opacity: 1; transform: none; }
 html.has-tv-rail .key-legend { left: var(--tv-rail-w, 96px); }
 .key-legend .kl-item { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
-.key-legend .kl-item kbd + kbd { margin-left: -4px; }
+.key-legend .kl-item kbd:not(:first-child) { margin-left: -4px; }
 .key-legend small { font-size: 12px; font-weight: 600; color: var(--muted); }
 .key-legend[data-mode="desk"] { justify-content: center; gap: 22px; min-height: 48px; padding: 10px 24px; font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .key-legend { transition: none; transform: none; } }

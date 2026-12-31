@@ -4,7 +4,7 @@ import { lowEndDevice } from '../src/player/lowEnd';
 
 const setMem = (v: number | undefined) => Object.defineProperty(navigator, 'deviceMemory', { value: v, configurable: true });
 
-afterEach(() => { setMem(undefined); delete document.documentElement.dataset.tvLite; });
+afterEach(() => { setMem(undefined); delete document.documentElement.dataset.tvLite; delete document.documentElement.dataset.lite; });
 
 describe('appareil modeste', () => {
   it('box Android TV (rendu allégé) ou 2 Go de mémoire annoncés', () => {
@@ -18,5 +18,9 @@ describe('appareil modeste', () => {
     expect(lowEndDevice()).toBe(false);
     setMem(0);
     expect(lowEndDevice()).toBe(false);
+  });
+  it('mode économie actif', () => {
+    document.documentElement.dataset.lite = '1';
+    expect(lowEndDevice()).toBe(true);
   });
 });

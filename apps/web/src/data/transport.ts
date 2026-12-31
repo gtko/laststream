@@ -14,7 +14,18 @@ interface CacheEntry {
   expiresAt: number;
 }
 
+const MEMORY_MAX = 250;
 const memory = new Map<string, CacheEntry>();
+
+function keep(key: string, entry: CacheEntry): void {
+  memory.delete(key);
+  memory.set(key, entry);
+  for (const oldest of memory.keys()) {
+    if (memory.size <= MEMORY_MAX) break;
+    memory.delete(oldest);
+  }
+}
+
 const inflight = new Map<string, Promise<unknown>>();
 
 function readSession(key: string): CacheEntry | undefined {
@@ -42,7 +53,7 @@ export function cachedRequest<T>(key: string, load: () => Promise<T>, ttlMs: num
   if (isUncacheable(key)) return new Promise<T>((resolve) => resolve(load()));
   const entry = memory.get(key) ?? readSession(key);
   if (entry && entry.expiresAt > Date.now()) {
-    memory.set(key, entry);
+    keep(key, entry);
     return Promise.resolve(entry.value as T);
   }
   const pending = inflight.get(key);
@@ -52,7 +63,7 @@ export function cachedRequest<T>(key: string, load: () => Promise<T>, ttlMs: num
   const request = new Promise<T>((resolve) => resolve(load()))
     .then((value) => {
       const fresh: CacheEntry = { value, expiresAt: Date.now() + lifetime };
-      memory.set(key, fresh);
+      keep(key, fresh);
       writeSession(key, fresh);
       return value;
     })

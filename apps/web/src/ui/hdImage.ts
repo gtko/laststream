@@ -1,5 +1,7 @@
+import { isLite } from './perf';
+
 export function hdSize(): string {
-  return document.documentElement.dataset.tvLite ? 'w780' : 'w1280';
+  return document.documentElement.dataset.tvLite || isLite() ? 'w780' : 'w1280';
 }
 
 export function hdUrl(src: string): string {

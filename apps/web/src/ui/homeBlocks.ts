@@ -31,7 +31,7 @@ export function arrangeHome(slots: Record<string, string>, avail: HomeAvail, pro
   return parts.join('') + editEntryHTML();
 }
 
-function unloadBlock(block: HTMLElement): void {
+export function unloadBlock(block: HTMLElement): void {
   if (block.dataset.virt !== '1') {
     const h = block.offsetHeight;
     if (h > 0) block.style.minHeight = h + 'px';
@@ -46,7 +46,7 @@ function unloadBlock(block: HTMLElement): void {
   });
 }
 
-function hydrateBlock(block: HTMLElement): void {
+export function hydrateBlock(block: HTMLElement): void {
   if (block.dataset.virt === '1') {
     delete block.dataset.virt;
     block.style.removeProperty('content-visibility');
@@ -54,7 +54,7 @@ function hydrateBlock(block: HTMLElement): void {
   }
   block.querySelectorAll<HTMLImageElement>('img[data-vsrc]').forEach((img) => {
     const src = img.dataset.vsrc;
-    if (src) img.setAttribute('src', src);
+    if (src && !img.hasAttribute('src')) img.setAttribute('src', src);
     delete img.dataset.vsrc;
   });
 }
@@ -104,6 +104,7 @@ export function initHomeVirtualizer(appRoot: HTMLElement): void {
     if (e.target instanceof HTMLElement && e.target.classList.contains('hb')) hydrateBlock(e.target);
   });
   window.addEventListener('ls-trim-memory', () => {
+    if (document.documentElement.dataset.device !== 'tv') { void import('./rowWindow').then((m) => m.startRowWindow(), () => undefined); return; }
     if (virtRoot) purgeOffscreenImages(virtRoot, virtActiveIdx, 1);
   });
 }

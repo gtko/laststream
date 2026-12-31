@@ -500,7 +500,7 @@ body.modal-open { overflow: hidden; }
 .f-title .logo-img { height: auto; width: auto; max-width: min(100%, 480px); max-height: 160px; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 4px 24px rgba(var(--shade-rgb), 0.55)); }
 .f-meta { gap: 6px 0; font-size: 15px; font-weight: 500; color: var(--soft); }
 .f-meta li { display: inline-flex; align-items: center; }
-.f-meta li + li::before { content: '·'; margin: 0 10px; color: var(--dim); }
+.f-meta li:not(:first-child)::before { content: '·'; margin: 0 10px; color: var(--dim); }
 .cert-badge { padding: 2px 8px; border-radius: 5px; border: 1.5px solid rgba(var(--ink-rgb), 0.6); font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.4; }
 
 .rates { display: flex; flex-wrap: wrap; gap: 8px; }

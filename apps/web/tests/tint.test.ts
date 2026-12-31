@@ -41,3 +41,11 @@ describe('tint', () => {
     expect(p.glow).toMatch(/^hsl\(30 80% 45% \/ 0\.34\)$/);
   });
 });
+
+describe('fondu de la teinte', () => {
+  it('jamais sur la racine : chaque image recalculerait toute la page', async () => {
+    const { readFileSync } = await import('node:fs');
+    const css = readFileSync('src/styles/tint.css', 'utf8');
+    expect(css).not.toMatch(/:root\s*\{[^}]*transition/);
+  });
+});

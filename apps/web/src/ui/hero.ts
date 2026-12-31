@@ -4,6 +4,7 @@ import { playTitle } from './ctxmenu';
 import { getRegion } from '../data/prefs';
 import { detailOf, getDetail } from './catalog';
 import { IMG, isTvLite, REDUCE } from './constants';
+import { isLite } from './perf';
 import { modal } from './dom';
 import { heroEmpty, infoBtn, titleEl, trailerBtn } from './fragments';
 import { ICON } from './icons';
@@ -22,6 +23,8 @@ import type { Json } from '../data/lt';
 
 type HeroItem = Json;
 interface HeroState { el: HTMLElement | null; items: HeroItem[]; i: number; label: (it: HeroItem) => string; timer: ReturnType<typeof setTimeout> | null; hover: boolean; focus: boolean }
+
+const fewSlides = () => isTvLite() || isLite();
 
 export const HERO_MS = 10000;
 export const HERO_MAX = 8;
@@ -79,7 +82,7 @@ export function heroCarousel(items: HeroItem[] | null | undefined, eyebrow?: str
   const label = labelOf(eyebrow);
   if (items.length === 1) return heroA(items[0], label(items[0]));
   const n = items.length;
-  const mounted = isTvLite() ? items.slice(0, 2) : items;
+  const mounted = fewSlides() ? items.slice(0, 2) : items;
   return '<section class="hero hero-carousel" aria-roledescription="carrousel" aria-label="' + tr('À la une') + '" tabindex="0" data-hero>' +
     mounted.map((it, i: number) => slideHTML(it, label(it), i === 0, i === 0)).join('') +
     '<button type="button" class="hero-arrow prev" data-hero-step="-1" tabindex="-1" aria-label="' + tr('Titre précédent') + '">' + ICON.back + '</button>' +
@@ -173,7 +176,7 @@ function ensureSlideMounted(it: HeroItem, current: boolean): HTMLElement | null 
 }
 
 function syncWindowedSlides(next: number) {
-  if (!hero.el || !isTvLite()) return;
+  if (!hero.el || !fewSlides()) return;
   const curItem = hero.items[next];
   const afterItem = hero.items[(next + 1) % hero.items.length];
   if (curItem) ensureSlideMounted(curItem, true);

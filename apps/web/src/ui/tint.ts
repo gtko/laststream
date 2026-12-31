@@ -1,6 +1,7 @@
 import '../styles/tint.css';
 import { isTvLite } from './constants';
 import { app, detailEl } from './dom';
+import { isLite } from './perf';
 import { state } from './state';
 
 const root = document.documentElement;
@@ -79,7 +80,7 @@ export function toneOf(key: string, url?: string): Promise<Tone | null> {
 }
 
 export function warmTint(key: string): void {
-  if (isTvLite()) return;
+  if (isTvLite() || isLite()) return;
   void toneOf(key);
 }
 
@@ -126,12 +127,14 @@ export function applyLiteTint(key: string): void {
 }
 
 let shown = '';
+const settled = (): Promise<void> => (root.classList.contains('is-morphing') ? new Promise((done) => { setTimeout(() => done(settled()), 60); }) : Promise.resolve());
 function show(key: string, url?: string) {
   if (key === shown) return;
   shown = key;
   if (isTvLite()) { applyLiteTint(key); return; }
-  if (!key || root.dataset.themeBase === 'light') { clear(); return; }
-  toneOf(key, url).then((tone) => {
+  if (!key || root.dataset.themeBase === 'light' || isLite()) { clear(); return; }
+  toneOf(key, url).then(async (tone) => {
+    await settled();
     if (shown !== key) return;
     if (!tone) { clear(); return; }
     const p = paletteOf(tone);

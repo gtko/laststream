@@ -69,7 +69,7 @@
 .sf-kicker { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
 .sf-title { margin: 0; font-family: var(--ff-title); font-weight: 600; font-size: clamp(36px, 5vw, 60px); line-height: 1.02; letter-spacing: -0.03em; overflow-wrap: break-word; outline: none; text-shadow: 0 4px 30px rgba(var(--shade-rgb), 0.5); }
 .sf-meta { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; font-size: 15px; font-weight: 600; color: var(--soft); }
-.sf-meta li + li::before { content: '·'; margin: 0 10px; color: var(--dim); }
+.sf-meta li:not(:first-child)::before { content: '·'; margin: 0 10px; color: var(--dim); }
 .sf-syn { margin: 0; font-size: 16px; line-height: 1.55; color: var(--soft); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 1px 12px rgba(var(--shade-rgb), 0.6); }
 .sf-actions { display: flex; flex-wrap: nowrap; align-items: center; gap: 12px; max-width: 100%; margin-top: 6px; }
 .sf-actions .btn-pill { flex: 0 1 auto; min-width: 0; min-height: 52px; padding: 0 24px; font-size: 16px; }
