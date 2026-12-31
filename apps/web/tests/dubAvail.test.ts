@@ -83,7 +83,7 @@ describe('nombre de recherches', () => {
     const h = harness(13);
     await h.open('1', () => false);
     expect(h.asked).toEqual([]);
-    const s = harness(13, { sharedRead: async () => ({ 'dub-fr:73223:2:13': [1, NOW / 1000 - 60] }) });
+    const s = harness(13, { sharedRead: async () => ({ 'dub2-fr:73223:2:13': [1, NOW / 1000 - 60] }) });
     await s.open();
     expect(s.asked).toEqual([]);
     expect(s.marks().get(13)).toEqual({ dubbed: true, sure: true });

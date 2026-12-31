@@ -19,7 +19,9 @@ const FLAG_LANGS: ReadonlyArray<readonly [string, Lang]> = [
 ];
 
 const VOSTFR_RE = /\b(?:vostfr|vo stfr|vost fr)\b/g;
-const SUBFRENCH_RE = /\b(?:subfrench|sub french|stfr)\b/g;
+const SUBFRENCH_RE =
+  /\b(?:subfrench|stfr|st fr|(?:sub|subs|subtitles?) (?:french|francais|fr)|(?:french|francais|fr) ?(?:sub|subs|subbed|subtitles?)(?! (?:eng|en|english|forced)))\b/g;
+const MULTI_SUBS_RE = /\bmulti(?:ple)? ?(?:language )?(?:subs?|subbed|subtitles?)\b/g;
 
 const VFF_RE = /\b(?:vff|vf france)\b/;
 const VFQ_RE = /\b(?:vfq|vfqc|vf quebec|vf qc)\b/;
@@ -31,7 +33,7 @@ const TITLE_END_TOKEN_RE = /^(?:(?:19|20)\d{2}|s\d{1,2}e\d{1,2}|\d{3,4}p|2160p|4
 const RELEASE_MARKER_TOKEN_RE = /^(?:\d{3,4}p|2160p|4k|web|webrip|bluray|blu|bdrip|brrip|hdtv|hdrip|dvdrip|x26[45]|h26[45]|hevc|avc|s\d{1,2}(?:e\d{1,3})?)$/;
 const UPPER_FRENCH_RE = /(?<![\p{L}\p{N}])FRENCH(?![\p{L}\p{N}])/u;
 const SUBTITLE_RAW_RE =
-  /(?<![\p{L}\p{N}])(?:vostfr|vo[\s._-]+stfr|vost[\s._-]+fr|subfrench|sub[\s._-]+french|stfr)(?![\p{L}\p{N}])/giu;
+  /(?<![\p{L}\p{N}])(?:vostfr|vo[\s._-]+stfr|vost[\s._-]+fr|subfrench|subs?[\s._-]+french|stfr|french[\s._-]?(?:subs?|subbed|subtitles?)(?![\s._-]+(?:eng|en|english|forced)))(?![\p{L}\p{N}])/giu;
 
 const MULTI_RE = /\bmulti\b/;
 const DUAL_RE = /\bdual\b/;
@@ -62,17 +64,22 @@ function hasGenericFrench(s: string, raw: string): boolean {
   return tagged || UPPER_FRENCH_RE.test(raw);
 }
 
-export function parseLanguages(text: string): LanguageInfo {
-  const flagLangs = new Set<Lang>();
-  for (const [flag, lang] of FLAG_LANGS) {
-    if (text.includes(flag)) flagLangs.add(lang);
-  }
+function flagLanguages(text: string): Set<Lang> {
+  return new Set(FLAG_LANGS.filter(([flag]) => text.includes(flag)).map(([, lang]) => lang));
+}
 
+export function parseLanguages(text: string): LanguageInfo {
   let s = normalize(text);
+
+  const multiSubs = s.search(MULTI_SUBS_RE) !== -1;
+  s = s.replace(MULTI_SUBS_RE, ' ');
 
   const vostfr = s.search(VOSTFR_RE) !== -1;
   const subFrench = s.search(SUBFRENCH_RE) !== -1;
   s = s.replace(VOSTFR_RE, ' ').replace(SUBFRENCH_RE, ' ');
+
+  const flagLangs = multiSubs ? new Set<Lang>() : flagLanguages(text);
+  if (vostfr || subFrench) flagLangs.delete('fr');
 
   const vff = VFF_RE.test(s);
   const vfq = VFQ_RE.test(s);

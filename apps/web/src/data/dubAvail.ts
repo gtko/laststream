@@ -38,8 +38,8 @@ export interface DubDeps {
 type NoteDeps = Pick<DubDeps, 'now' | 'store' | 'sharedWrite'>;
 
 const BUDGET_KEY = 'laststream.dubBudget';
-const tableKey = (id: string, lang: string): string => `laststream.dub:${lang}:${id}`;
-const sharedKey = (r: DubRef): string => `dub-${r.lang}:${r.id}:${r.season}:${r.episode}`;
+const tableKey = (id: string, lang: string): string => `laststream.dub2:${lang}:${id}`;
+const sharedKey = (r: DubRef): string => `dub2-${r.lang}:${r.id}:${r.season}:${r.episode}`;
 
 const isEntry = (v: unknown): v is Entry => Array.isArray(v) && (v[0] === 1 || v[0] === 0 || v[0] === -1) && typeof v[1] === 'number';
 
@@ -128,7 +128,7 @@ async function run(o: SeasonDubs, deps: DubDeps, show: () => Map<number, DubStat
   if (!o.alive()) return;
   const keys = o.eps.slice(-MAX_KEYS).map((e) => sharedKey({ ...o, episode: e.episode }));
   const shared = await deps.sharedRead(keys).catch(() => ({} as Record<string, unknown>));
-  const prefix = `dub-${o.lang}:${o.id}:`;
+  const prefix = `dub2-${o.lang}:${o.id}:`;
   merge(deps.store, o.id, o.lang, Object.fromEntries(Object.entries(shared).filter((e): e is [string, Entry] => e[0].startsWith(prefix) && isEntry(e[1])).map(([k, e]) => [k.slice(prefix.length), e])));
   show();
   await o.ready?.catch(() => undefined);

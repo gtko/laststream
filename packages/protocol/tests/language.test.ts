@@ -390,3 +390,28 @@ describe('parseLanguages : règles de balise FRENCH (après titre, marqueur proc
     expect(parseLanguages('The.French.Dispatch.1080p.WEB').languages).toEqual(['fr']);
   });
 });
+
+describe('parseLanguages : plusieurs sous-titres ne font pas un doublage', () => {
+  it.each([
+    '[ToonsHub] Black Clover S02E13 1080p CR WEB-DL AAC2.0 H.264 (Multi-Subs)',
+    'Black Clover S02E13 1080p BILI WEB-DL AAC2.0 H.264-VARYG (Black Clover 2nd Season, Multi-Subs)',
+    '[DKB] Black Clover - S02E13 [1080p][END][HEVC x265 10bit][Multi-Subs][weekly]',
+    '[Erai-raws] Black Clover S2 - 13 [1080p CR WEB-DL AVC AAC][MultiSub]\nMulti Subs / \u{1F1EC}\u{1F1E7} / \u{1F1EB}\u{1F1F7}',
+    '[Erai-raws] Black Clover - 13 [1080p][Multiple Subtitle]',
+    'Black Clover S02E13 French Sub 1080p WEB',
+    'Black.Clover.S02E13.FRENCH.SUBBED.1080p.WEB',
+    'Black Clover S02E13 1080p WEB SUB FR',
+    'Black.Clover.S02E13.VOSTFR.1080p.WEB\n\u{1F1EB}\u{1F1F7}',
+  ])('%s', (name) => {
+    const info = parseLanguages(name);
+    expect(info.languages).toEqual(['original']);
+    expect(['VOSTFR', 'SUBFRENCH', undefined]).toContain(info.frVariant);
+  });
+
+  it('un doublage annoncé reste reconnu à côté des sous-titres', () => {
+    expect(parseLanguages('Black Clover S02E10 MULTi VFF 1080p WEB (Multi-Subs)').frVariant).toBe('VFF');
+    expect(parseLanguages('Black Clover S02E10 MULTi 1080p WEB Multi-Subs').languages).toContain('fr');
+    expect(parseLanguages('Show S01E01 Dual Audio 1080p Multi-Subs').languages).toEqual(['multi', 'original']);
+    expect(parseLanguages('Movie.2020.FRENCH.SUB.ENG.1080p').frVariant).toBe('FRENCH');
+  });
+});
