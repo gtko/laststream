@@ -529,6 +529,17 @@ body.lp-open .ctx-scrim { z-index: 699; }
 .f-actions .btn-pill { flex: 0 1 auto; min-width: 0; }
 .fiche .f-actions .btn-pill.is-cinema { padding: 0 26px; font-size: 16px; }
 @media (max-width: 640px) { .f-actions { width: 100%; max-width: 100%; } }
+@media (min-width: 641px) {
+  #f-actions { flex-wrap: nowrap; max-width: calc(100vw - 2 * var(--gutter) - var(--side, 0px)); }
+  #f-actions > * { flex: none; }
+  #f-actions > .dl-wrap { flex: 0 1 auto; min-width: 0; }
+  #f-actions .dl-lbl { min-width: 0; max-width: 100%; }
+}
+@media (min-width: 641px) and (max-width: 1023px) {
+  #f-actions { gap: 10px; }
+  #f-actions .btn-pill { padding-inline: 22px; }
+  #f-actions .dl-btn.is-available .dl-sub { display: none; }
+}
 
 .ch-num { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 18px; padding: 0 5px; margin-inline-end: 6px; border-radius: 5px; background: var(--surface); border: 1px solid var(--line); color: var(--soft); font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; vertical-align: 1px; }
 .show-card { cursor: pointer; }
