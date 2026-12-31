@@ -103,7 +103,7 @@ export function initHomeVirtualizer(appRoot: HTMLElement): void {
     const idx = activeBlockIndex(virtRoot, e.target);
     if (idx === virtActiveIdx) return;
     virtActiveIdx = idx;
-    homeBlocksOf(virtRoot).slice(Math.max(0, idx - 1), idx + 2).forEach(hydrateBlock);
+    homeBlocksOf(virtRoot).slice(Math.max(0, idx - HOME_WINDOW_RADIUS), idx + HOME_WINDOW_RADIUS + 1).forEach(hydrateBlock);
     clearTimeout(windowTimer);
     windowTimer = setTimeout(() => { if (virtRoot) syncHomeWindow(virtRoot, virtActiveIdx); }, WINDOW_SETTLE_MS);
   });

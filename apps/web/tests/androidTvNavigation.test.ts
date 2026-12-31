@@ -192,18 +192,18 @@ describe('keyLegend mémoïsé et bord gauche O(1)', () => {
 });
 
 describe('Virtualisation fenêtrée de l’accueil + data-vsrc + ls-trim-memory', () => {
-  it('au changement de ligne, seules les voisines sont rendues tout de suite ; le reste attend une pause', () => {
+  it('au changement de ligne, les blocs proches sont rendus tout de suite ; les blocs lointains se ferment après une pause', () => {
     vi.useFakeTimers();
     try {
       const { zone, blocks } = buildHomeRows(10, 3);
       initHomeVirtualizer(zone);
       expect(blocks[5]!.dataset.virt).toBe('1');
       blocks[5]!.querySelector<HTMLElement>('.card')!.focus();
-      expect([4, 5, 6].map((i) => blocks[i]!.dataset.virt)).toEqual([undefined, undefined, undefined]);
-      expect(blocks[8]!.dataset.virt).toBe('1');
+      expect([2, 3, 4, 5, 6, 7, 8].some((i) => blocks[i]!.dataset.virt)).toBe(false);
+      expect(blocks[9]!.dataset.virt).toBe('1');
       expect(blocks[0]!.dataset.virt).toBeUndefined();
       vi.advanceTimersByTime(400);
-      expect(blocks[8]!.dataset.virt).toBeUndefined();
+      expect(blocks[9]!.dataset.virt).toBe('1');
       expect(blocks[0]!.dataset.virt).toBe('1');
     } finally {
       vi.useRealTimers();
