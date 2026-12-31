@@ -1,4 +1,4 @@
-import { hydrateBlock, unloadBlock } from './homeBlocks';
+import { hydrateBlock, unloadBlocks } from './homeBlocks';
 
 const SECTION = '.row-section';
 const KEEP_MARGIN = '120% 0px 120% 0px';
@@ -11,7 +11,7 @@ const mayUnload = (el: HTMLElement): boolean => el.offsetHeight > 0 && !el.conta
 function onSeen(entries: IntersectionObserverEntry[]): void {
   const far = entries.filter((e) => !e.isIntersecting && e.target.isConnected).map((e) => e.target as HTMLElement).filter(mayUnload);
   for (const e of entries) if (e.isIntersecting) hydrateBlock(e.target as HTMLElement);
-  far.forEach(unloadBlock);
+  unloadBlocks(far);
 }
 
 function watch(node: Node): void {
@@ -28,7 +28,7 @@ function sweep(): void {
     const box = el.getBoundingClientRect();
     return box.height > 0 && (box.bottom < -keep || box.top > window.innerHeight + keep);
   }).filter(mayUnload);
-  far.forEach(unloadBlock);
+  unloadBlocks(far);
 }
 
 export function startRowWindow(): void {

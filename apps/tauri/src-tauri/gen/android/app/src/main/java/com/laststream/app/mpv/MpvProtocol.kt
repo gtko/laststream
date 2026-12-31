@@ -62,7 +62,60 @@ object MpvProtocol {
 
     fun videoOutput(useEmbed: Boolean): String = if (useEmbed) "mediacodec_embed" else "gpu"
 
-    fun hwdecFor(useEmbed: Boolean): String = if (useEmbed) "mediacodec" else "mediacodec,mediacodec-copy"
+    const val HWDEC = "mediacodec,mediacodec-copy"
+
+    private val IMAGE_SUBS = setOf("hdmv_pgs_subtitle", "dvd_subtitle", "dvb_subtitle", "xsub", "pgssub", "dvdsub", "dvbsub")
+    private val STYLED_SUBS = setOf("ass", "ssa")
+    const val STYLED_SUBS_MAX_HEIGHT = 1100
+
+    fun subtitleNeedsGpu(codec: String?, videoHeight: Int): Boolean = when (codec?.lowercase()) {
+        in IMAGE_SUBS -> true
+        in STYLED_SUBS -> videoHeight <= STYLED_SUBS_MAX_HEIGHT
+        else -> false
+    }
+
+    enum class DirectCheck { OK, WAIT, FALLBACK }
+
+    fun directCheck(hwdecCurrent: String?, videoSelected: Boolean, hasVideo: Boolean, lastTry: Boolean): DirectCheck = when {
+        !hasVideo -> DirectCheck.OK
+        hwdecCurrent == "mediacodec" -> DirectCheck.OK
+        !videoSelected -> DirectCheck.FALLBACK
+        hwdecCurrent == "no" || hwdecCurrent == "mediacodec-copy" -> DirectCheck.FALLBACK
+        lastTry -> DirectCheck.FALLBACK
+        else -> DirectCheck.WAIT
+    }
+
+    data class Margins(val left: Double = 0.0, val right: Double = 0.0, val top: Double = 0.0, val bottom: Double = 0.0) {
+        fun with(name: String, value: Double): Margins = when (name) {
+            "video-margin-ratio-left" -> copy(left = value)
+            "video-margin-ratio-right" -> copy(right = value)
+            "video-margin-ratio-top" -> copy(top = value)
+            "video-margin-ratio-bottom" -> copy(bottom = value)
+            else -> this
+        }
+    }
+
+    data class Box(val left: Int, val top: Int, val width: Int, val height: Int)
+
+    fun videoBox(areaWidth: Int, areaHeight: Int, videoWidth: Int, videoHeight: Int, margins: Margins): Box {
+        val x = Math.round(areaWidth * margins.left).toInt()
+        val y = Math.round(areaHeight * margins.top).toInt()
+        val w = Math.round(areaWidth * (1 - margins.left - margins.right)).toInt()
+        val h = Math.round(areaHeight * (1 - margins.top - margins.bottom)).toInt()
+        if (areaWidth <= 0 || areaHeight <= 0 || w <= 0 || h <= 0) return Box(0, 0, areaWidth.coerceAtLeast(1), areaHeight.coerceAtLeast(1))
+        if (videoWidth <= 0 || videoHeight <= 0) return Box(x, y, w, h)
+        val scale = minOf(w.toDouble() / videoWidth, h.toDouble() / videoHeight)
+        val fw = Math.round(videoWidth * scale).toInt().coerceIn(1, w)
+        val fh = Math.round(videoHeight * scale).toInt().coerceIn(1, h)
+        return Box(x + (w - fw) / 2, y + (h - fh) / 2, fw, fh)
+    }
+
+    fun matchableFps(fps: Double): Float = if (fps.isFinite() && fps in 10.0..121.0) fps.toFloat() else 0f
+
+    fun canRestoreBuffer(availBytes: Long, thresholdBytes: Long, lowMemory: Boolean): Boolean =
+        !lowMemory && availBytes > thresholdBytes + RESTORE_HEADROOM_BYTES
+
+    const val RESTORE_HEADROOM_BYTES = 96L * 1024 * 1024
 
     fun frameMaxWidth(requested: Int, totalMemBytes: Long): Int {
         val bounded = requested.coerceIn(64, FRAME_MAX_WIDTH)
@@ -86,6 +139,11 @@ object MpvProtocol {
         "cache-pause-initial" to "yes", "cache-pause-wait" to LOW_MEM_PAUSE_WAIT_SECS.toString(),
         "audio-channels" to "auto-safe", "blend-subtitles" to "no",
     )
+
+    val NO_SCRIPT_OPTIONS: List<Pair<String, String>> = listOf(
+        "load-scripts", "ytdl", "load-console", "load-stats-overlay", "load-auto-profiles", "load-select",
+        "load-positioning", "load-commands", "load-context-menu", "media-controls", "input-builtin-bindings",
+    ).map { it to "no" }
 
     fun parseBytes(value: String): Long? {
         val m = Regex("""^\s*(\d+(?:\.\d+)?)\s*([KMG]i?B?)?\s*$""", RegexOption.IGNORE_CASE).find(value) ?: return null
@@ -116,6 +174,7 @@ object MpvProtocol {
         data class Frame(val id: Long, val maxWidth: Int) : Call()
         data class Fullscreen(val on: Boolean) : Call()
         data class Pip(val on: Boolean) : Call()
+        data class Direct(val on: Boolean) : Call()
         object Ignored : Call()
     }
 
@@ -159,6 +218,7 @@ object MpvProtocol {
                 val o = param as? JSONObject ?: return null
                 Call.Pip(o.optBoolean("pip"))
             }
+            "mpv-set-direct" -> (param as? Boolean)?.let { Call.Direct(it) }
             "mpv-set-gpu-video-processing", "win-drag", "app-ready", "player-set-backend" -> Call.Ignored
             else -> null
         }

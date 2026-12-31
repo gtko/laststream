@@ -3,6 +3,7 @@ package com.laststream.app.mpv
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -98,9 +99,8 @@ class MpvProtocolTest {
     }
 
     @Test fun tvZeroCopyAndFastStartOptions() {
-        assertEquals("mediacodec,mediacodec-copy", MpvProtocol.hwdecFor(false))
+        assertEquals("mediacodec,mediacodec-copy", MpvProtocol.HWDEC)
         assertEquals("gpu", MpvProtocol.videoOutput(false))
-        assertEquals("mediacodec", MpvProtocol.hwdecFor(true))
         assertEquals("mediacodec_embed", MpvProtocol.videoOutput(true))
         val map = MpvProtocol.TV_FAST_OPTIONS.toMap()
         assertEquals("yes", map["gpu-dumb-mode"])
@@ -131,5 +131,42 @@ class MpvProtocolTest {
         assertEquals(2, MpvProtocol.sampleSizeFor(1920, 1080, 640))
         assertEquals(4, MpvProtocol.sampleSizeFor(3840, 2160, 640))
         assertEquals(1, MpvProtocol.sampleSizeFor(640, 360, 640))
+    }
+
+    @Test fun directOutputLeavesOnlyWhenNeeded() {
+        assertEquals(MpvProtocol.Call.Direct(true), MpvProtocol.parse("""["mpv-set-direct",true]"""))
+        assertNull(MpvProtocol.parse("""["mpv-set-direct","gpu"]"""))
+        assertTrue(MpvProtocol.subtitleNeedsGpu("hdmv_pgs_subtitle", 2160))
+        assertTrue(MpvProtocol.subtitleNeedsGpu("ass", 1080))
+        assertFalse(MpvProtocol.subtitleNeedsGpu("ass", 2160))
+        assertFalse(MpvProtocol.subtitleNeedsGpu("subrip", 1080))
+        assertFalse(MpvProtocol.subtitleNeedsGpu(null, 1080))
+        assertEquals(MpvProtocol.DirectCheck.OK, MpvProtocol.directCheck("mediacodec", true, true, false))
+        assertEquals(MpvProtocol.DirectCheck.OK, MpvProtocol.directCheck(null, false, false, true))
+        assertEquals(MpvProtocol.DirectCheck.WAIT, MpvProtocol.directCheck(null, true, true, false))
+        assertEquals(MpvProtocol.DirectCheck.FALLBACK, MpvProtocol.directCheck(null, true, true, true))
+        assertEquals(MpvProtocol.DirectCheck.FALLBACK, MpvProtocol.directCheck("no", true, true, false))
+        assertEquals(MpvProtocol.DirectCheck.FALLBACK, MpvProtocol.directCheck("mediacodec-copy", true, true, false))
+        assertEquals(MpvProtocol.DirectCheck.FALLBACK, MpvProtocol.directCheck(null, false, true, false))
+    }
+
+    @Test fun directVideoKeepsItsRatio() {
+        val none = MpvProtocol.Margins()
+        assertEquals(MpvProtocol.Box(0, 0, 1920, 1080), MpvProtocol.videoBox(1920, 1080, 3840, 2160, none))
+        assertEquals(MpvProtocol.Box(0, 140, 1920, 800), MpvProtocol.videoBox(1920, 1080, 3840, 1600, none))
+        assertEquals(MpvProtocol.Box(240, 0, 1440, 1080), MpvProtocol.videoBox(1920, 1080, 640, 480, none))
+        assertEquals(MpvProtocol.Box(0, 0, 1920, 1080), MpvProtocol.videoBox(1920, 1080, 0, 0, none))
+        val mini = none.with("video-margin-ratio-left", 0.75).with("video-margin-ratio-top", 0.75)
+        assertEquals(MpvProtocol.Box(1440, 810, 480, 270), MpvProtocol.videoBox(1920, 1080, 1920, 1080, mini))
+    }
+
+    @Test fun frameRateAndBufferRestore() {
+        assertEquals(23.976f, MpvProtocol.matchableFps(23.976), 0.001f)
+        assertEquals(0f, MpvProtocol.matchableFps(0.0), 0f)
+        assertEquals(0f, MpvProtocol.matchableFps(Double.NaN), 0f)
+        val mib = 1024L * 1024
+        assertTrue(MpvProtocol.canRestoreBuffer(300 * mib, 150 * mib, false))
+        assertFalse(MpvProtocol.canRestoreBuffer(200 * mib, 150 * mib, false))
+        assertFalse(MpvProtocol.canRestoreBuffer(900 * mib, 150 * mib, true))
     }
 }

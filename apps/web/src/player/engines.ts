@@ -327,6 +327,7 @@ export class MpvEngine extends Emitter {
   margins: MpvMargins = { ...ZERO_MARGINS };
   hole = new PageHole();
   nativeSub = false;
+  directOut = false;
   lastEmit = 0;
   live?: boolean; night?: boolean;
   constructor(ipc: MpvIpc, container: HTMLElement) {
@@ -335,6 +336,7 @@ export class MpvEngine extends Emitter {
     this.container = container;
     ['time-pos', 'volume', 'pause', 'seeking', 'eof-reached', 'duration', 'track-list', 'paused-for-cache', 'demuxer-cache-time', 'aid', 'sid', 'speed', 'mute', 'mpv-version', 'video-params', 'sub-text', 'secondary-sub-text'].forEach((n) => ipc.send('mpv-observe-prop', n));
     ipc.on('mpv-prop-change', (a) => this.onProp(a as ShellArgs));
+    ipc.on('mpv-video-output', (a) => { this.directOut = (a as { direct?: boolean } | null)?.direct === true; this.emit('state'); });
     ipc.on('mpv-event-video-ready', (a) => this.onVideoReady(a as ShellArgs));
     ipc.on('mpv-event-ended', (x) => { const a = x as ShellArgs;
       if (!this.live) return;

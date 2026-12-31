@@ -117,6 +117,8 @@ img.m-img.m-loaded { opacity: 1; }
 [data-device="tv"] { --focus-ring: 4px solid var(--text-hi); --focus-ring-offset: 4px; --ring-room: 16px; }
 [data-device="tv"] .card:focus-visible { transform: scale(1.08); }
 [data-device="tv"] :is(.row, .f-posters, .wk-track) { --grow: 0.08; --card-shift: 14px; }
+[data-tv-lite] .card:focus-visible { transform: scale(1.05); }
+[data-tv-lite] :is(.row, .cast-row, .vid-row, .f-posters, .wk-track) { overflow-x: clip; overflow-y: visible; }
 @media (prefers-reduced-motion: no-preference) { [data-device="tv"] :is(.row, .f-posters, .wk-track) > :is(*, .card, .wk-card) { transition: transform 200ms var(--m-ease); } }
 [data-device="tv"] :is(.row, .wk-track, .ch-row, .tvh-zap), [data-device="tv"] :is(#emissions, #ce-soir) .row {
   margin-inline-start: calc(-1 * var(--gutter)); padding-inline-start: var(--gutter); scroll-padding-inline: var(--gutter);

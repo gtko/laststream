@@ -12,7 +12,7 @@ import { toNativeSubtitles } from './native';
 import { embeddedSubtitleUrl, fetchOpenSubParams, serverAlive, serverBase, subtitlesVttUrl } from './server';
 import { parseSubtitles, type Cue } from './subs';
 import { RATE_CHOICES, findSync, suggestRate, syncTrusted } from './subsync';
-import { normalizeLang } from './tracks';
+import { IMAGE_SUBS, normalizeLang } from './tracks';
 import { partyBridge } from '../party/bridge';
 import { localFailure } from './sessionFailover';
 import { playView } from './sessionPlay';
@@ -29,7 +29,7 @@ import type { PlayerEngine, PlayerSession, PlayerUI } from './sessionTypes';
 const ui = (): PlayerUI => S.ui as PlayerUI;
 const cur = (): PlayerSession => S.P as PlayerSession;
 const eng = (p: PlayerSession): PlayerEngine => p.engine as PlayerEngine;
-type DualEngine = PlayerEngine & Partial<Pick<MpvEngine, 'setSecondarySubtitleTrack'>> & Pick<MpvEngine, 'ipc'> & { p?: Record<string, unknown>; mpvDual?: boolean; textOk?: boolean };
+type DualEngine = PlayerEngine & Partial<Pick<MpvEngine, 'setSecondarySubtitleTrack'>> & Pick<MpvEngine, 'ipc'> & { p?: Record<string, unknown>; mpvDual?: boolean; directOut?: boolean; textOk?: boolean };
 const dual = (p: PlayerSession): DualEngine => p.engine as DualEngine;
 
 
@@ -56,6 +56,16 @@ export function allSubtitleTracks(): SubtitleTrack[] {
     ...t, url: embeddedSubtitleUrl(p.mediaBase || serverBase(), p.hlsId as string, t.engineId as number, p.hlsQuery || ''),
   }));
   return [...embedded.map((t) => ({ ...t, selected: t.id === s.selectedId })), ...s.external.map((t) => ({ ...t, selected: t.id === s.selectedId }))];
+}
+
+export function textSubsFirst(tracks: readonly SubtitleTrack[]): SubtitleTrack[] {
+  const image = (t: SubtitleTrack): boolean => IMAGE_SUBS.has(t.codec);
+  return [...tracks.filter((t) => !image(t)), ...tracks.filter(image)];
+}
+
+function subtitlesToPick(): SubtitleTrack[] {
+  const tracks = allSubtitleTracks();
+  return dual(cur()).directOut ? textSubsFirst(tracks) : tracks;
 }
 
 export function effectiveSubMode(): 'off' | 'always' | 'auto' {
@@ -139,7 +149,7 @@ function applyDefaultTracks(force: boolean): void {
   const p = S.P;
   if (!p || !p.engine || p.defaultsDone) return;
   const audio = eng(p).audioTracks();
-  const subs = allSubtitleTracks();
+  const subs = subtitlesToPick();
   if (!audio.length && !subs.length && !force) return;
   p.defaultsDone = true;
   const pick = p.applier.apply(audio, subs, activeLangPrefs(), trackContext(), trackSink(), true);
@@ -156,7 +166,7 @@ function applyDefaultTracks(force: boolean): void {
 function lateTracks() {
   const p = S.P;
   if (!p || !p.engine || !p.defaultsDone) return;
-  const pick = p.applier.late(eng(p).audioTracks(), eng(p).kind === 'native' ? eng(p).subtitleTracks() : allSubtitleTracks(), activeLangPrefs(), trackContext(), trackSink());
+  const pick = p.applier.late(eng(p).audioTracks(), eng(p).kind === 'native' ? eng(p).subtitleTracks() : subtitlesToPick(), activeLangPrefs(), trackContext(), trackSink());
   if (pick) { p.autoAppliedAt = Date.now(); if (pick.audioLang) p.audioLang = pick.audioLang; announceAuto(pick); }
   announceLearn();
 }
@@ -297,7 +307,8 @@ export function mpvSubTexts(p: PlayerSession): [string, string] | null {
     if (s.swapped) { e.setSubtitleTrack(s.selectedId); e.setSecondarySubtitleTrack?.(s.secondaryId); s.swapped = false; }
     mpvDual(e, true);
   }
-  return e.mpvDual && mpvTextOk(e) && e.p ? [String(e.p['sub-text'] || ''), String(e.p['secondary-sub-text'] || '')] : null;
+  const pageDraws = e.mpvDual || (e.directOut && s.native);
+  return pageDraws && mpvTextOk(e) && e.p ? [String(e.p['sub-text'] || ''), String(e.p['secondary-sub-text'] || '')] : null;
 }
 
 export function clearSecondary(): void {

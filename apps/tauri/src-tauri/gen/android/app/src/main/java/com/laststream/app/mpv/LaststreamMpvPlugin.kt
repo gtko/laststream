@@ -31,6 +31,7 @@ class LaststreamMpvPlugin : Plugin() {
             .put("playerBackends", "[\"mpv\"]")
             .put("subtitleText", "true")
             .put("platform", "android")
+            .put("directVideo", "true")
         call.resolve(JSObject().put("info", info))
         MpvHost.announce()
     }

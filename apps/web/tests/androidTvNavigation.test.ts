@@ -138,6 +138,10 @@ describe('Écartement des voisines borné à ±4 (.is-shift-l / .is-shift-r)', (
     const { rows } = buildHomeRows(1, 15);
     const cards = rows[0]!;
     tvNavMod.updateSiblingShift(cards[7]!);
+    expect(cards.some((c) => /is-shift/.test(c.className))).toBe(false);
+
+    delete document.documentElement.dataset.tvLite;
+    tvNavMod.updateSiblingShift(cards[7]!);
 
     const leftShifted = cards.filter((c) => c.classList.contains('is-shift-l'));
     const rightShifted = cards.filter((c) => c.classList.contains('is-shift-r'));
@@ -188,6 +192,24 @@ describe('keyLegend mémoïsé et bord gauche O(1)', () => {
 });
 
 describe('Virtualisation fenêtrée de l’accueil + data-vsrc + ls-trim-memory', () => {
+  it('au changement de ligne, seules les voisines sont rendues tout de suite ; le reste attend une pause', () => {
+    vi.useFakeTimers();
+    try {
+      const { zone, blocks } = buildHomeRows(10, 3);
+      initHomeVirtualizer(zone);
+      expect(blocks[5]!.dataset.virt).toBe('1');
+      blocks[5]!.querySelector<HTMLElement>('.card')!.focus();
+      expect([4, 5, 6].map((i) => blocks[i]!.dataset.virt)).toEqual([undefined, undefined, undefined]);
+      expect(blocks[8]!.dataset.virt).toBe('1');
+      expect(blocks[0]!.dataset.virt).toBeUndefined();
+      vi.advanceTimersByTime(400);
+      expect(blocks[8]!.dataset.virt).toBeUndefined();
+      expect(blocks[0]!.dataset.virt).toBe('1');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('hydrate active ± 3, décharge les images hors fenêtre dans data-vsrc, recharge à l’approche, et purge sur ls-trim-memory', () => {
     const { zone, blocks } = buildHomeRows(10, 3);
     expect(HOME_WINDOW_RADIUS).toBe(3);
