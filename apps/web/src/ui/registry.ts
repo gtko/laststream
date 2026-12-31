@@ -266,11 +266,11 @@ function spots(): Spot[] {
 }
 
 function nextRow(): Def | null {
-  if (!reg.sentinel || !reg.queue.length) return null;
+  if (!reg.sentinel || !reg.queue.length || (!reg.held && reg.running)) return null;
   if (reg.lastRow && reg.lastRow.getBoundingClientRect().height === 0 && reg.loaded + reg.running >= 6) return null;
   const pick = pickRow(spots(), window.innerHeight, aheadPx());
   if (!pick) return null;
-  if (!reg.held) return reg.running ? null : reg.queue.shift();
+  if (!reg.held) return reg.queue.shift();
   const limit = isLite() ? AT_ONCE_LITE : pick.seen ? AT_ONCE_SEEN : AT_ONCE;
   return reg.running - reg.slow < limit ? reg.queue.splice(pick.index, 1)[0] : null;
 }
