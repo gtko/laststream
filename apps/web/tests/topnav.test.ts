@@ -259,11 +259,12 @@ describe('profil enfant', () => {
 });
 
 describe('défilement', () => {
-  it('la barre devient opaque (is-scrolled) dès qu’on quitte le haut de page', () => {
+  it('la barre devient opaque (is-scrolled) dès qu’on quitte le haut de page', async () => {
     const bar = $('.topbar');
     expect(bar.classList.contains('is-scrolled')).toBe(false);
     Object.defineProperty(window, 'scrollY', { value: 120, configurable: true });
     window.dispatchEvent(new Event('scroll'));
+    await new Promise((done) => { requestAnimationFrame(done); });
     expect(bar.classList.contains('is-scrolled')).toBe(true);
     Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
     syncTopbar();

@@ -3,10 +3,11 @@ import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 let mpvSubTexts: (p: never) => readonly string[] | null;
+let textSubsFirst: typeof import('../src/player/sessionTracks').textSubsFirst;
 beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
-  ({ mpvSubTexts } = await import('../src/player/sessionTracks'));
+  ({ mpvSubTexts, textSubsFirst } = await import('../src/player/sessionTracks'));
 });
 
 function setup(info: Record<string, string> = {}, swapped = false) {
@@ -39,5 +40,30 @@ describe('mpv : traduction dessinée par la page', () => {
     expect(mpvSubTexts(p as never)).toEqual(['', '']);
     expect(sent.slice(0, 2)).toEqual([['sid', 'x:en'], ['sid2', '3']]);
     expect(p.subs.swapped).toBe(false);
+  });
+});
+
+describe('vidéo envoyée directement à l’écran', () => {
+  function direct(directOut: boolean, native: boolean) {
+    const { p, engine, sent } = setup({ subtitleText: 'true' });
+    Object.assign(engine, { directOut, p: { 'sub-text': 'Bonjour' } });
+    Object.assign(p.subs, { secondaryId: null, native, native2: false });
+    return { p, sent };
+  }
+
+  it('la page dessine le sous-titre intégré choisi, sans rien changer dans mpv', () => {
+    const { p, sent } = direct(true, true);
+    expect(mpvSubTexts(p as never)).toEqual(['Bonjour', '']);
+    expect(sent).toEqual([]);
+  });
+
+  it('sortie par la puce graphique ou sous-titre externe : mpv ou la page comme avant', () => {
+    expect(mpvSubTexts(direct(false, true).p as never)).toBeNull();
+    expect(mpvSubTexts(direct(true, false).p as never)).toBeNull();
+  });
+
+  it('à langue égale, un sous-titre texte passe avant une image', () => {
+    const list = [{ id: '1', codec: 'hdmv_pgs_subtitle' }, { id: '2', codec: 'subrip' }, { id: '3', codec: 'ass' }];
+    expect(textSubsFirst(list as never).map((t) => t.id)).toEqual(['2', '3', '1']);
   });
 });

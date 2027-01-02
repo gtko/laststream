@@ -103,7 +103,7 @@ export function audioTrackLabel(t: { lang: string; title?: string; codec?: strin
   return tech ? base + ' · ' + tech : base;
 }
 
-const IMAGE_SUBS = new Set(['hdmv_pgs_subtitle', 'dvd_subtitle', 'dvb_subtitle', 'pgssub', 'dvdsub']);
+export const IMAGE_SUBS: ReadonlySet<string> = new Set(['hdmv_pgs_subtitle', 'dvd_subtitle', 'dvb_subtitle', 'pgssub', 'dvdsub']);
 
 export interface ProbeTracks {
   audio: AudioTrack[];

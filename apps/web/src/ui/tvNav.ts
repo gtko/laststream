@@ -39,7 +39,7 @@ export function clearSiblingShift(): void {
 
 export function updateSiblingShift(target: Element | null): void {
   clearSiblingShift();
-  if (!isTv() || !(target instanceof HTMLElement)) return;
+  if (!isTv() || document.documentElement.dataset.tvLite || !(target instanceof HTMLElement)) return;
   const row = target.closest(SHIFT_ROW);
   if (!row) return;
   let slot: Element | null = target;

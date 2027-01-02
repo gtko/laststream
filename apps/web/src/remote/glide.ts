@@ -58,7 +58,7 @@ export function setTvRailX(el: HTMLElement, value: number, instant = false): num
   const sign = document.documentElement.dir === 'rtl' ? 1 : -1;
   el.dataset.railX = String(clamped);
   el.style.transition = instant || reduced() ? 'none' : RAIL_TRANSITION;
-  el.style.transform = clamped === 0 ? 'translate3d(0px, 0, 0)' : 'translate3d(' + (sign * clamped) + 'px, 0, 0)';
+  el.style.transform = clamped === 0 ? 'none' : 'translate3d(' + (sign * clamped) + 'px, 0, 0)';
   if (el.scrollLeft !== 0) el.scrollLeft = 0;
   return clamped;
 }

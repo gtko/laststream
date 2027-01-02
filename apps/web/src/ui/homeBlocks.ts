@@ -31,9 +31,13 @@ export function arrangeHome(slots: Record<string, string>, avail: HomeAvail, pro
   return parts.join('') + editEntryHTML();
 }
 
-export function unloadBlock(block: HTMLElement): void {
+export function unloadBlocks(blocks: readonly HTMLElement[]): void {
+  const heights = blocks.map((b) => (b.dataset.virt === '1' ? 0 : b.offsetHeight));
+  blocks.forEach((b, i) => unloadBlock(b, heights[i] ?? 0));
+}
+
+function unloadBlock(block: HTMLElement, h: number): void {
   if (block.dataset.virt !== '1') {
-    const h = block.offsetHeight;
     if (h > 0) block.style.minHeight = h + 'px';
     block.dataset.virt = '1';
     block.style.contentVisibility = 'hidden';
@@ -65,10 +69,9 @@ function homeBlocksOf(root: ParentNode): HTMLElement[] {
 
 export function syncHomeWindow(root: ParentNode, activeIdx: number, radius = HOME_WINDOW_RADIUS): void {
   const blocks = homeBlocksOf(root);
-  blocks.forEach((b, i) => {
-    if (Math.abs(i - activeIdx) <= radius) hydrateBlock(b);
-    else unloadBlock(b);
-  });
+  const near = (i: number): boolean => Math.abs(i - activeIdx) <= radius;
+  unloadBlocks(blocks.filter((_, i) => !near(i)));
+  blocks.filter((_, i) => near(i)).forEach(hydrateBlock);
 }
 
 export function purgeOffscreenImages(root: ParentNode, activeIdx: number, keepRadius = 1): void {
@@ -78,6 +81,8 @@ export function purgeOffscreenImages(root: ParentNode, activeIdx: number, keepRa
 let virtWired = false;
 let virtRoot: HTMLElement | null = null;
 let virtActiveIdx = 0;
+let windowTimer: ReturnType<typeof setTimeout> | undefined;
+const WINDOW_SETTLE_MS = 320;
 
 function activeBlockIndex(root: ParentNode, el: Element | null): number {
   const block = el?.closest<HTMLElement>('.hb');
@@ -98,7 +103,9 @@ export function initHomeVirtualizer(appRoot: HTMLElement): void {
     const idx = activeBlockIndex(virtRoot, e.target);
     if (idx === virtActiveIdx) return;
     virtActiveIdx = idx;
-    syncHomeWindow(virtRoot, idx);
+    homeBlocksOf(virtRoot).slice(Math.max(0, idx - HOME_WINDOW_RADIUS), idx + HOME_WINDOW_RADIUS + 1).forEach(hydrateBlock);
+    clearTimeout(windowTimer);
+    windowTimer = setTimeout(() => { if (virtRoot) syncHomeWindow(virtRoot, virtActiveIdx); }, WINDOW_SETTLE_MS);
   });
   document.addEventListener('ls-hydrate-block', (e) => {
     if (e.target instanceof HTMLElement && e.target.classList.contains('hb')) hydrateBlock(e.target);

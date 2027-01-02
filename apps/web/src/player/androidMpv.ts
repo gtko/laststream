@@ -42,6 +42,7 @@ export async function createAndroidTransport(plugin: LaststreamMpvPlugin = Lasts
   await plugin.addListener('signal', (d) => { if (d && typeof d.event === 'string') emit(d.event, decodePayload(d.payload)); });
   const { info } = await plugin.connect();
   recordInfoCapabilities(info);
+  if (info?.directVideo === 'true') plugin.send({ message: JSON.stringify(['mpv-set-direct', true]) }).catch(() => undefined);
   return {
     kind: 'android',
     info: info ?? {},

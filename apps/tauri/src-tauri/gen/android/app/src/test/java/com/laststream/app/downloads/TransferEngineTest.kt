@@ -204,9 +204,7 @@ class TransferEngineTest {
     }
 
     @Test fun connectionRefusedIsNetwork() {
-        val port = server.port
-        server.stop()
-        expectCode("network") { run(TransferRequest(id, "http://127.0.0.1:$port/file?token=$token")) }
+        expectCode("network") { run(TransferRequest(id, "http://127.0.0.1:1/file?token=$token")) }
     }
 
     @Test fun nonHttpsUrlIsRefusedBeforeAnyConnection() {

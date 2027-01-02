@@ -195,7 +195,14 @@ function onFocusOut(e: FocusEvent) {
 
 export function syncTopbar() {
   const scrolled = window.scrollY > 8;
-  document.querySelectorAll('.topbar').forEach((bar) => bar.classList.toggle('is-scrolled', scrolled));
+  document.querySelectorAll('.topbar').forEach((bar) => { if (bar.classList.contains('is-scrolled') !== scrolled) bar.classList.toggle('is-scrolled', scrolled); });
+}
+
+let topbarQueued = false;
+function queueTopbar() {
+  if (topbarQueued) return;
+  topbarQueued = true;
+  requestAnimationFrame(() => { topbarQueued = false; syncTopbar(); });
 }
 
 let ready = false;
@@ -205,7 +212,7 @@ export function initTopnav() {
   document.addEventListener('click', onClick);
   document.addEventListener('keydown', onKeyDown);
   document.addEventListener('focusout', onFocusOut);
-  window.addEventListener('scroll', syncTopbar, { passive: true });
+  window.addEventListener('scroll', queueTopbar, { passive: true });
   initTopnavFit();
 }
 

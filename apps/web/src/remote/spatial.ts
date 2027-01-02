@@ -460,6 +460,8 @@ export function revealCentered(el: Element, behavior: ScrollBehavior = 'smooth')
 const shown = (el: Element): boolean => { const r = el.getBoundingClientRect(); return r.width > 0 || r.height > 0; };
 
 function applyFocus(target: HTMLElement): void {
+  const early = isTv() && !!target.closest(FAST_CONTENT);
+  if (early) revealCentered(target);
   moving = true;
   try {
     target.focus({ preventScroll: true, focusVisible: true } as FocusOptions);
@@ -467,7 +469,7 @@ function applyFocus(target: HTMLElement): void {
     moving = false;
   }
   rememberInRow(target);
-  revealCentered(target);
+  if (!early) revealCentered(target);
 }
 
 export function focusFirstOnScreen(auto = false): boolean {

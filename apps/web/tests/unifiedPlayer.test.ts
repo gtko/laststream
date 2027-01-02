@@ -53,7 +53,7 @@ describe('choix du moteur', () => {
 });
 
 describe('transport mpv Android', () => {
-  function fakePlugin() {
+  function fakePlugin(extra: Record<string, string> = {}) {
     let listener: ((d: { event: string; payload: unknown }) => void) | null = null;
     const sent: string[] = [];
     return {
@@ -61,7 +61,7 @@ describe('transport mpv Android', () => {
       fire: (event: string, payload: unknown) => listener?.({ event, payload }),
       plugin: {
         isAvailable: async () => ({ available: true }),
-        connect: async () => ({ info: { playerBackends: '["mpv"]', subtitleText: 'true', platform: 'android' } }),
+        connect: async () => ({ info: { playerBackends: '["mpv"]', subtitleText: 'true', platform: 'android', ...extra } }),
         send: async ({ message }: { message: string }) => { sent.push(message); },
         getDevice: async () => ({ volume: 0.5, brightness: -1, fullscreen: false }),
         setDevice: async () => ({}),
@@ -83,6 +83,12 @@ describe('transport mpv Android', () => {
     f.fire('mpv-prop-change', { name: 'pause', data: true });
     f.fire('mpv-prop-change', '{"name":"time-pos","data":12.5}');
     expect(got).toEqual([{ name: 'pause', data: true }, { name: 'time-pos', data: 12.5 }]);
+  });
+
+  it('vidéo envoyée directement à l’écran : demandée seulement si la coque sait le faire', async () => {
+    const f = fakePlugin({ directVideo: 'true' });
+    await createAndroidTransport(f.plugin);
+    expect(f.sent).toEqual(['["mpv-set-direct",true]']);
   });
 
   it('capacités : images de mpv, jamais libVLC', async () => {
