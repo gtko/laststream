@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.265 – 2027-01-02
+
+- Android TV : vidéo envoyée directement à l’écran, navigation allégée (#463) — @gtko
+
 ## v1.0.264 – 2026-12-31
 
 - Fiche : les boutons restent sur une seule ligne (#462) — @gtko
